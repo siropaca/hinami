@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>画面の構造の提案 | HINAMI</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+JP:wght@500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="kit.css" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <defs>
+        <filter id="inkgrain" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.45" result="m" />
+          <feComposite in="SourceGraphic" in2="m" operator="in" />
+        </filter>
+      </defs>
+    </svg>
+
+    <main>
+      <header class="doc">
+        <p class="eyebrow">PROPOSAL · STRUCTURE</p>
+        <h1 class="pmin">画面の構造の提案</h1>
+        <p>
+          2026-11-29。好みの違う利用者役 6 人と、iOS とアクセシビリティの専門家のレビューを通した版。写真は Unsplash の仮置きで、作品写真とふだんの写真を混ぜている。色・文字・余白は今のトークンのまま。見た目の細部は、次の段 (全画面のデザイン) で詰める。
+        </p>
+      </header>
+
+      <!-- 1. conclusion -->
+      <section class="slide" id="conclusion">
+        <p class="eyebrow">CONCLUSION</p>
+        <h2 class="pmin">時間の「日々」と、種類ごとの「好み」に分ける。記録は、どのタブでも下に出る「いまの食事」の帯から始める。</h2>
+        <p class="lede">
+          ホームと記録のタブを、1 本の「日々」にまとめる。ランキング、好みのことば、次に試す方向、実績は、種類ごとの頁に集めて「好み」のタブに並べる。右下の ＋ とトーストは、タブバーのすぐ上の帯に置き換える。iOS 26 で写真アプリが「ライブラリ (時間)」と「コレクション (主題)」をタブに分け直したのと同じ分け方。
+        </p>
+        <div class="row-phones">
+          <div class="shot">
+            <div class="phone light" id="p-days"></div>
+            <p class="cap"><b>日々 (開いた画面)</b>今日から過去へ 1 本で続く。見方は 日 · 暦 · 地図。いちばん下に、最後の記録とカメラのボタンを持つ帯。</p>
+          </div>
+          <div class="shot">
+            <div class="phone light" id="p-taste"></div>
+            <p class="cap"><b>好み</b>種類ごとの頁が並ぶ。表紙は、いまの自分のいちばん。並びは「好きが多い順」で、自分で並べ替えられる。</p>
+          </div>
+          <div class="shot">
+            <div class="phone light" id="p-book-top"></div>
+            <p class="cap"><b>コーヒーの頁</b>いちばん、気持ちがまだの品、好みのことば、次に試す方向、自分の順位、印、すべての記録が 1 つに集まる。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. foundation -->
+      <section class="slide" id="foundation">
+        <p class="eyebrow">FOUNDATION</p>
+        <h2 class="pmin">提案の芯は 5 つ。別々に考えた 3 人の設計が同じ所に着き、7 人のレビューで形を直した。</h2>
+        <div class="points">
+          <div class="pt">
+            <p class="no">01</p>
+            <h3>種類ごとの頁 (好み)</h3>
+            <p>ラーメンに関わるもの (順位、好みのことば、印、記録) は 4 か所に散っていた。これを 1 つの頁に集める。細かい種類 (浅煎り · 深煎り、赤 · 白 · 泡) で切り替えられ、同じ名前の品は 1 行にまとめる。表紙が替わることで、育ちを見せる。</p>
+            <p class="src">参考: Letterboxd の 4 本のお気に入り、Vivino の好みのプロフィール、さけのわの好み診断</p>
+          </div>
+          <div class="pt">
+            <p class="no">02</p>
+            <h3>いまの食事の帯</h3>
+            <p>タブバーの上に、いまの食事 (なければ最後の記録) と、金のカメラのボタンを置く。帯を押すと、いまの食事のシートが開く (直す、前にも、実績、取り消す)。帯の高さは変えず、残すたびに中身が替わる。</p>
+            <p class="src">iOS 26 の BottomAccessory。ミュージックの再生中の帯と同じ型 (帯を押すと画面、ボタンで操作)。Expo の NativeTabs は SDK 55 から対応</p>
+          </div>
+          <div class="pt">
+            <p class="no">03</p>
+            <h3>時間の面は 1 つ (日々)</h3>
+            <p>ホームと記録のタブは、どちらも自分の食事を時間順に並べていた。これを日々の 1 本にし、日 · 暦 · 地図で見方を変える。気持ちの 1 問、季節と年のアルバム、「いちばんが替わりました」の知らせは、日々のいちばん上のカードで出す。</p>
+            <p class="src">参考: Day One (一覧・カレンダー・写真・地図の切り替え)</p>
+          </div>
+          <div class="pt">
+            <p class="no">04</p>
+            <h3>検索は独立</h3>
+            <p>iOS 26 の検索のタブ (右端の丸)。押すとすぐに打てる。名前、店、地域、メモ、種類で探せる。種類の名前を打つと、その頁を先頭に出す。ラベルや袋を撮って探す入口も置く。日々からは、検索欄と種類のボタンがなくなる。</p>
+            <p class="src">HIG: 検索のタブはタブバーの右端に置ける (<a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars">Tab bars</a>)。名前と記号は OS が決める</p>
+          </div>
+          <div class="pt">
+            <p class="no">05</p>
+            <h3>ふだんの写真でも崩れない紙面</h3>
+            <p>写真のない品は、品名を明朝で組んだ札にし、写真と同じ枠に並べる。メニューや看板の写真は並びに入れず、店名に添える。写真の下には、名前が分かるときだけ品名を 1 行添える。</p>
+            <p class="src">高級感を写真の質に頼らない。紙面の組みと文字で品格を出す</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. recording moment -->
+      <section class="slide" id="record">
+        <p class="eyebrow">THE MOMENT</p>
+        <h2 class="pmin">撮ったら、どのタブにいても帯の中身が「残しました」に替わる。押せば、その食事が開く。</h2>
+        <p class="lede">
+          記録の手数は 2 タップ (カメラのボタン → シャッター) のまま。今の右下の ＋ は、どのアプリにもある形で、iOS 26 では右端の検索の丸と位置もぶつかる。帯は、どこに残ったかを見せ続け、同じ食事が続いていることも分かる。
+        </p>
+        <div class="row-phones">
+          <div class="shot">
+            <div class="phone light" id="p-strip"></div>
+            <p class="cap"><b>1. 帯 (ふだん)</b>「最後の記録」か「いまの食事」と書く。右の金の丸がカメラ。長押しで写真なしで残す (読み上げの操作にも入れる)。</p>
+          </div>
+          <div class="arrowcol">→</div>
+          <div class="shot">
+            <div class="phone cam" id="p-cam"></div>
+            <p class="cap"><b>2. カメラ</b>4:5 の枠で、何が写真になるかを先に見せる。上に、どの食事に入るかを出す。</p>
+          </div>
+          <div class="arrowcol">→</div>
+          <div class="shot">
+            <div class="phone dark" id="p-kept1"></div>
+            <p class="cap"><b>3. 残した直後</b>元の画面に戻ると、帯の中身が替わり、墨の日付印が押される。軽い振動 1 回。</p>
+          </div>
+          <div class="arrowcol">→</div>
+          <div class="shot">
+            <div class="phone dark" id="p-kept2"></div>
+            <p class="cap"><b>4. 実績の一拍</b>実績があれば、次の一拍で朱の印に替わる。1 つの食事の 2 回目からは知らせを短くし、会食の最中に目立たないようにする。</p>
+          </div>
+          <div class="arrowcol">→</div>
+          <div class="shot">
+            <div class="phone dark" id="p-sheet"></div>
+            <p class="cap"><b>5. 帯を押すと</b>いまの食事のシート。直す、前にも、実績、品を足す。取り消すは、ここだけに置く。</p>
+          </div>
+          <div class="shot">
+            <div class="phone light" id="p-inline"></div>
+            <p class="cap"><b>縮んだとき</b>下へスクロールするとタブバーが縮み、帯は 1 行になってその間に入る。カメラのボタンは残る。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. kind page -->
+      <section class="slide" id="book">
+        <p class="eyebrow">THE KIND PAGE</p>
+        <h2 class="pmin">種類の頁は、自分の好みの 1 冊。家で淹れる一杯も、店の一杯も、同じ頁で育つ。</h2>
+        <p class="lede">
+          気持ちがまだの品は頁のいちばん上で続けて付けられ、一晩に何杯も飲む人の順位も育つ。順位は上の段だけを見せ、残りは畳む。印は解除したものだけを置き、「あと N 回」は出さない (飲む回数をあおらないため)。好みのことばは PHASE 1 では作らないが、置き場をこの頁の「まえがき」に決めておく。
+        </p>
+        <div class="row-phones">
+          <div class="shot">
+            <div class="phone light long" id="p-book"></div>
+            <p class="cap"><b>コーヒーの頁 (全体)</b>上から、表紙 · 気持ちがまだの品 · まえがき · 次に試す · 自分の順位 · この頁の印 · すべての記録。</p>
+          </div>
+          <div class="shot">
+            <div class="phone light" id="p-search"></div>
+            <p class="cap"><b>検索</b>押すとすぐ打てる。「カレー」で、カレーの頁を先頭に、名前・店の順に出す。右の記号で、ラベルや袋を撮って探す。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ordinary photos -->
+      <section class="slide" id="ordinary">
+        <p class="eyebrow">ORDINARY DAYS</p>
+        <h2 class="pmin">ふだんの写真でも、紙面は崩れない。写真のない品は札にし、メニューの写真は店名に添える。</h2>
+        <p class="lede">
+          暗い居酒屋、包装のままのおにぎり、紙コップ。口にするものすべてを残すと、こうした写真が大半になる。1 つの食事に品が多いときは 3 枚まで見せて、残りを「ほか N 品」にたたむ。
+        </p>
+        <div class="row-phones">
+          <div class="shot">
+            <div class="phone dark" id="p-ord-dark"></div>
+            <p class="cap"><b>ふだんの 2 日 (暗い紙面)</b>写真なしで残した「だし巻き」は札。お品書きの写真は、店名の右に「お品書き」と添える。</p>
+          </div>
+          <div class="shot">
+            <div class="phone light" id="p-ord-light"></div>
+            <p class="cap"><b>同じ 2 日 (明るい紙面)</b>明暗で中身を変えない。店が決まらなかった食事は、地域名と「店を選ぶ」。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. what changes -->
+      <section class="slide" id="diff">
+        <p class="eyebrow">WHAT CHANGES</p>
+        <h2 class="pmin">売りの中心 (自分の順位と好み) が 2 タップで届く。記録の手数は変わらない。</h2>
+        <table class="taps">
+          <thead>
+            <tr><th>道のり (開いた画面から)</th><th>今</th><th>提案</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>撮って残す</td><td class="n">2</td><td class="n">2</td></tr>
+            <tr><td>写真なしで残す</td><td class="n">1 (長押し)</td><td class="n">1 (長押し)</td></tr>
+            <tr><td>食べたあとの気持ち</td><td class="n">1</td><td class="n">1</td></tr>
+            <tr><td>いま残した品を直す</td><td class="n">1 (トーストの直す)</td><td class="n">2 (帯 → 直す)</td></tr>
+            <tr><td>店を直す (店が決まらなかった食事)</td><td class="n">3 (1)</td><td class="n">3 (1)</td></tr>
+            <tr><td>「あの日本酒、なんだっけ」(名前が見えるまで)</td><td class="n">4</td><td class="n better">2</td></tr>
+            <tr><td>自分のラーメンの順位 (見る / 比べる)</td><td class="n">3 / 4</td><td class="n better">2 / 3</td></tr>
+            <tr><td>実績を見る</td><td class="n">1</td><td class="n">2</td></tr>
+            <tr><td>友だちの食事に反応</td><td class="n">3</td><td class="n">3</td></tr>
+          </tbody>
+        </table>
+        <div class="twocol">
+          <div>
+            <h3>変わるもの</h3>
+            <ul>
+              <li>タブ: ホーム · 記録 · 実績 · 友だち → 日々 · 好み · 友だち · 検索</li>
+              <li>右下の ＋ とトースト → いまの食事の帯と、そのシート</li>
+              <li>ランキングの入口 (記録のタブを種類で絞る) → 好みの種類の頁</li>
+              <li>好みのことば (置き場なし) → 種類の頁のまえがき</li>
+              <li>実績のタブ → 好みのいちばん上と、各頁の印</li>
+              <li>記録のタブの検索欄と種類のボタン → 検索のタブ</li>
+              <li>お知らせのベル → 日々のカード (届いたときだけ)</li>
+              <li>過去のアルバム → 日々の暦の、季節の変わり目</li>
+            </ul>
+          </div>
+          <div>
+            <h3>変わらないもの</h3>
+            <ul>
+              <li>記録の流れ (カメラ、確認カード、場所・種類のシート、写真なしで残す)</li>
+              <li>食事の詳細と品の画面、前にも</li>
+              <li>気持ちの 1 問、比べる (2 択)、季節と年のアルバム、毎年の楽しみ</li>
+              <li>友だちのタブの中身、設定、はじめて開いたときの流れ</li>
+              <li>画面の全体図の 59 のうち、動くのは入口とつながりに関わる十数</li>
+            </ul>
+          </div>
+        </div>
+        <h3 class="pmin" style="font-size: 18px; margin-top: 32px">これまでの決まりを変えるもの</h3>
+        <div class="decide">
+          <div><b>実績をタブから外す</b>好みのタブのいちばん上に置き、種類の印はその頁に置く。最近押された印を見せて、「埋めたい」を保つ。<p class="was">前: 「育つ部分が奥に隠れる」ので実績をタブにした (navigation.md)</p></div>
+          <div><b>＋ とトーストをやめる</b>いまの食事の帯と、そのシートにする。<p class="was">前: 右下に浮かせた ＋ (navigation.md)、保存したあとのトースト (recording.md)</p></div>
+          <div><b>細かい種類で頁を切り替える</b>順位は今までどおり種類ごとに 1 つ。細かい種類は、その中の見え方の切り替えにだけ使う。<p class="was">前: 細かい種類は比べる相手を選ぶときだけ使う (kinds.md)</p></div>
+          <div><b>種類の頁の印は、解除したものだけ</b>進み具合の輪と「あと N 回」は、実績の一覧にだけ出す。酒の回数の段をどうするかは、実績の論点として別に決める。<p class="was">前: 実績のタブで、すべての実績を同じ形で見せる (achievements.md)</p></div>
+          <div><b>タブの名前</b>「記録」→「日々」、「実績」→「好み」の一部、検索のタブは OS の決める「検索」。<p class="was">前: ホーム · 記録 · 実績 · 友だち</p></div>
+        </div>
+      </section>
+
+      <!-- 7. review -->
+      <section class="slide" id="review">
+        <p class="eyebrow">REVIEW</p>
+        <h2 class="pmin">7 人のレビューで直したことは 6 つ。骨格は 7 人とも、この形 (日々と好み) を推した。</h2>
+        <p class="lede">
+          利用者役は、酒を飲まずにカフェとパンが好きな人、子育て中で家ごはんの人、居酒屋や会食が多い会社員、ワイン好き、日本酒好き、ウイスキーを深く飲む人の 6 人。加えて、iOS とアクセシビリティの専門家 1 人。
+        </p>
+        <div class="fixes">
+          <div><b>記録のボタンを、日付の印からカメラに</b><span class="who">7 人全員が、金の「29」を記録のボタンと読めなかった。件数や日付に見え、0 時台は時計ともずれる。印は押せるものではなく、押されるものにそろえる</span></div>
+          <div><b>帯を上に開く絵をやめ、中身を差し替える</b><span class="who">BottomAccessory の高さは OS が決める。押して開くシートに、直す・取り消す・実績を置く (専門家)</span></div>
+          <div><b>帯に「いまの食事」「最後の記録」と書く</b><span class="who">再生中の帯に見え、何が進んでいるのか分からなかった (ワイン、カフェ)</span></div>
+          <div><b>種類の頁を、深く楽しむ人の 3 か月後に耐える形に</b><span class="who">細かい種類の切り替え、同じ名前をまとめる、気持ちがまだの品を続けて付ける、順位を畳む (ウイスキー、日本酒、ワイン、カフェ)</span></div>
+          <div><b>種類の頁の印は、解除したものだけ</b><span class="who">「ウイスキー、またしても」の輪が「あと 4 回飲む」に見える (ウイスキー、日本酒)</span></div>
+          <div><b>見本を、家とカフェで描き直す</b><span class="who">前の版は、探すも本も、外食と酒に寄っていた (家ごはん、カフェ)。名前も「本棚」から「好み」に改めた (中身が伝わらない)</span></div>
+        </div>
+      </section>
+
+      <!-- 8. dropped -->
+      <section class="slide" id="dropped">
+        <p class="eyebrow">CONSIDERED</p>
+        <h2 class="pmin">検討して外した骨格は 2 つ。</h2>
+        <div class="dropped">
+          <div><b>好みを開いた画面にする</b>開くたびに、育つ自分のベストが見える。ただ、はじめの数週は頁が少なく、いちばん多い用事 (今日を見る、気持ち、直す) が 1 段奥になる。良いところは、日々の「いちばんが替わりました」のカードで取り込んだ。7 人中 7 人が、日々で開くほうを選んだ。</div>
+          <div><b>タブをなくし、1 冊のアルバムにする</b>世界観はいちばん強い。ただ、つまむ操作は見つけにくく、暗い店で片手では使えない。iOS 18 の写真アプリはタブをなくして不評を受け、iOS 26 で戻した。タブがないと帯の部品も使えない。</div>
+        </div>
+      </section>
+
+      <!-- 9. accessibility -->
+      <section class="slide" id="access">
+        <p class="eyebrow">ACCESSIBILITY</p>
+        <h2 class="pmin">見た目を削らずに、大きな文字と読み上げに応える決まりを先に置く。</h2>
+        <ul class="rules">
+          <li>気持ちの印は、高さを 44pt 以上にする。文字が大きい段では 2 × 2、アクセシビリティの段では 1 列に並べる</li>
+          <li>好みの表紙は 3 列。文字が大きい段で 2 列、アクセシビリティの段で表紙を左に置いた 1 列にする。1 冊を 1 つの要素として読む (「コーヒーの頁、いちばん エチオピア 浅煎り」)</li>
+          <li>帯は高さが決まっているので、中の文字の拡大に上限をかけ、アクセシビリティの段では写真を外す</li>
+          <li>帯が替わったら、フォーカスを奪わずに読み上げで知らせる。カメラを閉じたら、フォーカスを帯に戻す</li>
+          <li>写真なしで残す (長押し) は、読み上げの操作にも入れる。2 本指のダブルタップにも「残す」を割り当てる</li>
+          <li>写真のない品の札は、横組みの明朝 2 行を基本にする。縦組みは、短い漢字の名前だけにする (React Native は縦組みを持たないため)</li>
+        </ul>
+      </section>
+
+      <!-- 10. risks -->
+      <section class="slide" id="risks">
+        <p class="eyebrow">TO VERIFY</p>
+        <h2 class="pmin">技術の確認で、最初に試すことは 4 つ。</h2>
+        <div class="points">
+          <div class="pt">
+            <p class="no">01</p>
+            <h3>対応する OS を iOS 26.1 からにする</h3>
+            <p>帯は iOS 26 から、検索のタブは iOS 26.1 から使える。それより前の OS では、記録の入口がなくなる。家族の端末の OS も確かめる。</p>
+          </div>
+          <div class="pt">
+            <p class="no">02</p>
+            <h3>スクロールでタブバーが縮むか</h3>
+            <p>Expo の文書では、FlatList では縮む動きを使えない。縮まないと、帯とタブバーで画面の下の 17% がいつも隠れる。FlashList か LegendList で試す。</p>
+          </div>
+          <div class="pt">
+            <p class="no">03</p>
+            <h3>帯の 2 つの形</h3>
+            <p>Expo では、帯のふつうの形と 1 行の形が別々に描かれ、状態を共有しない。帯の中身の差し替えと、帯からシートへのズームの動きを試す。</p>
+          </div>
+          <div class="pt">
+            <p class="no">04</p>
+            <h3>はじめの数週の好み</h3>
+            <p>2 品以上残した種類から頁になる。空の表紙は並べない。PHASE 1 の作り手の手応えで、薄さが気になるかを見る。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========== screen templates ========== -->
+    <template id="t-days">
+      <div class="status" data-status="13:05"></div>
+      <div class="content">
+        <div class="top">
+          <span class="logo">HINAMI</span>
+          <div class="actions">
+            <div class="capsule glass"><span class="on" data-icon="list"></span><span data-icon="calendar"></span><span data-icon="map"></span></div>
+            <div class="circle glass" data-icon="gear"></div>
+          </div>
+        </div>
+        <div class="feel">
+          <div class="it">
+            <img alt="" data-u="1557872943-16a5ac26437e" data-w="64" data-h="64" />
+            <div>
+              <div class="q m">特製醤油らーめんは、<br />いかがでしたか?</div>
+              <div class="meta">麺屋 ひかり · 昨日</div>
+            </div>
+          </div>
+          <div class="fstamps">
+            <span class="fst"><span class="fr"></span><span>大好き</span></span><span class="fst"><span class="fr"></span><span>好き</span></span><span class="fst"><span class="fr"></span><span>ふつう</span></span><span class="fst"><span class="fr"></span><span>合わなかった</span></span>
+          </div>
+        </div>
+        <section class="day">
+          <h3 class="dayh"><span class="p m">今日</span><span class="s">11月29日 日曜日</span></h3>
+          <div class="entry">
+            <div class="h"><b class="m">喫茶 ゆげ</b><span>9:10</span></div>
+            <div class="thumbs"><img alt="" data-u="1442512595331-e89e73853f31" data-w="113" data-h="141" /><img alt="" data-u="1525351484163-7529414344d8" data-w="113" data-h="141" /></div>
+          </div>
+        </section>
+        <section class="day">
+          <h3 class="dayh"><span class="p m">昨日</span><span class="s">11月28日 土曜日</span></h3>
+          <div class="entry">
+            <div class="h"><b class="m">麺屋 ひかり</b><span>12:30</span></div>
+            <div class="thumbs"><img alt="" data-u="1557872943-16a5ac26437e" data-w="113" data-h="141" /><img alt="" data-u="1496116218417-1a781b1c416c" data-w="113" data-h="141" /></div>
+          </div>
+        </section>
+      </div>
+      <div class="glass strip">
+        <div class="prints"><img alt="" data-u="1525351484163-7529414344d8" data-w="30" data-h="37" /><img alt="" data-u="1442512595331-e89e73853f31" data-w="30" data-h="37" /></div>
+        <div class="label"><span class="cap">最後の記録</span><b class="m">喫茶 ゆげ<small>今日 9:10</small></b></div>
+        <div class="capbtn" data-icon="camera"></div>
+      </div>
+      <div class="glass tabbar" data-tabs="days:日々,shelf:好み,people:友だち" data-on="days"></div>
+      <div class="glass searchtab" data-icon="search"></div>
+      <div class="homebar"></div>
+    </template>
+
+    <template id="t-taste">
+      <div class="status" data-status="13:06"></div>
+      <div class="content">
+        <div class="nav"><span></span><div class="circle glass" data-icon="more"></div></div>
+        <h1 class="ltitle m">好み</h1>
+        <div class="ach-card">
+          <svg aria-hidden="true" data-stamp="on" data-shape="square" data-top="同じ店" data-date="26.11.28" data-bot="2回" data-rot="-6"></svg>
+          <div><b class="m">実績</b><span>最近: 二度あることは · 昨日</span></div>
+          <span class="go" data-icon="chevron"></span>
+        </div>
+        <div class="sec"><b class="m">よく好きと残す種類</b><span class="act">並べ替え</span></div>
+        <div class="shelf">
+          <div class="row">
+            <div><img alt="" data-u="1759259639356-7c6e74eed1ec" data-w="108" data-h="135" /></div>
+            <div><img alt="" data-u="1631709497146-a239ef373cf1" data-w="108" data-h="135" /></div>
+            <div><img alt="" data-u="1767065888377-e5ffb4e39645" data-w="108" data-h="135" /></div>
+          </div>
+          <div class="labels">
+            <div><b class="m">コーヒー</b><span>エチオピア 浅煎り</span></div>
+            <div><b class="m">ラーメン</b><span>塩らーめん</span></div>
+            <div><b class="m">パン</b><span>カンパーニュ</span></div>
+          </div>
+          <div class="row">
+            <div><div class="card"><span class="v">唐揚げ</span><span class="k">家</span></div></div>
+            <div><img alt="" data-u="1733248113944-c4f7dc132dac" data-w="108" data-h="135" /></div>
+            <div><img alt="" data-u="1664711414381-b0768d979223" data-w="108" data-h="135" /></div>
+          </div>
+          <div class="labels">
+            <div><b class="m">唐揚げ</b><span>わが家の唐揚げ</span></div>
+            <div><b class="m">ワイン</b><span>ピノ・ノワール</span></div>
+            <div><b class="m">日本酒</b><span>而今 特別純米</span></div>
+          </div>
+        </div>
+        <div class="sec" style="margin-top: 4px"><b class="m">ほかの種類</b><span>しまった頁もここに</span></div>
+        <p class="otherkinds m">ケーキ<span> · </span>カレー<span> · </span>焼き鳥<span> · </span>ビール<span> · </span>うどん<span> · </span>和菓子<span> · </span>餃子</p>
+      </div>
+      <div class="glass strip">
+        <div class="prints"><img alt="" data-u="1525351484163-7529414344d8" data-w="30" data-h="37" /><img alt="" data-u="1442512595331-e89e73853f31" data-w="30" data-h="37" /></div>
+        <div class="label"><span class="cap">最後の記録</span><b class="m">喫茶 ゆげ<small>今日 9:10</small></b></div>
+        <div class="capbtn" data-icon="camera"></div>
+      </div>
+      <div class="glass tabbar" data-tabs="days:日々,shelf:好み,people:友だち" data-on="shelf"></div>
+      <div class="glass searchtab" data-icon="search"></div>
+      <div class="homebar"></div>
+    </template>
+
+    <template id="t-book">
+      <div class="status" data-status="13:07"></div>
+      <div class="content">
+        <div class="nav"><div class="circle glass" data-icon="back"></div><div class="circle glass" data-icon="more"></div></div>
+        <h1 class="ltitle m">コーヒー</h1>
+        <div class="fchips"><span class="on">すべて</span><span>浅煎り</span><span>深煎り</span><span>ラテ</span></div>
+        <div class="cover" style="margin-top: 14px">
+          <img alt="" data-u="1759259639356-7c6e74eed1ec" data-w="350" data-h="350" />
+          <div class="cap"><div><span class="lab">いちばん好き</span><b class="m">エチオピア 浅煎り</b></div><span>家 · 焙煎所 木 で買った</span></div>
+        </div>
+        <div class="pending">
+          <img alt="" data-u="1566746287471-d88bf58961fd" data-w="34" data-h="42" /><img alt="" data-u="1535958636474-b021ee887b13" data-w="34" data-h="42" />
+          <div class="t">気持ちがまだの品<span>昨日と今日の 2 品</span></div>
+          <span class="go">続けて付ける</span>
+        </div>
+        <div class="note">
+          <div class="lab">記録から</div>
+          <p class="m">大好きなコーヒーは、<br />浅煎りの果実味に寄っているようです。</p>
+          <div class="ev"><img alt="" data-u="1759259639356-7c6e74eed1ec" data-w="30" data-h="30" /><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="30" data-h="30" /><span>根拠の記録 2 件</span><span class="no">違う</span></div>
+        </div>
+        <div class="sec"><b class="m">次に試す</b><span>記録からの方向</span></div>
+        <div class="next">
+          <div class="dir"><span class="tag">近い方向</span><div><div class="w m">ケニアやルワンダの浅煎り</div><div class="why">豆を買うなら。大好きの 2 杯と同じ、果実味の強い豆です</div></div></div>
+          <div class="dir"><span class="tag">いつもと違う</span><div><div class="w m">深煎りのマンデリン</div><div class="why">まだ記録のない方向です</div></div></div>
+        </div>
+        <div class="sec"><b class="m">自分の順位</b><span class="act">比べる</span></div>
+        <div class="tierh m">大好き<span>3 品</span></div>
+        <div class="rank"><div class="r num">1</div><img alt="" data-u="1759259639356-7c6e74eed1ec" data-w="54" data-h="54" /><div><div class="name m">エチオピア 浅煎り</div><div class="meta">家 · 焙煎所 木 · 4 回 · 最後 11/20</div></div></div>
+        <div class="rank"><div class="r num">2</div><img alt="" data-u="1442512595331-e89e73853f31" data-w="54" data-h="54" /><div><div class="name m">ゆげブレンド</div><div class="meta">喫茶 ゆげ · 12 回 · 最後 今日</div></div></div>
+        <div class="rank"><div class="r num">3</div><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="54" data-h="54" /><div><div class="name m">ケニア</div><div class="meta">コーヒースタンド 森 · 11/14</div></div></div>
+        <div class="tierh m">好き<span>4 品</span></div>
+        <div class="rank"><div class="r num">1</div><img alt="" data-u="1769775529747-107551aec610" data-w="54" data-h="54" /><div><div class="name m">カフェラテ</div><div class="meta">喫茶 灯 · 11/08</div></div></div>
+        <div class="rank"><div class="r num range">2–3</div><img alt="" data-u="1517701604599-bb29b565090c" data-w="54" data-h="54" /><div><div class="name m">アイスコーヒー</div><div class="meta">家 · 11/02</div></div></div>
+        <div class="morelink">ほか 2 品と、ふつう 1 品を見る</div>
+        <div class="sec"><b class="m">この頁の印</b><span>解除した実績</span></div>
+        <div class="stamps-row">
+          <div class="st"><svg aria-hidden="true" data-stamp="on" data-top="コーヒー" data-date="26.10.12" data-bot="2回" data-rot="-5"></svg><div class="nm m">コーヒー、<br />ふたたび</div><div class="cd">2 回 · 10/12</div></div>
+          <div class="st"><svg aria-hidden="true" data-stamp="on" data-top="コーヒー" data-date="26.10.20" data-bot="3回" data-rot="3"></svg><div class="nm m">コーヒー、<br />またしても</div><div class="cd">3 回 · 10/20</div></div>
+          <div class="st"><svg aria-hidden="true" data-stamp="on" data-top="コーヒー" data-date="26.11.03" data-bot="5回" data-rot="-2"></svg><div class="nm m">コーヒーに<br />呼ばれている</div><div class="cd">5 回 · 11/03</div></div>
+        </div>
+        <div class="sec"><b class="m">すべての記録</b><span>新しい順</span></div>
+        <div class="grid3">
+          <div><img alt="" data-u="1442512595331-e89e73853f31" data-w="113" data-h="141" /><span>今日 · 喫茶 ゆげ</span></div>
+          <div><img alt="" data-u="1566746287471-d88bf58961fd" data-w="113" data-h="141" /><span>昨日 · 中目黒</span></div>
+          <div><img alt="" data-u="1759259639356-7c6e74eed1ec" data-w="113" data-h="141" /><span>11/20 · 家</span></div>
+          <div><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="113" data-h="141" /><span>11/14 · 森</span></div>
+          <div><img alt="" data-u="1769775529747-107551aec610" data-w="113" data-h="141" /><span>11/08 · 喫茶 灯</span></div>
+          <div><div class="card"><span class="hz" style="font-size: 15px">マンデリン</span><span class="k">深煎り</span></div><span>10/30 · 家</span></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="t-search">
+      <div class="status" data-status="20:14"></div>
+      <div class="content">
+        <div class="nav"><span></span></div>
+        <h1 class="ltitle m">検索</h1>
+        <div class="res-book">
+          <img alt="" data-u="1694953593181-6ce423500712" data-w="56" data-h="70" />
+          <div><b class="m">カレーの頁</b><span>いちばん わが家のキーマカレー</span></div>
+          <span class="go" data-icon="chevron" style="width: 20px; height: 20px"></span>
+        </div>
+        <div class="sec"><b class="m">名前</b><span>3 件</span></div>
+        <div class="res"><div class="card" style="width: 46px; height: 57px"><span class="hz">キーマ</span></div><div><b class="m">わが家のキーマカレー</b><span>家 · 5 回 · 最後 11/20 · 大好き</span></div></div>
+        <div class="res"><img alt="" data-u="1694953593181-6ce423500712" data-w="46" data-h="57" /><div><b class="m">コロッケカレー</b><span>カレーの店 ぽると · 10/14 · 好き</span></div></div>
+        <div class="res"><div class="card" style="width: 46px; height: 57px"><span class="hz">バター<br />チキン</span></div><div><b class="m">バターチキンカレー</b><span>家 · 出前 · 11/02 · ふつう</span></div></div>
+      </div>
+      <div class="glass sfield onkbd"><span data-icon="search"></span><span>カレー</span><span class="lens" data-icon="lens"></span></div>
+      <div class="kbd">
+        <div class="kr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="kr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="kr"><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i></div>
+        <div class="kr"><i class="m"></i><i class="w"></i><i class="m"></i></div>
+      </div>
+    </template>
+
+    <template id="t-cam">
+      <img alt="" class="view" data-u="1557872943-16a5ac26437e" data-w="390" data-h="844" />
+      <div class="guide"></div>
+      <div class="shade"></div>
+      <div class="status" data-status="12:31" style="color: #f2ede4"></div>
+      <div class="topbar">
+        <div class="circle dark-glass" data-icon="close"></div>
+        <div class="meal dark-glass"><b>中目黒</b> · 新しい食事</div>
+        <div class="circle dark-glass" data-icon="flash"></div>
+      </div>
+      <div class="bottom">
+        <div class="side"><div class="circle dark-glass" data-icon="photos"></div><span>写真から</span></div>
+        <div class="shutter"><div></div></div>
+        <div class="side"><div class="circle dark-glass" data-icon="pen"></div><span>写真なし</span></div>
+      </div>
+      <div class="homebar" style="background: #f2ede4"></div>
+    </template>
+
+    <template id="t-kept-bg">
+      <div class="status" data-status="12:31"></div>
+      <div class="content">
+        <div class="top">
+          <span class="logo">HINAMI</span>
+          <div class="actions">
+            <div class="capsule glass"><span class="on" data-icon="list"></span><span data-icon="calendar"></span><span data-icon="map"></span></div>
+            <div class="circle glass" data-icon="gear"></div>
+          </div>
+        </div>
+        <section class="day">
+          <h3 class="dayh"><span class="p m">今日</span><span class="s">11月29日 日曜日</span></h3>
+          <div class="entry">
+            <div class="h"><b class="m">麺処 澄</b><span>12:31</span></div>
+            <div class="thumbs"><img alt="" data-u="1631709497146-a239ef373cf1" data-w="113" data-h="141" /></div>
+          </div>
+          <div class="entry">
+            <div class="h"><b class="m">喫茶 ゆげ</b><span>9:10</span></div>
+            <div class="thumbs"><img alt="" data-u="1442512595331-e89e73853f31" data-w="113" data-h="141" /><img alt="" data-u="1525351484163-7529414344d8" data-w="113" data-h="141" /></div>
+          </div>
+        </section>
+      </div>
+      <div class="glass tabbar" data-tabs="days:日々,shelf:好み,people:友だち" data-on="days"></div>
+      <div class="glass searchtab" data-icon="search"></div>
+      <div class="homebar"></div>
+    </template>
+
+    <template id="t-strip-kept">
+      <div class="glass strip">
+        <svg aria-hidden="true" class="inkmini" data-stamp="ink" data-date="26.11.29" data-rot="-4"></svg>
+        <div class="label"><span class="cap">残しました</span><b class="m">麺処 澄<small>12:31</small><span class="go">直す</span></b></div>
+        <div class="capbtn" data-icon="camera"></div>
+      </div>
+    </template>
+
+    <template id="t-strip-ach">
+      <div class="glass strip">
+        <svg aria-hidden="true" class="inkmini" data-stamp="on" data-shape="square" data-top="同じ店" data-date="26.11.29" data-bot="2回" data-rot="-5"></svg>
+        <div class="label"><span class="cap ach">実績を解除</span><b class="m">二度あることは</b></div>
+        <div class="capbtn" data-icon="camera"></div>
+      </div>
+    </template>
+
+    <template id="t-sheet">
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sh-top">
+          <div><span class="cap">いまの食事 · 今日 12:31</span><b class="m">麺処 澄</b></div>
+          <span class="cap">1 品</span>
+        </div>
+        <div class="items"><img alt="" class="new" data-u="1631709497146-a239ef373cf1" data-w="96" data-h="120" /></div>
+        <div class="row"><div><div class="t m">ラーメン</div><div class="s">種類と店は自動で入りました</div></div></div>
+        <div class="row"><div><div class="t m">前にも · 11/03 · 大好き</div><div class="s">麺処 澄 で 2 度目のラーメン</div></div><span class="go" data-icon="chevron" style="width: 18px; height: 18px"></span></div>
+        <div class="row"><svg aria-hidden="true" class="mini" data-stamp="on" data-shape="square" data-top="同じ店" data-date="26.11.29" data-bot="2回" data-rot="-5"></svg><div><div class="t m">二度あることは</div><div class="s">麺処 澄 で 2 回記録しました</div></div></div>
+        <div class="acts"><span class="pri">直す</span><span>品を足す</span></div>
+        <p class="undo">この記録を取り消す</p>
+      </div>
+    </template>
+
+    <template id="t-inline">
+      <div class="status" data-status="13:05"></div>
+      <div class="content">
+        <section class="day" style="padding-top: 8px">
+          <div class="entry">
+            <div class="h"><b class="m">麺屋 ひかり</b><span>12:30</span></div>
+            <div class="thumbs"><img alt="" data-u="1557872943-16a5ac26437e" data-w="113" data-h="141" /><img alt="" data-u="1496116218417-1a781b1c416c" data-w="113" data-h="141" /></div>
+          </div>
+          <div class="entry">
+            <div class="h"><b class="m">ブーランジェリー ソル</b><span>8:12</span></div>
+            <div class="thumbs"><img alt="" data-u="1555507036-ab1f4038808a" data-w="113" data-h="141" /><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="113" data-h="141" /><img alt="" data-u="1586444248902-2f64eddc13df" data-w="113" data-h="141" /></div>
+          </div>
+        </section>
+        <section class="day">
+          <h3 class="dayh"><span class="p m">11月27日</span><span class="s">金曜日</span></h3>
+          <div class="entry">
+            <div class="h"><b class="m">ビストロ ミモザ</b><span>19:30</span></div>
+            <div class="thumbs"><img alt="" data-u="1553361371-9b22f78e8b1d" data-w="113" data-h="141" /><img alt="" data-u="1600891964092-4316c288032e" data-w="113" data-h="141" /></div>
+          </div>
+        </section>
+      </div>
+      <div class="mini-bar">
+        <div class="tabmin glass" data-icon="days"></div>
+        <div class="inl glass"><img alt="" data-u="1442512595331-e89e73853f31" data-w="30" data-h="37" /><b class="m">喫茶 ゆげ</b><div class="capbtn" data-icon="camera"></div></div>
+        <div class="srch glass" data-icon="search"></div>
+      </div>
+      <div class="homebar"></div>
+    </template>
+
+    <template id="t-ord">
+      <div class="status" data-status="7:52"></div>
+      <div class="content">
+        <div class="top">
+          <span class="logo">HINAMI</span>
+          <div class="actions">
+            <div class="capsule glass"><span class="on" data-icon="list"></span><span data-icon="calendar"></span><span data-icon="map"></span></div>
+            <div class="circle glass" data-icon="gear"></div>
+          </div>
+        </div>
+        <section class="day" style="padding-top: 10px">
+          <h3 class="dayh"><span class="p m">今日</span><span class="s">11月29日 日曜日</span></h3>
+          <div class="entry">
+            <div class="h"><b class="m">家</b><span>7:40</span></div>
+            <div class="thumbs"><img alt="" data-u="1623837543969-a980ab06b71e" data-w="113" data-h="141" /><img alt="" data-u="1606377695906-236fdfcef767" data-w="113" data-h="141" /></div>
+          </div>
+        </section>
+        <section class="day">
+          <h3 class="dayh"><span class="p m">昨日</span><span class="s">11月28日 土曜日</span></h3>
+          <div class="entry">
+            <div class="h"><b class="m">居酒屋 とり吉<span class="side">お品書き</span></b><span>19:30</span></div>
+            <div class="thumbs"><img alt="" data-u="1775379995350-43098b52d8ed" data-w="113" data-h="141" /><div class="card"><span class="v">だし巻き</span><span class="k">卵料理</span></div><img alt="" data-u="1626379907753-406934326e2c" data-w="113" data-h="141" /></div>
+            <div class="caps"><span class="m">ねぎま</span><span class="m">だし巻き</span><span class="m">田酒</span></div>
+            <div class="more" style="font-size: 12px; color: var(--sub); margin-top: 4px">ほか 5 品</div>
+          </div>
+          <div class="entry">
+            <div class="h"><b class="m">中目黒</b><span><i class="pick">店を選ぶ</i>12:10</span></div>
+            <div class="thumbs"><img alt="" data-u="1563998956996-5c863bfe0dfd" data-w="113" data-h="141" /><img alt="" data-u="1566746287471-d88bf58961fd" data-w="113" data-h="141" /></div>
+            <div class="caps"><span class="m">鮭おにぎり</span><span class="m"></span></div>
+          </div>
+        </section>
+      </div>
+      <div class="glass strip">
+        <div class="prints"><img alt="" data-u="1606377695906-236fdfcef767" data-w="30" data-h="37" /><img alt="" data-u="1623837543969-a980ab06b71e" data-w="30" data-h="37" /></div>
+        <div class="label"><span class="cap">いまの食事</span><b class="m">家<small>今日 7:40 · 2 品</small></b></div>
+        <div class="capbtn" data-icon="camera"></div>
+      </div>
+      <div class="glass tabbar" data-tabs="days:日々,shelf:好み,people:友だち" data-on="days"></div>
+      <div class="glass searchtab" data-icon="search"></div>
+      <div class="homebar"></div>
+    </template>
+
+    <script>
+      /**
+       * Copies templates into a target phone before the kit hydrates it.
+       * @param {string} targetId - Id of the phone element.
+       * @param {...string} templateIds - Templates to append, in order.
+       */
+      function place(targetId, ...templateIds) {
+        const el = document.getElementById(targetId);
+        el.innerHTML = templateIds.map((id) => document.getElementById(id).innerHTML).join("");
+      }
+      place("p-days", "t-days");
+      place("p-strip", "t-days");
+      place("p-taste", "t-taste");
+      place("p-book-top", "t-book");
+      place("p-book", "t-book");
+      place("p-search", "t-search");
+      place("p-cam", "t-cam");
+      place("p-kept1", "t-kept-bg", "t-strip-kept");
+      place("p-kept2", "t-kept-bg", "t-strip-ach");
+      place("p-sheet", "t-kept-bg", "t-strip-kept", "t-sheet");
+      place("p-inline", "t-inline");
+      place("p-ord-dark", "t-ord");
+      place("p-ord-light", "t-ord");
+    </script>
+    <script src="kit.js"></script>
+  </body>
+</html>

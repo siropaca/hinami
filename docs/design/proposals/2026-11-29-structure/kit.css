@@ -1,0 +1,1463 @@
+/* Shared parts for the 2026-11-29 structure proposal screens. Not production code.
+   Values follow docs/design/tokens.md. Photos are Unsplash placeholders. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.light {
+  --bg: #f3eee6;
+  --surface: #eae4d9;
+  --ink: #16130f;
+  --sub: #6b645b;
+  --rule: #d6cec0;
+  --shu: #a23f2e;
+  --gold: #8f7832;
+  --on-gold: #f3eee6;
+  --glass: rgba(250, 247, 242, 0.66);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --glass-shadow: rgba(22, 19, 15, 0.14);
+  --frame: rgba(22, 19, 15, 0.1);
+  --pill: rgba(22, 19, 15, 0.07);
+  --toast: rgba(247, 243, 236, 0.9);
+  --fab: rgba(143, 120, 50, 0.94);
+}
+.dark {
+  --bg: #16130f;
+  --surface: #221e19;
+  --ink: #f2ede4;
+  --sub: #a39b8f;
+  --rule: #3a342c;
+  --shu: #d6694f;
+  --gold: #b8995f;
+  --on-gold: #16130f;
+  --glass: rgba(52, 47, 41, 0.66);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-shadow: rgba(0, 0, 0, 0.45);
+  --frame: rgba(255, 255, 255, 0.08);
+  --pill: rgba(255, 255, 255, 0.1);
+  --toast: rgba(40, 36, 31, 0.92);
+  --fab: rgba(184, 153, 95, 0.92);
+}
+
+/* phone */
+.phone {
+  width: 390px;
+  height: 844px;
+  border-radius: 54px;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  box-shadow:
+    0 0 0 1px var(--frame),
+    0 22px 48px rgba(22, 19, 15, 0.2),
+    0 4px 10px rgba(22, 19, 15, 0.08);
+  flex: none;
+}
+.phone.long {
+  height: auto;
+  min-height: 844px;
+  padding-bottom: 40px;
+}
+.phone.long .content {
+  position: relative;
+  top: 0;
+  padding-top: 54px;
+}
+.status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 34px 0 42px;
+  z-index: 40;
+  font-size: 16px;
+  font-weight: 600;
+}
+.status .icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.content {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 20px;
+  overflow: hidden;
+}
+.homebar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 136px;
+  height: 5px;
+  margin-left: -68px;
+  border-radius: 3px;
+  background: var(--ink);
+  opacity: 0.85;
+  z-index: 41;
+}
+.fade-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 190px;
+  background: linear-gradient(180deg, transparent, var(--bg) 70%);
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* type roles */
+.m {
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-weight: 500;
+}
+.num {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+.sub {
+  color: var(--sub);
+}
+.gold {
+  color: var(--gold);
+}
+
+img {
+  display: block;
+  object-fit: cover;
+  background: var(--surface);
+  border-radius: 3px;
+}
+
+/* glass control layer */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    inset 0 0 0 0.75px var(--glass-line),
+    0 10px 28px var(--glass-shadow);
+}
+.circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.circle svg,
+.capsule svg {
+  width: 20px;
+  height: 20px;
+}
+.capsule {
+  height: 44px;
+  border-radius: 22px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 56px;
+}
+
+/* iOS 26 tab bar: tabs in one capsule, search as its own circle */
+.tabbar {
+  position: absolute;
+  left: 16px;
+  bottom: 22px;
+  height: 62px;
+  border-radius: 31px;
+  display: flex;
+  padding: 5px;
+  z-index: 30;
+  right: 88px;
+}
+.tabbar.nosearch {
+  right: 16px;
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 26px;
+  color: var(--sub);
+  font-size: 10.5px;
+  font-weight: 500;
+  position: relative;
+}
+.tab svg {
+  width: 24px;
+  height: 24px;
+}
+.tab.on {
+  background: var(--pill);
+  color: var(--gold);
+}
+.tab .badge {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  margin-left: 8px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.searchtab {
+  position: absolute;
+  right: 16px;
+  bottom: 22px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sub);
+  z-index: 30;
+}
+.searchtab svg {
+  width: 24px;
+  height: 24px;
+}
+.searchtab.on {
+  color: var(--gold);
+}
+
+/* the hand strip (bottom accessory): latest prints on the left, today's seal on the right */
+.strip {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 92px;
+  height: 54px;
+  border-radius: 27px;
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  padding: 0 7px 0 10px;
+  gap: 10px;
+}
+.strip .prints {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+.strip .prints img,
+.strip .prints .card {
+  width: 30px;
+  height: 37px;
+  border-radius: 2px;
+}
+.strip .prints .bind {
+  width: 1px;
+  height: 30px;
+  background: var(--sub);
+  opacity: 0.5;
+  margin: 0 3px;
+}
+.strip .label {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.strip .label b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strip .label span {
+  font-size: 11px;
+  color: var(--sub);
+}
+.seal {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fab);
+  color: var(--on-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.3),
+    0 6px 16px rgba(22, 19, 15, 0.25);
+}
+.seal svg {
+  width: 42px;
+  height: 42px;
+}
+
+/* the strip opens upward to tell what was kept */
+.strip-open {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 92px;
+  border-radius: 26px;
+  z-index: 32;
+  padding: 14px 14px 8px 16px;
+  background: var(--toast);
+}
+.strip-open .r1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.strip-open .r1 .t {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.strip-open .r1 .t span {
+  font-weight: 400;
+  color: var(--sub);
+}
+.strip-open .btns {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gold);
+}
+.strip-open .btns .q {
+  color: var(--sub);
+}
+.strip-open hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 11px 0;
+}
+.strip-open .r2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.strip-open .r2 .lab {
+  font-size: 11px;
+  color: var(--sub);
+}
+.strip-open .r2 .nm {
+  font-size: 16px;
+  margin-top: 1px;
+}
+.strip-open .r2 .cd {
+  font-size: 11.5px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.strip-open .r3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.strip-open .r3 .prints {
+  display: flex;
+  gap: 3px;
+}
+.strip-open .r3 .prints img {
+  width: 30px;
+  height: 37px;
+  border-radius: 2px;
+}
+.strip-open .r3 .prints img.new {
+  box-shadow:
+    0 0 0 2px var(--toast),
+    0 0 0 3.5px var(--gold);
+}
+.strip-open .r3 .label {
+  flex: 1;
+  font-size: 11px;
+  color: var(--sub);
+}
+svg.mini {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+/* top bar of the days tab */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.logo {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 500;
+  font-size: 25px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+}
+.top .actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.capsule .on {
+  color: var(--gold);
+}
+
+/* feeling question with feeling stamps */
+.feel {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 14px;
+  margin-top: 6px;
+}
+.feel .it {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.feel .it img {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+.feel .q {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.feel .meta {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.fstamps {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+.fst {
+  --paper: var(--surface);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 13px 10px 14px;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fst .fr {
+  position: absolute;
+  inset: 0;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+.fst .fr::after {
+  content: "";
+  position: absolute;
+  inset: 2.4px;
+  border: 0.8px solid currentColor;
+  border-radius: 1.5px;
+}
+.fst span {
+  position: relative;
+}
+.fst.on .fr {
+  background: currentColor;
+}
+.fst.on .fr::after {
+  border-color: var(--paper);
+}
+.fst.on span {
+  color: var(--paper);
+  font-weight: 600;
+}
+.fst.small {
+  padding: 6px 9px 6px 10px;
+  font-size: 12px;
+}
+
+/* days list */
+.day {
+  padding-top: 22px;
+}
+.day + .day {
+  padding-top: 36px;
+}
+.dayh {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  font-weight: normal;
+}
+.dayh .p {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.dayh .s {
+  font-size: 13px;
+  color: var(--sub);
+}
+.day .dayh + .entry {
+  margin-top: 12px;
+}
+.day .entry + .entry {
+  margin-top: 22px;
+}
+.entry .h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.entry .h b {
+  font-size: 16px;
+}
+.entry .h span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.entry .h .pick {
+  color: var(--gold);
+  font-style: normal;
+  margin-right: 8px;
+  font-weight: 500;
+}
+.entry .h .side {
+  font-size: 11px;
+  color: var(--sub);
+  margin-left: 6px;
+}
+.thumbs {
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+}
+.thumbs > * {
+  width: 113px;
+  height: 141px;
+  flex: none;
+}
+.caps {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+.caps span {
+  width: 113px;
+  flex: none;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* type card: an item without a photo, set like a printed menu slip */
+.card {
+  background: var(--surface);
+  border-radius: 3px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.card .v {
+  writing-mode: vertical-rl;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 22px;
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+.card .k {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--sub);
+}
+.card.tiny .v {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+/* shelf */
+.ltitle {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.shelf {
+  margin-top: 16px;
+}
+.shelf .row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 12px;
+  align-items: end;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--ink);
+}
+.shelf .row > * img,
+.shelf .row > * .card {
+  width: 100%;
+  height: 135px;
+}
+.shelf .labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 12px;
+  margin: 8px 0 22px;
+}
+.shelf .labels b {
+  font-size: 15px;
+  display: block;
+  font-weight: 500;
+}
+.shelf .labels span {
+  font-size: 11px;
+  color: var(--sub);
+  display: block;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.sec {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 22px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.sec b {
+  font-size: 16px;
+}
+.sec span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.sec a {
+  font-size: 13px;
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 500;
+}
+.others {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.other {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.other b {
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+  line-height: 1.4;
+}
+.other span {
+  font-size: 11px;
+  color: var(--sub);
+  display: block;
+  margin-top: 2px;
+}
+.other svg {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+.collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 56px;
+  flex: none;
+}
+.collage img {
+  width: 27px;
+  height: 27px;
+  border-radius: 1px;
+}
+
+/* book (one kind) */
+.cover img {
+  width: 350px;
+  height: 350px;
+}
+.cover .cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.cover .cap .lab {
+  display: block;
+  font-size: 11px;
+  color: var(--sub);
+}
+.cover .cap b {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.note {
+  margin-top: 20px;
+  padding: 2px 0 2px 14px;
+  border-left: 1.5px solid var(--ink);
+}
+.note .lab {
+  font-size: 11px;
+  color: var(--sub);
+}
+.note p {
+  font-size: 16.5px;
+  line-height: 1.75;
+  margin-top: 4px;
+}
+.note .ev {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--sub);
+}
+.note .ev img {
+  width: 30px;
+  height: 30px;
+}
+.note .ev .no {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.next {
+  margin-top: 6px;
+}
+.next .dir {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+.next .dir .tag {
+  font-size: 11px;
+  color: var(--sub);
+  width: 70px;
+  flex: none;
+}
+.next .dir .w {
+  font-size: 16px;
+}
+.next .dir .why {
+  font-size: 11.5px;
+  color: var(--sub);
+  margin-top: 3px;
+}
+.tierh {
+  margin-top: 16px;
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.tierh span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.rank .r {
+  font-size: 32px;
+  width: 42px;
+  text-align: center;
+  line-height: 1;
+  flex: none;
+  color: var(--gold);
+}
+.rank .r.range {
+  font-size: 20px;
+  color: var(--sub);
+}
+.rank .r.yet {
+  font-size: 20px;
+  color: var(--sub);
+}
+.rank img,
+.rank .card {
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+.rank .name {
+  font-size: 16px;
+}
+.rank .meta {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 3px;
+}
+.stamps-row {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+}
+.stamps-row .st {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 92px;
+}
+.stamps-row .st svg {
+  width: 72px;
+  height: 72px;
+}
+.stamps-row .st .nm {
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.stamps-row .st .cd {
+  font-size: 10.5px;
+  color: var(--sub);
+  margin-top: 1px;
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 5px;
+  margin-top: 12px;
+}
+.grid3 img,
+.grid3 .card {
+  width: 100%;
+  height: 141px;
+}
+.grid3 span {
+  font-size: 11px;
+  color: var(--sub);
+  display: block;
+  margin-top: 3px;
+}
+
+/* search */
+.sfield {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 22px;
+  height: 52px;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  font-size: 16px;
+  z-index: 30;
+}
+.sfield svg {
+  width: 19px;
+  height: 19px;
+  color: var(--sub);
+}
+.res-book {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.res-book img {
+  width: 56px;
+  height: 70px;
+}
+.res-book b {
+  font-size: 18px;
+  font-weight: 500;
+  display: block;
+}
+.res-book span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.res-book .go {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 20px;
+}
+.res {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.res img {
+  width: 46px;
+  height: 57px;
+}
+.res b {
+  font-size: 15.5px;
+  font-weight: 500;
+  display: block;
+}
+.res span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.res mark {
+  background: none;
+  color: var(--gold);
+}
+
+/* camera */
+.cam {
+  background: #0b0a08;
+  color: #f2ede4;
+}
+.cam img.view {
+  position: absolute;
+  inset: 0;
+  width: 390px;
+  height: 844px;
+  border-radius: 0;
+}
+.cam .guide {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 150px;
+  height: 437px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 999px rgba(11, 10, 8, 0.42);
+  outline: 1px solid rgba(242, 237, 228, 0.55);
+}
+.cam .shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 250px;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 9, 7, 0) 0%,
+    rgba(10, 9, 7, 0.75) 100%
+  );
+}
+.cam .topbar {
+  position: absolute;
+  top: 60px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+}
+.cam .meal {
+  font-size: 13px;
+  padding: 0 14px;
+  height: 36px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cam .meal b {
+  font-weight: 600;
+}
+.cam .bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  z-index: 5;
+}
+.cam .side {
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.cam .side .circle {
+  width: 50px;
+  height: 50px;
+  color: #f2ede4;
+}
+.shutter {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #f2ede4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shutter div {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #f2ede4;
+}
+.cam .dark-glass {
+  background: rgba(30, 27, 23, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.16);
+}
+
+/* ===== revisions after the review (2026-11-29) ===== */
+
+/* the strip shows the meal now (or the last record) and a camera button */
+.strip .label .cap {
+  display: block;
+  font-size: 10px;
+  color: var(--sub);
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+.strip .label b {
+  font-size: 14px;
+}
+.strip .label b small {
+  font-family: -apple-system, "Hiragino Sans", sans-serif;
+  font-size: 11.5px;
+  color: var(--sub);
+  font-weight: 400;
+  margin-left: 6px;
+}
+.strip .label .go {
+  color: var(--gold);
+  font-weight: 500;
+  margin-left: 8px;
+  font-size: 12px;
+}
+.strip .label .ach {
+  color: var(--shu);
+}
+.capbtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fab);
+  color: var(--on-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.3),
+    0 4px 12px rgba(22, 19, 15, 0.22);
+}
+.capbtn svg {
+  width: 22px;
+  height: 22px;
+}
+.strip svg.inkmini {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+/* sheet opened from the strip (medium detent) */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 9, 7, 0.32);
+  z-index: 33;
+}
+.sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 38px;
+  z-index: 34;
+  padding: 10px 20px 26px;
+  background: var(--toast);
+  backdrop-filter: blur(30px) saturate(1.4);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 0.75px var(--glass-line),
+    0 -10px 40px rgba(0, 0, 0, 0.25);
+}
+.sheet .grab {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--sub);
+  opacity: 0.45;
+  margin: 0 auto 12px;
+}
+.sheet .sh-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.sheet .sh-top .cap {
+  font-size: 11px;
+  color: var(--sub);
+}
+.sheet .sh-top b {
+  display: block;
+  font-size: 20px;
+  font-weight: 500;
+}
+.sheet .items {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.sheet .items img {
+  width: 96px;
+  height: 120px;
+}
+.sheet .items img.new {
+  box-shadow:
+    0 0 0 2px var(--toast),
+    0 0 0 3.5px var(--gold);
+}
+.sheet .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sheet .row .t {
+  font-size: 15px;
+}
+.sheet .row .s {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.sheet .row .go {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sheet .row svg.mini {
+  width: 44px;
+  height: 44px;
+}
+.sheet .acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sheet .acts span {
+  height: 48px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--pill);
+}
+.sheet .acts span.pri {
+  background: var(--fab);
+  color: var(--on-gold);
+}
+.sheet .undo {
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 14px;
+}
+
+/* keyboard placeholder for the search tab */
+.kbd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  z-index: 29;
+  padding: 10px 4px 0;
+  display: grid;
+  grid-template-rows: repeat(4, 46px);
+  row-gap: 10px;
+}
+.light .kbd {
+  background: #d4d1cc;
+}
+.dark .kbd {
+  background: #2a2723;
+}
+.kbd .kr {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.kbd .kr i {
+  width: 33px;
+  border-radius: 6px;
+  background: var(--bg);
+  opacity: 0.9;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+.kbd .kr i.w {
+  width: 190px;
+}
+.kbd .kr i.m {
+  width: 80px;
+}
+.sfield.onkbd {
+  bottom: 312px;
+}
+.sfield .lens {
+  margin-left: auto;
+  color: var(--gold);
+  display: flex;
+}
+.sfield .lens svg {
+  width: 22px;
+  height: 22px;
+  color: var(--gold);
+}
+
+/* fine-kind chips inside a kind page */
+.fchips {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+.fchips span {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  white-space: nowrap;
+}
+.fchips span.on {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: none;
+}
+
+/* items still waiting for a feeling */
+.pending {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pending img {
+  width: 34px;
+  height: 42px;
+}
+.pending .t {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pending .t span {
+  display: block;
+  font-size: 11px;
+  color: var(--sub);
+}
+.pending .go {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.morelink {
+  font-size: 13px;
+  color: var(--gold);
+  padding: 12px 0 4px;
+  font-weight: 500;
+}
+.otherkinds {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 2;
+}
+.otherkinds span {
+  color: var(--sub);
+}
+.ach-card {
+  margin-top: 14px;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ach-card svg {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.ach-card b {
+  font-size: 15px;
+  font-weight: 500;
+  display: block;
+}
+.ach-card span {
+  font-size: 11.5px;
+  color: var(--sub);
+}
+.ach-card .go {
+  margin-left: auto;
+  color: var(--sub);
+}
+.ach-card .go svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* minimized tab bar with the inline strip */
+.mini-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 22px;
+  height: 56px;
+  display: flex;
+  gap: 8px;
+  z-index: 30;
+}
+.mini-bar .tabmin {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+}
+.mini-bar .tabmin svg,
+.mini-bar .srch svg {
+  width: 24px;
+  height: 24px;
+}
+.mini-bar .inl {
+  flex: 1;
+  height: 56px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 10px;
+}
+.mini-bar .inl img {
+  width: 30px;
+  height: 37px;
+  border-radius: 2px;
+}
+.mini-bar .inl b {
+  font-size: 13.5px;
+  font-weight: 500;
+  flex: 1;
+}
+.mini-bar .srch {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sub);
+}
+.more-n {
+  width: 113px;
+  flex: none;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--sub);
+}
+.card .hz {
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  padding: 0 4px;
+}
+.sec .act {
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 500;
+}
