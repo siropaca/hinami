@@ -53,6 +53,23 @@ body { background: #CFC8BC; font-family: -apple-system, "Hiragino Sans", "Noto S
 /* paper layer: photos keep nearly square corners, like prints */
 img { display: block; object-fit: cover; background: var(--surface); border-radius: 3px; }
 
+/* home list: day heading (title 22) > meal (name 16) > meta (sans 12-13).
+   Spacing, closest first: name-photos 8 < heading-first meal 12 < rule-heading 20 < meal-meal 24 < day-day 40 */
+.day { padding-top: 20px; }
+.day + .day { padding-top: 40px; }
+.dayh { margin: 0; font-weight: normal; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; }
+.dayh .p { font-size: 22px; line-height: 1.3; color: var(--ink); }
+.dayh .s { font-size: 13px; color: var(--sub); }
+.day .dayh + .entry { margin-top: 12px; }
+.day .entry + .entry { margin-top: 24px; }
+.day .more { font-size: 12px; color: var(--sub); margin-top: 8px; }
+/* meal detail header: when (date and time), then where (shop, area) */
+.mhead { margin-top: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.mhead .s { font-size: 13px; color: var(--sub); }
+.mhead .s b { color: var(--ink); font-weight: 600; }
+.mhead .t { display: block; font-size: 22px; line-height: 1.3; margin-top: 4px; font-weight: normal; }
+.mhead .pl { font-size: 13px; color: var(--sub); margin-top: 4px; }
+
 /* home */
 .top { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .logo { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 25px; letter-spacing: .22em; color: var(--gold); }
@@ -70,24 +87,15 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .entry .h .pickshop { color: var(--gold); font-style: normal; margin-right: 8px; }
 
 .sec { display: flex; justify-content: space-between; align-items: baseline; margin-top: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
-.sec b { font-size: 15px; }
+.sec b { font-size: 16px; }
 .sec span { font-size: 13px; color: var(--gold); }
 
-/* ledger: date column + entries */
-.ledger { display: flex; border-bottom: 1px solid var(--rule); }
-.ledger .dcol { width: 52px; flex: none; border-right: 1px solid var(--rule); padding-top: 12px; }
-.ledger .dcol .mo { font-size: 10.5px; color: var(--sub); }
-.ledger .dcol .dd { font-size: 36px; line-height: .95; }
-.ledger .dcol .wd { font-size: 11px; color: var(--sub); margin-top: 4px; }
-.ledger .dcol svg { width: 46px; height: 46px; margin: 12px 0 0 -3px; opacity: .78; display: block; }
-.ledger .dcol svg.now { opacity: 1; }
-.ledger .ecol { flex: 1; padding: 12px 0 14px 12px; min-width: 0; }
-.entry + .entry { margin-top: 14px; }
+/* meal entries in the home list */
 .entry .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .entry .h b { font-size: 16px; }
 .entry .h span { font-size: 12px; color: var(--sub); }
 .thumbs { display: flex; gap: 5px; overflow: hidden; }
-.thumbs img { width: 112px; height: 140px; flex: none; }
+.thumbs img { width: 113px; height: 141px; flex: none; }
 .thumbwrap { position: relative; flex: none; }
 
 /* pushed screens */
@@ -98,12 +106,6 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .dhead { display: flex; align-items: flex-end; gap: 12px; margin-top: 10px; }
 .dhead .dd { font-size: 60px; line-height: .78; }
 .dhead .w { font-size: 12px; color: var(--sub); line-height: 1.5; }
-.dhead2 { display: flex; align-items: center; gap: 14px; margin-top: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
-.dhead2 .dc { width: 62px; border-right: 1px solid var(--rule); }
-.dhead2 .dd { font-size: 44px; line-height: .9; }
-.dhead2 .wd { font-size: 11px; color: var(--sub); margin-top: 4px; }
-.dhead2 b { font-size: 22px; }
-.dhead2 .pl { font-size: 13px; color: var(--sub); margin-top: 4px; }
 .place { margin-top: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: baseline; }
 .place b { font-size: 23px; }
 .place span { font-size: 13px; color: var(--sub); }
@@ -165,7 +167,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .st.off .nm { color: var(--sub); }
 .st .cd { font-size: 11px; color: var(--sub); margin-top: 2px; }
 .hsec { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
-.hsec b { font-size: 15px; }
+.hsec b { font-size: 16px; }
 .hsec span { font-size: 12px; color: var(--sub); }
 
 /* toast */
@@ -180,6 +182,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .toast .r2 .nm { font-size: 16px; margin-top: 1px; }
 .toast .r2 .cd { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
 .toast svg.mini { width: 38px; height: 38px; flex: none; }
+.toast .r1 svg.mini { margin: -6px 0; }
 
 /* camera */
 .cam img.view { position: absolute; inset: 0; width: 390px; height: 844px; border-radius: 0; }
@@ -227,7 +230,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
   <div class="status"><span>9:41</span><span class="icons" data-status></span></div>
   <div class="content">
     <div class="nav"><div class="circle glass"><svg aria-hidden="true"><use href="#i-back"/></svg></div><div class="circle glass"><svg aria-hidden="true"><use href="#i-more"/></svg></div></div>
-    <div class="dhead2"><div class="dc"><div class="dd d-num">27</div><div class="wd">11月 · 金</div></div><div><b class="m">ビストロ ミモザ</b><div class="pl">恵比寿 · 19:30</div></div></div>
+    <div class="mhead"><div class="s"><b>昨日</b> · 11月27日 金曜日 · 19:30</div><b class="t m">ビストロ ミモザ</b><div class="pl">恵比寿</div></div>
     <div class="item"><img alt="" data-u="1553361371-9b22f78e8b1d" data-w="700" data-h="874">
       <div class="row"><div><div class="name m">ブルゴーニュ ピノ・ノワール</div><div class="kind">ワイン · 赤</div><div class="memo">軽やかで、酸がきれい。</div></div><div class="chip">大好き</div></div></div>
     <div class="item"><img alt="" data-u="1600891964092-4316c288032e" data-w="700" data-h="874"></div>
@@ -307,18 +310,10 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
     <div class="top"><div class="logo">HINAMI</div>
       <div class="actions"><div class="circle glass"><svg aria-hidden="true"><use href="#i-bell"/></svg></div><div class="circle glass"><svg aria-hidden="true"><use href="#i-gear"/></svg></div></div></div>
     <div class="sec" style="margin-top:6px"><b class="m">最近の記録</b><span>すべて ›</span></div>
-    <div class="ledger">
-      <div class="dcol"><div class="mo">11月</div><div class="dd d-num">28</div><div class="wd">土</div><svg aria-hidden="true" class="now" data-stamp="ink" data-date="26.11.28" data-rot="-8"></svg></div>
-      <div class="ecol">
-        <div class="entry"><div class="h"><b class="m">麺屋 ひかり</b><span>12:30</span></div>
-          <div class="thumbs"><img alt="" data-u="1557872943-16a5ac26437e" data-w="224" data-h="280"><img alt="" data-u="1496116218417-1a781b1c416c" data-w="224" data-h="280"></div></div>
-        <div class="entry"><div class="h"><b class="m">ブーランジェリー ソル</b><span>8:12</span></div>
-          <div class="thumbs"><img alt="" data-u="1555507036-ab1f4038808a" data-w="224" data-h="280"><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="224" data-h="280"><img alt="" data-u="1586444248902-2f64eddc13df" data-w="224" data-h="280"></div></div>
-      </div>
-    </div>
+    <section class="day"><h3 class="dayh"><span class="p m">今日</span><span class="s">11月28日 土曜日</span></h3><div class="entry"><div class="h"><b class="m">麺屋 ひかり</b><span>12:30</span></div><div class="thumbs"><img alt="" data-u="1557872943-16a5ac26437e" data-w="226" data-h="282"><img alt="" data-u="1496116218417-1a781b1c416c" data-w="226" data-h="282"></div></div><div class="entry"><div class="h"><b class="m">ブーランジェリー ソル</b><span>8:12</span></div><div class="thumbs"><img alt="" data-u="1555507036-ab1f4038808a" data-w="226" data-h="282"><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="226" data-h="282"><img alt="" data-u="1586444248902-2f64eddc13df" data-w="226" data-h="282"></div></div></section>
   </div>
   <div class="toast glass">
-    <div class="r1"><div class="t">残しました <span>· 麺屋 ひかり</span></div><div class="btns"><span>直す</span><span class="sub">取り消す</span></div></div>
+    <div class="r1"><svg aria-hidden="true" class="mini" data-stamp="ink" data-date="26.11.28" data-rot="-6"></svg><div class="t">残しました <span>· 麺屋 ひかり</span></div><div class="btns"><span>直す</span><span class="sub">取り消す</span></div></div>
     <hr>
     <div class="r2"><svg aria-hidden="true" class="mini" data-stamp="on" data-shape="square" data-top="同じ店" data-date="26.11.28" data-bot="2 回" data-rot="4"></svg><div><div class="lab">実績を解除</div><div class="nm m">二度あることは</div><div class="cd">麺屋 ひかり で 2 回記録しました</div></div></div>
   </div>
@@ -357,24 +352,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
       <div class="opts"><div class="chip">大好き</div><div class="chip">好き</div><div class="chip">ふつう</div><div class="chip">合わなかった</div></div>
     </div>
     <div class="sec"><b class="m">最近の記録</b><span>すべて ›</span></div>
-    <div class="ledger">
-      <div class="dcol"><div class="mo">11月</div><div class="dd d-num">28</div><div class="wd">土</div><svg aria-hidden="true" data-stamp="ink" data-date="26.11.28" data-rot="-8"></svg></div>
-      <div class="ecol">
-        <div class="entry"><div class="h"><b class="m">道玄坂</b><span><i class="pickshop">店を選ぶ</i>12:40</span></div>
-          <div class="thumbs"><img alt="" data-u="1617093727343-374698b1b08d" data-w="224" data-h="280"></div></div>
-        <div class="entry"><div class="h"><b class="m">ブーランジェリー ソル</b><span>8:12</span></div>
-          <div class="thumbs"><img alt="" data-u="1555507036-ab1f4038808a" data-w="224" data-h="280"><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="224" data-h="280"><img alt="" data-u="1586444248902-2f64eddc13df" data-w="224" data-h="280"></div></div>
-      </div>
-    </div>
-    <div class="ledger">
-      <div class="dcol"><div class="dd d-num">27</div><div class="wd">金</div><svg aria-hidden="true" data-stamp="ink" data-date="26.11.27" data-rot="5"></svg></div>
-      <div class="ecol">
-        <div class="entry"><div class="h"><b class="m">バー 灯</b><span>21:40</span></div>
-          <div class="thumbs"><img alt="" data-u="1514362545857-3bc16c4c7d1b" data-w="224" data-h="280"></div></div>
-        <div class="entry"><div class="h"><b class="m">家</b><span>19:05</span></div>
-          <div class="thumbs"><img alt="" data-u="1559847844-5315695dadae" data-w="224" data-h="280"></div></div>
-      </div>
-    </div>
+    <section class="day"><h3 class="dayh"><span class="p m">今日</span><span class="s">11月28日 土曜日</span></h3><div class="entry"><div class="h"><b class="m">道玄坂</b><span><i class="pickshop">店を選ぶ</i>12:40</span></div><div class="thumbs"><img alt="" data-u="1617093727343-374698b1b08d" data-w="226" data-h="282"></div></div><div class="entry"><div class="h"><b class="m">ブーランジェリー ソル</b><span>8:12</span></div><div class="thumbs"><img alt="" data-u="1555507036-ab1f4038808a" data-w="226" data-h="282"><img alt="" data-u="1495474472287-4d71bcdd2085" data-w="226" data-h="282"><img alt="" data-u="1586444248902-2f64eddc13df" data-w="226" data-h="282"></div><div class="more">ほか 2 枚</div></div></section><section class="day"><h3 class="dayh"><span class="p m">昨日</span><span class="s">11月27日 金曜日</span></h3><div class="entry"><div class="h"><b class="m">バー 灯</b><span>21:40</span></div><div class="thumbs"><img alt="" data-u="1514362545857-3bc16c4c7d1b" data-w="226" data-h="282"><img alt="" data-u="1553361371-9b22f78e8b1d" data-w="226" data-h="282"></div></div><div class="entry"><div class="h"><b class="m">家</b><span>19:05</span></div><div class="thumbs"><img alt="" data-u="1559847844-5315695dadae" data-w="226" data-h="282"></div></div></section><section class="day"><h3 class="dayh"><span class="p m">11月25日</span><span class="s">火曜日</span></h3><div class="entry"><div class="h"><b class="m">喫茶 ゆげ</b><span>15:10</span></div><div class="thumbs"><img alt="" data-u="1442512595331-e89e73853f31" data-w="226" data-h="282"></div></div></section>
   </div>
   <div class="fab"><svg aria-hidden="true"><use href="#i-plus"/></svg></div>
   <div class="tabbar glass" data-tabs="0"></div><div class="homebar"></div>
