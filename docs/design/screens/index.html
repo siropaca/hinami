@@ -83,15 +83,15 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .feel .q { font-size: 17px; line-height: 1.45; }
 .feel .meta { font-size: 12px; color: var(--sub); margin-top: 2px; }
 .feel .fstamps { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
-/* feeling stamp: thick outer frame, thin inner frame, worn edges. Pressed = inverted, like an impression */
+/* feeling stamp: thick outer frame, thin inner frame, clean edges. Pressed = inverted, like an impression */
 .fst { --paper: var(--surface); position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 10px 13px 10px 14px;
   font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif; font-size: 13px; letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
-.fst .fr { position: absolute; inset: 0; border: 2px solid currentColor; border-radius: 3px; filter: url(#kasure); }
+.fst .fr { position: absolute; inset: 0; border: 2px solid currentColor; border-radius: 3px; }
 .fst .fr::after { content: ""; position: absolute; inset: 2.4px; border: .8px solid currentColor; border-radius: 1.5px; }
-.fst span { position: relative; filter: url(#inkgrain); }
-.fst.on .fr { background: currentColor; filter: url(#fillgrain); }
+.fst span { position: relative; }
+.fst.on .fr { background: currentColor; }
 .fst.on .fr::after { border-color: var(--paper); }
-.fst.on span { color: var(--paper); font-weight: 600; filter: none; }
+.fst.on span { color: var(--paper); font-weight: 600; }
 .dfst { margin-left: auto; flex: none; }
 .dfst .fst { --paper: var(--bg); }
 .entry .h .pickshop { color: var(--gold); font-style: normal; margin-right: 8px; }
@@ -226,22 +226,6 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
     <filter id="inkgrain" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
       <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.45" result="m"/>
-      <feComposite in="SourceGraphic" in2="m" operator="in"/>
-    </filter>
-    <filter id="kasure" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="3" result="fine"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="2" seed="11" result="coarse"/>
-      <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.5" result="f"/>
-      <feColorMatrix in="coarse" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.75" result="c"/>
-      <feComposite in="f" in2="c" operator="in" result="m"/>
-      <feComposite in="SourceGraphic" in2="m" operator="in"/>
-    </filter>
-    <filter id="fillgrain" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="1" seed="9" result="c"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.55 1.32" result="nf"/>
-      <feColorMatrix in="c" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.45" result="cf"/>
-      <feComposite in="nf" in2="cf" operator="in" result="m"/>
       <feComposite in="SourceGraphic" in2="m" operator="in"/>
     </filter>
   </defs>
