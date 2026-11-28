@@ -19,6 +19,7 @@ HINAMI (日次 / ひなみ) は、口にする食と飲みを 1 品ずつ記録�
 | ----------------------------------------------------- | ------------------------------------------------------ |
 | 何を作るか (コンセプト・前提・収益・進め方)           | [`docs/concept.md`](docs/concept.md)                   |
 | 事業コンセプト提案書 (スライド)                       | [`docs/concept-deck/`](docs/concept-deck/README.md)    |
+| 画面の全体図 (すべての画面と、つながりを 1 枚で)      | [`docs/ux/screen-map.html`](docs/ux/screen-map.html)   |
 | 画面の流れ (UX)。入口は「記録の流れ」                 | [`docs/ux/recording.md`](docs/ux/recording.md)         |
 | 続けたくなる仕組み (実績)                             | [`docs/ux/achievements.md`](docs/ux/achievements.md)   |
 | 気持ちと比べる (ランキング)                           | [`docs/ux/compare.md`](docs/ux/compare.md)             |

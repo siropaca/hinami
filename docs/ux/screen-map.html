@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>画面の全体図 | HINAMI</title>
+    <link rel="stylesheet" href="wireframe.css" />
+    <style>
+      :root {
+        --soft: #b9b9b4;
+        --paper: #fbfbf8;
+        --accent: #1d5fbf;
+      }
+      .journeys {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 10px;
+      }
+      .journey {
+        background: #fff;
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .journey h3 {
+        font-size: 14px;
+        margin: 0 0 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .journey h3 small {
+        font-weight: 400;
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .journey .sub {
+        font-size: 11px;
+        color: var(--mute);
+        margin: 6px 0 0;
+      }
+      .steps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+      }
+      .steps a,
+      .steps span.step {
+        border: 1.5px solid var(--line);
+        border-radius: 6px;
+        padding: 1px 7px;
+        color: var(--ink);
+        text-decoration: none;
+        background: #fff;
+      }
+      .steps a:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .steps i {
+        font-style: normal;
+        color: var(--mute);
+      }
+      .board {
+        min-width: 1240px;
+      }
+      .band {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px 16px 16px;
+        margin-bottom: 14px;
+      }
+      .band-head,
+      .lane-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 0 0 4px;
+      }
+      .band-head h3,
+      .lane-head h3 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .band-head p,
+      .lane-head p {
+        font-size: 12px;
+        color: var(--mute);
+        margin: 0;
+      }
+      .band-body {
+        display: grid;
+        grid-template-columns: 1.1fr 1.6fr 1.3fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .lanes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+      .lane {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px 14px 16px;
+      }
+      .lane-head {
+        flex-direction: column;
+        gap: 0;
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 6px;
+        margin-bottom: 4px;
+      }
+      .node {
+        position: relative;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 9px 8px;
+        background: #fff;
+        margin-top: 8px;
+        scroll-margin-top: 80px;
+      }
+      .node.root {
+        border-width: 2px;
+        background: var(--paper);
+      }
+      .node.plan {
+        border-style: dashed;
+        background: transparent;
+      }
+      .node:target {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .nh {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nh b {
+        font-size: 13.5px;
+        line-height: 1.35;
+      }
+      .kt {
+        flex: none;
+        font-size: 10px;
+        line-height: 1;
+        padding: 3px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--line);
+        color: #333;
+        background: #fff;
+        white-space: nowrap;
+      }
+      .kt-tab {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .kt-modal {
+        background: #e9e9e4;
+      }
+      .kt-sheet {
+        border-radius: 4px 4px 0 0;
+        border-bottom-width: 3px;
+      }
+      .kt-card,
+      .kt-toast {
+        border-style: dashed;
+      }
+      .kt-confirm {
+        border-radius: 10px;
+      }
+      .kt-os {
+        color: var(--mute);
+        border-color: var(--soft);
+      }
+      .taps {
+        margin-left: auto;
+        flex: none;
+        font-size: 10.5px;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .node p {
+        font-size: 11.5px;
+        color: #555;
+        margin: 4px 0 0;
+        line-height: 1.55;
+      }
+      .node .to {
+        font-size: 11px;
+        margin: 4px 0 0;
+        color: #555;
+        line-height: 1.7;
+      }
+      .node .to a {
+        color: var(--accent);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .node .to a:hover {
+        text-decoration: underline;
+      }
+      .flag {
+        display: inline-block;
+        font-size: 10px;
+        color: var(--mute);
+        border: 1px dashed var(--soft);
+        border-radius: 4px;
+        padding: 0 5px;
+        margin-left: 2px;
+        line-height: 1.6;
+      }
+      .kids {
+        margin-left: 12px;
+        padding-left: 10px;
+        border-left: 1.5px solid var(--soft);
+      }
+      .group-label {
+        font-size: 11px;
+        color: var(--mute);
+        margin: 10px 0 -2px;
+      }
+      .strip {
+        display: flex;
+        align-items: stretch;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .strip .node {
+        flex: none;
+        width: 210px;
+        margin-top: 0;
+      }
+      .strip .arr {
+        flex: none;
+        width: 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 10px;
+        color: var(--mute);
+        text-align: center;
+        line-height: 1.3;
+      }
+      .strip .arr::before {
+        content: "→";
+        font-size: 18px;
+        color: var(--line);
+      }
+      .counts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 12px;
+        color: #444;
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .counts b {
+        font-variant-numeric: tabular-nums;
+      }
+      .grid-nodes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 10px;
+      }
+      .grid-nodes .node {
+        margin-top: 0;
+      }
+      .sub-h {
+        font-size: 14px;
+        margin: 18px 0 6px;
+      }
+      @media (max-width: 900px) {
+        .scroll-hint {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>画面の全体図 (現状)</h1>
+      <p class="status">
+        2026-11-29。docs/ux で合意した画面の流れを、1 枚の地図にした。見た目は決めていない (ワイヤーフレームと同じ扱い)。正は各 md で、食い違ったら md に合わせる。デザインの提案が固まったら、提案後の地図を別に描く。
+      </p>
+      <p class="lead">
+        入口は、4 つのタブと、どの画面にも浮いている ＋。記録の流れはどの画面の上にも重なって開き、残したら元の画面に戻ってトーストで知らせる。
+      </p>
+      <ul class="legend">
+        <li><span class="kt kt-tab">タブ</span> タブの画面</li>
+        <li><span class="kt">開く</span> 押して横から開く画面</li>
+        <li><span class="kt kt-modal">重ねる</span> 下から重なる画面 (閉じると元に戻る)</li>
+        <li><span class="kt kt-sheet">シート</span> 下から出る半分の画面</li>
+        <li><span class="kt">切替</span> 同じ画面の中の見方の切り替え</li>
+        <li><span class="kt kt-card">カード</span> ホームに出るカード</li>
+        <li><span class="kt kt-toast">トースト</span> 画面の下に出る知らせ</li>
+        <li><span class="kt kt-confirm">確認</span> 消す前などの確認</li>
+        <li><span class="kt kt-os">OS</span> OS の画面 (許可、通知など)</li>
+        <li><span class="sw plan"></span> 置き場や形が決まっていない</li>
+        <li><span class="taps">3</span> アプリを開いた画面 (ホーム) からの最短のタップ数</li>
+      </ul>
+      <ul class="counts" id="counts"></ul>
+
+      <section>
+        <h2>主な道のり</h2>
+        <p class="desc">
+          よく通る道を、地図の上の画面でたどる。四角を押すと、地図のその画面に飛ぶ。
+        </p>
+        <div class="journeys">
+          <div class="journey">
+            <h3>撮って残す <small>2 タップ</small></h3>
+            <div class="steps">
+              <a href="#plus">＋</a><i>→</i><a href="#camera">カメラ</a><i>→</i
+              ><span class="step">シャッター</span><i>→</i
+              ><a href="#toast">元の画面にトースト</a>
+            </div>
+          </div>
+          <div class="journey">
+            <h3>食べたあとの気持ちを付ける <small>1 タップ</small></h3>
+            <div class="steps">
+              <span class="step">次にアプリを開く</span><i>→</i
+              ><a href="#feeling-card">ホームの気持ちの 1 問</a><i>→</i
+              ><span class="step">大好き / 好き / ふつう / 合わなかった</span>
+            </div>
+          </div>
+          <div class="journey">
+            <h3>店を直す <small>3 タップ</small></h3>
+            <div class="steps">
+              <a href="#home">ホームの食事</a><i>→</i
+              ><a href="#meal">食事の詳細</a><i>→</i
+              ><a href="#place-sheet">場所を選ぶ</a><i>→</i
+              ><span class="step">店</span>
+            </div>
+            <p class="sub">店が決まらなかった食事なら、ホームの行の「店を選ぶ」から 1 タップで開く。</p>
+          </div>
+          <div class="journey">
+            <h3>「あの日本酒、なんだっけ」 <small>4 タップ</small></h3>
+            <div class="steps">
+              <a href="#history">記録</a><i>→</i
+              ><span class="step">日本酒</span><i>→</i
+              ><a href="#list">一覧</a><i>→</i
+              ><a href="#meal">食事の詳細</a><i>→</i><a href="#item">品</a>
+            </div>
+          </div>
+          <div class="journey">
+            <h3>自分のラーメンの順位を決める <small>4 タップ〜</small></h3>
+            <div class="steps">
+              <a href="#history">記録</a><i>→</i
+              ><span class="step">ラーメン</span><i>→</i
+              ><a href="#ranking">ランキング</a><i>→</i
+              ><a href="#compare">比べる</a>
+            </div>
+          </div>
+          <div class="journey">
+            <h3>友だちの食事に反応する <small>3 タップ</small></h3>
+            <div class="steps">
+              <a href="#friends">友だち</a><i>→</i
+              ><a href="#friend-meal">友だちの食事</a><i>→</i
+              ><span class="step">スタンプ / メッセージ</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>地図</h2>
+        <p class="desc">
+          上の帯は、どの画面からでも出るもの。下の 4 列は、タブごとの画面。線でつないだ画面は、その上の画面から開く。青い文字は、別の所にある画面へのつながり。
+        </p>
+        <p class="scroll-hint">横にスクロールできます</p>
+        <div class="scroll">
+          <div class="board">
+            <!-- ===== どの画面にも ===== -->
+            <div class="band">
+              <div class="band-head">
+                <h3>どの画面にも</h3>
+                <p>右下の ＋ と、残したあとのトースト。記録の流れは、いまの画面の上に重なって開く</p>
+              </div>
+              <div class="band-body">
+                <div>
+                  <div class="node root" id="plus">
+                    <div class="nh">
+                      <span class="kt">ボタン</span><b>＋ (右下に浮かせる)</b
+                      ><span class="taps">どの画面にも</span>
+                    </div>
+                    <p>押すとカメラ。長押しで、カメラを開かずに写真なしで残す。</p>
+                    <p class="to">
+                      → <a href="#camera">カメラ</a> /
+                      <a href="#no-photo">写真なしで残す</a>
+                    </p>
+                  </div>
+                  <div class="node" id="toast">
+                    <div class="nh">
+                      <span class="kt kt-toast">トースト</span><b>残しました</b
+                      ><span class="taps">残したあと</span>
+                    </div>
+                    <p>
+                      「直す」「取り消す」。解除した実績と、はじめての種類も、1 行ずつ入れ替えて出す。食事の写真になったときは「品にする」。写真からまとめて残したときは「N 件を残しました」。
+                    </p>
+                    <p class="to">→ <a href="#confirm">確認カード</a> (直す)</p>
+                  </div>
+                  <div class="node" id="lock">
+                    <div class="nh">
+                      <span class="kt kt-os">OS</span
+                      ><b>ロック画面・コントロールセンター・アクションボタン</b>
+                    </div>
+                    <p>HINAMI のカメラを直接開く。残したあとはホームに戻る。</p>
+                    <p class="to">
+                      → <a href="#camera">カメラ</a>
+                      <span class="flag">作れるかは技術の確認で</span>
+                    </p>
+                  </div>
+                  <div class="node" id="push">
+                    <div class="nh">
+                      <span class="kt kt-os">OS</span><b>プッシュ通知</b>
+                    </div>
+                    <p>運営からのお知らせ、友だちになった、反応、友だちの新しい食事。</p>
+                    <p class="to">
+                      → <a href="#news">お知らせ</a> (運営から) /
+                      <a href="#friends">友だち</a>
+                      <span class="flag">友だちの通知の行き先は md で未定</span>
+                    </p>
+                  </div>
+                  <div class="node" id="os-settings">
+                    <div class="nh">
+                      <span class="kt kt-os">OS</span><b>OS の設定へ案内する</b>
+                    </div>
+                    <p>カメラ・位置・写真の許可を断ったあとに使おうとしたとき、その場で案内する。</p>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="node root" id="camera">
+                    <div class="nh">
+                      <span class="kt kt-modal">重ねる</span><b>カメラ</b
+                      ><span class="taps">1</span>
+                    </div>
+                    <p>
+                      シャッターを押した時点で記録になり、元の画面に戻る。左下に写真から選ぶ、右下に写真なし。
+                    </p>
+                    <p class="to">→ <a href="#toast">トースト</a> (シャッター)</p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="picker">
+                      <div class="nh">
+                        <span class="kt kt-os">OS</span><b>写真の選択</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>
+                        はじめてなら写真の許可。HINAMI で記録済みの写真は外して見せる。写真の位置と日時を使う。
+                      </p>
+                      <p class="to">開く所: カメラ、<a href="#meal">食事の詳細の「品を足す」</a></p>
+                    </div>
+                    <div class="kids">
+                      <div class="node" id="confirm">
+                        <div class="nh">
+                          <span class="kt kt-modal">重ねる</span><b>確認カード</b
+                          ><span class="taps">3</span>
+                        </div>
+                        <p>
+                          直したいときだけ開く。写真、一緒に写っているもの、種類、場所、シェア (友だちがいるとき)、メモと名前の候補、前にも、名前を読む写真を足す、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。
+                        </p>
+                        <p class="to">
+                          開く所: <a href="#toast">トーストの「直す」</a>、写真を 1 枚選んだとき、<a href="#confirm-multi">確認 (複数枚) の品</a><br />
+                          → <a href="#toast">トースト</a> (残す) /
+                          <a href="#camera">カメラ</a> (撮り直し) /
+                          <a href="#prev">前の記録</a>
+                        </p>
+                      </div>
+                      <div class="kids">
+                        <div class="node" id="confirm-close">
+                          <div class="nh">
+                            <span class="kt kt-confirm">確認</span><b>× で閉じる</b>
+                          </div>
+                          <p>
+                            撮って残した品は、直さずに閉じる (記録は残る)。写真から選んだときは記録をやめる。メモを書いていたときだけ確かめる。
+                          </p>
+                        </div>
+                      </div>
+                      <div class="node" id="confirm-multi">
+                        <div class="nh">
+                          <span class="kt kt-modal">重ねる</span><b>確認 (複数枚)</b
+                          ><span class="taps">5</span>
+                        </div>
+                        <p>写真を何枚も選んで「完了」。食事ごとにまとめた一覧で、品ごとに外して、まとめて残す。</p>
+                        <p class="to">
+                          → <a href="#confirm">確認カード</a> (品をタップ) /
+                          <a href="#place-sheet">場所を選ぶ</a> /
+                          <a href="#toast">トースト</a> (まとめて残す)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="node" id="no-photo">
+                      <div class="nh">
+                        <span class="kt kt-modal">重ねる</span><b>写真なしで残す</b
+                        ><span class="taps">1 (長押し)</span>
+                      </div>
+                      <p>
+                        名前か種類のどちらかを入れる。場所と時刻は今のもの。家に帰ってからは選び直せる。前にも。
+                      </p>
+                      <p class="to">
+                        開く所: ＋ の長押し、カメラの「写真なし」、<a href="#meal">食事の詳細の「品を足す」</a><br />
+                        → <a href="#toast">トースト</a> (残す) /
+                        <a href="#kind-sheet">種類を選ぶ</a> /
+                        <a href="#place-sheet">場所を選ぶ</a> /
+                        <a href="#prev">前の記録</a>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="group-label">確認カード・品の画面・写真なしで残すから開くもの</p>
+                  <div class="node" id="place-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>場所を選ぶ</b
+                      ><span class="taps">1 〜</span>
+                    </div>
+                    <p>
+                      「ここで食べた」と「買ってきたもの」に分ける。近くの候補・検索・家・店ではない。品の画面からは、買った店を選ぶ。
+                    </p>
+                    <p class="to">
+                      開く所: <a href="#home">ホームの「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、<a href="#item">品の画面</a>、写真なしで残す、確認 (複数枚)
+                    </p>
+                  </div>
+                  <div class="node" id="kind-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>種類を選ぶ</b
+                      ><span class="taps">2 〜</span>
+                    </div>
+                    <p>運営が持つ 3 段の一覧から探して選ぶ。一覧になければ「その他」。</p>
+                    <p class="to">
+                      開く所: 写真なしで残す (2)、<a href="#item">品の画面</a> (3)、確認カード
+                    </p>
+                  </div>
+                  <div class="node" id="split-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>食事の分け直し</b
+                      ><span class="taps">3</span>
+                    </div>
+                    <p>食事の表示 (同じ食事 · 2 品目) をタップ。「新しい食事にする / 前の食事に入れる」。</p>
+                  </div>
+                  <div class="node" id="name-photo">
+                    <div class="nh">
+                      <span class="kt kt-modal">重ねる</span><b>名前を読む写真を撮る</b
+                      ><span class="taps">3</span>
+                    </div>
+                    <p>ラベル、札、包装の 2 枚目。品は 1 つのまま。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== 4 つのタブ ===== -->
+            <div class="lanes">
+              <!-- ホーム -->
+              <div class="lane">
+                <div class="lane-head">
+                  <h3>ホーム</h3>
+                  <p>自分の最近の記録が中心。カードと友だちは、あるときだけ</p>
+                </div>
+                <div class="node root" id="home">
+                  <div class="nh">
+                    <span class="kt kt-tab">タブ</span><b>ホーム</b
+                    ><span class="taps">開いた画面</span>
+                  </div>
+                  <p>
+                    いちばん上にカードを 1 枚。最近の記録を食事単位で数件 (店が決まらなかった食事には「店を選ぶ」)。友だちの新しい食事があれば下に 1 行。0 件なら ＋ へ案内。電波が戻って判定が済んだ実績の解除は、次に開いたときに出す (形は未定)。
+                  </p>
+                  <p class="to">
+                    → <a href="#meal">食事の詳細</a> /
+                    <a href="#history">記録</a> (すべて) /
+                    <a href="#place-sheet">場所を選ぶ</a> (店を選ぶ) /
+                    <a href="#friends">友だち</a> (1 行)
+                  </p>
+                </div>
+                <div class="kids">
+                  <p class="group-label">いちばん上のカード (一度に 1 枚。この順)</p>
+                  <div class="node" id="feeling-card">
+                    <div class="nh">
+                      <span class="kt kt-card">カード</span><b>気持ちの 1 問</b
+                      ><span class="taps">0</span>
+                    </div>
+                    <p>食べてから 7 日以内の品を、新しい順に 1 問。触らなければ流れる。ためない。</p>
+                  </div>
+                  <div class="node" id="album-card">
+                    <div class="nh">
+                      <span class="kt kt-card">カード</span><b>季節と年のアルバムができた</b
+                      ><span class="taps">0</span>
+                    </div>
+                    <p>季節や年が終わったあと、記録が足りるときだけ。</p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="album">
+                      <div class="nh">
+                        <span class="kt kt-modal">重ねる</span><b>2026 秋のアルバム</b
+                        ><span class="taps">1</span>
+                      </div>
+                      <p>
+                        新しく出会った / 戻ってきた / ずっと好き、行った都道府県、好みの移り変わりの 1 文 (候補)、自分の言葉。頁ごとに外せる。
+                      </p>
+                    </div>
+                  </div>
+                  <div class="node" id="yearly-card">
+                    <div class="nh">
+                      <span class="kt kt-card">カード</span><b>毎年の楽しみ</b
+                      ><span class="taps">0</span>
+                    </div>
+                    <p>1 年以上使った人に、その季節に入ったら。「もう出さない」。</p>
+                    <p class="to">→ <a href="#meal">去年の記録</a> (写真をタップ)</p>
+                  </div>
+
+                  <p class="group-label">右上</p>
+                  <div class="node" id="news">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>お知らせ</b
+                      ><span class="taps">1</span>
+                    </div>
+                    <p>運営からのお知らせと、さかのぼって解除した実績。未読の印。</p>
+                    <p class="to">→ <a href="#achievements">実績</a></p>
+                  </div>
+                  <div class="node" id="settings">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>設定</b
+                      ><span class="taps">1</span>
+                    </div>
+                    <p>
+                      通知 / 名前* / シェアの既定* / 覚えた家 / 好みに入れない / 思い出に出さない / 写真を端末に残す / 判定の改善に使う / ブロックした人* / アカウント / 規約・プライバシー / 問い合わせ / バージョン
+                    </p>
+                    <p class="to">* は友だちの機能を使い始めてから出す</p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="settings-sub">
+                      <div class="nh">
+                        <span class="kt">開く</span><b>一覧で見て戻す画面</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>覚えた家、好みに入れない (期間はここから足す)、思い出に出さない、ブロックした人。それぞれ 1 画面。</p>
+                    </div>
+                    <div class="node" id="account">
+                      <div class="nh">
+                        <span class="kt">開く</span><b>アカウント</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>Google でサインイン中、ログアウト、アカウントを削除。</p>
+                    </div>
+                    <div class="kids">
+                      <div class="node" id="delete-account">
+                        <div class="nh">
+                          <span class="kt kt-confirm">確認</span><b>アカウントを削除</b
+                          ><span class="taps">3</span>
+                        </div>
+                        <p>消えるもの (記録・写真・友だち・メッセージ) を見せて確かめる。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 記録 -->
+              <div class="lane">
+                <div class="lane-head">
+                  <h3>記録</h3>
+                  <p>今までの記録を探す。カレンダー・一覧・マップは同じ記録の見方の違い</p>
+                </div>
+                <div class="node root" id="history">
+                  <div class="nh">
+                    <span class="kt kt-tab">タブ</span><b>記録 (カレンダー)</b
+                    ><span class="taps">1</span>
+                  </div>
+                  <p>
+                    検索欄、種類のボタン (よく記録する順) と ▾、カレンダー | マップ、月のまとめ (記録 N 件 · 外食 N 回 · N 軒)。日ごとに代表の 1 枚と件数。0 件なら ＋ へ案内。
+                  </p>
+                </div>
+                <div class="kids">
+                  <div class="node" id="kind-list">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>種類の一覧 (▾)</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>大分類の見出しで 3 段から選ぶ。細かい種類でも絞れる。</p>
+                  </div>
+                  <div class="node plan" id="day">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>その日の記録</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>日付をタップ。その日の記録を食事ごとに。<span class="flag">画面かシートかは未定</span></p>
+                    <p class="to">→ <a href="#meal">食事の詳細</a></p>
+                  </div>
+                  <div class="node" id="list">
+                    <div class="nh">
+                      <span class="kt">切替</span><b>一覧 (絞ったとき・探したとき)</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>
+                      食事単位、新しい順、月の見出しとまとめ。合う品を先頭に印。種類で絞り、その種類が 2 品以上なら、上にランキングの入口。合う記録がないときは、そう出して絞り込みを外せる。
+                    </p>
+                    <p class="to">→ <a href="#meal">食事の詳細</a></p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="ranking">
+                      <div class="nh">
+                        <span class="kt">開く</span><b>ランキング (種類ごと)</b
+                        ><span class="taps">3</span>
+                      </div>
+                      <p>
+                        大好き → 好き → ふつう → 合わなかった → まだ。比べて決まった品に順位の番号、途中は幅 (2–3)、まだ比べていない品は点。手で並べ替え。
+                      </p>
+                    </div>
+                    <div class="kids">
+                      <div class="node" id="compare">
+                        <div class="nh">
+                          <span class="kt kt-modal">重ねる</span><b>比べる (2 択)</b
+                          ><span class="taps">4</span>
+                        </div>
+                        <p>同じ気持ちの中で。「比べられない」、いつでもやめられる。</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="node" id="map">
+                    <div class="nh">
+                      <span class="kt">切替</span><b>マップ</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>
+                      現在地を中心に開く (位置が使えなければ、すべてのピンが入る範囲)。ピンの数字はその場所の回数。絞り込みと言葉はそのまま効く。
+                    </p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="pin-sheet">
+                      <div class="nh">
+                        <span class="kt kt-sheet">シート</span><b>その場所の食事</b
+                        ><span class="taps">3</span>
+                      </div>
+                      <p>その場所で食べた日の一覧 (一覧と同じ形)。</p>
+                      <p class="to">→ <a href="#meal">食事の詳細</a></p>
+                    </div>
+                  </div>
+
+                  <p class="group-label">ホーム・一覧・その日の記録・マップの場所の一覧から開く</p>
+                  <div class="node root" id="meal">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>食事の詳細</b
+                      ><span class="taps">1 (ホームから)</span>
+                    </div>
+                    <p>
+                      日時、場所、シェア (友だちがいるとき)、届いた反応 (届いたとき)、食事の気持ち、食事のメモ、食事の写真、品 (撮った順)、品を足す、思い出に出さない、食事を消す。順位と実績は出さない。
+                    </p>
+                    <p class="to">
+                      → <a href="#place-sheet">場所を選ぶ</a> /
+                      <a href="#no-photo">写真なしで残す</a>・<a href="#picker">写真の選択</a> (品を足す) /
+                      <a href="#thread">スレッド</a> (反応から)
+                    </p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="meal-delete">
+                      <div class="nh">
+                        <span class="kt kt-confirm">確認</span><b>食事を消す</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>消す前に確かめる。</p>
+                    </div>
+                    <div class="node" id="item">
+                      <div class="nh">
+                        <span class="kt">開く</span><b>品の画面</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>
+                        確認カードと同じ形。写真 (写真のない品は写真を足す)、名前を読む写真、一緒に写っているもの、種類、買った店、メモと名前の候補、前にも、気持ち、まとめる、品にしない、… (好みに入れない)、品を消す。
+                      </p>
+                      <p class="to">
+                        → <a href="#kind-sheet">種類を選ぶ</a> /
+                        <a href="#place-sheet">場所を選ぶ</a> (買った店) /
+                        <a href="#split-sheet">食事の分け直し</a> /
+                        <a href="#name-photo">名前を読む写真</a>
+                      </p>
+                    </div>
+                    <div class="kids">
+                      <div class="node" id="prev">
+                        <div class="nh">
+                          <span class="kt">開く</span><b>前の記録</b
+                          ><span class="taps">3</span>
+                        </div>
+                        <p>「前にも · 2025/3 · 大好き (3 度目)」をタップ。前の食事の詳細。</p>
+                        <p class="to">開く所: 品の画面、<a href="#confirm">確認カード</a>、<a href="#no-photo">写真なしで残す</a></p>
+                      </div>
+                      <div class="node" id="item-delete">
+                        <div class="nh">
+                          <span class="kt kt-confirm">確認</span><b>品を消す</b
+                          ><span class="taps">3</span>
+                        </div>
+                        <p>消す前に確かめる。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 実績 -->
+              <div class="lane">
+                <div class="lane-head">
+                  <h3>実績</h3>
+                  <p>すべての実績を同じ形で並べ、空いた枠も見せる</p>
+                </div>
+                <div class="node root" id="achievements">
+                  <div class="nh">
+                    <span class="kt kt-tab">タブ</span><b>実績</b
+                    ><span class="taps">1</span>
+                  </div>
+                  <p>
+                    初めて / 積み重ね / シークレット (「あと N 個」)。解除したもの、進み具合、まだのものを同じ形で並べる。
+                  </p>
+                </div>
+                <div class="kids">
+                  <div class="node" id="tier-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>段ごとの枠</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>
+                      段階のある実績をタップ。段は実績ごと (種類と同じ店は 2〜100、都道府県は 2〜47、軒は 5〜100) で、名前と条件を並べる。
+                    </p>
+                  </div>
+                  <div class="node" id="pref-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>都道府県の 47 の枠</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>行った都道府県を埋めていく。</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 友だち -->
+              <div class="lane">
+                <div class="lane-head">
+                  <h3>友だち</h3>
+                  <p>お試しの機能。メインの画面に混ぜず、このタブに閉じる</p>
+                </div>
+                <div class="node root" id="friends">
+                  <div class="nh">
+                    <span class="kt kt-tab">タブ</span><b>友だち</b
+                    ><span class="taps">1</span>
+                  </div>
+                  <p>
+                    0 人: QR を見せる・読み取る の案内。1 人以上: 友だちがシェアした食事 (写真とメモ) を新しい順に。「友だち N 人」「メッセージ N」。タブに未読の数。
+                  </p>
+                </div>
+                <div class="kids">
+                  <div class="node" id="name">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>名前を決める</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>友だちの機能をはじめて使うときだけ。QR を見せる・読み取るの手前。</p>
+                  </div>
+                  <div class="node" id="qr-show">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>QR コードを見せる</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>見せるたびに変わり、すぐ切れる。</p>
+                  </div>
+                  <div class="node" id="qr-scan">
+                    <div class="nh">
+                      <span class="kt kt-modal">重ねる</span><b>QR コードを読み取る</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>「はるか さんと友だちになりますか?」→ その場で友だち。</p>
+                  </div>
+                  <div class="node" id="friend-meal">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>友だちの食事</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>品ごとに写真とメモ。下にスタンプと、メッセージを送る。場所・種類・気持ちは見せない。</p>
+                    <p class="to">→ <a href="#thread">スレッド</a></p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="report">
+                      <div class="nh">
+                        <span class="kt kt-sheet">シート</span><b>通報</b
+                        ><span class="taps">3</span>
+                      </div>
+                      <p>… から。通報したものは自分から見えなくなり、運営に届く。スレッドからも同じ。</p>
+                    </div>
+                  </div>
+                  <div class="node" id="threads">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>メッセージ (スレッドの一覧)</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>友だちごとに 1 つ。</p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="thread">
+                      <div class="nh">
+                        <span class="kt">開く</span><b>スレッド</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>
+                        どの食事への反応かを写真で添えて流れる。スタンプも同じ。… から通報。自分の食事の詳細の反応からも開く (ホームから 2)。
+                      </p>
+                    </div>
+                  </div>
+                  <div class="node" id="friend-list">
+                    <div class="nh">
+                      <span class="kt">開く</span><b>友だちの一覧</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>「友だち N 人」から。</p>
+                    <p class="to">→ <a href="#qr-show">QR コード</a> (友だちを足す)</p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="unfriend">
+                      <div class="nh">
+                        <span class="kt kt-sheet">シート</span><b>友だちをやめる・ブロック</b
+                        ><span class="taps">3</span>
+                      </div>
+                      <p>相手には知らせない。ブロックは設定から解除できる。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>はじめて開いたとき</h2>
+        <p class="desc">一度だけ通る。許可は、使う場面で聞く。</p>
+        <div class="strip">
+          <div class="node root" id="welcome">
+            <div class="nh"><span class="kt">画面</span><b>ようこそ</b></div>
+            <p>何ができるかを 3 行で。「Google で続ける」。規約とプライバシーへの同意の言葉。</p>
+          </div>
+          <div class="arr"></div>
+          <div class="node" id="notif">
+            <div class="nh"><span class="kt">画面</span><b>通知のお願い</b></div>
+            <p>何を知らせるかを見せる。「受け取る」だけ OS の許可へ。お知らせが宣伝を含むなら同意を別に。</p>
+          </div>
+          <div class="arr"></div>
+          <div class="node" id="home-empty">
+            <div class="nh"><span class="kt kt-tab">タブ</span><b>ホーム (0 件)</b></div>
+            <p>右下の ＋ へ案内する。</p>
+          </div>
+          <div class="arr">はじめての ＋</div>
+          <div class="node">
+            <div class="nh"><span class="kt kt-os">OS</span><b>カメラと位置情報の許可</b></div>
+            <p>断られても、写真から選ぶ・場所は検索で、記録はできる。</p>
+          </div>
+          <div class="arr">はじめての<br />シャッター</div>
+          <div class="node">
+            <div class="nh"><span class="kt kt-os">OS</span><b>写真を端末に残す許可</b></div>
+            <p>断られたら、撮った写真を端末に残さない。</p>
+          </div>
+          <div class="arr"></div>
+          <div class="node">
+            <div class="nh"><span class="kt kt-toast">トースト</span><b>はじめてのヒント</b></div>
+            <p>「種類と場所は自動で入ります。違うときだけ直してください」。家ではじめてのときも 1 回。</p>
+          </div>
+        </div>
+        <h3 class="sub-h">ほかに、使う場面で一度だけ聞くもの</h3>
+        <div class="grid-nodes">
+          <div class="node">
+            <div class="nh"><span class="kt kt-os">OS</span><b>写真の許可</b></div>
+            <p>はじめて「写真から選ぶ」を押したとき。</p>
+          </div>
+          <div class="node plan" id="consent">
+            <div class="nh"><span class="kt">画面</span><b>写真を AI に送る同意・判定の改善に使うか</b></div>
+            <p>
+              HINAMI の画面。2 つを別々に聞き、どちらにも印を付けておかない。写真を AI に送る作りなら、送る前に (時機は未定)。送らない作りなら、はじめて種類を直したときに「判定の改善に使うか」だけ。
+            </p>
+          </div>
+          <div class="node">
+            <div class="nh"><b>名前を決める</b></div>
+            <p>友だちの機能をはじめて使うとき (<a href="#name">友だちの列</a>)。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>置き場か、入れるかが決まっていないもの</h2>
+        <p class="desc">中身や方針は決まっているが、どの画面に置くか、入れるかが決まっていない。</p>
+        <div class="grid-nodes">
+          <div class="node plan">
+            <div class="nh"><b>好みのことば・次に試す方向</b></div>
+            <p>
+              種類ごとの好みを 2〜3 文と、次に試す方向を 2 つ。どの場面で出すかは作りながら確かめ、PHASE 1 では画面を作らない (taste.md)。デザインの画面イメージでは、ランキングの上に置いた。
+            </p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>過去の季節と年のアルバム</b></div>
+            <p>記録のタブから開ける。置き方は作りながら決める (memory.md)。</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>電波が戻ったあとの実績の解除</b></div>
+            <p>判定が済んだあと、次にホームを開いたときに出す。どう出すかは決めていない (achievements.md)。</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>年単位で見る画面</b></div>
+            <p>「今年はどれだけ」。一旦入れないと決めた。入れるなら 12 か月のカレンダー (history.md)。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      // Count elements by kind so the summary stays in sync with the map.
+      const kinds = {};
+      for (const node of document.querySelectorAll(".node")) {
+        const tag = node.querySelector(".kt");
+        if (!tag) continue;
+        const name = tag.textContent.trim();
+        kinds[name] = (kinds[name] || 0) + 1;
+      }
+      const order = [
+        "タブ",
+        "画面",
+        "開く",
+        "重ねる",
+        "シート",
+        "切替",
+        "カード",
+        "トースト",
+        "確認",
+        "ボタン",
+        "OS",
+      ];
+      const counts = document.getElementById("counts");
+      const total = Object.values(kinds).reduce((sum, n) => sum + n, 0);
+      counts.innerHTML =
+        `<li>地図の上の要素 <b>${total}</b></li>` +
+        order
+          .filter((k) => kinds[k])
+          .map((k) => `<li>${k} <b>${kinds[k]}</b></li>`)
+          .join("");
+    </script>
+  </body>
+</html>
