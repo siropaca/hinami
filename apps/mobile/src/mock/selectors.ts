@@ -273,7 +273,15 @@ export function selectDays(state: MockState): DaysVM {
       meals: g.meals.map((m) => mealRow(state, m)),
     }
   })
-  return { card: topCard(state), days }
+  const first = [...state.meals].sort((a, b) => a.at.localeCompare(b.at))[0]
+  const firstDay = first ? dayOf(new Date(first.at)) : undefined
+  return {
+    card: topCard(state),
+    days,
+    since: firstDay
+      ? `${firstDay.y}年${firstDay.m}月${firstDay.d}日`
+      : undefined,
+  }
 }
 
 /**
@@ -425,7 +433,9 @@ export function selectTaste(state: MockState): TasteVM {
     achievements: {
       stamps: stamps.slice(0, 3),
       latestTitle: latest?.title ?? '',
-      note: latest ? `最近: ${latest.title}` : 'まだ印はありません',
+      note: latest
+        ? `最近: ${latest.title}`
+        : '同じ種類を 2 回残すと、最初の印が押されます',
     },
     kinds: pages,
     others: [...counts.values()].filter((c) => c.n < 2).length,
@@ -505,9 +515,9 @@ export function selectKindPage(
   const mealOf = new Map(state.meals.map((m) => [m.id, m]))
   const ranking = selectRanking(state, kindId, sub)
   const first = ranking.find((r) => r.feeling === 'love')?.entries[0]
-  const coverItem = first
-    ? state.items.find((i) => i.id === first.itemId)
-    : undefined
+  const coverItem =
+    (first ? state.items.find((i) => i.id === first.itemId) : undefined) ??
+    its[0]
   const coverMeal = coverItem ? mealOf.get(coverItem.mealId) : undefined
   const pending = its
     .filter((i) => {
@@ -607,6 +617,7 @@ export function selectKindPage(
             name: coverItem.name ?? kind?.name ?? '',
             place: placeTitle(coverMeal),
             since: shortDay(dayOf(new Date(coverMeal.at)), t),
+            label: first ? 'いまのいちばん' : '最近の一品',
           }
         : undefined,
     subKinds: kind?.subKinds ?? [],

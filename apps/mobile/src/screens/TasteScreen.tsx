@@ -45,7 +45,15 @@ export function AchievementCard({
           bottom={latest.bottom}
           tilt={latest.tilt}
         />
-      ) : null}
+      ) : (
+        <AchievementStamp
+          shape="circle"
+          size={stampSize.stampCard}
+          top="実績"
+          bottom=""
+          progress={0}
+        />
+      )}
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="name">実績</Text>
         <Text variant="caption" color="inkSecondary" numberOfLines={2}>
@@ -111,7 +119,10 @@ export function TasteScreen({
   const s = useSpace()
   const width = useContentWidth()
   const scale = useTextScale()
-  const columns = scale >= 1.6 ? 2 : 3
+  // The shelf follows how many pages there are: one page is a single large cover, two share the
+  // width, three or more line up in threes (two at very large text).
+  const count = vm.kinds.length
+  const columns = count <= 1 ? 1 : count === 2 || scale >= 1.6 ? 2 : 3
   const gap = s('space3')
   const size = Math.floor((width - gap * (columns - 1)) / columns)
   return (

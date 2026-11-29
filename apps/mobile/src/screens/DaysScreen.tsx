@@ -9,7 +9,7 @@ import {
 } from '../components/Controls'
 import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
-import { Wordmark } from '../components/Logo'
+import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { Thumb } from '../components/Photo'
 import { Screen, useContentWidth } from '../components/Screen'
@@ -473,7 +473,38 @@ export function DaysScreen(props: DaysScreenProps) {
           </FadeIn>
         ))}
       </View>
+      {vm.since && vm.days.length > 0 ? <Colophon since={vm.since} /> : null}
     </Screen>
+  )
+}
+
+/**
+ * The colophon (奥付) at the very end of 日々: the album closes with the mark and the day it
+ * began. With only a few records, it still makes the page read as the first page of a book.
+ */
+export function Colophon({ since }: { readonly since: string }) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View
+      accessible
+      accessibilityLabel={`日次のはじまり、${since}`}
+      style={{
+        alignItems: 'center',
+        gap: s('space2'),
+        marginTop: s('space10') + s('space4'),
+      }}
+    >
+      <View style={{ width: 32, height: 1, backgroundColor: colors.rule }} />
+      <View style={{ height: s('space2') }} />
+      <SymbolMark size={30} />
+      <Text variant="nameSmall" color="inkSecondary">
+        日次のはじまり
+      </Text>
+      <Text variant="caption" color="inkSecondary">
+        {since}
+      </Text>
+    </View>
   )
 }
 

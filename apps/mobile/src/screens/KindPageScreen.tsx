@@ -123,6 +123,7 @@ export function Ranking({
     head.reduce((n, t) => n + Math.max(0, t.entries.length - shownPerTier), 0) +
     rest.reduce((n, t) => n + t.entries.length, 0)
   const visible = open ? tiers : head
+  if (!tiers.some((t) => t.feeling !== undefined)) return <RankingWaiting />
   return (
     <View style={{ gap: s('space4') }}>
       {visible.map((t) => (
@@ -152,6 +153,61 @@ export function Ranking({
           onPress={() => setOpen(true)}
         >{`ほか ${hidden} 品を見る`}</TextLink>
       ) : null}
+    </View>
+  )
+}
+
+/**
+ * 自分の順位 before any feeling: the page keeps its place, with ruled guides where the first
+ * ranks will be printed, and one sentence on how they appear.
+ * @returns Waiting ranking.
+ */
+export function RankingWaiting() {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View style={{ gap: s('space3') }}>
+      {[1, 2].map((n) => (
+        <View
+          key={n}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: s('space3'),
+          }}
+        >
+          <Text
+            variant="heading"
+            color="rule"
+            style={{ width: 52, textAlign: 'center' }}
+          >
+            {`${n}位`}
+          </Text>
+          <View
+            style={{
+              width: 54,
+              height: 54,
+              borderRadius: radius.radiusPhoto,
+              borderWidth: 1,
+              borderColor: colors.rule,
+              borderStyle: 'dashed',
+            }}
+          />
+          <View style={{ flex: 1, gap: 8 }}>
+            <View
+              style={{ height: 1, backgroundColor: colors.rule, width: '70%' }}
+            />
+            <View
+              style={{ height: 1, backgroundColor: colors.rule, width: '45%' }}
+            />
+          </View>
+        </View>
+      ))}
+      <Text variant="footnote" color="inkSecondary">
+        気持ちを付けると、ここに順位が並びます。大好きや好きの品どうしを比べると、1位が決まります。
+      </Text>
     </View>
   )
 }
@@ -203,7 +259,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
           <Pressable
             onPress={() => vm.cover && props.onItem?.(vm.cover.itemId)}
             accessibilityRole="button"
-            accessibilityLabel={`いちばん好き、${vm.cover.name}、${vm.cover.place}`}
+            accessibilityLabel={`${vm.cover.label}、${vm.cover.name}、${vm.cover.place}`}
             style={{ marginTop: s('space5'), gap: s('space3') }}
           >
             {vm.cover.photo ? (
@@ -221,7 +277,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
                 color="gold"
                 style={{ fontWeight: '600' }}
               >
-                いまのいちばん
+                {vm.cover.label}
               </Text>
               <Text variant="heading">{vm.cover.name}</Text>
               <Text

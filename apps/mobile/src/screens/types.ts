@@ -92,6 +92,8 @@ export type TopCardVM =
 export interface DaysVM {
   readonly card?: TopCardVM
   readonly days: readonly DayVM[]
+  /** The day of the very first record, for the colophon at the end (2025年11月30日). */
+  readonly since?: string
 }
 
 /** A stamp to draw (unlocked or not). */
@@ -190,6 +192,8 @@ export interface KindPageVM {
     readonly name: string
     readonly place: string
     readonly since: string
+    /** いまのいちばん (the top of 大好き), or 最近の一品 while nothing is 大好き yet. */
+    readonly label: 'いまのいちばん' | '最近の一品'
   }
   readonly subKinds: readonly string[]
   readonly pending: readonly {
