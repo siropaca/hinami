@@ -10,6 +10,7 @@ import { Platform } from 'react-native'
 import { Strip, type StripPlacement } from '../components/Strip'
 import { selectStrip } from '../mock/selectors'
 import { useMockStore } from '../mock/store'
+import { useSettings } from '../routes/settings/store'
 
 /**
  * Plays the haptic that belongs to a moment (no-op on web).
@@ -45,6 +46,7 @@ export function StripContainer({
   readonly placement?: StripPlacement
 }) {
   const { state, dispatch } = useMockStore()
+  const { settings } = useSettings()
   const router = useRouter()
   const vm = selectStrip(state)
   const phase = state.strip
@@ -63,7 +65,12 @@ export function StripContainer({
       vm={vm}
       placement={placement}
       onPress={() => router.push('/sheet')}
-      onCamera={() => router.push('/camera')}
+      onCamera={() =>
+        // The first time, ask the consent to send photos to AI before the camera (data.md).
+        settings.sendToAI === undefined
+          ? router.push('/consent?next=camera')
+          : router.push('/camera')
+      }
       onCameraLong={() => router.push('/no-photo')}
     />
   )

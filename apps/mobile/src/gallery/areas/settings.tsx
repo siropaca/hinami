@@ -1,4 +1,393 @@
+import { View } from 'react-native'
+import { SheetFrame } from '../../components/Sheet'
+import {
+  freshSettings,
+  initialSettings,
+  type SettingsState,
+  selectAccount,
+  selectBlocked,
+  selectDeleteAccount,
+  selectHomes,
+  selectNews,
+  selectNotInMemories,
+  selectNotInTaste,
+  selectNotice,
+  selectNotifications,
+  selectSettings,
+} from '../../mock/settings'
+import type { MockState } from '../../mock/store'
+import {
+  AccountScreen,
+  DeleteAccountScreen,
+} from '../../screens/settings/AccountScreen'
+import {
+  NameScreen,
+  ShareDefaultScreen,
+} from '../../screens/settings/FriendSettingsScreens'
+import { NewsScreen, NoticeScreen } from '../../screens/settings/NewsScreen'
+import { NotificationsScreen } from '../../screens/settings/NotificationsScreen'
+import {
+  AddPeriodSheet,
+  SettingsListScreen,
+} from '../../screens/settings/SettingsListScreen'
+import { SettingsScreen } from '../../screens/settings/SettingsScreen'
 import type { GalleryEntry } from '../types'
 
-/** Gallery entries of the settings area. */
-export const entries: readonly GalleryEntry[] = []
+/** Stands in for navigation in the gallery, so the back button is drawn. */
+function noop(): void {}
+
+/** The version shown in the gallery (the app reads it from its config). */
+const version = '0.1.0'
+
+/** A new account a few days in: nothing hidden or learned yet, friends not started. */
+const early: SettingsState = { ...freshSettings, permission: 'granted' }
+
+/**
+ * Settings with a long shop name among the hidden memories (checks long names).
+ * @returns Settings.
+ */
+function withLongNames(): SettingsState {
+  return {
+    ...initialSettings,
+    notInMemories: [
+      {
+        type: 'shop',
+        id: 'nm-long',
+        name: 'ワインと季節の料理 ル・プティ・ジャルダン 恵比寿本店',
+        area: '恵比寿',
+      },
+      ...initialSettings.notInMemories,
+    ],
+  }
+}
+
+/**
+ * Trims the mock to a single morning (for the sparse states).
+ * @param s - Mock state.
+ * @returns The state with only today's coffee.
+ */
+function oneMeal(s: MockState): MockState {
+  const meal = s.meals.find((m) => m.id === 'm-1129-yuge')
+  return {
+    ...s,
+    meals: meal ? [meal] : [],
+    items: s.items.filter((i) => i.mealId === 'm-1129-yuge'),
+    achievements: s.achievements.map((a) => ({
+      ...a,
+      stages: a.stages.map((st) => ({ ...st, unlockedAt: undefined })),
+    })),
+    rankings: {},
+  }
+}
+
+/** Gallery entries of 設定 and お知らせ. */
+export const entries: readonly GalleryEntry[] = [
+  {
+    id: 'settings',
+    area: 'settings',
+    title: '設定',
+    note: 'お知らせと通知を先頭に、記録 · 好みと思い出 · 写真と AI · 友だち · アカウント · HINAMI について。灰色の箱にせず、紙の上に節の罫で組む。足もとに奥付 (ロゴとバージョン)',
+    tab: 'days',
+    render: (s) => (
+      <SettingsScreen
+        onBack={noop}
+        vm={selectSettings(s, initialSettings, version)}
+        mockRows
+      />
+    ),
+  },
+  {
+    id: 'settings-early',
+    area: 'settings',
+    title: '設定 (はじめたばかり)',
+    note: '友だちの機能を使う前は、名前 · シェアの既定 · ブロックした人を出さない。0 件の行は値を出さず、「なし」を並べない',
+    tab: 'days',
+    variants: ['light', 'dark', 'xlarge'],
+    render: (s) => (
+      <SettingsScreen onBack={noop} vm={selectSettings(s, early, version)} />
+    ),
+  },
+  {
+    id: 'news',
+    area: 'settings',
+    title: 'お知らせ',
+    note: '運営からのお知らせ (日々のカードで一度出したもの) と、さかのぼって解除した実績を新しい順に。未読は金の点と「未読」の文字',
+    tab: 'days',
+    render: (s) => (
+      <NewsScreen onBack={noop} vm={selectNews(s, initialSettings)} />
+    ),
+  },
+  {
+    id: 'news-one',
+    area: 'settings',
+    title: 'お知らせ (1 件だけ)',
+    note: 'はじめのうちは、ようこその 1 通だけ',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => {
+      const vm = selectNews(s, initialSettings)
+      return (
+        <NewsScreen
+          onBack={noop}
+          vm={{ entries: vm.entries.filter((e) => e.id === 'n-2') }}
+        />
+      )
+    },
+  },
+  {
+    id: 'news-empty',
+    area: 'settings',
+    title: 'お知らせ (まだない)',
+    note: '空の一行に、何がいつ並ぶかを書く',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: () => <NewsScreen onBack={noop} vm={{ entries: [] }} />,
+  },
+  {
+    id: 'news-notice',
+    area: 'settings',
+    title: 'お知らせ (1 通を開く)',
+    note: '短い手紙のように、日付 · 題 · 本文。プッシュ通知からもここに来る',
+    tab: 'days',
+    render: () => {
+      const vm = selectNotice('n-1')
+      return vm ? <NoticeScreen onBack={noop} vm={vm} /> : null
+    },
+  },
+  {
+    id: 'settings-notifications',
+    area: 'settings',
+    title: '通知',
+    note: '種類ごとに止める。記録をうながす通知は送らない',
+    tab: 'days',
+    render: () => (
+      <NotificationsScreen
+        onBack={noop}
+        vm={selectNotifications(initialSettings)}
+      />
+    ),
+  },
+  {
+    id: 'settings-notifications-later',
+    area: 'settings',
+    title: '通知 (はじめに「あとで」を選んだ人)',
+    note: '何が届くかを見せてから「受け取る」。押したときだけ OS が許可を聞く',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: () => (
+      <NotificationsScreen
+        onBack={noop}
+        vm={selectNotifications({ ...initialSettings, permission: 'notAsked' })}
+      />
+    ),
+  },
+  {
+    id: 'settings-notifications-asking',
+    area: 'settings',
+    title: '通知 (OS の許可)',
+    note: 'OS の確かめ (アプリでは OS が描く。モックは代わりに描く)',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: () => (
+      <NotificationsScreen
+        onBack={noop}
+        vm={selectNotifications({ ...initialSettings, permission: 'notAsked' })}
+        asking
+      />
+    ),
+  },
+  {
+    id: 'settings-notifications-denied',
+    area: 'settings',
+    title: '通知 (iPhone の設定でオフ)',
+    note: 'HINAMI からは聞き直せないので、iPhone の設定へ案内する',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: () => (
+      <NotificationsScreen
+        onBack={noop}
+        vm={selectNotifications({ ...initialSettings, permission: 'denied' })}
+      />
+    ),
+  },
+  {
+    id: 'settings-sub',
+    area: 'settings',
+    title: '好みに入れない',
+    note: '一覧で見て戻す画面。期間と記録に分け、戻すは 1 タップ。期間はここから足す',
+    tab: 'days',
+    render: (s) => (
+      <SettingsListScreen
+        onBack={noop}
+        vm={selectNotInTaste(s, initialSettings)}
+      />
+    ),
+  },
+  {
+    id: 'settings-sub-add',
+    area: 'settings',
+    title: '好みに入れない · 期間を足す',
+    note: 'シート (タブバーの上に開く)。はじめとおわりは OS の日付の選び方 (モックは閉じた形)',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => (
+      <View style={{ flex: 1 }}>
+        <SettingsListScreen
+          onBack={noop}
+          vm={selectNotInTaste(s, initialSettings)}
+        />
+        <View
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        >
+          <SheetFrame detent={0.5}>
+            <AddPeriodSheet from="2026年11月16日" to="2026年11月22日" />
+          </SheetFrame>
+        </View>
+      </View>
+    ),
+  },
+  {
+    id: 'settings-sub-homes',
+    area: 'settings',
+    title: '覚えた家',
+    note: '地域と、家にした回数だけ。地図は点にせず、あたりを輪で示す',
+    tab: 'days',
+    render: (s) => (
+      <SettingsListScreen onBack={noop} vm={selectHomes(s, initialSettings)} />
+    ),
+  },
+  {
+    id: 'settings-sub-memories',
+    area: 'settings',
+    title: '思い出に出さない',
+    note: '食事 · 期間 · 店。長い店の名前も折り返して読める',
+    tab: 'days',
+    render: (s) => (
+      <SettingsListScreen
+        onBack={noop}
+        vm={selectNotInMemories(s, withLongNames())}
+      />
+    ),
+  },
+  {
+    id: 'settings-sub-blocked',
+    area: 'settings',
+    title: 'ブロックした人',
+    note: '解除しても友だちには戻らない',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => (
+      <SettingsListScreen
+        onBack={noop}
+        vm={selectBlocked(s, initialSettings)}
+      />
+    ),
+  },
+  {
+    id: 'settings-sub-empty',
+    area: 'settings',
+    title: '思い出に出さない (まだない)',
+    note: '空の一行に、空の写真の枠と、何がいつ並ぶかの一文',
+    tab: 'days',
+    variants: ['light', 'dark', 'xlarge'],
+    render: (s) => (
+      <SettingsListScreen onBack={noop} vm={selectNotInMemories(s, early)} />
+    ),
+  },
+  {
+    id: 'settings-sub-taste-empty',
+    area: 'settings',
+    title: '好みに入れない (まだない)',
+    note: '空でも、期間を足す入口は残す',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: (s) => (
+      <SettingsListScreen onBack={noop} vm={selectNotInTaste(s, early)} />
+    ),
+  },
+  {
+    id: 'settings-name',
+    area: 'settings',
+    title: '名前',
+    note: '友だちに見える名前。打ったまま残る',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: () => <NameScreen onBack={noop} name="みさき" />,
+  },
+  {
+    id: 'settings-share',
+    area: 'settings',
+    title: 'シェアの既定',
+    note: '最初は「自分だけ」',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: () => <ShareDefaultScreen onBack={noop} value="self" />,
+  },
+  {
+    id: 'account',
+    area: 'settings',
+    title: 'アカウント',
+    note: 'Google でサインイン中、ログアウト、アカウントを削除',
+    tab: 'days',
+    render: () => (
+      <AccountScreen onBack={noop} vm={selectAccount(initialSettings)} />
+    ),
+  },
+  {
+    id: 'account-signout',
+    area: 'settings',
+    title: 'アカウント (ログアウトの確かめ)',
+    note: '記録はなくならないことを先に言う',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: () => (
+      <AccountScreen
+        onBack={noop}
+        vm={selectAccount(initialSettings)}
+        confirmingSignOut
+      />
+    ),
+  },
+  {
+    id: 'delete-account',
+    area: 'settings',
+    title: 'アカウントを削除',
+    note: '消えるものを記録から数えて見せ、残るもの (端末の写真) も書く。墨だけで、赤や急かす言葉を使わない',
+    tab: 'days',
+    render: (s) => (
+      <DeleteAccountScreen
+        onBack={noop}
+        vm={selectDeleteAccount(s, initialSettings)}
+      />
+    ),
+  },
+  {
+    id: 'delete-account-sparse',
+    area: 'settings',
+    title: 'アカウントを削除 (記録が 1 回だけ)',
+    note: '友だちを使う前、写真を端末に残さない人。数が小さくても同じ形',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    state: oneMeal,
+    render: (s) => (
+      <DeleteAccountScreen
+        onBack={noop}
+        vm={selectDeleteAccount(s, { ...early, keepPhotos: false })}
+      />
+    ),
+  },
+  {
+    id: 'delete-account-confirm',
+    area: 'settings',
+    title: 'アカウントを削除 (最後の確かめ)',
+    note: 'OS の確かめでもう一度。アプリでは OS の Alert (削除は OS の赤)',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: (s) => (
+      <DeleteAccountScreen
+        onBack={noop}
+        vm={selectDeleteAccount(s, initialSettings)}
+        confirming
+      />
+    ),
+  },
+]

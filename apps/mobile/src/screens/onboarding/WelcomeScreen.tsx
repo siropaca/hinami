@@ -1,0 +1,194 @@
+import { screenMargin } from '@hinami/design'
+import { useEffect, useRef } from 'react'
+import { Animated, Easing, ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Wordmark } from '../../components/Logo'
+import { FadeIn } from '../../components/Motion'
+import { Thumb } from '../../components/Photo'
+import { Rule, useContentWidth } from '../../components/Screen'
+import { Text } from '../../components/Text'
+import { useSpace, useTheme } from '../../theme/theme'
+import { OsAlert } from '../settings/parts'
+import { DrawnSymbol, symbolDrawMs } from './DrawnSymbol'
+import { GoogleButton } from './GoogleButton'
+import type { WelcomeVM } from './types'
+
+/** When each part of ようこそ appears, in ms from opening (after the symbol has drawn itself). */
+const beat = {
+  wordmark: symbolDrawMs - 500,
+  name: symbolDrawMs - 380,
+  rule: symbolDrawMs - 260,
+  page: symbolDrawMs - 120,
+  lines: symbolDrawMs + 160,
+  action: symbolDrawMs + 420,
+} as const
+
+/**
+ * A rule drawn from left to right, like the first line ruled on a new album page.
+ */
+export function DrawnRule({ delay }: { readonly delay: number }) {
+  const { reduceMotion } = useTheme()
+  const v = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current
+  useEffect(() => {
+    if (reduceMotion) return
+    Animated.timing(v, {
+      toValue: 1,
+      duration: 520,
+      delay,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [delay, reduceMotion, v])
+  return (
+    <Animated.View
+      style={{ transform: [{ scaleX: v }], transformOrigin: 'left' }}
+    >
+      <Rule strong />
+    </Animated.View>
+  )
+}
+
+/** Props of WelcomeScreen. */
+export interface WelcomeScreenProps {
+  readonly vm: WelcomeVM
+  readonly onContinue?: () => void
+  readonly onTerms?: () => void
+  readonly onPrivacy?: () => void
+  /** The OS asks before opening the Google sign-in sheet (the mock draws a stand-in). */
+  readonly signingIn?: boolean
+  readonly onSignInAnswer?: (go: boolean) => void
+}
+
+/**
+ * ようこそ: one quiet page. The symbol draws itself (the plate, then the chopsticks laid
+ * across), the name appears, and the first page of an album is ruled and filled with a
+ * morning, a noon and a night. Three lines say what HINAMI does; 「Google で続ける」 makes the
+ * account in one tap, with the words on the terms right under it.
+ */
+export function WelcomeScreen({
+  vm,
+  onContinue,
+  onTerms,
+  onPrivacy,
+  signingIn,
+  onSignInAnswer,
+}: WelcomeScreenProps) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const width = useContentWidth()
+  const gap = s('space1') + 2
+  const size = Math.floor((width - gap * 2) / 3)
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: insets.top + s('space8'),
+          paddingBottom: insets.bottom + s('space4'),
+          paddingHorizontal: screenMargin,
+        }}
+      >
+        <View
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel="HINAMI、日次"
+          style={{ alignItems: 'center', gap: s('space4') }}
+        >
+          <DrawnSymbol size={84} />
+          <FadeIn delay={beat.wordmark}>
+            <Wordmark height={30} />
+          </FadeIn>
+          <FadeIn delay={beat.name}>
+            <Text
+              variant="caption"
+              color="inkSecondary"
+              style={{ letterSpacing: 3, marginTop: -s('space2') }}
+            >
+              日次 · ひなみ
+            </Text>
+          </FadeIn>
+        </View>
+        <View style={{ marginTop: s('space10'), gap: s('space3') }}>
+          <DrawnRule delay={beat.rule} />
+          <FadeIn delay={beat.page}>
+            <View style={{ gap: 2, paddingTop: s('space2') }}>
+              <Text variant="name">{vm.page.heading}</Text>
+              <Text variant="caption" color="inkSecondary">
+                {vm.page.note}
+              </Text>
+            </View>
+          </FadeIn>
+          <View style={{ flexDirection: 'row', gap }}>
+            {vm.page.prints.map((p, i) => (
+              <FadeIn key={p.photo.id} index={i} delay={beat.page + 80}>
+                <View
+                  accessible
+                  accessibilityLabel={p.a11yLabel}
+                  style={{ width: size, gap: s('space1') }}
+                >
+                  <Thumb photo={p.photo} size={size} />
+                  <Text variant="caption" color="inkSecondary">
+                    {p.time}
+                  </Text>
+                </View>
+              </FadeIn>
+            ))}
+          </View>
+        </View>
+        <View style={{ marginTop: s('space8') }}>
+          {vm.lines.map((line, i) => (
+            <FadeIn key={line} index={i} delay={beat.lines}>
+              {i > 0 ? <Rule /> : null}
+              <Text variant="name" style={{ paddingVertical: s('space3') }}>
+                {line}
+              </Text>
+            </FadeIn>
+          ))}
+        </View>
+        <View style={{ flex: 1, minHeight: s('space8') }} />
+        <FadeIn delay={beat.action} style={{ gap: s('space3') }}>
+          <GoogleButton onPress={onContinue} />
+          <Text variant="caption" color="inkSecondary" align="center">
+            {'続けると、'}
+            <Text
+              variant="caption"
+              color="gold"
+              accessibilityRole="link"
+              onPress={onTerms}
+              style={{ fontWeight: '600' }}
+            >
+              利用規約
+            </Text>
+            {'と\n'}
+            <Text
+              variant="caption"
+              color="gold"
+              accessibilityRole="link"
+              onPress={onPrivacy}
+              style={{ fontWeight: '600' }}
+            >
+              プライバシーポリシー
+            </Text>
+            {'に同意したことになります。'}
+          </Text>
+        </FadeIn>
+      </ScrollView>
+      {signingIn ? (
+        <OsAlert
+          title="“HINAMI”がサインインのために“google.com”を使用しようとしています"
+          message="これにより、App と Web サイトがあなたに関する情報を共有することを許可します。"
+          actions={[
+            { label: 'キャンセル', onPress: () => onSignInAnswer?.(false) },
+            {
+              label: '続ける',
+              preferred: true,
+              onPress: () => onSignInAnswer?.(true),
+            },
+          ]}
+        />
+      ) : null}
+    </View>
+  )
+}

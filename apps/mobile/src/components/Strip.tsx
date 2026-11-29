@@ -4,7 +4,7 @@ import {
   reducedMotionFadeMs,
   stampSize,
 } from '@hinami/design'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { StripVM, ThumbVM } from '../screens/types'
@@ -14,9 +14,6 @@ import { Thumb } from './Photo'
 import { Slip } from './Slip'
 import { AchievementStamp, DateStamp } from './Stamp'
 import { Text } from './Text'
-
-/** The gold ring drawn while the camera button is held. */
-const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 
 /** Where the OS put the strip: above the tab bar, or inline in the minimized tab bar. */
 export type StripPlacement = 'regular' | 'inline'
@@ -142,10 +139,12 @@ export function CameraButton({
   const ringSize = size + 10
   const r = ringSize / 2 - 1.5
   const length = 2 * Math.PI * r
-  const dashoffset = ring.interpolate({
-    inputRange: [0, 1],
-    outputRange: [length, 0],
-  })
+  // The ring is driven through state (not an animated SVG prop), which works the same on web.
+  const [filled, setFilled] = useState(0)
+  useEffect(() => {
+    const id = ring.addListener(({ value }) => setFilled(value))
+    return () => ring.removeListener(id)
+  }, [ring])
   const ringOpacity = ring.interpolate({
     inputRange: [0, 0.05, 1],
     outputRange: [0, 1, 1],
@@ -170,7 +169,7 @@ export function CameraButton({
           }}
         >
           <Svg width={ringSize} height={ringSize} aria-hidden>
-            <AnimatedCircle
+            <Circle
               cx={ringSize / 2}
               cy={ringSize / 2}
               r={r}
@@ -179,7 +178,7 @@ export function CameraButton({
               strokeWidth={2}
               strokeLinecap="round"
               strokeDasharray={[length, length]}
-              strokeDashoffset={dashoffset}
+              strokeDashoffset={length * (1 - filled)}
               transform={`rotate(-90 ${ringSize / 2} ${ringSize / 2})`}
             />
           </Svg>

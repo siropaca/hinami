@@ -273,13 +273,13 @@ export function ListRow({
         <Icon
           name={icon}
           size={21}
-          color={destructive ? 'shu' : 'inkSecondary'}
+          color={destructive ? 'ink' : 'inkSecondary'}
         />
       ) : null}
       <Text
         variant="body"
-        color={destructive ? 'shu' : 'ink'}
-        style={{ flex: 1 }}
+        color="ink"
+        style={[{ flex: 1 }, destructive ? { fontWeight: '600' } : null]}
       >
         {label}
       </Text>

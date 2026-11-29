@@ -60,11 +60,15 @@ export default function AppTabs() {
           <StripContainer />
         </Glass>
         <View style={{ height: tabBarHeight }}>
-          <TabBarStandIn
-            active={active}
-            friendsBadge={unseen}
-            onSelect={(k) => router.navigate(hrefOf[k])}
-          />
+          {active === 'search' ? null : (
+            // On the search tab, iOS 26 folds the tabs and the search field takes this slot;
+            // the search screen draws that field itself.
+            <TabBarStandIn
+              active={active}
+              friendsBadge={unseen}
+              onSelect={(k) => router.navigate(hrefOf[k])}
+            />
+          )}
         </View>
       </View>
     </Tabs>
