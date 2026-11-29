@@ -92,7 +92,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだの印は罫の色の輪郭に、朱の輪で進み具合を出す',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
-        <Row label="解除した印 (92pt)">
+        <Row label="押した印 (92pt)">
           <AchievementStamp
             shape="circle"
             size={stampSize.stampAchievement}

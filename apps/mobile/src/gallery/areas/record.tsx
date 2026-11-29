@@ -325,8 +325,8 @@ function StripBoard({
 }
 
 /**
- * 日々 with the strip playing its beats in a loop: 最後の記録 → 残しました (ink stamp) →
- * 実績を解除 (red stamp) → はじめての種類 → いまの食事. Drawn with motion on, unlike the other
+ * 日々 with the strip playing its beats in a loop: 前の食事 → 残しました (ink stamp) →
+ * 実績の印を押す (red stamp) → はじめての種類 → いまの食事. Drawn with motion on, unlike the other
  * frames, so the pressing of the stamps can be seen.
  * @returns Live strip on 日々.
  */
@@ -437,7 +437,7 @@ const quietSpecimens = (s: MockState): Specimen[] => [
     vm: selectStrip(settled(s)),
   },
   {
-    title: '最後の記録',
+    title: '前の食事',
     note: 'いまの食事がないとき。次に撮ると新しい食事になる',
     vm: selectStrip(s),
   },
@@ -466,7 +466,7 @@ const beatSpecimens = (s: MockState): Specimen[] => [
     vm: selectStrip(kept(s)),
   },
   {
-    title: '2. 実績を解除',
+    title: '2. 実績の印を押す',
     note: '次の一拍。朱の印を同じ位置に押し替え、少し重く振動する。いくつもなら1つずつ',
     vm: selectStrip(unlocked(s)),
   },
@@ -578,7 +578,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kept-beats',
     area: 'record',
     title: '残したあとの帯 (一拍ずつ)',
-    note: '残しました → 実績を解除 → はじめての種類。タップは増やさない。帯を押すと、いまの食事のシート',
+    note: '残しました → 実績の印を押す → はじめての種類。タップは増やさない。帯を押すと、いまの食事のシート',
     variants: ['light', 'dark', 'large'],
     render: (s) => (
       <StripBoard
@@ -615,7 +615,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kept-loop',
     area: 'record',
     title: '帯の一拍 (動き)',
-    note: 'この枠だけ動きを付けて繰り返す。最後の記録 → 残しました → 実績を解除 → はじめての種類 → いまの食事',
+    note: 'この枠だけ動きを付けて繰り返す。前の食事 → 残しました → 実績の印を押す → はじめての種類 → いまの食事',
     variants: ['light', 'dark'],
     render: (s) => (
       <StripBeatsLoop
@@ -638,7 +638,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal-sheet',
     area: 'record',
     title: 'いまの食事のシート (残した直後)',
-    note: '帯を押すと開く。直す (残すときの画面)、前にも、解除した実績、品を足す。取り消すは、いまの食事の間だけここに出す',
+    note: '帯を押すと開く。直す (残すときの画面)、前にも、押した実績の印、品を足す。取り消すは、いまの食事の間だけここに出す',
     state: unlocked,
     render: (s) => {
       const vm = selectMealSheet(s)
@@ -661,8 +661,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'meal-sheet-older',
     area: 'record',
-    title: 'いまの食事のシート (最後の記録)',
-    note: '時間が経ち、帯が「最後の記録」に替わったあと。取り消すは出さず、食事の詳細から確かめて消す',
+    title: 'いまの食事のシート (前の食事)',
+    note: '時間が経ち、帯が「前の食事」に替わったあと。取り消すは出さず、食事の詳細から確かめて消す',
     render: (s) => {
       const vm = selectMealSheet(s)
       return (
