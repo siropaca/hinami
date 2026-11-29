@@ -303,7 +303,7 @@ export function AlbumScreen({
                 numberOfLines={1}
                 maxScale={1.3}
               >
-                {current.type === 'cover' ? '表紙' : '奥付'}
+                {current.type === 'cover' ? '表紙' : 'あとがき'}
               </Text>
             ) : null}
           </View>

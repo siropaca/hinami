@@ -260,7 +260,7 @@ function Leaf({
           <Pressable
             onPress={() => onHidePage?.(page.id)}
             accessibilityRole="button"
-            accessibilityHint="奥付の頁から戻せます"
+            accessibilityHint="あとがきの頁から戻せます"
             hitSlop={8}
             style={{ marginTop: s('space3'), alignSelf: 'flex-start' }}
           >
@@ -676,7 +676,7 @@ function Colophon({
       <FadeIn index={1} style={{ marginTop: s('space8') }}>
         <View
           accessible
-          accessibilityLabel={`奥付、${albumTitle}、${page.span}、綴じた日 ${page.boundOn}`}
+          accessibilityLabel={`${albumTitle}、${page.span}、綴じた日 ${page.boundOn}`}
           style={{
             borderTopWidth: 1,
             borderBottomWidth: 1,

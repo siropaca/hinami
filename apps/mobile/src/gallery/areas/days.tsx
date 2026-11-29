@@ -26,7 +26,7 @@ const cardTitle: Readonly<Record<TopCardVM['type'], string>> = {
   feeling: 'カード: 気持ちの1問',
   notice: 'カード: 運営からのお知らせ',
   lateAchievements: 'カード: あとから押された実績の印',
-  best: 'カード: いちばんが替わりました',
+  best: 'カード: ランキングが替わりました',
   album: 'カード: 季節と年のアルバムができた',
   yearly: 'カード: 毎年の楽しみ',
   hint: 'カード: はじめてのヒント',
@@ -137,12 +137,12 @@ function sheetOver(
 const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'new',
-    '新しく出会った',
+    '新しい出会い',
     'はじめて残した種類を、種類の段ごとに1つ。どの種類にも寄せない',
   ],
   [
     'returned',
-    '戻ってきた',
+    '久しぶりの再会',
     '5か月以上あけて、同じ名前をまた残したもの。1つなら大きく、撮ったままの比率で',
   ],
   ['still', 'ずっと好き', '前の季節から、好きと残し続けているもの'],
@@ -159,8 +159,8 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   ],
   [
     'colophon',
-    '奥付',
-    '最後の頁は「奥付」。綴じた期間と、外した頁を戻す所。ひとことは「あとがきを書く」。頁番号は奥付には付けない',
+    'あとがき',
+    '最後の頁は「あとがき」。綴じた期間と、外した頁を戻す所。ひとことは「あとがきを書く」。頁番号はこの頁には付けない',
   ],
 ]
 
@@ -354,7 +354,7 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'album-summer-new',
     area: 'days',
-    title: '2026 夏のアルバム · 新しく出会った',
+    title: '2026 夏のアルバム · 新しい出会い',
     note: '使い始めの季節は、ほとんどが「はじめて」になる',
     variants: ['light', 'dark'],
     state: rich,
@@ -403,7 +403,7 @@ export const entries: readonly GalleryEntry[] = [
       id: `card-${card.type}`,
       area: 'days',
       title: cardTitle[card.type],
-      note: 'いちばん上のカード。順は 気持ち → お知らせ → さかのぼった実績 → いちばんが替わった → アルバム → 毎年の楽しみ',
+      note: 'いちばん上のカード。順は 気持ち → お知らせ → さかのぼった実績 → ランキングが替わった → アルバム → 毎年の楽しみ',
       tab: 'days',
       variants: ['light', 'dark', 'large'],
       render: (s) => <DaysScreen vm={{ ...selectDays(s), card }} />,

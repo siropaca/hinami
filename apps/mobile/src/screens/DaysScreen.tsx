@@ -1,4 +1,10 @@
-import { quietMotion, radius, stampSize } from '@hinami/design'
+import {
+  quietMotion,
+  radius,
+  stampSize,
+  textStyles,
+  unitGap,
+} from '@hinami/design'
 import type { Feeling } from '@hinami/domain'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
@@ -147,7 +153,7 @@ export function TopCard({
         >
           <ItemThumb t={card.thumb} size={60} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading">いちばんが替わりました</Text>
+            <Text variant="heading">ランキングが替わりました</Text>
             <Text variant="footnote" color="inkSecondary">
               {`${card.itemName} · ${card.place}`}
             </Text>
@@ -512,7 +518,13 @@ export function MonthDoor({ id }: { readonly id: string }) {
       accessibilityLabel={`${y}年${m}月`}
       style={{ marginBottom: s('space8'), gap: s('space2') }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          gap: unitGap(textStyles.dateDisplay.size),
+        }}
+      >
         <Text variant="dateDisplay">{String(m)}</Text>
         <Text variant="name">月</Text>
         <Text variant="caption" color="inkSecondary" style={{ marginLeft: 6 }}>
@@ -525,9 +537,10 @@ export function MonthDoor({ id }: { readonly id: string }) {
 }
 
 /**
- * The colophon (奥付) at the very end of 日々, set as in a printed book between double rules
- * (子持ち罫): the title, the day it began, who keeps it, and who binds it. With only a few
- * records, it still closes the page as the first page of a book.
+ * The closing box at the very end of 日々, set as the last page of a printed book between double
+ * rules (子持ち罫): the symbol, the title, the day it began and who keeps it (no 綴じ手 or 奥付:
+ * words most people do not know; the symbol already says who made the book). With only a few records, it still
+ * closes the page as the first page of a book.
  */
 export function Colophon({
   since,
@@ -541,7 +554,6 @@ export function Colophon({
   const rows: [string, string][] = [
     ['はじまり', since],
     ...(writer ? ([['記した人', writer]] as [string, string][]) : []),
-    ['綴じ手', 'HINAMI'],
   ]
   const ruled = (top: boolean) => (
     <View style={{ gap: 2 }}>
@@ -564,7 +576,7 @@ export function Colophon({
   return (
     <View
       accessible
-      accessibilityLabel={`奥付。日次。はじまり、${since}${writer ? `。記した人、${writer}` : ''}`}
+      accessibilityLabel={`日次。はじまり、${since}${writer ? `。記した人、${writer}` : ''}`}
       style={{
         alignSelf: 'center',
         width: 232,

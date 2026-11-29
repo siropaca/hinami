@@ -1,4 +1,4 @@
-import { quietMotion } from '@hinami/design'
+import { quietMotion, textStyles, unitGap } from '@hinami/design'
 import { useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, Pressable, View } from 'react-native'
 import { GlassIconButton } from '../../components/Controls'
@@ -161,7 +161,10 @@ function MonthHeader({
         <Text
           variant="name"
           maxScale={2}
-          style={{ marginLeft: 3, marginRight: s('space3') }}
+          style={{
+            marginLeft: unitGap(textStyles.dateDisplay.size),
+            marginRight: s('space3'),
+          }}
         >
           月
         </Text>

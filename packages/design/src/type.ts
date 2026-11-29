@@ -185,3 +185,14 @@ export const textStyles: Readonly<Record<TextStyleName, TextStyleToken>> = {
 export function rankUnitSize(numeralSize: number): number {
   return Math.round(numeralSize * 0.3)
 }
+
+/**
+ * Space between a Cormorant numeral and the small mincho unit after it (1位, 11月): an eighth
+ * of the numeral, so the unit reads as its own character without drifting away. Every
+ * numeral-and-unit pair uses this one value.
+ * @param numeralSize - Font size of the numeral.
+ * @returns The gap in points.
+ */
+export function unitGap(numeralSize: number): number {
+  return Math.round(numeralSize * 0.12)
+}

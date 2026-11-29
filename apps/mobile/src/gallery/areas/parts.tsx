@@ -55,7 +55,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'parts-slip',
     area: 'parts',
     title: '札 (写真のない品)',
-    note: '3 文字までは縦、長い名前は文字を縮めて 3 行 (小さな札は 2 行) に収め、それでも入らなければ切る。40pt 以下は頭の 1 字だけを印のように置く',
+    note: '名前はどれも横に組む。長い名前は文字を縮めて 3 行 (小さな札は 2 行) に収め、それでも入らなければ切る。60pt 以下は種類の 1 字を墨の角印のように押す',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="116pt (日々の一覧)">

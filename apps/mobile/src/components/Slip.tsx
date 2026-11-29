@@ -12,9 +12,6 @@ export interface SlipProps {
   readonly seal?: string
 }
 
-/** Names up to this many characters are set vertically, one character per line. */
-const verticalMax = 3
-
 /**
  * At this size and below, the slip shows only the first character, like a name seal. Small
  * slips sit in lists next to the name in text, so the slip only needs to be a sign of the item.
@@ -35,14 +32,13 @@ function initialOf(name: string): string {
 
 /**
  * The square slip for an item without a photo, set like a printed menu slip: the name in
- * mincho. Names of three characters or less stand vertically; longer names lie horizontally,
- * broken by Japanese rules (fitName) and shrunk so the whole name fits (2 lines on small slips,
- * 3 on middle ones, 4 on large ones) before it is cut. Slips of 60pt or less (in lists, next to
+ * mincho, always horizontal (short names too, so every slip reads the same way), broken by
+ * Japanese rules (fitName) and shrunk so the whole name fits (2 lines on small slips, 3 on
+ * middle ones, 4 on large ones) before it is cut. Slips of 60pt or less (in lists, next to
  * the name in text) carry the kind's one-character seal (一字印) in a thin ink square instead.
  */
 export function Slip({ name, size, kind, seal }: SlipProps) {
   const { colors, platform } = useTheme()
-  const chars = [...name]
   const showKind = kind !== undefined && size >= 80
   const pad = Math.round(size * 0.1)
   const box = {
@@ -85,27 +81,6 @@ export function Slip({ name, size, kind, seal }: SlipProps) {
         >
           {seal ?? initialOf(name)}
         </RNText>
-      </View>
-    )
-  } else if (chars.length <= verticalMax) {
-    const f = Math.max(9, Math.round(size * 0.19))
-    body = (
-      <View style={{ alignItems: 'center' }}>
-        {chars.map((ch, i) => (
-          <RNText
-            // biome-ignore lint/suspicious/noArrayIndexKey: characters repeat
-            key={i}
-            allowFontScaling={false}
-            style={{
-              ...mincho,
-              fontSize: f,
-              lineHeight: f * 1.2,
-              color: colors.ink,
-            }}
-          >
-            {ch}
-          </RNText>
-        ))}
       </View>
     )
   } else {

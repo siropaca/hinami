@@ -1,4 +1,4 @@
-import { rankUnitSize, textStyles } from '@hinami/design'
+import { rankUnitSize, textStyles, unitGap } from '@hinami/design'
 import type { Rank as RankValue } from '@hinami/domain'
 import { Text as RNText, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
@@ -13,7 +13,7 @@ export interface RankProps {
 
 /**
  * A rank written as "1位": the numeral in Cormorant Garamond and a small 位 in mincho
- * (about 30% of the numeral) on the same baseline. Decided ranks are gold, tentative
+ * (about 30% of the numeral) on the same baseline, an eighth of the numeral apart (unitGap). Decided ranks are gold, tentative
  * ranks are pale ink, and items not compared yet get an empty slot.
  */
 export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
@@ -32,12 +32,18 @@ export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
       : `${rank.value}位、まだ決まっていません`
   return (
     <View
-      style={{ width: slot, alignItems: 'center' }}
+      style={{
+        width: slot,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'baseline',
+        gap: unitGap(numeral),
+      }}
       accessible
       accessibilityLabel={label}
     >
       <RNText
-        maxFontSizeMultiplier={textStyles.rank.maxScale}
+        allowFontScaling={false}
         style={{
           ...fontOf('latin', theme.platform),
           fontSize: numeral,
@@ -47,15 +53,16 @@ export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
         }}
       >
         {rank.value}
-        <RNText
-          style={{
-            ...fontOf('mincho', theme.platform),
-            fontSize: rankUnitSize(numeral),
-            color,
-          }}
-        >
-          {'\u200A位'}
-        </RNText>
+      </RNText>
+      <RNText
+        allowFontScaling={false}
+        style={{
+          ...fontOf('mincho', theme.platform),
+          fontSize: rankUnitSize(numeral),
+          color,
+        }}
+      >
+        位
       </RNText>
     </View>
   )

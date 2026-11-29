@@ -10,6 +10,7 @@ import {
   feelingLabel,
   type Item,
   type Meal,
+  shortDay,
   weekdayOf,
 } from '@hinami/domain'
 import { fitCamera } from '../screens/days/mapProjection'
@@ -728,7 +729,7 @@ export interface AlbumEdits {
 }
 
 /**
- * Builds a season's (or a year's) album: 新しく出会った, 戻ってきた, ずっと好き, 大好きと残した品,
+ * Builds a season's (or a year's) album: 新しい出会い, 久しぶりの再会, ずっと好き, 大好きと残した品,
  * 行った土地, 好みの移り変わり (memory.md). Each photo appears once. Records of 合わなかった, gaps
  * and amounts are never mentioned.
  * @param state - Mock state.
@@ -759,7 +760,7 @@ export function selectAlbum(
   const chrono = (a: { at: string }, b: { at: string }) =>
     a.at.localeCompare(b.at)
 
-  // 新しく出会った: kinds first kept in this period; one per group so no kind leads.
+  // 新しい出会い: kinds first kept in this period; one per group so no kind leads.
   const kindsBefore = new Set(before.map((r) => r.item.kindId))
   const bestOfKind = new Map<string, Rec>()
   for (const r of inside) {
@@ -784,7 +785,7 @@ export function selectAlbum(
     .sort(chrono)
   for (const f of fresh) usedNames.add(f.name)
 
-  // 戻ってきた: the same name again after five months or more.
+  // 久しぶりの再会: the same name again after five months or more.
   const returned: (AlbumPrintVM & { at: string })[] = []
   for (const r of inside) {
     const name = r.item.name
@@ -960,7 +961,7 @@ export function selectAlbum(
       type: 'prints',
       id: 'new',
       removable: true,
-      title: '新しく出会った',
+      title: '新しい出会い',
       lead: 'この季節に、はじめて残した種類です。',
       layout: fresh.length >= 3 ? 'grid' : 'rows',
       prints: fresh.map(strip),
@@ -971,7 +972,7 @@ export function selectAlbum(
       type: 'prints',
       id: 'returned',
       removable: true,
-      title: '戻ってきた',
+      title: '久しぶりの再会',
       lead: 'しばらく間をおいて、また口にしたものです。',
       layout: returned.length === 1 ? 'feature' : 'rows',
       prints: returned.slice(0, 3).map(strip),
@@ -1034,7 +1035,7 @@ export function selectAlbum(
     type: 'colophon',
     id: 'colophon',
     removable: false,
-    title: '奥付',
+    title: 'あとがき',
     span: `${p.start.y}年${p.start.m}月${p.start.d}日〜${endText}`,
     boundOn: boundText,
     lines: [
@@ -1141,7 +1142,8 @@ export function yearlyCard(state: MockState): TopCardVM | undefined {
     type: 'yearly',
     id: 'yearly',
     title: `去年の${now.name}${again ? 'も' : 'は'}、${name}を${feeling}と残しています`,
-    note: `${pick.day.m}/${pick.day.d} · ${placeTitle(pick.meal)}`,
+    // Last year's day carries its year (2025年11月30日), as every date of another year does.
+    note: `${shortDay(pick.day, t)} · ${placeTitle(pick.meal)}`,
     thumb: thumbOf(pick.item),
   }
 }
