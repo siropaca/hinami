@@ -8,6 +8,7 @@ HINAMI (日次 / ひなみ) は、口にする食と飲みを 1 品ずつ記録�
 - 構想段階を終え、リポジトリを整備した段階。アプリのコードはまだない
 - UX (画面に出す要素と流れ) は、ワイヤーフレームの画面遷移図で一通り決めた ([`docs/ux/`](docs/ux/recording.md))。見た目は、このあとのデザインのフェーズで決める ([`docs/design/direction.md`](docs/design/direction.md))
 - デザインは、方向性 (世界観「日々のアルバム」。明暗 2 つの紙面、墨・生成り・金・朱の 4 色、OS のヒラギノ)、ロゴ「皿と箸」、デザイントークン、ブランドの金を決めた ([`docs/design/`](docs/design/README.md))
+- 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。次は全画面のデザイン
 - 6 つの視点のレビューを受け、作り手の判断を反映した ([`docs/reviews/2026-11-27-review.md`](docs/reviews/2026-11-27-review.md))
 - 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))
 - サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの気持ちと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。次は、技術の確認に進む ([`docs/open-questions.md`](docs/open-questions.md) の「技術」)
@@ -25,9 +26,9 @@ HINAMI (日次 / ひなみ) は、口にする食と飲みを 1 品ずつ記録�
 | 気持ちと比べる (ランキング)                           | [`docs/ux/compare.md`](docs/ux/compare.md)             |
 | 種類の一覧                                            | [`docs/ux/kinds.md`](docs/ux/kinds.md)                 |
 | 最初のチュートリアルとアカウント                      | [`docs/ux/onboarding.md`](docs/ux/onboarding.md)       |
-| 画面の構成 (タブとホーム)                             | [`docs/ux/navigation.md`](docs/ux/navigation.md)       |
+| 画面の構成 (タブ、いまの食事の帯、好み)               | [`docs/ux/navigation.md`](docs/ux/navigation.md)       |
 | お知らせと設定                                        | [`docs/ux/settings.md`](docs/ux/settings.md)           |
-| 記録のタブ (履歴と検索)                               | [`docs/ux/history.md`](docs/ux/history.md)             |
+| 日々と検索                                            | [`docs/ux/history.md`](docs/ux/history.md)             |
 | 記録が好みを語る (好みの分析と次に試すもの)           | [`docs/ux/taste.md`](docs/ux/taste.md)                 |
 | 長く使うほど返るもの (前にも、アルバム、毎年の楽しみ) | [`docs/ux/memory.md`](docs/ux/memory.md)               |
 | 記録にためるもの (データの原則と同意)                 | [`docs/data.md`](docs/data.md)                         |
@@ -83,7 +84,7 @@ HINAMI (日次 / ひなみ) は、口にする食と飲みを 1 品ずつ記録�
 
 ## アプリの中の言葉
 
-- 利用者に伝える言葉 (トースト、ヒント、空の画面の案内、確認、通知、実績の条件、好みのことば) は、いつもユーザーフレンドリーにする。です・ます調で、やわらかく書く
+- 利用者に伝える言葉 (帯の知らせ、ヒント、空の画面の案内、確認、通知、実績の条件、好みのことば) は、いつもユーザーフレンドリーにする。です・ます調で、やわらかく書く
 - 体言止めにしない。冷たく、AI が書いたように聞こえるため (作り手の判断。2026-11-28)
 - ボタン、見出し、タブ、欄の名前のような短いラベルと、実績の名前 (題名として使う) は、この限りではない
 - ワイヤーフレームの言葉は仮だが、仮の言葉もこの決まりで書く

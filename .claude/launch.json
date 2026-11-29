@@ -45,6 +45,21 @@
       ],
       "port": 4175,
       "url": "http://127.0.0.1:4175"
+    },
+    {
+      "name": "docs",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4176",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "docs"
+      ],
+      "port": 4176,
+      "url": "http://127.0.0.1:4176"
     }
   ]
 }

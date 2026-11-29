@@ -1459,6 +1459,11 @@ svg.mini {
   text-align: center;
   padding: 0 4px;
 }
+.card .hz.l {
+  font-size: 17px;
+  line-height: 1.4;
+  padding: 0 10px;
+}
 .sec .act {
   font-size: 13px;
   color: var(--gold);
