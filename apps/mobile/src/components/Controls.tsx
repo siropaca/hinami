@@ -1,9 +1,10 @@
 import type { IconName } from '@hinami/design'
 import type { ReactNode } from 'react'
-import { Pressable, View, type ViewStyle } from 'react-native'
+import { Animated, Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTheme } from '../theme/theme'
 import { Glass } from './Glass'
 import { Icon } from './Icon'
+import { useAnimatedTo } from './Motion'
 import { Text } from './Text'
 
 /** A round glass button with an icon (navigation bar buttons). */
@@ -50,12 +51,29 @@ export function GlassSegments<K extends string>({
     appearance === 'light'
       ? 'rgba(22, 19, 15, 0.07)'
       : 'rgba(255, 255, 255, 0.10)'
+  const index = Math.max(
+    0,
+    items.findIndex((it) => it.key === value),
+  )
+  const left = useAnimatedTo(index * 44)
   return (
     <Glass
       interactive
       accessibilityRole="tablist"
       style={{ height: 44, borderRadius: 22, flexDirection: 'row', padding: 3 }}
     >
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 3,
+          bottom: 3,
+          left: Animated.add(left, 3),
+          width: 44,
+          borderRadius: 19,
+          backgroundColor: pill,
+        }}
+      />
       {items.map((it) => {
         const on = it.key === value
         return (
@@ -70,7 +88,6 @@ export function GlassSegments<K extends string>({
               borderRadius: 19,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: on ? pill : 'transparent',
             }}
           >
             <Icon

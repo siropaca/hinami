@@ -1,6 +1,12 @@
-import { keepMotion, reducedMotionFadeMs, stampSize } from '@hinami/design'
+import {
+  keepMotion,
+  quietMotion,
+  reducedMotionFadeMs,
+  stampSize,
+} from '@hinami/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
+import Svg, { Circle } from 'react-native-svg'
 import type { StripVM, ThumbVM } from '../screens/types'
 import { useTheme } from '../theme/theme'
 import { Icon } from './Icon'
@@ -8,6 +14,9 @@ import { Thumb } from './Photo'
 import { Slip } from './Slip'
 import { AchievementStamp, DateStamp } from './Stamp'
 import { Text } from './Text'
+
+/** The gold ring drawn while the camera button is held. */
+const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 
 /** Where the OS put the strip: above the tab bar, or inline in the minimized tab bar. */
 export type StripPlacement = 'regular' | 'inline'
@@ -22,6 +31,9 @@ export interface StripProps {
 }
 
 const printSize = 30
+
+/** The OS fixes the strip's height, so its text grows only this far (it stays one line per row). */
+const stripTextCap = 1.25
 
 /**
  * A small print of a thumbnail inside the strip.
@@ -125,34 +137,97 @@ export function CameraButton({
   readonly onLongPress?: () => void
   readonly size?: number
 }) {
-  const { colors } = useTheme()
+  const { colors, reduceMotion } = useTheme()
+  const ring = useRef(new Animated.Value(0)).current
+  const ringSize = size + 10
+  const r = ringSize / 2 - 1.5
+  const length = 2 * Math.PI * r
+  const dashoffset = ring.interpolate({
+    inputRange: [0, 1],
+    outputRange: [length, 0],
+  })
+  const ringOpacity = ring.interpolate({
+    inputRange: [0, 0.05, 1],
+    outputRange: [0, 1, 1],
+  })
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      delayLongPress={380}
-      accessibilityRole="button"
-      accessibilityLabel="撮って残す"
-      accessibilityHint="長押しで、写真なしで残します"
-      accessibilityActions={[{ name: 'longpress', label: '写真なしで残す' }]}
-      onAccessibilityAction={(e) => {
-        if (e.nativeEvent.actionName === 'longpress') onLongPress?.()
-      }}
-      hitSlop={6}
-      style={({ pressed }) => ({
+    <View
+      style={{
         width: size,
         height: size,
-        borderRadius: size / 2,
-        backgroundColor: colors.gold,
         alignItems: 'center',
         justifyContent: 'center',
-        transform: [{ scale: pressed ? 0.94 : 1 }],
-        boxShadow:
-          '0 6px 16px rgba(22, 19, 15, 0.22), inset 0 0 0 0.75px rgba(255,255,255,0.3)',
-      })}
+      }}
     >
-      <Icon name="camera" size={Math.round(size * 0.52)} color="onGold" />
-    </Pressable>
+      {reduceMotion ? null : (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            width: ringSize,
+            height: ringSize,
+            opacity: ringOpacity,
+          }}
+        >
+          <Svg width={ringSize} height={ringSize} aria-hidden>
+            <AnimatedCircle
+              cx={ringSize / 2}
+              cy={ringSize / 2}
+              r={r}
+              fill="none"
+              stroke={colors.gold}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeDasharray={[length, length]}
+              strokeDashoffset={dashoffset}
+              transform={`rotate(-90 ${ringSize / 2} ${ringSize / 2})`}
+            />
+          </Svg>
+        </Animated.View>
+      )}
+      <Pressable
+        onPress={onPress}
+        onLongPress={onLongPress}
+        onPressIn={() => {
+          ring.setValue(0)
+          Animated.timing(ring, {
+            toValue: 1,
+            duration: quietMotion.longPressMs,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }).start()
+        }}
+        onPressOut={() => {
+          Animated.timing(ring, {
+            toValue: 0,
+            duration: 160,
+            useNativeDriver: false,
+          }).start()
+        }}
+        delayLongPress={quietMotion.longPressMs}
+        accessibilityRole="button"
+        accessibilityLabel="撮って残す"
+        accessibilityHint="長押しで、写真なしで残します"
+        accessibilityActions={[{ name: 'longpress', label: '写真なしで残す' }]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'longpress') onLongPress?.()
+        }}
+        hitSlop={6}
+        style={({ pressed }) => ({
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colors.gold,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale: pressed ? 0.94 : 1 }],
+          boxShadow:
+            '0 6px 16px rgba(22, 19, 15, 0.22), inset 0 0 0 0.75px rgba(255,255,255,0.3)',
+        })}
+      >
+        <Icon name="camera" size={Math.round(size * 0.52)} color="onGold" />
+      </Pressable>
+    </View>
   )
 }
 
@@ -183,19 +258,28 @@ export function Strip({
       </View>
     )
     body = inline ? (
-      <Text variant="footnote" numberOfLines={1}>
+      <Text maxScale={stripTextCap} variant="footnote" numberOfLines={1}>
         {vm.title}
       </Text>
     ) : (
       <>
-        <Text variant="caption2" color="inkSecondary" numberOfLines={1}>
+        <Text
+          maxScale={stripTextCap}
+          variant="caption2"
+          color="inkSecondary"
+          numberOfLines={1}
+        >
           {vm.label}
         </Text>
-        <Text variant="subhead" numberOfLines={1}>
-          <Text variant="subhead" style={{ fontWeight: '600' }}>
+        <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
+          <Text
+            maxScale={stripTextCap}
+            variant="subhead"
+            style={{ fontWeight: '600' }}
+          >
             {vm.title}
           </Text>
-          <Text variant="caption" color="inkSecondary">
+          <Text maxScale={stripTextCap} variant="caption" color="inkSecondary">
             {`  ${vm.when}`}
           </Text>
         </Text>
@@ -210,12 +294,16 @@ export function Strip({
       </Pressed>
     )
     body = (
-      <Text variant="subhead" numberOfLines={1}>
-        <Text variant="subhead" style={{ fontWeight: '600' }}>
+      <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
+        <Text
+          maxScale={stripTextCap}
+          variant="subhead"
+          style={{ fontWeight: '600' }}
+        >
           残しました
         </Text>
         {vm.short ? null : (
-          <Text variant="footnote" color="inkSecondary">
+          <Text maxScale={stripTextCap} variant="footnote" color="inkSecondary">
             {`  ${vm.title}`}
           </Text>
         )}
@@ -238,10 +326,20 @@ export function Strip({
     )
     body = (
       <>
-        <Text variant="caption2" color="shu" numberOfLines={1}>
+        <Text
+          maxScale={stripTextCap}
+          variant="caption2"
+          color="shu"
+          numberOfLines={1}
+        >
           実績を解除
         </Text>
-        <Text variant="subhead" numberOfLines={1} style={{ fontWeight: '600' }}>
+        <Text
+          maxScale={stripTextCap}
+          variant="subhead"
+          numberOfLines={1}
+          style={{ fontWeight: '600' }}
+        >
           {vm.title}
         </Text>
       </>
@@ -250,11 +348,15 @@ export function Strip({
     key = `first-${vm.kindName}`
     a11y = `実績、${vm.kindName}、お目見え`
     body = (
-      <Text variant="subhead" numberOfLines={1}>
-        <Text variant="caption" color="shu">
+      <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
+        <Text maxScale={stripTextCap} variant="caption" color="shu">
           {'実績  '}
         </Text>
-        <Text variant="subhead" style={{ fontWeight: '600' }}>
+        <Text
+          maxScale={stripTextCap}
+          variant="subhead"
+          style={{ fontWeight: '600' }}
+        >
           {`${vm.kindName}、お目見え`}
         </Text>
       </Text>
@@ -262,7 +364,12 @@ export function Strip({
   } else {
     a11y = 'まだ記録はありません'
     body = (
-      <Text variant="footnote" color="inkSecondary" numberOfLines={1}>
+      <Text
+        maxScale={stripTextCap}
+        variant="footnote"
+        color="inkSecondary"
+        numberOfLines={1}
+      >
         食べたもの、飲んだものを撮って残せます
       </Text>
     )

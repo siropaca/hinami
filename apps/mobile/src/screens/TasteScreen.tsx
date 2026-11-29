@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native'
 import { GlassIconButton, SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
+import { FadeIn, PressableScale } from '../components/Motion'
 import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
@@ -68,15 +69,11 @@ export function KindTile({
 }) {
   const s = useSpace()
   return (
-    <Pressable
+    <PressableScale
       onPress={() => onPress?.(tile.kindId)}
       accessibilityRole="button"
       accessibilityLabel={`${tile.name}の頁${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
-      style={({ pressed }) => ({
-        width: size,
-        gap: s('space2'),
-        opacity: pressed ? 0.8 : 1,
-      })}
+      style={{ width: size, gap: s('space2') }}
     >
       <ItemThumb t={tile.cover} size={size} showKind={false} />
       <View style={{ gap: 0 }}>
@@ -87,7 +84,7 @@ export function KindTile({
           {tile.bestName ?? `${tile.count} 品`}
         </Text>
       </View>
-    </Pressable>
+    </PressableScale>
   )
 }
 
@@ -150,8 +147,10 @@ export function TasteScreen({
               rowGap: s('space6'),
             }}
           >
-            {vm.kinds.map((k) => (
-              <KindTile key={k.kindId} tile={k} size={size} onPress={onKind} />
+            {vm.kinds.map((k, i) => (
+              <FadeIn key={k.kindId} index={i}>
+                <KindTile tile={k} size={size} onPress={onKind} />
+              </FadeIn>
             ))}
           </View>
         </>

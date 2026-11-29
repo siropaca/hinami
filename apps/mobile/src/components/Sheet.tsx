@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Platform, Pressable, View } from 'react-native'
+import { type ReactNode, useEffect, useRef } from 'react'
+import { Animated, Platform, Pressable, View } from 'react-native'
 import { useTheme } from '../theme/theme'
 
 /** Corner radius of sheets (the OS decides it on iOS; the stand-in matches iOS 26). */
@@ -45,29 +45,66 @@ export function SheetFrame({
   detent = 0.62,
   onClose,
 }: SheetFrameProps) {
-  const { colors, appearance } = useTheme()
+  const { colors } = useTheme()
   if (Platform.OS !== 'web') {
     return (
       <View style={{ flex: 1, backgroundColor: colors.paper }}>{children}</View>
     )
   }
   return (
+    <WebSheet detent={detent} onClose={onClose}>
+      {children}
+    </WebSheet>
+  )
+}
+
+/**
+ * The web stand-in of the OS sheet: the screen behind dims while the sheet rises on a soft spring.
+ * @returns Sheet over a dimmed backdrop.
+ */
+function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
+  const { colors, appearance, reduceMotion } = useTheme()
+  const v = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    if (reduceMotion) {
+      v.setValue(1)
+      return
+    }
+    Animated.spring(v, {
+      toValue: 1,
+      useNativeDriver: true,
+      stiffness: 260,
+      damping: 30,
+      mass: 1,
+    }).start()
+  }, [v, reduceMotion])
+  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] })
+  return (
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-      <Pressable
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel="閉じる"
+      <Animated.View
         style={{
           position: 'absolute',
           top: 0,
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor:
-            appearance === 'light' ? 'rgba(22,19,15,0.28)' : 'rgba(0,0,0,0.5)',
+          opacity: v,
         }}
-      />
-      <View
+      >
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="閉じる"
+          style={{
+            flex: 1,
+            backgroundColor:
+              appearance === 'light'
+                ? 'rgba(22,19,15,0.28)'
+                : 'rgba(0,0,0,0.5)',
+          }}
+        />
+      </Animated.View>
+      <Animated.View
         style={{
           height: `${Math.round(detent * 100)}%`,
           marginHorizontal: 6,
@@ -76,6 +113,7 @@ export function SheetFrame({
           backgroundColor: colors.paper,
           overflow: 'hidden',
           boxShadow: '0 -8px 32px rgba(0,0,0,0.18)',
+          transform: [{ translateY }],
         }}
       >
         <View style={{ alignItems: 'center', paddingTop: 6 }}>
@@ -90,7 +128,7 @@ export function SheetFrame({
           />
         </View>
         <View style={{ flex: 1 }}>{children}</View>
-      </View>
+      </Animated.View>
     </View>
   )
 }

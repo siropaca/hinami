@@ -15,6 +15,11 @@ export interface TextProps extends RNTextProps {
   readonly align?: TextStyle['textAlign']
   /** Use the bold mincho (W6) for this text. */
   readonly bold?: boolean
+  /**
+   * Upper bound of the text size multiplier for this use, on top of the token's own cap.
+   * For places whose height the OS fixes (the strip, the tab bar).
+   */
+  readonly maxScale?: number
 }
 
 /**
@@ -26,20 +31,23 @@ export function Text({
   color = 'ink',
   align,
   bold,
+  maxScale,
   style,
   ...rest
 }: TextProps) {
   const theme = useTheme()
   const token = textStyles[variant]
-  const scale = token.maxScale
-    ? Math.min(theme.textScale, token.maxScale)
-    : theme.textScale
+  const cap = Math.min(
+    token.maxScale ?? Number.POSITIVE_INFINITY,
+    maxScale ?? Number.POSITIVE_INFINITY,
+  )
+  const scale = Math.min(theme.textScale, cap)
   const role = bold && token.font === 'mincho' ? 'minchoBold' : token.font
   const resolved =
     color in theme.colors ? theme.colors[color as ColorName] : color
   return (
     <RNText
-      maxFontSizeMultiplier={token.maxScale}
+      maxFontSizeMultiplier={Number.isFinite(cap) ? cap : undefined}
       {...rest}
       style={[
         {

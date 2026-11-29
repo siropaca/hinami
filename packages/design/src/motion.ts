@@ -46,3 +46,28 @@ export const achievementBeatMs = 900
 
 /** With Reduce Motion on, presses become a fade of this length. */
 export const reducedMotionFadeMs = 200
+
+/**
+ * Quiet motion: small movements outside the three moments above. They never vibrate, stay
+ * short and ease out, and turn into a plain fade (or nothing) with Reduce Motion.
+ */
+export const quietMotion = {
+  /** Scale while a card or a print is held down. */
+  pressScale: 0.97,
+  /** Things that appear (cards, rows, sheets): rise this far while fading in. */
+  enterRise: 8,
+  enterMs: 260,
+  /** Delay between items that appear together (prints in a row, stamps on a page). */
+  staggerMs: 45,
+  /** Caps the stagger so long lists do not wait. */
+  staggerMax: 8,
+  /** A selection pill sliding to the chosen tab or view. */
+  slideMs: 240,
+  /** A feeling stamp being pressed: it sinks a little, then the ink fills it. */
+  stampSink: 0.92,
+  stampInkMs: 180,
+  /** The camera button's long press fills a ring before keeping without a photo. */
+  longPressMs: 380,
+  /** A card leaving after it was answered. */
+  exitMs: 220,
+} as const

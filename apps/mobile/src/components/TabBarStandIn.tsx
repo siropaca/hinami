@@ -1,8 +1,10 @@
 import type { IconName } from '@hinami/design'
-import { Pressable, View } from 'react-native'
+import { useState } from 'react'
+import { Animated, Pressable, View } from 'react-native'
 import { useTheme } from '../theme/theme'
 import { Glass } from './Glass'
 import { Icon } from './Icon'
+import { useAnimatedTo } from './Motion'
 import { Text } from './Text'
 
 /** The four tabs. */
@@ -42,10 +44,15 @@ export function TabBarStandIn({
     appearance === 'light'
       ? 'rgba(22, 19, 15, 0.06)'
       : 'rgba(255, 255, 255, 0.08)'
+  const [barWidth, setBarWidth] = useState(0)
+  const index = tabs.findIndex((t) => t.key === active)
+  const position = useAnimatedTo(Math.max(index, 0))
+  const tabWidth = Math.max(0, (barWidth - 8) / tabs.length)
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
       <Glass
         accessibilityRole="tablist"
+        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         style={{
           flex: 1,
           height: tabBarHeight,
@@ -54,6 +61,20 @@ export function TabBarStandIn({
           padding: 4,
         }}
       >
+        {index >= 0 && tabWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 4,
+              bottom: 4,
+              left: Animated.add(Animated.multiply(position, tabWidth), 4),
+              width: tabWidth,
+              borderRadius: (tabBarHeight - 8) / 2,
+              backgroundColor: pill,
+            }}
+          />
+        ) : null}
         {tabs.map((t) => {
           const on = active === t.key
           return (
@@ -70,7 +91,6 @@ export function TabBarStandIn({
               style={{
                 flex: 1,
                 borderRadius: (tabBarHeight - 8) / 2,
-                backgroundColor: on ? pill : 'transparent',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 1,

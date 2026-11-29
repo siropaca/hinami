@@ -1,6 +1,7 @@
-import { radius, stampSize } from '@hinami/design'
+import { quietMotion, radius, stampSize } from '@hinami/design'
 import type { Feeling } from '@hinami/domain'
-import { Pressable, View } from 'react-native'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Pressable, View } from 'react-native'
 import {
   GlassIconButton,
   GlassSegments,
@@ -9,6 +10,7 @@ import {
 import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
 import { Wordmark } from '../components/Logo'
+import { FadeIn, PressableScale } from '../components/Motion'
 import { Thumb } from '../components/Photo'
 import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
@@ -66,6 +68,7 @@ export function TopCard({
 }: { readonly card: TopCardVM } & TopCardHandlers) {
   const { colors } = useTheme()
   const s = useSpace()
+  const [picked, setPicked] = useState<Feeling>()
   const box = {
     backgroundColor: colors.surface,
     borderRadius: radius.radiusSlip,
@@ -90,7 +93,15 @@ export function TopCard({
             </Text>
           </View>
         </View>
-        <FeelingRow onChange={(f) => onFeeling?.(card.itemId, f)} />
+        <FeelingRow
+          value={picked}
+          onChange={(f) => {
+            if (picked) return
+            setPicked(f)
+            // Let the ink settle in the stamp before the card leaves.
+            setTimeout(() => onFeeling?.(card.itemId, f), 650)
+          }}
+        />
       </View>
     )
   }
@@ -253,10 +264,11 @@ export function MealRow({
   const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more} 品`
   return (
     <View style={{ gap: s('space2') }}>
-      <Pressable
+      <PressableScale
         onPress={() => onOpen?.(meal.id)}
         accessibilityRole="button"
         accessibilityLabel={label}
+        scaleTo={0.985}
         style={{ gap: s('space2') }}
       >
         <View
@@ -286,7 +298,7 @@ export function MealRow({
             </View>
           ))}
         </View>
-      </Pressable>
+      </PressableScale>
       {meal.more > 0 ? (
         <Text
           variant="caption"
@@ -346,6 +358,73 @@ export function DaySection({
   )
 }
 
+/**
+ * Holds the one card on top of 日々 and hands it over gently: the old card fades and folds
+ * away, then the next one rises in (quiet motion).
+ */
+export function CardSlot({
+  card,
+  render,
+}: {
+  readonly card?: TopCardVM
+  readonly render: (card: TopCardVM) => ReactNode
+}) {
+  const { reduceMotion } = useTheme()
+  const [shown, setShown] = useState<TopCardVM | undefined>(card)
+  const v = useRef(new Animated.Value(card ? 1 : 0)).current
+  const height = useRef(new Animated.Value(0)).current
+  const measured = useRef(0)
+  const [folding, setFolding] = useState(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: react to the card's identity only
+  useEffect(() => {
+    if (card?.id === shown?.id) return
+    const ms = reduceMotion ? 0 : quietMotion.exitMs
+    Animated.timing(v, {
+      toValue: 0,
+      duration: ms,
+      easing: Easing.in(Easing.quad),
+      useNativeDriver: false,
+    }).start(() => {
+      if (card) {
+        setShown(card)
+        Animated.timing(v, {
+          toValue: 1,
+          duration: reduceMotion ? 0 : quietMotion.enterMs,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: false,
+        }).start()
+        return
+      }
+      height.setValue(measured.current)
+      setFolding(true)
+      Animated.timing(height, {
+        toValue: 0,
+        duration: ms,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: false,
+      }).start(() => setShown(undefined))
+    })
+  }, [card?.id])
+  if (!shown) return null
+  const translateY = v.interpolate({
+    inputRange: [0, 1],
+    outputRange: [reduceMotion ? 0 : quietMotion.enterRise, 0],
+  })
+  return (
+    <Animated.View
+      onLayout={(e) => {
+        if (!folding) measured.current = e.nativeEvent.layout.height
+      }}
+      style={[
+        { opacity: v, transform: [{ translateY }] },
+        folding ? { height, overflow: 'hidden' } : null,
+      ]}
+    >
+      {render(shown)}
+    </Animated.View>
+  )
+}
+
 /** Props of DaysScreen. */
 export interface DaysScreenProps extends TopCardHandlers {
   readonly vm: DaysVM
@@ -368,25 +447,30 @@ export function DaysScreen(props: DaysScreenProps) {
         onSettings={props.onSettings}
       />
       <View style={{ height: s('space4') }} />
-      {vm.card ? (
-        <View style={{ marginBottom: s('space8') }}>
-          <TopCard
-            card={vm.card}
-            onFeeling={props.onFeeling}
-            onOpen={props.onOpen}
-            onClose={props.onClose}
-          />
-        </View>
-      ) : null}
+      <CardSlot
+        card={vm.card}
+        render={(card) => (
+          <View style={{ paddingBottom: s('space8') }}>
+            <TopCard
+              key={card.id}
+              card={card}
+              onFeeling={props.onFeeling}
+              onOpen={props.onOpen}
+              onClose={props.onClose}
+            />
+          </View>
+        )}
+      />
       {vm.days.length === 0 ? <DaysEmpty /> : null}
       <View style={{ gap: s('space10') }}>
-        {vm.days.map((d) => (
-          <DaySection
-            key={d.id}
-            day={d}
-            onOpenMeal={props.onOpenMeal}
-            onChooseShop={props.onChooseShop}
-          />
+        {vm.days.map((d, i) => (
+          <FadeIn key={d.id} index={i}>
+            <DaySection
+              day={d}
+              onOpenMeal={props.onOpenMeal}
+              onChooseShop={props.onChooseShop}
+            />
+          </FadeIn>
         ))}
       </View>
     </Screen>
