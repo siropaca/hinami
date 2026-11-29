@@ -62,20 +62,20 @@
 
 ### 文字の段
 
-| 名前          | 書体         | 大きさ (pt) | 元にする Dynamic Type の段 | 上限   | 使う所                                                                          |
-| ------------- | ------------ | ----------- | -------------------------- | ------ | ------------------------------------------------------------------------------- |
-| `dateDisplay` | `fontLatin`  | 46          | Large Title                | 1.2 倍 | 月の数字 (カレンダー)                                                           |
-| `rank`        | `fontLatin`  | 36          | Title 1                    | 1.2 倍 | 順位の数字。「位」は `fontMincho` で数字の 4 割ほどにし、ベースラインをそろえる |
-| `titleLarge`  | `fontMincho` | 32          | Large Title                | なし   | 画面の見出し (記録、実績、種類の名前)                                           |
-| `title`       | `fontMincho` | 22          | Title 2                    | なし   | 日の見出し (今日、昨日、11月25日)、食事の詳細の店名                             |
-| `heading`     | `fontMincho` | 18          | Title 3                    | なし   | 品名 (大)、気持ちの問い、比べるの問い、好みのことば                             |
-| `name`        | `fontMincho` | 16          | Callout                    | なし   | 一覧の店名と品名、節の見出し (最近の記録など)                                   |
-| `nameSmall`   | `fontMincho` | 13          | Footnote                   | なし   | 実績の名前                                                                      |
-| `body`        | `fontSans`   | 17          | Body                       | なし   | 本文、操作                                                                      |
-| `subhead`     | `fontSans`   | 15          | Subheadline                | なし   | 検索欄、メモ                                                                    |
-| `footnote`    | `fontSans`   | 13          | Footnote                   | なし   | 補足、リンク、日の見出しの添え、食事の詳細の日時と地域                          |
-| `caption`     | `fontSans`   | 12          | Caption 1                  | なし   | 一覧の時刻、「ほか N 枚」、店名の下の情報                                       |
-| `caption2`    | `fontSans`   | 11          | Caption 2                  | なし   | カレンダーの曜日、件数                                                          |
+| 名前          | 書体         | 大きさ (pt) | 元にする Dynamic Type の段 | 上限   | 使う所                                                                                                       |
+| ------------- | ------------ | ----------- | -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------ |
+| `dateDisplay` | `fontLatin`  | 46          | Large Title                | 1.2 倍 | 月の数字 (カレンダー)                                                                                        |
+| `rank`        | `fontLatin`  | 36          | Title 1                    | 1.2 倍 | 順位の数字。横書きで「1位」と組み、「位」は `fontMincho` で数字の 3 割ほどに小さくし、ベースラインをそろえる |
+| `titleLarge`  | `fontMincho` | 32          | Large Title                | なし   | 画面の見出し (記録、実績、種類の名前)                                                                        |
+| `title`       | `fontMincho` | 22          | Title 2                    | なし   | 日の見出し (今日、昨日、11月25日)、食事の詳細の店名                                                          |
+| `heading`     | `fontMincho` | 18          | Title 3                    | なし   | 品名 (大)、気持ちの問い、比べるの問い、好みのことば                                                          |
+| `name`        | `fontMincho` | 16          | Callout                    | なし   | 一覧の店名と品名、節の見出し (最近の記録など)                                                                |
+| `nameSmall`   | `fontMincho` | 13          | Footnote                   | なし   | 実績の名前                                                                                                   |
+| `body`        | `fontSans`   | 17          | Body                       | なし   | 本文、操作                                                                                                   |
+| `subhead`     | `fontSans`   | 15          | Subheadline                | なし   | 検索欄、メモ                                                                                                 |
+| `footnote`    | `fontSans`   | 13          | Footnote                   | なし   | 補足、リンク、日の見出しの添え、食事の詳細の日時と地域                                                       |
+| `caption`     | `fontSans`   | 12          | Caption 1                  | なし   | 一覧の時刻、「ほか N 枚」、店名の下の情報                                                                    |
+| `caption2`    | `fontSans`   | 11          | Caption 2                  | なし   | カレンダーの曜日、件数                                                                                       |
 
 - 時刻や件数のように桁がそろってほしい数字は、等幅の数字にする
 - いちばん大きな文字の設定では、カレンダーを日ごとの一覧に替える ([`direction.md`](direction.md) の「使いやすさ」)

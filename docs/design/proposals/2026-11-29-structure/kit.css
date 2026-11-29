@@ -836,8 +836,8 @@ svg.mini {
   color: var(--gold);
 }
 .rank .r .u {
-  font-size: 13px;
-  margin-left: 1px;
+  font-size: 10px;
+  margin-left: 2px;
 }
 .rank .r.tent {
   color: var(--sub);
