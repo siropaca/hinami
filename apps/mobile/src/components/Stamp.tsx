@@ -1,0 +1,246 @@
+import {
+  achievementStampText,
+  dateStampText,
+  lockedDatePlaceholder,
+  type OutlineSpec,
+  type StampShape,
+  type StampTextSpec,
+  stampGeometry,
+  stampStroke,
+  stampTopLongAfter,
+} from '@hinami/design'
+import Svg, {
+  Circle,
+  Ellipse,
+  G,
+  Path,
+  Rect,
+  Text as SvgText,
+} from 'react-native-svg'
+import { fontOf, useTheme } from '../theme/theme'
+
+/**
+ * Draws one outline of a stamp.
+ * @returns The SVG shape.
+ */
+function Outline({
+  spec,
+  stroke,
+  width,
+  dash,
+}: {
+  readonly spec: OutlineSpec
+  readonly stroke: string
+  readonly width: number
+  readonly dash?: readonly number[]
+}) {
+  const paint = {
+    fill: 'none',
+    stroke,
+    strokeWidth: width,
+    strokeDasharray: dash ? [...dash] : undefined,
+    strokeLinecap: 'round' as const,
+  }
+  if (spec.type === 'circle') return <Circle r={spec.r} {...paint} />
+  if (spec.type === 'ellipse')
+    return <Ellipse rx={spec.rx} ry={spec.ry} {...paint} />
+  return (
+    <Rect
+      x={-spec.half}
+      y={-spec.half}
+      width={spec.half * 2}
+      height={spec.half * 2}
+      rx={spec.rx}
+      {...paint}
+    />
+  )
+}
+
+/**
+ * Length of an outline, for drawing the progress arc.
+ * @param spec - The outline.
+ * @returns Its perimeter in the 100 box.
+ */
+function perimeter(spec: OutlineSpec): number {
+  if (spec.type === 'circle') return 2 * Math.PI * spec.r
+  if (spec.type === 'ellipse') {
+    const { rx: a, ry: b } = spec
+    return Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)))
+  }
+  const side = spec.half * 2 - spec.rx * 2
+  return side * 4 + 2 * Math.PI * spec.rx
+}
+
+/**
+ * One centered line of stamp text.
+ * @returns SVG text.
+ */
+function Line({
+  y,
+  spec,
+  color,
+  children,
+}: {
+  readonly y: number
+  readonly spec: StampTextSpec
+  readonly color: string
+  readonly children: string
+}) {
+  const { platform } = useTheme()
+  const font = fontOf(spec.font, platform)
+  return (
+    <SvgText
+      x={0}
+      y={y}
+      textAnchor="middle"
+      fontFamily={font.fontFamily}
+      fontWeight={spec.weight}
+      fontSize={spec.size}
+      letterSpacing={spec.letterSpacing}
+      fill={color}
+    >
+      {children}
+    </SvgText>
+  )
+}
+
+/** Props of AchievementStamp. */
+export interface AchievementStampProps {
+  readonly shape: StampShape
+  readonly size: number
+  /** What was counted (種類の名前、都道府県). */
+  readonly top: string
+  /** Unlocked date in stamp form (26.11.29). Undefined = not unlocked. */
+  readonly date?: string
+  readonly bottom: string
+  /** 0..1, drawn as the red ring on stamps that are not unlocked. */
+  readonly progress?: number
+  /** Text under a locked stamp ("1/2"). */
+  readonly progressText?: string
+  readonly tilt?: number
+  /** Secret and not unlocked: only the outline and "?". */
+  readonly secret?: boolean
+}
+
+/**
+ * The red achievement stamp. Unlocked stamps are pressed in shu and tilted a little;
+ * stamps not unlocked yet show the outline in the rule color and progress as a red ring.
+ * The stamp is decoration: put its name and condition in text next to it.
+ */
+export function AchievementStamp(props: AchievementStampProps) {
+  const { colors } = useTheme()
+  const g = stampGeometry[props.shape]
+  const band = `M${-g.bandHalf} ${-g.band}H${g.bandHalf}M${-g.bandHalf} ${g.band}H${g.bandHalf}`
+  const topSpec =
+    props.top.length > stampTopLongAfter
+      ? achievementStampText.topLong
+      : achievementStampText.top
+  if (props.date) {
+    const ink = colors.shu
+    return (
+      <Svg
+        width={props.size}
+        height={props.size}
+        viewBox="-50 -50 100 100"
+        aria-hidden
+      >
+        <G rotation={props.tilt ?? 0}>
+          <Outline spec={g.outer} stroke={ink} width={stampStroke.outer} />
+          <Outline spec={g.inner} stroke={ink} width={stampStroke.inner} />
+          <Path d={band} stroke={ink} strokeWidth={stampStroke.inner} />
+          <Line y={g.topY} spec={topSpec} color={ink}>
+            {props.top}
+          </Line>
+          <Line y={g.dateY} spec={achievementStampText.date} color={ink}>
+            {props.date}
+          </Line>
+          <Line y={g.bottomY} spec={achievementStampText.bottom} color={ink}>
+            {props.bottom}
+          </Line>
+        </G>
+      </Svg>
+    )
+  }
+  const length = perimeter(g.outer)
+  const progress = Math.min(1, Math.max(0, props.progress ?? 0))
+  return (
+    <Svg
+      width={props.size}
+      height={props.size}
+      viewBox="-50 -50 100 100"
+      aria-hidden
+    >
+      <Outline spec={g.outer} stroke={colors.rule} width={stampStroke.outer} />
+      {progress > 0 ? (
+        <G rotation={-90}>
+          <Outline
+            spec={g.outer}
+            stroke={colors.shu}
+            width={stampStroke.outer}
+            dash={[progress * length, length]}
+          />
+        </G>
+      ) : null}
+      <Outline
+        spec={g.inner}
+        stroke={colors.rule}
+        width={stampStroke.inner}
+        dash={[2, 3]}
+      />
+      <Path d={band} stroke={colors.rule} strokeWidth={stampStroke.inner} />
+      <Line y={g.topY} spec={topSpec} color={colors.inkSecondary}>
+        {props.secret ? '？' : props.top}
+      </Line>
+      <Line
+        y={g.dateY}
+        spec={{ ...achievementStampText.date, weight: '400' }}
+        color={colors.rule}
+      >
+        {lockedDatePlaceholder}
+      </Line>
+      <Line
+        y={g.bottomY}
+        spec={achievementStampText.progress}
+        color={colors.inkSecondary}
+      >
+        {props.progressText ?? ''}
+      </Line>
+    </Svg>
+  )
+}
+
+/** Props of DateStamp. */
+export interface DateStampProps {
+  readonly size: number
+  /** Date in stamp form (26.11.29). */
+  readonly date: string
+  readonly tilt?: number
+  /** Override the ink (the camera draws on dark). */
+  readonly color?: string
+}
+
+/** The ink date stamp pressed into the strip when a record is kept: HINAMI / date / 日次. */
+export function DateStamp({ size, date, tilt = -4, color }: DateStampProps) {
+  const { colors } = useTheme()
+  const ink = color ?? colors.ink
+  const g = stampGeometry.circle
+  const band = `M${-g.bandHalf} ${-g.band}H${g.bandHalf}M${-g.bandHalf} ${g.band}H${g.bandHalf}`
+  return (
+    <Svg width={size} height={size} viewBox="-50 -50 100 100" aria-hidden>
+      <G rotation={tilt}>
+        <Outline spec={g.outer} stroke={ink} width={stampStroke.outer} />
+        <Outline spec={g.inner} stroke={ink} width={stampStroke.inner} />
+        <Path d={band} stroke={ink} strokeWidth={stampStroke.inner} />
+        <Line y={g.topY} spec={dateStampText.top} color={ink}>
+          HINAMI
+        </Line>
+        <Line y={g.dateY} spec={dateStampText.date} color={ink}>
+          {date}
+        </Line>
+        <Line y={g.bottomY - 1} spec={dateStampText.bottom} color={ink}>
+          日次
+        </Line>
+      </G>
+    </Svg>
+  )
+}

@@ -1,0 +1,963 @@
+import { stampDate, stampTilt } from '@hinami/design'
+import {
+  type Achievement,
+  clockTime,
+  type DayKey,
+  dayHeading,
+  dayId,
+  dayNote,
+  dayOf,
+  daysBetween,
+  type Feeling,
+  feelingLabel,
+  feelingOrder,
+  type Item,
+  latestStage,
+  type Meal,
+  nextStage,
+  rankOf,
+  shortDay,
+} from '@hinami/domain'
+import type {
+  AchievementEntryVM,
+  AchievementsVM,
+  DaysVM,
+  DayVM,
+  FriendsVM,
+  ItemVM,
+  KindPageVM,
+  KindTileVM,
+  MealRowVM,
+  MealSheetVM,
+  MealVM,
+  RankTierVM,
+  RecordLineVM,
+  SearchVM,
+  StampVM,
+  StripVM,
+  TasteVM,
+  ThumbVM,
+  TopCardVM,
+} from '../screens/types'
+import { friendMeals, friends, kinds, notices } from './data'
+import { photos } from './photos'
+import { currentMeal, type MockState } from './store'
+
+const kindById = new Map(kinds.map((k) => [k.id, k]))
+
+/**
+ * The name of a kind.
+ * @param id - Kind id.
+ * @returns Its name, or an empty string.
+ */
+export function kindName(id: string | undefined): string {
+  return (id && kindById.get(id)?.name) || ''
+}
+
+/**
+ * Builds a thumbnail view model for an item.
+ * @param item - The item.
+ * @returns Photo or slip.
+ */
+export function thumbOf(item: Item): ThumbVM {
+  return {
+    itemId: item.id,
+    photo: item.photoId ? photos[item.photoId] : undefined,
+    crop: item.crop,
+    name: item.name ?? kindName(item.kindId),
+    kindName: kindName(item.kindId),
+  }
+}
+
+/**
+ * The title of a meal's place: the shop, 家, or the area.
+ * @param meal - The meal.
+ * @returns Title text.
+ */
+export function placeTitle(meal: Meal): string {
+  const p = meal.place
+  if (p.type === 'shop') return p.name
+  if (p.type === 'home') return '家'
+  return p.area
+}
+
+/**
+ * Today's day key.
+ * @param state - Mock state.
+ * @returns The day of "now".
+ */
+function today(state: MockState): DayKey {
+  return dayOf(new Date(state.now))
+}
+
+/**
+ * The full "when" line of a meal: 昨日 · 11月28日 土曜日 · 19:30.
+ * @param state - Mock state.
+ * @param at - ISO time.
+ * @returns When text.
+ */
+function whenLine(state: MockState, at: string): string {
+  const d = dayOf(new Date(at))
+  const t = today(state)
+  const head = dayHeading(d, t)
+  const note = dayNote(d, t)
+  const time = clockTime(new Date(at))
+  return head === '今日' || head === '昨日'
+    ? `${head} · ${note} · ${time}`
+    : `${note} · ${time}`
+}
+
+/**
+ * Builds the row of one meal.
+ * @param state - Mock state.
+ * @param meal - The meal.
+ * @returns Row view model.
+ */
+function mealRow(state: MockState, meal: Meal): MealRowVM {
+  const its = meal.itemIds
+    .map((id) => state.items.find((i) => i.id === id))
+    .filter((i): i is Item => i !== undefined)
+  return {
+    id: meal.id,
+    title: placeTitle(meal),
+    placeType: meal.place.type,
+    area: meal.place.type === 'shop' ? meal.place.area : undefined,
+    time: clockTime(new Date(meal.at)),
+    thumbs: its.slice(0, 3).map(thumbOf),
+    more: Math.max(0, its.length - 3),
+    hasMealPhoto: meal.mealPhotoIds.length > 0,
+    names: its.slice(0, 3).map((i) => i.name),
+  }
+}
+
+/**
+ * Meals sorted newest first.
+ * @param state - Mock state.
+ * @returns Meals.
+ */
+function sortedMeals(state: MockState): Meal[] {
+  return [...state.meals].sort((a, b) => b.at.localeCompare(a.at))
+}
+
+/**
+ * Picks the one card for the top of 日々 (one at a time, in the order of navigation.md).
+ * @param state - Mock state.
+ * @returns The card, if any.
+ */
+export function topCard(state: MockState): TopCardVM | undefined {
+  const cards = allTopCards(state)
+  return cards.find((c) => !state.dismissed.includes(c.id))
+}
+
+/**
+ * Every card that could be shown at the top of 日々, in priority order.
+ * @param state - Mock state.
+ * @returns Cards.
+ */
+export function allTopCards(state: MockState): TopCardVM[] {
+  const cards: TopCardVM[] = []
+  const t = today(state)
+  const asked = sortedMeals(state)
+    .flatMap((m) =>
+      m.itemIds.map((id) => ({
+        m,
+        item: state.items.find((i) => i.id === id),
+      })),
+    )
+    .find(
+      ({ m, item }) =>
+        item &&
+        !item.feeling &&
+        daysBetween(dayOf(new Date(m.at)), t) >= 1 &&
+        daysBetween(dayOf(new Date(m.at)), t) <= 7 &&
+        item.photoId,
+    )
+  if (asked?.item) {
+    cards.push({
+      type: 'feeling',
+      id: `feeling-${asked.item.id}`,
+      itemId: asked.item.id,
+      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか?`,
+      note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
+      thumb: thumbOf(asked.item),
+    })
+  }
+  const unread = notices.find((n) => !n.read)
+  if (unread)
+    cards.push({
+      type: 'notice',
+      id: unread.id,
+      title: unread.title,
+      body: unread.body,
+    })
+  const ramenBest = state.items.find((i) => i.id === 'm-1124-aoba-i1')
+  if (ramenBest) {
+    cards.push({
+      type: 'best',
+      id: 'best-ramen',
+      kindId: 'ramen',
+      kindName: 'ラーメン',
+      itemName: ramenBest.name ?? '',
+      place: '中華そば 青葉',
+      thumb: thumbOf(ramenBest),
+    })
+  }
+  return cards
+}
+
+/**
+ * Cards shown only in the gallery (they appear on other dates).
+ * @param state - Mock state.
+ * @returns Cards for the album, a year ago, the first hint, and late achievements.
+ */
+export function seasonalCards(state: MockState): TopCardVM[] {
+  const lastYear = state.items.find((i) => i.id === 'm-251130-hikari-i1')
+  return [
+    { type: 'hint', id: 'hint' },
+    {
+      type: 'lateAchievements',
+      id: 'late',
+      count: 2,
+      stamps: achievementStamps(state)
+        .filter((s) => s.date)
+        .slice(0, 2),
+    },
+    {
+      type: 'album',
+      id: 'album-autumn',
+      title: '2026 秋のアルバムができました',
+      note: '9月から11月の 86 品を綴じました',
+      photos: ['french', 'wagashi', 'sakeBottle', 'coffee3']
+        .map((k) => photos[k])
+        .filter((p) => p !== undefined),
+    },
+    ...(lastYear
+      ? [
+          {
+            type: 'yearly' as const,
+            id: 'yearly',
+            title: '1 年前の今ごろ',
+            note: '2025年11月30日 · 麺屋 ひかり',
+            thumb: thumbOf(lastYear),
+          },
+        ]
+      : []),
+  ]
+}
+
+/**
+ * Builds 日々 (the 日 view).
+ * @param state - Mock state.
+ * @returns Days with their meals and the top card.
+ */
+export function selectDays(state: MockState): DaysVM {
+  const t = today(state)
+  const groups = new Map<string, { key: DayKey; meals: Meal[] }>()
+  for (const m of sortedMeals(state)) {
+    const key = dayOf(new Date(m.at))
+    if (key.y < t.y) continue
+    const id = dayId(key)
+    const g = groups.get(id) ?? { key, meals: [] }
+    g.meals.push(m)
+    groups.set(id, g)
+  }
+  const days: DayVM[] = [...groups.entries()].map(([id, g]) => {
+    const heading = dayHeading(g.key, t)
+    const note = dayNote(g.key, t)
+    return {
+      id,
+      heading,
+      note: heading === note ? '' : note,
+      a11yLabel:
+        heading === '今日' || heading === '昨日' ? `${heading}、${note}` : note,
+      meals: g.meals.map((m) => mealRow(state, m)),
+    }
+  })
+  return { card: topCard(state), days }
+}
+
+/**
+ * Builds the strip above the tab bar.
+ * @param state - Mock state.
+ * @returns What the strip shows.
+ */
+export function selectStrip(state: MockState): StripVM {
+  const s = state.strip
+  const t = today(state)
+  if (s.type === 'kept') {
+    const meal = state.meals.find((m) => m.id === s.mealId)
+    const its = (meal?.itemIds ?? [])
+      .map((id) => state.items.find((i) => i.id === id))
+      .filter((i): i is Item => i !== undefined)
+    return {
+      type: 'kept',
+      title: meal ? placeTitle(meal) : '',
+      stampDate: stampDate(new Date(state.now)),
+      short: s.seq > 1,
+      thumbs: its.slice(-2).map(thumbOf),
+    }
+  }
+  if (s.type === 'unlock') {
+    const a = state.achievements.find((x) => x.id === s.achievementId)
+    const stage = a ? latestStage(a) : undefined
+    if (a && stage) {
+      return {
+        type: 'unlock',
+        title: stage.title,
+        stamp: {
+          id: a.id,
+          shape: a.shape,
+          top: a.top,
+          date: stampDate(new Date(state.now)),
+          bottom: stage.bottom,
+          tilt: stampTilt(a.id),
+        },
+      }
+    }
+  }
+  if (s.type === 'firstKind') return { type: 'firstKind', kindName: s.kindName }
+  const current = currentMeal(state)
+  const latest = sortedMeals(state)[0]
+  if (!latest) return { type: 'empty' }
+  const meal = current ?? latest
+  const its = meal.itemIds
+    .map((id) => state.items.find((i) => i.id === id))
+    .filter((i): i is Item => i !== undefined)
+  const d = dayOf(new Date(meal.at))
+  return {
+    type: 'idle',
+    label: current ? 'いまの食事' : '最後の記録',
+    title: placeTitle(meal),
+    when: `${shortDay(d, t)} ${clockTime(new Date(meal.at))}`,
+    thumbs: its.slice(0, 2).map(thumbOf),
+  }
+}
+
+/**
+ * Items of a kind (not "その他").
+ * @param state - Mock state.
+ * @param kindId - Kind.
+ * @returns Items, newest first.
+ */
+function itemsOfKind(state: MockState, kindId: string): Item[] {
+  const mealAt = new Map(state.meals.map((m) => [m.id, m.at]))
+  return state.items
+    .filter((i) => i.kindId === kindId)
+    .sort((a, b) =>
+      (mealAt.get(b.mealId) ?? '').localeCompare(mealAt.get(a.mealId) ?? ''),
+    )
+}
+
+/**
+ * All stamps of unlocked stages, newest first.
+ * @param state - Mock state.
+ * @returns Stamps.
+ */
+export function achievementStamps(
+  state: MockState,
+): (StampVM & { title: string; kindId?: string })[] {
+  return state.achievements
+    .flatMap((a) =>
+      a.stages
+        .filter((s) => s.unlockedAt)
+        .map((s) => ({
+          id: `${a.id}-${s.n}`,
+          shape: a.shape,
+          top: a.top,
+          date: stampDate(new Date(s.unlockedAt ?? '')),
+          bottom: s.bottom,
+          tilt: stampTilt(`${a.id}-${s.n}`),
+          title: s.title,
+          at: s.unlockedAt ?? '',
+          kindId: a.kindId,
+        })),
+    )
+    .sort((x, y) => y.at.localeCompare(x.at))
+}
+
+/**
+ * Builds a kind tile for 好み and search.
+ * @param state - Mock state.
+ * @param kindId - Kind.
+ * @returns Tile.
+ */
+function kindTile(state: MockState, kindId: string): KindTileVM | undefined {
+  const its = itemsOfKind(state, kindId)
+  const page = selectKindPage(state, kindId)
+  const coverItem =
+    state.items.find((i) => i.id === page.cover?.itemId) ?? its[0]
+  if (!coverItem) return undefined
+  return {
+    kindId,
+    name: kindName(kindId),
+    cover: thumbOf(coverItem),
+    bestName: page.cover?.name,
+    count: its.length,
+  }
+}
+
+/**
+ * Builds 好み.
+ * @param state - Mock state.
+ * @returns The achievement card and the kind pages.
+ */
+export function selectTaste(state: MockState): TasteVM {
+  const counts = new Map<string, { n: number; love: number; like: number }>()
+  for (const i of state.items) {
+    if (!i.kindId) continue
+    const c = counts.get(i.kindId) ?? { n: 0, love: 0, like: 0 }
+    c.n += 1
+    if (i.feeling === 'love') c.love += 1
+    if (i.feeling === 'like') c.like += 1
+    counts.set(i.kindId, c)
+  }
+  const pages = [...counts.entries()]
+    .filter(([, c]) => c.n >= 2)
+    .sort(
+      (a, b) =>
+        b[1].love - a[1].love || b[1].like - a[1].like || b[1].n - a[1].n,
+    )
+    .map(([id]) => kindTile(state, id))
+    .filter((t): t is KindTileVM => t !== undefined)
+  const stamps = achievementStamps(state)
+  const latest = stamps[0]
+  return {
+    achievements: {
+      stamps: stamps.slice(0, 3),
+      latestTitle: latest?.title ?? '',
+      note: latest ? `最近: ${latest.title}` : 'まだ印はありません',
+    },
+    kinds: pages,
+    others: [...counts.values()].filter((c) => c.n < 2).length,
+  }
+}
+
+/**
+ * Builds the ranking of a kind, tier by tier.
+ * @param state - Mock state.
+ * @param kindId - Kind.
+ * @param sub - Optional fine kind filter.
+ * @returns Tiers from 大好き to まだ.
+ */
+export function selectRanking(
+  state: MockState,
+  kindId: string,
+  sub?: string,
+): RankTierVM[] {
+  const t = today(state)
+  const its = itemsOfKind(state, kindId).filter(
+    (i) => !sub || i.subKind === sub,
+  )
+  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  const entry = (i: Item, feeling?: Feeling) => {
+    const m = mealOf.get(i.mealId)
+    const tier = feeling ? state.rankings[kindId]?.[feeling] : undefined
+    const rank =
+      tier && !sub ? rankOf(tier, i.id) : ({ state: 'none' } as const)
+    return {
+      itemId: i.id,
+      rank,
+      name: i.name ?? kindName(kindId),
+      place: m ? placeTitle(m) : '',
+      date: m ? shortDay(dayOf(new Date(m.at)), t) : '',
+      thumb: thumbOf(i),
+    }
+  }
+  const tiers: RankTierVM[] = feelingOrder.map((f) => {
+    const entries = its
+      .filter((i) => i.feeling === f)
+      .map((i) => entry(i, f))
+      .sort((a, b) => {
+        const av = a.rank.value ?? Number.POSITIVE_INFINITY
+        const bv = b.rank.value ?? Number.POSITIVE_INFINITY
+        if (av !== bv) return av - bv
+        return a.rank.state === 'decided'
+          ? -1
+          : b.rank.state === 'decided'
+            ? 1
+            : 0
+      })
+    return { feeling: f, label: feelingLabel[f], entries }
+  })
+  const yet = its.filter((i) => !i.feeling).map((i) => entry(i))
+  return [...tiers, { label: 'まだ', entries: yet }].filter(
+    (tier) => tier.entries.length > 0,
+  )
+}
+
+/**
+ * Builds a kind page.
+ * @param state - Mock state.
+ * @param kindId - Kind.
+ * @param sub - Optional fine kind filter.
+ * @returns The page.
+ */
+export function selectKindPage(
+  state: MockState,
+  kindId: string,
+  sub?: string,
+): KindPageVM {
+  const t = today(state)
+  const kind = kindById.get(kindId)
+  const its = itemsOfKind(state, kindId).filter(
+    (i) => !sub || i.subKind === sub,
+  )
+  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  const ranking = selectRanking(state, kindId, sub)
+  const first = ranking.find((r) => r.feeling === 'love')?.entries[0]
+  const coverItem = first
+    ? state.items.find((i) => i.id === first.itemId)
+    : undefined
+  const coverMeal = coverItem ? mealOf.get(coverItem.mealId) : undefined
+  const pending = its
+    .filter((i) => {
+      const m = mealOf.get(i.mealId)
+      return !i.feeling && m && daysBetween(dayOf(new Date(m.at)), t) <= 7
+    })
+    .map((i) => {
+      const m = mealOf.get(i.mealId)
+      return {
+        itemId: i.id,
+        name: i.name ?? kindName(kindId),
+        note: m
+          ? `${placeTitle(m)} · ${shortDay(dayOf(new Date(m.at)), t)}`
+          : '',
+        thumb: thumbOf(i),
+      }
+    })
+  const folded = new Map<string, RecordLineVM & { at: string }>()
+  for (const i of its) {
+    const m = mealOf.get(i.mealId)
+    const key = `${i.name ?? ''}|${m ? placeTitle(m) : ''}`
+    const prev = folded.get(key)
+    if (prev) {
+      folded.set(key, { ...prev, count: prev.count + 1 })
+      continue
+    }
+    folded.set(key, {
+      key,
+      name: i.name ?? kindName(kindId),
+      count: 1,
+      note: m ? `${placeTitle(m)} · ${shortDay(dayOf(new Date(m.at)), t)}` : '',
+      feeling: i.feeling,
+      thumb: thumbOf(i),
+      itemId: i.id,
+      at: m?.at ?? '',
+    })
+  }
+  const stamps = achievementStamps(state).filter((s) => s.kindId === kindId)
+  const prefaces: Record<string, { lines: string[]; basis: string }> = {
+    coffee: {
+      lines: [
+        '深煎りに「大好き」が集まっています。',
+        '朝の一杯は、決まって喫茶 ゆげ のようです。',
+      ],
+      basis: '記録から · 7 杯',
+    },
+    ramen: {
+      lines: [
+        '醤油の澄んだ一杯に「大好き」が続いています。',
+        'つけ麺は、まだ合うものに出会っていないようです。',
+      ],
+      basis: '記録から · 9 杯',
+    },
+  }
+  const nexts: Record<
+    string,
+    { tag: string; title: string; reason: string }[]
+  > = {
+    coffee: [
+      {
+        tag: '近い方向',
+        title: 'グアテマラの中煎り',
+        reason: '大好きのマンデリンと同じく、苦みとコクのある豆です',
+      },
+      {
+        tag: 'いつもと違う',
+        title: 'ケニアの浅煎り',
+        reason: '「好き」のエチオピアより、果実味の強い方向です',
+      },
+    ],
+    ramen: [
+      {
+        tag: '近い方向',
+        title: '煮干しの醤油',
+        reason: '大好きの中華そばと同じ、澄んだ醤油の一杯です',
+      },
+      {
+        tag: 'いつもと違う',
+        title: '鶏白湯',
+        reason: 'まだ記録のない、とろみのある方向です',
+      },
+    ],
+  }
+  const evidence = its
+    .filter((i) => i.feeling === 'love')
+    .slice(0, 2)
+    .map(thumbOf)
+  return {
+    kindId,
+    name: kind?.name ?? '',
+    count: its.length,
+    cover:
+      coverItem && coverMeal
+        ? {
+            itemId: coverItem.id,
+            photo: coverItem.photoId ? photos[coverItem.photoId] : undefined,
+            name: coverItem.name ?? kind?.name ?? '',
+            place: placeTitle(coverMeal),
+            since: shortDay(dayOf(new Date(coverMeal.at)), t),
+          }
+        : undefined,
+    subKinds: kind?.subKinds ?? [],
+    pending,
+    preface: prefaces[kindId] ? { ...prefaces[kindId], evidence } : undefined,
+    next: nexts[kindId] ?? [],
+    ranking,
+    stamps,
+    records: [...folded.values()],
+  }
+}
+
+/**
+ * Builds the meal detail.
+ * @param state - Mock state.
+ * @param mealId - Meal.
+ * @returns The meal, or undefined.
+ */
+export function selectMeal(
+  state: MockState,
+  mealId: string,
+): MealVM | undefined {
+  const meal = state.meals.find((m) => m.id === mealId)
+  if (!meal) return undefined
+  return {
+    id: meal.id,
+    when: whenLine(state, meal.at),
+    title: placeTitle(meal),
+    placeType: meal.place.type,
+    area: meal.place.type === 'shop' ? meal.place.area : undefined,
+    items: meal.itemIds
+      .map((id) => state.items.find((i) => i.id === id))
+      .filter((i): i is Item => i !== undefined)
+      .map((i) => ({
+        id: i.id,
+        photo: i.photoId ? photos[i.photoId] : undefined,
+        crop: i.crop,
+        name: i.name,
+        kindName: kindName(i.kindId),
+        feeling: i.feeling,
+        memo: i.memo,
+      })),
+    mealPhotos: meal.mealPhotoIds
+      .map((k) => photos[k])
+      .filter((p) => p !== undefined),
+    memo: meal.memo,
+  }
+}
+
+/**
+ * Builds the item screen.
+ * @param state - Mock state.
+ * @param itemId - Item.
+ * @returns The item, or undefined.
+ */
+export function selectItem(
+  state: MockState,
+  itemId: string,
+): ItemVM | undefined {
+  const item = state.items.find((i) => i.id === itemId)
+  if (!item) return undefined
+  const meal = state.meals.find((m) => m.id === item.mealId)
+  const t = today(state)
+  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  const previous = state.items
+    .filter((i) => i.id !== item.id && i.name && i.name === item.name)
+    .map((i) => ({ i, m: mealOf.get(i.mealId) }))
+    .filter(
+      (x) =>
+        x.m !== undefined && meal !== undefined && (x.m?.at ?? '') < meal.at,
+    )
+    .sort((a, b) => (b.m?.at ?? '').localeCompare(a.m?.at ?? ''))
+    .map(({ i, m }) => ({
+      itemId: i.id,
+      date: m ? dayNote(dayOf(new Date(m.at)), t) : '',
+      place: m ? placeTitle(m) : '',
+      feeling: i.feeling,
+      thumb: thumbOf(i),
+    }))
+  const tier =
+    item.kindId && item.feeling
+      ? state.rankings[item.kindId]?.[item.feeling]
+      : undefined
+  return {
+    id: item.id,
+    mealId: item.mealId,
+    photo: item.photoId ? photos[item.photoId] : undefined,
+    crop: item.crop,
+    name: item.name,
+    kindId: item.kindId,
+    kindName: kindName(item.kindId),
+    subKind: item.subKind,
+    feeling: item.feeling,
+    memo: item.memo,
+    place: meal ? placeTitle(meal) : '',
+    when: meal ? whenLine(state, meal.at) : '',
+    rank: tier ? rankOf(tier, item.id) : undefined,
+    previous,
+  }
+}
+
+/**
+ * Builds one entry of the achievements list.
+ * @param a - Achievement.
+ * @returns Entry.
+ */
+function achievementEntry(a: Achievement): AchievementEntryVM {
+  const latest = latestStage(a)
+  const next = nextStage(a)
+  const fill = (s: string, n: number) =>
+    s.replace('{n}', String(n)).replace('{shop}', a.shopName ?? '')
+  if (latest?.unlockedAt) {
+    return {
+      id: a.id,
+      stamp: {
+        id: a.id,
+        shape: a.shape,
+        top: a.top,
+        date: stampDate(new Date(latest.unlockedAt)),
+        bottom: latest.bottom,
+        tilt: stampTilt(a.id),
+      },
+      title: latest.title,
+      condition: fill(a.condition, latest.n),
+      progressLabel: next ? `次の段まで ${a.count} / ${next.n}` : undefined,
+      stages: a.stages.length,
+    }
+  }
+  const target = next?.n ?? 1
+  return {
+    id: a.id,
+    stamp: {
+      id: a.id,
+      shape: a.shape,
+      top: a.top,
+      bottom: '',
+      tilt: 0,
+      progress: a.count / target,
+      progressText: a.secret ? '' : `${a.count}/${target}`,
+      secret: a.secret,
+    },
+    title: a.secret ? 'シークレット' : (next?.title ?? ''),
+    condition: a.secret
+      ? '条件は、解除すると分かります'
+      : fill(a.condition, target),
+    progressLabel: a.secret ? undefined : `${a.count} / ${target} 回`,
+    stages: a.stages.length,
+  }
+}
+
+/**
+ * Builds the achievements list: 食べる, めぐる, シークレット, newest first inside each group.
+ * @param state - Mock state.
+ * @returns Groups.
+ */
+export function selectAchievements(state: MockState): AchievementsVM {
+  const groupTitle = {
+    eat: '食べる',
+    roam: 'めぐる',
+    secret: 'シークレット',
+  } as const
+  const order = (a: Achievement) => {
+    const latest = latestStage(a)
+    if (latest?.unlockedAt) return `2|${latest.unlockedAt}`
+    if (a.count > 0) return `1|${a.progressAt ?? ''}`
+    return '0|'
+  }
+  const groups = (['eat', 'roam', 'secret'] as const).map((g) => ({
+    title: groupTitle[g],
+    entries: state.achievements
+      .filter((a) => a.group === g)
+      .sort((x, y) => order(y).localeCompare(order(x)))
+      .map(achievementEntry),
+  }))
+  return {
+    groups,
+    secretsLeft: state.achievements.filter((a) => a.secret && !latestStage(a))
+      .length,
+  }
+}
+
+/**
+ * Builds search results.
+ * @param state - Mock state.
+ * @param query - What was typed.
+ * @returns Kind pages first, then names, then shops and areas.
+ */
+export function selectSearch(state: MockState, query: string): SearchVM {
+  const q = query.trim()
+  const t = today(state)
+  const recent = ['ブレンド', '日本酒', '麺屋 ひかり']
+  if (!q) return { query, kindPages: [], items: [], meals: [], recent }
+  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  const kindHits = kinds
+    .filter((k) => k.name.includes(q))
+    .map((k) => kindTile(state, k.id))
+    .filter((k): k is KindTileVM => k !== undefined && k.count >= 2)
+  const itemHits = state.items
+    .filter(
+      (i) =>
+        i.name?.includes(q) ||
+        i.memo?.includes(q) ||
+        kindName(i.kindId).includes(q),
+    )
+    .slice(0, 12)
+    .map((i) => {
+      const m = mealOf.get(i.mealId)
+      return {
+        itemId: i.id,
+        name: i.name ?? kindName(i.kindId),
+        note: m
+          ? `${placeTitle(m)} · ${shortDay(dayOf(new Date(m.at)), t)}`
+          : '',
+        thumb: thumbOf(i),
+      }
+    })
+  const mealHits = sortedMeals(state)
+    .filter(
+      (m) =>
+        placeTitle(m).includes(q) ||
+        (m.place.type === 'shop' && m.place.area.includes(q)),
+    )
+    .slice(0, 8)
+    .map((m) => {
+      const first = state.items.find((i) => i.id === m.itemIds[0])
+      return {
+        mealId: m.id,
+        title: placeTitle(m),
+        note: `${m.place.type === 'shop' ? `${m.place.area} · ` : ''}${shortDay(dayOf(new Date(m.at)), t)}`,
+        thumb: first ? thumbOf(first) : { itemId: m.id },
+      }
+    })
+  return {
+    query,
+    kindPages: kindHits,
+    items: itemHits,
+    meals: mealHits,
+    recent,
+  }
+}
+
+/**
+ * Builds 友だち.
+ * @param state - Mock state.
+ * @returns The feed of friends' meals.
+ */
+export function selectFriends(state: MockState): FriendsVM {
+  const t = today(state)
+  const feed = friendMeals.map((fm) => {
+    const f = friends.find((x) => x.id === fm.friendId)
+    const d = dayOf(new Date(fm.at))
+    return {
+      id: fm.id,
+      friendName: f?.name ?? '',
+      initial: f?.initial ?? '',
+      when: `${shortDay(d, t)} ${clockTime(new Date(fm.at))}`,
+      place: fm.area ? `${fm.placeName} · ${fm.area}` : fm.placeName,
+      photos: fm.photoIds.map((k) => photos[k]).filter((p) => p !== undefined),
+      itemNames: fm.itemNames,
+      reactions: fm.reactions,
+      unseen: !fm.seen && !state.seenFriendMeals.includes(fm.id),
+    }
+  })
+  return {
+    unseen: feed.filter((f) => f.unseen).length,
+    feed,
+    friendsCount: friends.length,
+  }
+}
+
+/**
+ * Builds いまの食事のシート for the meal the strip shows.
+ * @param state - Mock state.
+ * @returns The sheet, or undefined when there is no record yet.
+ */
+export function selectMealSheet(state: MockState): MealSheetVM | undefined {
+  const t = today(state)
+  const current = currentMeal(state)
+  const strip = state.strip
+  const meal =
+    ('mealId' in strip
+      ? state.meals.find((m) => m.id === strip.mealId)
+      : undefined) ??
+    current ??
+    sortedMeals(state)[0]
+  if (!meal) return undefined
+  const its = meal.itemIds
+    .map((id) => state.items.find((i) => i.id === id))
+    .filter((i): i is Item => i !== undefined)
+  const last = its[its.length - 1]
+  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  const prev = last?.name
+    ? state.items
+        .filter((i) => i.id !== last.id && i.name === last.name)
+        .map((i) => ({ i, m: mealOf.get(i.mealId) }))
+        .filter((x) => x.m && x.m.at < meal.at)
+        .sort((a, b) => (b.m?.at ?? '').localeCompare(a.m?.at ?? ''))[0]
+    : undefined
+  const isCurrent = current?.id === meal.id
+  const sessionKept = state.keptThisSession.some((id) =>
+    meal.itemIds.includes(id),
+  )
+  const unlocked =
+    sessionKept || meal.id === 'm-1129-yuge'
+      ? state.achievements
+          .filter((a) => a.id === 'kind-bread' || a.id === 'same-shop')
+          .map((a) => {
+            const stage = latestStage(a)
+            return stage
+              ? {
+                  stamp: {
+                    id: a.id,
+                    shape: a.shape,
+                    top: a.top,
+                    date: stampDate(new Date(stage.unlockedAt ?? state.now)),
+                    bottom: stage.bottom,
+                    tilt: stampTilt(a.id),
+                  },
+                  title: stage.title,
+                  condition: a.condition
+                    .replace('{n}', String(stage.n))
+                    .replace('{shop}', a.shopName ?? ''),
+                }
+              : undefined
+          })
+          .filter((x) => x !== undefined)
+      : []
+  return {
+    mealId: meal.id,
+    label: `${isCurrent ? 'いまの食事' : '最後の記録'} · ${shortDay(dayOf(new Date(meal.at)), t)} ${clockTime(new Date(meal.at))}`,
+    title: placeTitle(meal),
+    count: its.length,
+    thumbs: its.map(thumbOf),
+    kindLine: last
+      ? {
+          title: kindName(last.kindId),
+          note:
+            meal.place.type === 'shop'
+              ? '種類と店は自動で入りました'
+              : '種類は自動で入りました',
+        }
+      : undefined,
+    previous:
+      prev?.m && last
+        ? {
+            itemId: prev.i.id,
+            title: `前にも · ${shortDay(dayOf(new Date(prev.m.at)), t)}${prev.i.feeling ? ` · ${feelingLabel[prev.i.feeling]}` : ''}`,
+            note: `${placeTitle(prev.m)} で ${last.name}`,
+          }
+        : undefined,
+    achievements: unlocked,
+    canUndo: isCurrent || sessionKept,
+  }
+}

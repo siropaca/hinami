@@ -1,0 +1,333 @@
+/**
+ * Icon symbols. On iOS the app draws the SF Symbol named in `sf` (Light weight, per tokens.md).
+ * On web and Android it draws the SVG below, drawn on a 24 x 24 grid in the same thin manner.
+ * HINAMI does not invent its own icons (stamps and the logo are the exception).
+ */
+
+/** One drawing element of an icon. Strokes use round caps and joins. */
+export type IconElement =
+  | {
+      readonly el: 'path'
+      readonly d: string
+      readonly fill?: boolean
+      readonly w?: number
+    }
+  | {
+      readonly el: 'circle'
+      readonly cx: number
+      readonly cy: number
+      readonly r: number
+      readonly fill?: boolean
+      readonly w?: number
+    }
+  | {
+      readonly el: 'rect'
+      readonly x: number
+      readonly y: number
+      readonly width: number
+      readonly height: number
+      readonly rx?: number
+      readonly fill?: boolean
+      readonly w?: number
+    }
+
+/** An icon: its SF Symbol name and its fallback drawing. */
+export interface IconDef {
+  readonly sf: string
+  readonly elements: readonly IconElement[]
+}
+
+/** Default stroke width of icon lines on the 24 grid. */
+export const iconStroke = 1.5
+
+const p = (d: string, w?: number): IconElement => ({ el: 'path', d, w })
+const fp = (d: string): IconElement => ({ el: 'path', d, fill: true })
+const c = (cx: number, cy: number, r: number, w?: number): IconElement => ({
+  el: 'circle',
+  cx,
+  cy,
+  r,
+  w,
+})
+const fc = (cx: number, cy: number, r: number): IconElement => ({
+  el: 'circle',
+  cx,
+  cy,
+  r,
+  fill: true,
+})
+const r = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rx?: number,
+  w?: number,
+): IconElement => ({ el: 'rect', x, y, width, height, rx, w })
+
+/** Every icon the app uses, by role. */
+export const icons = {
+  /** Tab: 日々. */
+  days: {
+    sf: 'book.pages',
+    elements: [
+      r(5, 6.5, 12, 14, 1.5),
+      p('M8 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v13'),
+      p('M8 11h6M8 14.5h4', 1.4),
+    ],
+  },
+  /** Tab: 好み (a shelf of books, one leaning). */
+  taste: {
+    sf: 'books.vertical',
+    elements: [
+      p('M3.5 20.5h17'),
+      r(5, 6, 3.6, 14.5, 0.8),
+      r(10.2, 4, 3.6, 16.5, 0.8),
+      p('m15.6 7.4 3.4-1 3 13.8-3.4.8z'),
+    ],
+  },
+  /** Tab: 友だち. */
+  friends: {
+    sf: 'person.2',
+    elements: [
+      c(9, 9, 3.2),
+      p('M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5'),
+      c(16.5, 9.5, 2.6, 1.4),
+      p('M16 14.2c2.4 0 4 1.5 4.6 4.3', 1.4),
+    ],
+  },
+  /** Tab: 検索. */
+  search: {
+    sf: 'magnifyingglass',
+    elements: [c(10.5, 10.5, 6, 1.8), p('m15 15 5 5', 1.8)],
+  },
+  /** View: 日 (the day list). */
+  viewDays: {
+    sf: 'rectangle.grid.1x2',
+    elements: [r(4.5, 3.5, 15, 7.5, 1.6), r(4.5, 13, 15, 7.5, 1.6)],
+  },
+  /** View: 暦. */
+  calendar: {
+    sf: 'calendar',
+    elements: [
+      r(4.5, 5.5, 15, 14.5, 2),
+      p('M4.5 10h15M8.5 3.5v3.5M15.5 3.5v3.5'),
+    ],
+  },
+  /** View: 地図. */
+  map: {
+    sf: 'map',
+    elements: [
+      p('m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z'),
+      p('M9 4.5v13M15 6.5v13'),
+    ],
+  },
+  settings: {
+    sf: 'gearshape',
+    elements: [
+      p(
+        'M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.5h-3.4l-.5-2.5-1.6-.9-2.3.8-1.7-2.9 1.8-1.6v-1.9L4.2 8.4l1.7-2.9 2.3.8 1.6-.9z',
+        1.4,
+      ),
+      c(12, 12, 2.8, 1.4),
+    ],
+  },
+  back: { sf: 'chevron.backward', elements: [p('M14.5 5 8 12l6.5 7', 1.8)] },
+  forward: { sf: 'chevron.forward', elements: [p('m9.5 5 6.5 7-6.5 7', 1.8)] },
+  down: { sf: 'chevron.down', elements: [p('M5 9.5l7 6.5 7-6.5', 1.8)] },
+  more: {
+    sf: 'ellipsis',
+    elements: [fc(6, 12, 1.6), fc(12, 12, 1.6), fc(18, 12, 1.6)],
+  },
+  close: { sf: 'xmark', elements: [p('M6 6l12 12M18 6 6 18', 1.8)] },
+  check: { sf: 'checkmark', elements: [p('M5 12.5l4.5 4.5L19 7.5', 1.8)] },
+  plus: { sf: 'plus', elements: [p('M12 5v14M5 12h14', 1.8)] },
+  camera: {
+    sf: 'camera',
+    elements: [
+      p(
+        'M4 8.5a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
+        1.7,
+      ),
+      c(12, 12.6, 3.4, 1.7),
+    ],
+  },
+  flash: { sf: 'bolt', elements: [p('M13 3 6 13.5h5L10 21l8-11h-5z')] },
+  photos: {
+    sf: 'photo.on.rectangle',
+    elements: [
+      r(3.5, 6.5, 14, 12, 2),
+      p('M7 4.5h11.5a2 2 0 0 1 2 2V15'),
+      p('m4 16.5 4-4 3.5 3.5 2-2 3.5 3.5', 1.4),
+    ],
+  },
+  photo: {
+    sf: 'photo',
+    elements: [
+      r(4, 5, 16, 14, 2),
+      p('M5 16.5l4.5-4.5 3.5 3.5 2-2 4 4', 1.4),
+      c(15.5, 9.5, 1.5, 1.4),
+    ],
+  },
+  stack: {
+    sf: 'square.stack',
+    elements: [r(4.5, 7.5, 13, 13, 2), p('M7.5 4.5h10a2 2 0 0 1 2 2v10')],
+  },
+  edit: {
+    sf: 'pencil',
+    elements: [p('M5 19l1-4L16 5l3 3L9 18z'), p('M14 7l3 3')],
+  },
+  /** Search by photographing a label or a package. */
+  labelScan: {
+    sf: 'text.viewfinder',
+    elements: [
+      p(
+        'M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16',
+        1.6,
+      ),
+      p('M8.5 10h7M8.5 14h5', 1.6),
+    ],
+  },
+  pin: {
+    sf: 'mappin',
+    elements: [
+      p('M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z'),
+      c(12, 10.5, 2.2),
+    ],
+  },
+  location: {
+    sf: 'location',
+    elements: [p('M19.5 4.5 4.5 11l6.5 2.5L13.5 20z')],
+  },
+  home: {
+    sf: 'house',
+    elements: [
+      p('M4.5 11 12 4.5l7.5 6.5'),
+      p('M6.5 9.5V19.5h11V9.5'),
+      p('M10 19.5v-5h4v5'),
+    ],
+  },
+  shop: {
+    sf: 'fork.knife',
+    elements: [
+      p('M6 3.5v5a2.5 2.5 0 0 0 5 0v-5M8.5 3.5v17'),
+      p('M16.5 20.5V3.5c-2 1-3 3.5-3 6.5 0 1.6.8 2.5 3 2.5'),
+    ],
+  },
+  share: {
+    sf: 'square.and.arrow.up',
+    elements: [
+      p('M12 3.5v11M8 7l4-4 4 4'),
+      p(
+        'M8.5 10H6.5A1.5 1.5 0 0 0 5 11.5v7.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7.5a1.5 1.5 0 0 0-1.5-1.5h-2',
+      ),
+    ],
+  },
+  trash: {
+    sf: 'trash',
+    elements: [
+      p('M4.5 6.5h15M9.5 6.5V4.5h5v2'),
+      p('M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13'),
+      p('M10 10.5v6.5M14 10.5v6.5'),
+    ],
+  },
+  undo: {
+    sf: 'arrow.uturn.backward',
+    elements: [p('M9 5.5 4.5 10 9 14.5'), p('M4.5 10h10a5 5 0 0 1 0 10h-3')],
+  },
+  /** 前にも: the earlier records of the same item. */
+  previous: {
+    sf: 'clock.arrow.circlepath',
+    elements: [
+      p('M4.5 12a7.5 7.5 0 1 0 2.2-5.3'),
+      p('M4.5 4.5v3.2h3.2'),
+      p('M12 8v4.5l3 2'),
+    ],
+  },
+  compare: {
+    sf: 'arrow.left.arrow.right',
+    elements: [
+      p('M4.5 8.5h15M15.5 4.5l4 4-4 4'),
+      p('M19.5 15.5h-15M8.5 11.5l-4 4 4 4'),
+    ],
+  },
+  bell: {
+    sf: 'bell',
+    elements: [
+      p('M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'),
+      p('M10 20.5a2 2 0 0 0 4 0'),
+    ],
+  },
+  message: {
+    sf: 'bubble.left',
+    elements: [
+      p(
+        'M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5V16.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z',
+      ),
+    ],
+  },
+  qr: {
+    sf: 'qrcode',
+    elements: [
+      r(4, 4, 6, 6, 1),
+      r(14, 4, 6, 6, 1),
+      r(4, 14, 6, 6, 1),
+      fp(
+        'M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM17.5 14H20v2.5h-2.5zM14 17.5h2.5V20H14z',
+      ),
+    ],
+  },
+  person: {
+    sf: 'person.crop.circle',
+    elements: [
+      c(12, 12, 8.5),
+      c(12, 10, 2.8),
+      p('M7 17.6c1-2 2.8-3.1 5-3.1s4 1.1 5 3.1'),
+    ],
+  },
+  lock: {
+    sf: 'lock',
+    elements: [r(5.5, 10.5, 13, 10, 2), p('M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5')],
+  },
+  hide: {
+    sf: 'eye.slash',
+    elements: [
+      p('M3.5 12s3-6 8.5-6 8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6z'),
+      c(12, 12, 2.8),
+      p('M5 4.5l14 15'),
+    ],
+  },
+  report: {
+    sf: 'flag',
+    elements: [p('M5.5 21V4'), p('M5.5 4.5h11l-2 4 2 4h-11')],
+  },
+  block: { sf: 'nosign', elements: [c(12, 12, 7.5), p('M6.7 6.7l10.6 10.6')] },
+  info: {
+    sf: 'info.circle',
+    elements: [c(12, 12, 8), p('M12 11v5'), fc(12, 8, 0.9)],
+  },
+  mail: { sf: 'envelope', elements: [r(3.5, 6, 17, 12, 2), p('M4 7l8 6 8-6')] },
+  album: {
+    sf: 'book',
+    elements: [
+      p(
+        'M12 6.5c-2-1.5-4.5-2-7.5-2v14c3 0 5.5.5 7.5 2 2-1.5 4.5-2 7.5-2v-14c-3 0-5.5.5-7.5 2z',
+      ),
+      p('M12 6.5v14'),
+    ],
+  },
+  arrowRight: {
+    sf: 'arrow.right',
+    elements: [p('M4.5 12h15M14 6.5l5.5 5.5-5.5 5.5')],
+  },
+  sort: {
+    sf: 'arrow.up.arrow.down',
+    elements: [
+      p('M8 19.5v-15M4.5 8 8 4.5 11.5 8'),
+      p('M16 4.5v15M12.5 16l3.5 3.5 3.5-3.5'),
+    ],
+  },
+} as const satisfies Record<string, IconDef>
+
+/** Names of the icons. */
+export type IconName = keyof typeof icons

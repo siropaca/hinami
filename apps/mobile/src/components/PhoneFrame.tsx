@@ -1,0 +1,165 @@
+import type { ReactNode } from 'react'
+import { View } from 'react-native'
+import {
+  SafeAreaFrameContext,
+  SafeAreaInsetsContext,
+} from 'react-native-safe-area-context'
+import Svg, { Path, Rect } from 'react-native-svg'
+import { useTheme } from '../theme/theme'
+import { Text } from './Text'
+
+/** Size of the device the web mock and the gallery draw (iPhone 17, in points). */
+export const device = {
+  width: 402,
+  height: 874,
+  top: 62,
+  bottom: 34,
+  radius: 55,
+} as const
+
+/**
+ * The status bar of the stand-in device (time, signal, Wi-Fi, battery).
+ * @returns Status bar row.
+ */
+export function StatusBarStandIn({
+  time = '13:05',
+  light,
+}: {
+  readonly time?: string
+  readonly light?: boolean
+}) {
+  const { colors } = useTheme()
+  const ink = light ? '#FFFFFF' : colors.ink
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: device.top - 8,
+        paddingTop: 14,
+        paddingHorizontal: 34,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        zIndex: 50,
+      }}
+    >
+      <Text
+        variant="subhead"
+        color={ink}
+        allowFontScaling={false}
+        style={{ fontWeight: '600', paddingLeft: 10 }}
+      >
+        {time}
+      </Text>
+      <Svg width={76} height={13} viewBox="0 0 76 13" aria-hidden>
+        <Rect x={0} y={8} width={3} height={4} rx={1} fill={ink} />
+        <Rect x={5} y={5.5} width={3} height={6.5} rx={1} fill={ink} />
+        <Rect x={10} y={3} width={3} height={9} rx={1} fill={ink} />
+        <Rect x={15} y={0} width={3} height={12} rx={1} fill={ink} />
+        <Path
+          d="M32 11.5 29.6 9a3.4 3.4 0 0 1 4.8 0zM27.4 6.8a6.6 6.6 0 0 1 9.2 0l-1.4 1.4a4.6 4.6 0 0 0-6.4 0zM25 4.4a10 10 0 0 1 14 0l-1.4 1.4a8 8 0 0 0-11.2 0z"
+          fill={ink}
+        />
+        <Rect
+          x={46.5}
+          y={0.5}
+          width={23}
+          height={12}
+          rx={3.5}
+          fill="none"
+          stroke={ink}
+          strokeOpacity={0.4}
+        />
+        <Rect x={48} y={2} width={17} height={9} rx={2} fill={ink} />
+        <Path
+          d="M71 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z"
+          fill={ink}
+          fillOpacity={0.45}
+        />
+      </Svg>
+    </View>
+  )
+}
+
+/**
+ * The home indicator of the stand-in device.
+ * @returns Bar.
+ */
+export function HomeIndicator({ light }: { readonly light?: boolean }) {
+  const { colors } = useTheme()
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        bottom: 8,
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        zIndex: 50,
+      }}
+    >
+      <View
+        style={{
+          width: 140,
+          height: 5,
+          borderRadius: 3,
+          backgroundColor: light ? '#FFFFFF' : colors.ink,
+          opacity: 0.9,
+        }}
+      />
+    </View>
+  )
+}
+
+/** Props of PhoneFrame. */
+export interface PhoneFrameProps {
+  readonly children: ReactNode
+  /** Draw the status bar in white (camera, photos). */
+  readonly lightStatus?: boolean
+  readonly time?: string
+  readonly height?: number
+}
+
+/**
+ * A stand-in iPhone for web: the screen size, the safe areas, the status bar and the home
+ * indicator. Children see the device's safe area insets as if they ran on the phone.
+ */
+export function PhoneFrame({
+  children,
+  lightStatus,
+  time,
+  height = device.height,
+}: PhoneFrameProps) {
+  const { colors, appearance } = useTheme()
+  const insets = { top: device.top, bottom: device.bottom, left: 0, right: 0 }
+  return (
+    <View
+      style={{
+        width: device.width,
+        height,
+        borderRadius: device.radius,
+        overflow: 'hidden',
+        backgroundColor: colors.paper,
+        boxShadow:
+          appearance === 'light'
+            ? '0 0 0 1px rgba(22,19,15,0.10), 0 24px 56px rgba(22,19,15,0.18), 0 4px 10px rgba(22,19,15,0.06)'
+            : '0 0 0 1px rgba(255,255,255,0.10), 0 24px 56px rgba(0,0,0,0.5)',
+      }}
+    >
+      <SafeAreaFrameContext.Provider
+        value={{ x: 0, y: 0, width: device.width, height }}
+      >
+        <SafeAreaInsetsContext.Provider value={insets}>
+          {children}
+        </SafeAreaInsetsContext.Provider>
+      </SafeAreaFrameContext.Provider>
+      <StatusBarStandIn light={lightStatus} time={time} />
+      <HomeIndicator light={lightStatus} />
+    </View>
+  )
+}

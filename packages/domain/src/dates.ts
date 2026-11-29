@@ -1,0 +1,118 @@
+/**
+ * Day rules (docs/design/direction.md "日付", docs/ux/recording.md):
+ * a day starts at 5:00, so records between 0:00 and 5:00 belong to the previous day.
+ */
+
+/** Hour at which a new day starts. */
+export const dayStartHour = 5
+
+const weekdays = [
+  '日曜日',
+  '月曜日',
+  '火曜日',
+  '水曜日',
+  '木曜日',
+  '金曜日',
+  '土曜日',
+]
+
+/** A calendar day as y/m/d (month is 1-based). */
+export interface DayKey {
+  readonly y: number
+  readonly m: number
+  readonly d: number
+}
+
+/**
+ * Finds the day a moment belongs to, with the day starting at 5:00.
+ * @param at - The moment.
+ * @returns The day key.
+ */
+export function dayOf(at: Date): DayKey {
+  const shifted = new Date(at.getTime() - dayStartHour * 60 * 60 * 1000)
+  return {
+    y: shifted.getFullYear(),
+    m: shifted.getMonth() + 1,
+    d: shifted.getDate(),
+  }
+}
+
+/**
+ * Turns a day key into a sortable string.
+ * @param day - The day.
+ * @returns "2026-11-29".
+ */
+export function dayId(day: DayKey): string {
+  return `${day.y}-${String(day.m).padStart(2, '0')}-${String(day.d).padStart(2, '0')}`
+}
+
+/**
+ * Counts whole days from `a` to `b`.
+ * @param a - Earlier day.
+ * @param b - Later day.
+ * @returns b - a in days.
+ */
+export function daysBetween(a: DayKey, b: DayKey): number {
+  const ta = Date.UTC(a.y, a.m - 1, a.d)
+  const tb = Date.UTC(b.y, b.m - 1, b.d)
+  return Math.round((tb - ta) / 86400000)
+}
+
+/**
+ * The day heading: 今日, 昨日, or 11月25日 (with the year when it differs).
+ * @param day - The day of the records.
+ * @param today - Today's day.
+ * @returns Heading text.
+ */
+export function dayHeading(day: DayKey, today: DayKey): string {
+  const diff = daysBetween(day, today)
+  if (diff === 0) return '今日'
+  if (diff === 1) return '昨日'
+  if (day.y !== today.y) return `${day.y}年${day.m}月${day.d}日`
+  return `${day.m}月${day.d}日`
+}
+
+/**
+ * The note next to the day heading: 11月28日 土曜日.
+ * @param day - The day.
+ * @param today - Today's day (the year is added when it differs).
+ * @returns Date and weekday.
+ */
+export function dayNote(day: DayKey, today: DayKey): string {
+  const wd = weekdays[new Date(day.y, day.m - 1, day.d).getDay()]
+  const year = day.y !== today.y ? `${day.y}年` : ''
+  return `${year}${day.m}月${day.d}日 ${wd}`
+}
+
+/**
+ * Short day for compact notes (rankings, the feeling card): 今日, 昨日, 11/03.
+ * @param day - The day.
+ * @param today - Today's day.
+ * @returns Short label.
+ */
+export function shortDay(day: DayKey, today: DayKey): string {
+  const diff = daysBetween(day, today)
+  if (diff === 0) return '今日'
+  if (diff === 1) return '昨日'
+  if (day.y !== today.y)
+    return `${day.y}/${day.m}/${String(day.d).padStart(2, '0')}`
+  return `${day.m}/${String(day.d).padStart(2, '0')}`
+}
+
+/**
+ * Clock time: 9:10, 19:30.
+ * @param at - The moment.
+ * @returns Hours and minutes.
+ */
+export function clockTime(at: Date): string {
+  return `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`
+}
+
+/**
+ * Weekday name of a day.
+ * @param day - The day.
+ * @returns 土曜日 など.
+ */
+export function weekdayOf(day: DayKey): string {
+  return weekdays[new Date(day.y, day.m - 1, day.d).getDay()] ?? ''
+}

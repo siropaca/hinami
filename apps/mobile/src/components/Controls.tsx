@@ -1,0 +1,285 @@
+import type { IconName } from '@hinami/design'
+import type { ReactNode } from 'react'
+import { Pressable, View, type ViewStyle } from 'react-native'
+import { useSpace, useTheme } from '../theme/theme'
+import { Glass } from './Glass'
+import { Icon } from './Icon'
+import { Text } from './Text'
+
+/** A round glass button with an icon (navigation bar buttons). */
+export function GlassIconButton({
+  icon,
+  label,
+  onPress,
+  size = 44,
+}: {
+  readonly icon: IconName
+  readonly label: string
+  readonly onPress?: () => void
+  readonly size?: number
+}) {
+  return (
+    <Glass
+      interactive
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+    >
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon name={icon} size={20} color="ink" />
+      </Pressable>
+    </Glass>
+  )
+}
+
+/** A segmented choice drawn on glass (日 · 暦 · 地図). */
+export function GlassSegments<K extends string>({
+  items,
+  value,
+  onChange,
+}: {
+  readonly items: readonly { key: K; icon: IconName; label: string }[]
+  readonly value: K
+  readonly onChange?: (k: K) => void
+}) {
+  const { appearance } = useTheme()
+  const pill =
+    appearance === 'light'
+      ? 'rgba(22, 19, 15, 0.07)'
+      : 'rgba(255, 255, 255, 0.10)'
+  return (
+    <Glass
+      interactive
+      accessibilityRole="tablist"
+      style={{ height: 44, borderRadius: 22, flexDirection: 'row', padding: 3 }}
+    >
+      {items.map((it) => {
+        const on = it.key === value
+        return (
+          <Pressable
+            key={it.key}
+            onPress={() => onChange?.(it.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={it.label}
+            accessibilityState={{ selected: on }}
+            style={{
+              width: 44,
+              borderRadius: 19,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: on ? pill : 'transparent',
+            }}
+          >
+            <Icon
+              name={it.icon}
+              size={19}
+              color={on ? 'gold' : 'inkSecondary'}
+            />
+          </Pressable>
+        )
+      })}
+    </Glass>
+  )
+}
+
+/** A text link in gold (店を選ぶ, すべて見る). */
+export function TextLink({
+  children,
+  onPress,
+  variant = 'footnote',
+  style,
+}: {
+  readonly children: string
+  readonly onPress?: () => void
+  readonly variant?: 'footnote' | 'subhead' | 'body' | 'caption'
+  readonly style?: ViewStyle
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      hitSlop={8}
+      style={style}
+    >
+      <Text variant={variant} color="gold" style={{ fontWeight: '500' }}>
+        {children}
+      </Text>
+    </Pressable>
+  )
+}
+
+/** A section heading: the label framed by an ink rule (節の見出し), with an optional action. */
+export function SectionHeading({
+  title,
+  action,
+  onAction,
+  note,
+}: {
+  readonly title: string
+  readonly action?: string
+  readonly onAction?: () => void
+  readonly note?: string
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        borderBottomWidth: 1,
+        borderBottomColor: colors.ink,
+        paddingBottom: s(6),
+        marginBottom: s('space4'),
+        gap: s('space2'),
+      }}
+    >
+      <Text variant="name" accessibilityRole="header" style={{ flexShrink: 1 }}>
+        {title}
+      </Text>
+      {note ? (
+        <Text
+          variant="caption"
+          color="inkSecondary"
+          style={{ marginBottom: 2 }}
+        >
+          {note}
+        </Text>
+      ) : null}
+      <View style={{ flex: 1 }} />
+      {action ? <TextLink onPress={onAction}>{action}</TextLink> : null}
+    </View>
+  )
+}
+
+/** A filled gold button (主な操作). */
+export function PrimaryButton({
+  label,
+  onPress,
+  disabled,
+}: {
+  readonly label: string
+  readonly onPress?: () => void
+  readonly disabled?: boolean
+}) {
+  const { colors } = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => ({
+        height: 52,
+        borderRadius: 26,
+        backgroundColor: colors.gold,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
+        paddingHorizontal: 24,
+      })}
+    >
+      <Text variant="body" color="onGold" style={{ fontWeight: '600' }}>
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
+
+/** A quiet button with a hairline (次へ, あとで). */
+export function SecondaryButton({
+  label,
+  onPress,
+}: {
+  readonly label: string
+  readonly onPress?: () => void
+}) {
+  const { colors } = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => ({
+        height: 52,
+        borderRadius: 26,
+        borderWidth: 1,
+        borderColor: colors.rule,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 0.7 : 1,
+        paddingHorizontal: 24,
+      })}
+    >
+      <Text variant="body" style={{ fontWeight: '500' }}>
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
+
+/** A row in a grouped list (settings, sheets): label, value, chevron. */
+export function ListRow({
+  label,
+  value,
+  icon,
+  onPress,
+  destructive,
+  chevron = true,
+  right,
+}: {
+  readonly label: string
+  readonly value?: string
+  readonly icon?: IconName
+  readonly onPress?: () => void
+  readonly destructive?: boolean
+  readonly chevron?: boolean
+  readonly right?: ReactNode
+}) {
+  const { colors } = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      style={({ pressed }) => ({
+        minHeight: 52,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 12,
+        backgroundColor: pressed && onPress ? colors.surface : 'transparent',
+      })}
+    >
+      {icon ? (
+        <Icon
+          name={icon}
+          size={21}
+          color={destructive ? 'shu' : 'inkSecondary'}
+        />
+      ) : null}
+      <Text
+        variant="body"
+        color={destructive ? 'shu' : 'ink'}
+        style={{ flex: 1 }}
+      >
+        {label}
+      </Text>
+      {value ? (
+        <Text
+          variant="subhead"
+          color="inkSecondary"
+          numberOfLines={1}
+          style={{ flexShrink: 1 }}
+        >
+          {value}
+        </Text>
+      ) : null}
+      {right}
+      {chevron && onPress ? (
+        <Icon name="forward" size={14} color="rule" />
+      ) : null}
+    </Pressable>
+  )
+}

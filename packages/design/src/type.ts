@@ -1,0 +1,154 @@
+/**
+ * Typography tokens. Values mirror docs/design/tokens.md ("書体", "文字の段").
+ * Sizes are in points at the default Dynamic Type size.
+ */
+
+/** Which typeface family a text style uses. */
+export type FontRole = 'mincho' | 'minchoBold' | 'latin' | 'latinBold' | 'sans'
+
+/** Platforms that resolve font family names differently. */
+export type FontPlatform = 'ios' | 'android' | 'web'
+
+/**
+ * Font family names per platform. Hiragino is built into iOS and macOS and is not bundled.
+ * Cormorant Garamond is bundled (expo-font registers it under these names).
+ */
+export const fontFamilies: Readonly<
+  Record<FontPlatform, Readonly<Record<FontRole, string | undefined>>>
+> = {
+  ios: {
+    mincho: 'HiraMinProN-W3',
+    minchoBold: 'HiraMinProN-W6',
+    latin: 'CormorantGaramond_500Medium',
+    latinBold: 'CormorantGaramond_600SemiBold',
+    sans: undefined,
+  },
+  android: {
+    mincho: 'serif',
+    minchoBold: 'serif',
+    latin: 'CormorantGaramond_500Medium',
+    latinBold: 'CormorantGaramond_600SemiBold',
+    sans: undefined,
+  },
+  web: {
+    mincho:
+      '"Hiragino Mincho ProN", "HiraMinProN-W3", "Yu Mincho", "Noto Serif JP", serif',
+    minchoBold:
+      '"Hiragino Mincho ProN", "HiraMinProN-W6", "Yu Mincho", "Noto Serif JP", serif',
+    latin: 'CormorantGaramond_500Medium, "Cormorant Garamond", serif',
+    latinBold: 'CormorantGaramond_600SemiBold, "Cormorant Garamond", serif',
+    sans: '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif',
+  },
+}
+
+/** iOS Dynamic Type styles a token follows. */
+export type DynamicTypeStyle =
+  | 'largeTitle'
+  | 'title1'
+  | 'title2'
+  | 'title3'
+  | 'headline'
+  | 'body'
+  | 'callout'
+  | 'subheadline'
+  | 'footnote'
+  | 'caption1'
+  | 'caption2'
+
+/** Names of the type scale steps. */
+export type TextStyleName =
+  | 'dateDisplay'
+  | 'rank'
+  | 'titleLarge'
+  | 'title'
+  | 'heading'
+  | 'name'
+  | 'nameSmall'
+  | 'body'
+  | 'subhead'
+  | 'footnote'
+  | 'caption'
+  | 'caption2'
+
+/** One step of the type scale. */
+export interface TextStyleToken {
+  readonly font: FontRole
+  readonly size: number
+  readonly lineHeight: number
+  readonly dynamicType: DynamicTypeStyle
+  /** Upper bound of the user's text size multiplier. Undefined means no cap. */
+  readonly maxScale?: number
+  readonly weight?: '400' | '500' | '600'
+  readonly letterSpacing?: number
+  /** Use tabular figures so digits line up (times, counts). */
+  readonly tabularNums?: boolean
+}
+
+/** The single type scale every screen is built from. Parents are never smaller than children. */
+export const textStyles: Readonly<Record<TextStyleName, TextStyleToken>> = {
+  dateDisplay: {
+    font: 'latin',
+    size: 46,
+    lineHeight: 48,
+    dynamicType: 'largeTitle',
+    maxScale: 1.2,
+  },
+  rank: {
+    font: 'latin',
+    size: 36,
+    lineHeight: 38,
+    dynamicType: 'title1',
+    maxScale: 1.2,
+  },
+  titleLarge: {
+    font: 'mincho',
+    size: 32,
+    lineHeight: 42,
+    dynamicType: 'largeTitle',
+  },
+  title: { font: 'mincho', size: 22, lineHeight: 30, dynamicType: 'title2' },
+  heading: { font: 'mincho', size: 18, lineHeight: 27, dynamicType: 'title3' },
+  name: { font: 'mincho', size: 16, lineHeight: 24, dynamicType: 'callout' },
+  nameSmall: {
+    font: 'mincho',
+    size: 13,
+    lineHeight: 19,
+    dynamicType: 'footnote',
+  },
+  body: { font: 'sans', size: 17, lineHeight: 27, dynamicType: 'body' },
+  subhead: {
+    font: 'sans',
+    size: 15,
+    lineHeight: 23,
+    dynamicType: 'subheadline',
+  },
+  footnote: {
+    font: 'sans',
+    size: 13,
+    lineHeight: 20,
+    dynamicType: 'footnote',
+  },
+  caption: {
+    font: 'sans',
+    size: 12,
+    lineHeight: 17,
+    dynamicType: 'caption1',
+    tabularNums: true,
+  },
+  caption2: {
+    font: 'sans',
+    size: 11,
+    lineHeight: 15,
+    dynamicType: 'caption2',
+    tabularNums: true,
+  },
+}
+
+/**
+ * Size of the small 位 next to a rank numeral (about 30% of the numeral).
+ * @param numeralSize - Font size of the numeral.
+ * @returns Font size of 位.
+ */
+export function rankUnitSize(numeralSize: number): number {
+  return Math.round(numeralSize * 0.3)
+}

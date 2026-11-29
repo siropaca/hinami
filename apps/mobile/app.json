@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "HINAMI",
+    "slug": "hinami",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "scheme": "hinami",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.hinami.ios"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": ["expo-router", "expo-font"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

@@ -1,0 +1,166 @@
+/**
+ * The record model shared by the app and the mock. Mirrors docs/data.md and docs/ux/recording.md:
+ * a meal holds photos; an item points at a photo (and the part of it) or has no photo.
+ */
+
+/** How the item was liked. Words, not scores (docs/ux/compare.md). */
+export type Feeling = 'love' | 'like' | 'okay' | 'notForMe'
+
+/** Feelings from the most liked, in the order rankings are tiered. */
+export const feelingOrder: readonly Feeling[] = [
+  'love',
+  'like',
+  'okay',
+  'notForMe',
+]
+
+/** The words shown on feeling stamps and ranking headings. */
+export const feelingLabel: Readonly<Record<Feeling, string>> = {
+  love: '大好き',
+  like: '好き',
+  okay: 'ふつう',
+  notForMe: '合わなかった',
+}
+
+/** A kind (the middle of the three levels in docs/ux/kinds.md). */
+export interface Kind {
+  readonly id: string
+  readonly name: string
+  /** The hidden top level (麺, 酒 ...). */
+  readonly group: string
+  /** Fine kinds the page can be filtered by (浅煎り, 深煎り ...). */
+  readonly subKinds: readonly string[]
+  /** Kinds in "その他" get no page, no ranking and no achievements. */
+  readonly isOther?: boolean
+}
+
+/** A photo as it was taken. */
+export interface Photo {
+  readonly id: string
+  readonly uri: string
+  readonly width: number
+  readonly height: number
+}
+
+/** The part of a shared photo that shows one item, in 0..1 of the photo. */
+export interface Crop {
+  readonly x: number
+  readonly y: number
+  readonly size: number
+}
+
+/** One thing that was eaten or drunk. */
+export interface Item {
+  readonly id: string
+  readonly mealId: string
+  readonly kindId?: string
+  readonly subKind?: string
+  readonly name?: string
+  readonly photoId?: string
+  readonly crop?: Crop
+  readonly memo?: string
+  readonly feeling?: Feeling
+  /** When the feeling was answered (ISO time). */
+  readonly feelingAt?: string
+}
+
+/** Where a meal happened. */
+export type Place =
+  | {
+      readonly type: 'shop'
+      readonly shopId: string
+      readonly name: string
+      readonly area: string
+    }
+  | { readonly type: 'home' }
+  | { readonly type: 'notShop'; readonly area: string }
+  /** The shop could not be decided; only the area is known. */
+  | { readonly type: 'area'; readonly area: string }
+
+/** A meal: one sitting at one place. */
+export interface Meal {
+  readonly id: string
+  /** ISO time of the first record. */
+  readonly at: string
+  readonly place: Place
+  readonly itemIds: readonly string[]
+  /** Photos that are not items (menu, outside, receipt). */
+  readonly mealPhotoIds: readonly string[]
+  readonly memo?: string
+  readonly lat?: number
+  readonly lng?: number
+}
+
+/** Where an achievement sits in the list: 食べる, めぐる, シークレット. */
+export type AchievementGroup = 'eat' | 'roam' | 'secret'
+
+/** One stage of an achievement (2, 3, 5, 10 ... times). Single achievements have one stage. */
+export interface AchievementStage {
+  /** The count the stage needs. */
+  readonly n: number
+  /** The name of the stage (名前で笑わせる). */
+  readonly title: string
+  /** The bottom line of the stamp (2 回, 京都府 ...). */
+  readonly bottom: string
+  readonly unlockedAt?: string
+}
+
+/** One achievement and how far it has come. */
+export interface Achievement {
+  readonly id: string
+  readonly group: AchievementGroup
+  /** Circle = kinds, square = shops, oval = places and scenes. */
+  readonly shape: 'circle' | 'square' | 'oval'
+  /** The top band of the stamp: what was counted (種類の名前、同じ店、都道府県). */
+  readonly top: string
+  /** The condition with {n} for the stage count, in friendly words (条件は淡々と). */
+  readonly condition: string
+  readonly stages: readonly AchievementStage[]
+  /** Current count. */
+  readonly count: number
+  /** Last time the count moved (ISO). */
+  readonly progressAt?: string
+  readonly kindId?: string
+  /** Shop that reached the stage, for 同じ店 (shown under the stamp, never inside it). */
+  readonly shopName?: string
+  /** Secret achievements show "?" until unlocked. */
+  readonly secret?: boolean
+}
+
+/**
+ * The newest unlocked stage of an achievement.
+ * @param a - The achievement.
+ * @returns The stage, or undefined when nothing is unlocked.
+ */
+export function latestStage(a: Achievement): AchievementStage | undefined {
+  return [...a.stages].reverse().find((s) => s.unlockedAt !== undefined)
+}
+
+/**
+ * The next stage to reach.
+ * @param a - The achievement.
+ * @returns The first stage not unlocked, or undefined when all are done.
+ */
+export function nextStage(a: Achievement): AchievementStage | undefined {
+  return a.stages.find((s) => s.unlockedAt === undefined)
+}
+
+/** A friend. */
+export interface Friend {
+  readonly id: string
+  readonly name: string
+  readonly initial: string
+}
+
+/** A friend's shared meal. */
+export interface FriendMeal {
+  readonly id: string
+  readonly friendId: string
+  readonly at: string
+  readonly placeName: string
+  readonly area: string
+  readonly photoIds: readonly string[]
+  readonly itemNames: readonly string[]
+  readonly reactions: number
+  readonly seen: boolean
+}
