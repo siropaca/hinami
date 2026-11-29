@@ -1,5 +1,5 @@
 import { screenMargin } from '@hinami/design'
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import {
   ScrollView,
   type ScrollViewProps,
@@ -10,6 +10,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
 import { chromeBottomSpace } from './TabBarStandIn'
 
@@ -75,6 +76,34 @@ export function Screen({
       >
         {children}
       </ScrollView>
+      {header ? null : <TopEdge height={insets.top + 10} />}
+    </View>
+  )
+}
+
+/**
+ * The scroll edge under the status bar: the paper fades in so scrolled photos and text do not
+ * collide with the time and the battery (the iOS 26 scroll edge effect, drawn on paper).
+ * @returns A gradient overlay that does not take touches.
+ */
+export function TopEdge({ height }: { readonly height: number }) {
+  const { colors } = useTheme()
+  const id = `edge-${useId().replace(/:/g, '')}`
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height }}
+    >
+      <Svg width="100%" height={height} aria-hidden>
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.paper} stopOpacity={1} />
+            <Stop offset="0.55" stopColor={colors.paper} stopOpacity={0.85} />
+            <Stop offset="1" stopColor={colors.paper} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height={height} fill={`url(#${id})`} />
+      </Svg>
     </View>
   )
 }
