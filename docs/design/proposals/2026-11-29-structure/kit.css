@@ -827,18 +827,19 @@ svg.mini {
 }
 .rank .r {
   font-size: 32px;
-  width: 42px;
-  text-align: center;
+  width: 52px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
   line-height: 1;
   flex: none;
   color: var(--gold);
 }
-.rank .r.range {
-  font-size: 20px;
-  color: var(--sub);
+.rank .r .u {
+  font-size: 13px;
+  margin-left: 1px;
 }
-.rank .r.yet {
-  font-size: 20px;
+.rank .r.tent {
   color: var(--sub);
 }
 .rank img,

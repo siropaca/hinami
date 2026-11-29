@@ -161,9 +161,9 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .note .ev img { width: 30px; height: 30px; }
 .note .ev .no { margin-left: auto; font-size: 12.5px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .rank { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
-.rank .r { font-size: 34px; width: 44px; text-align: center; line-height: 1; flex: none; color: var(--gold); }
-.rank .r.range { font-size: 21px; color: var(--sub); }
-.rank .r.yet { font-size: 20px; color: var(--sub); }
+.rank .r { font-size: 34px; width: 54px; display: flex; align-items: baseline; justify-content: center; line-height: 1; flex: none; color: var(--gold); }
+.rank .r .u { font-size: 14px; margin-left: 1px; }
+.rank .r.tent { color: var(--sub); }
 .rhsec { margin-top: 16px; }
 .rank img { width: 58px; height: 58px; }
 .rank .name { font-size: 16px; }
@@ -277,12 +277,12 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
       <div class="ev"><img alt="" data-u="1631709497146-a239ef373cf1" data-w="60" data-h="60"><img alt="" data-u="1569718212165-3a8278d5f624" data-w="60" data-h="60"><span>根拠の記録 2 件</span><span class="no">違う</span></div>
     </div>
     <div class="hsec rhsec"><b class="m">大好き</b><span>2 品</span></div>
-    <div class="rank"><div class="r d-num">1</div><img alt="" data-u="1631709497146-a239ef373cf1" data-w="116" data-h="116"><div><div class="name m">塩らーめん</div><div class="meta">麺処 澄 · 11/03</div></div></div>
-    <div class="rank"><div class="r d-num">2</div><img alt="" data-u="1569718212165-3a8278d5f624" data-w="116" data-h="116"><div><div class="name m">中華そば</div><div class="meta">青葉 · 11/12</div></div></div>
+    <div class="rank"><div class="r d-num">1<span class="u m">位</span></div><img alt="" data-u="1631709497146-a239ef373cf1" data-w="116" data-h="116"><div><div class="name m">塩らーめん</div><div class="meta">麺処 澄 · 11/03</div></div></div>
+    <div class="rank"><div class="r d-num">2<span class="u m">位</span></div><img alt="" data-u="1569718212165-3a8278d5f624" data-w="116" data-h="116"><div><div class="name m">中華そば</div><div class="meta">青葉 · 11/12</div></div></div>
     <div class="hsec rhsec"><b class="m">好き</b><span>4 品</span></div>
-    <div class="rank"><div class="r d-num">1</div><img alt="" data-u="1591814468924-caf88d1232e1" data-w="116" data-h="116"><div><div class="name m">味噌らーめん</div><div class="meta">らーめん 熊 · 10/18</div></div></div>
-    <div class="rank"><div class="r d-num range">2–3</div><img alt="" data-u="1557872943-16a5ac26437e" data-w="116" data-h="116"><div><div class="name m">特製醤油らーめん</div><div class="meta">麺屋 ひかり · 昨日</div></div></div>
-    <div class="rank"><div class="r yet">・</div><img alt="" data-u="1617093727343-374698b1b08d" data-w="116" data-h="116"><div><div class="name m">担々麺</div><div class="meta">家 · 10/05 · まだ比べていない</div></div></div>
+    <div class="rank"><div class="r d-num">1<span class="u m">位</span></div><img alt="" data-u="1591814468924-caf88d1232e1" data-w="116" data-h="116"><div><div class="name m">味噌らーめん</div><div class="meta">らーめん 熊 · 10/18</div></div></div>
+    <div class="rank"><div class="r d-num tent">2<span class="u m">位</span></div><img alt="" data-u="1557872943-16a5ac26437e" data-w="116" data-h="116"><div><div class="name m">特製醤油らーめん</div><div class="meta">麺屋 ひかり · 昨日</div></div></div>
+    <div class="rank"><div class="r yet"></div><img alt="" data-u="1617093727343-374698b1b08d" data-w="116" data-h="116"><div><div class="name m">担々麺</div><div class="meta">家 · 10/05 · まだ比べていない</div></div></div>
   </div>
   <div class="fab"><svg aria-hidden="true"><use href="#i-plus"/></svg></div>
   <div class="tabbar glass" data-tabs="1"></div><div class="homebar"></div>
