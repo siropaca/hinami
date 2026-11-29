@@ -1,0 +1,96 @@
+import type { ReactNode } from 'react'
+import { Platform, Pressable, View } from 'react-native'
+import { useTheme } from '../theme/theme'
+
+/** Corner radius of sheets (the OS decides it on iOS; the stand-in matches iOS 26). */
+const sheetRadius = 34
+
+/**
+ * Stack.Screen options for a sheet. iOS shows the OS form sheet (glass edge, grabber, detents);
+ * web shows a transparent modal so SheetFrame can draw a stand-in over the screen behind.
+ * @param detents - Heights the sheet can rest at, as fractions of the screen.
+ * @returns Options to pass to <Stack.Screen options={...} />.
+ */
+export function sheetOptions(detents: readonly number[] = [0.62, 1]) {
+  if (Platform.OS === 'web') {
+    return {
+      presentation: 'transparentModal' as const,
+      animation: 'fade' as const,
+      contentStyle: { backgroundColor: 'transparent' },
+    }
+  }
+  return {
+    presentation: 'formSheet' as const,
+    sheetAllowedDetents: [...detents],
+    sheetGrabberVisible: true,
+    sheetCornerRadius: sheetRadius,
+  }
+}
+
+/** Props of SheetFrame. */
+export interface SheetFrameProps {
+  readonly children: ReactNode
+  /** Height on web, as a fraction of the screen (the first detent). */
+  readonly detent?: number
+  /** Called when the dimmed area is tapped (web). */
+  readonly onClose?: () => void
+}
+
+/**
+ * The frame of a sheet's content. On iOS the OS draws the sheet, so this only fills it with paper.
+ * On web it draws the stand-in: a dimmed screen behind, and the sheet rising from the bottom.
+ */
+export function SheetFrame({
+  children,
+  detent = 0.62,
+  onClose,
+}: SheetFrameProps) {
+  const { colors, appearance } = useTheme()
+  if (Platform.OS !== 'web') {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.paper }}>{children}</View>
+    )
+  }
+  return (
+    <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <Pressable
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel="閉じる"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor:
+            appearance === 'light' ? 'rgba(22,19,15,0.28)' : 'rgba(0,0,0,0.5)',
+        }}
+      />
+      <View
+        style={{
+          height: `${Math.round(detent * 100)}%`,
+          marginHorizontal: 6,
+          marginBottom: 6,
+          borderRadius: sheetRadius,
+          backgroundColor: colors.paper,
+          overflow: 'hidden',
+          boxShadow: '0 -8px 32px rgba(0,0,0,0.18)',
+        }}
+      >
+        <View style={{ alignItems: 'center', paddingTop: 6 }}>
+          <View
+            style={{
+              width: 36,
+              height: 5,
+              borderRadius: 3,
+              backgroundColor: colors.inkSecondary,
+              opacity: 0.4,
+            }}
+          />
+        </View>
+        <View style={{ flex: 1 }}>{children}</View>
+      </View>
+    </View>
+  )
+}

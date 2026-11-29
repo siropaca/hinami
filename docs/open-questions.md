@@ -27,7 +27,6 @@
 - アカウントがないと使えない作り ([`ux/onboarding.md`](ux/onboarding.md) で決めた) が、App Store の審査ガイドライン 5.1.1 で通るか。5.1.1 は「アカウントが中心の機能がないアプリは、ログインなしで使えるようにする」としている。記録をサーバーに置き、友だちの機能もあるので、通る見込み
 - ログインは、まず Google だけ ([`ux/onboarding.md`](ux/onboarding.md) で決めた)。App Store に出す前に、Sign in with Apple など同等のログインを足す。審査ガイドライン 4.8 は、名前とメールだけを集め、メールを隠せて、広告のための追跡をしないログインも出すことを求めている
 - 店の情報の提供元。閉店した店の名前を期限なく持てることを条件にする。持てるのはオープンデータだけなので、日本の網羅を確かめる ([`data.md`](data.md) の「店の名前」)。提供元を比べて ADR にする。提供元ごとの規約・料金・推薦への使い方は [`research/2026-11-28/places.md`](research/2026-11-28/places.md)
-- web (Vite + React) のプロトタイプを残すか ([ADR-0002](adr/0002-phase1-on-testflight.md))
 - 画面の構造 (2026-11-29) で、最初に試すこと 4 つ ([`ux/navigation.md`](ux/navigation.md)、[`design/proposals/2026-11-29-structure/`](design/proposals/2026-11-29-structure/README.md) の「TO VERIFY」)
   - 対応する OS を iOS 26.1 からにするか。いまの食事の帯 (BottomAccessory) は iOS 26 から、検索のタブは iOS 26.1 から使える。それより前の OS では記録の入口がなくなる。家族の端末の OS も確かめる
   - スクロールでタブバーが縮むか。Expo の文書では、FlatList では縮む動きを使えない。縮まないと、帯とタブバーで画面の下の 17% がいつも隠れる。FlashList か LegendList で試す

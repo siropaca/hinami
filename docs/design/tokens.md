@@ -164,16 +164,26 @@
 - SF Symbols を使う。太さは細め (Light)。大きさは OS の決まりに従う
 - 独自の記号は作らない (印とロゴを除く)
 
-## packages に置くときの形 (今の案)
+## packages に置いた形
 
-アプリを作り始めるときに決める。今の案は次のとおり。
+2026-11-29 に、全画面のデザインを Expo のアプリで作り始めたときに決めた ([ADR-0003](../adr/0003-mock-on-expo-web.md))。
 
-- `packages/design-tokens/` に置き、web とネイティブで共有する ([ADR-0001](../adr/0001-monorepo-and-stack.md))
-- 色は 4 通りを持つオブジェクトにし、ネイティブでは `DynamicColorIOS` で明暗と高コントラストを切り替える
-- 文字の段は、Dynamic Type の段の名前と、上限 (`maxFontSizeMultiplier`) を持つ
+| 場所                                                                   | 中身                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`packages/design/src/colors.ts`](../../packages/design/src/colors.ts) | 色。明暗と高コントラストの 4 通り (`paletteFor`)                                      |
+| [`packages/design/src/type.ts`](../../packages/design/src/type.ts)     | 書体の名前 (iOS・Android・web)、文字の段 (大きさ、行の高さ、Dynamic Type の段、上限)  |
+| [`packages/design/src/layout.ts`](../../packages/design/src/layout.ts) | 余白、角丸、線、写真の比率                                                            |
+| [`packages/design/src/motion.ts`](../../packages/design/src/motion.ts) | 3 つの場面の動きと振動                                                                |
+| [`packages/design/src/stamps.ts`](../../packages/design/src/stamps.ts) | 印の大きさ、形 (丸・角・小判)、文字の置き場、傾き、気持ちの印の寸法                   |
+| [`packages/design/src/icons.ts`](../../packages/design/src/icons.ts)   | 記号。SF Symbols の名前と、web と Android で描く同じ形の SVG                          |
+| [`packages/design/src/logo.ts`](../../packages/design/src/logo.ts)     | ロゴの形。[`logo/`](logo/README.md) の SVG から `build:logo` で書き出す。手で直さない |
+
+- React に頼らない TypeScript のデータにした。アプリの部品 (`apps/mobile/src/components/`) がこれを読んで描く
+- 明暗と高コントラストは、アプリの入れ物 (`ThemeProvider`) で OS の設定を読んで切り替える。前の案の `DynamicColorIOS` は使わず、一覧 (`/gallery`) で明暗を並べられるようにした
+- 文字の段は、段ごとの上限を `maxFontSizeMultiplier` に渡す。文字を大きくしたときの余白の広がりは `useSpace` で揃える
 
 ## 決めていないこと
 
 - 値は今の案。実機の明るい場所と暗い場所で、罫の濃さ、面の色、金の明るさを見て詰める
 - 明朝の太さ (W3 のままか、品名の一部を W6 にするか) は、実機で見て決める ([`direction.md`](direction.md) の「決めていないこと」)
-- 印のかすれの画像の作り方と、`packages/` に置くときの形は、アプリを作り始めるときに決める
+- 印のかすれの画像の作り方 (今は、かすれなしで描いている)

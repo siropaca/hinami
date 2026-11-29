@@ -25,3 +25,26 @@ tasks:
     desc: lint とフォーマットを自動修正する
     cmds:
       - pnpm check:fix
+
+  web:
+    desc: アプリを web で動かす (モック)。/gallery で全画面の一覧
+    dir: apps/mobile
+    cmds:
+      - pnpm exec expo start --web
+
+  ios:
+    desc: アプリを iOS シミュレータで動かす
+    dir: apps/mobile
+    cmds:
+      - pnpm exec expo start --ios
+
+  test:
+    desc: 共有のライブラリのテストを流す
+    cmds:
+      - pnpm --filter @hinami/design test
+      - pnpm --filter @hinami/domain test
+
+  typecheck:
+    desc: 型を検査する
+    cmds:
+      - pnpm -r typecheck
