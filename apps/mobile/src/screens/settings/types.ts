@@ -120,7 +120,7 @@ export interface SettingsListVM {
 /** アカウント. */
 export interface AccountVM {
   /** Where the account signs in (drawn with that provider's mark and name). */
-  readonly provider: 'apple' | 'google'
+  readonly provider: 'google'
   readonly email: string
 }
 

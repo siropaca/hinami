@@ -9,8 +9,8 @@ import { Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { OsAlert } from '../settings/parts'
-import { SignInButtons } from './AppleButton'
 import { DrawnSymbol, symbolDrawMs } from './DrawnSymbol'
+import { GoogleButton } from './GoogleButton'
 import type { WelcomeVM } from './types'
 
 /** When each part of ようこそ appears, in ms from opening (after the symbol has drawn itself). */
@@ -51,8 +51,6 @@ export function DrawnRule({ delay }: { readonly delay: number }) {
 /** Props of WelcomeScreen. */
 export interface WelcomeScreenProps {
   readonly vm: WelcomeVM
-  /** Sign in with Apple (the OS sheet). */
-  readonly onApple?: () => void
   /** Sign in with Google (the OS asks first, then the web sheet). */
   readonly onGoogle?: () => void
   readonly onTerms?: () => void
@@ -65,14 +63,13 @@ export interface WelcomeScreenProps {
 /**
  * ようこそ: one quiet page. The symbol draws itself (the plate, then the chopsticks laid
  * across), the name appears, and the first page of an album is ruled and filled with a
- * morning, a noon and a night. Three lines say what HINAMI does. 「Appleで続ける」 (first) or
+ * morning, a noon and a night. Three lines say what HINAMI does. 「Google で続ける」 (PHASE 1 signs in with Google only; Sign in with Apple comes before the App Store) or
  * 「Google で続ける」 makes the account in one tap, with the words on the terms right under them;
  * they stay pinned at the bottom while the page above scrolls (so they are never pushed off
  * the screen at the largest text sizes).
  */
 export function WelcomeScreen({
   vm,
-  onApple,
   onGoogle,
   onTerms,
   onPrivacy,
@@ -165,7 +162,7 @@ export function WelcomeScreen({
           boxShadow: `0 -16px 16px ${colors.paper}`,
         }}
       >
-        <SignInButtons onApple={onApple} onGoogle={onGoogle} />
+        <GoogleButton onPress={onGoogle} />
         <Text variant="caption" color="inkSecondary" align="center">
           {'続けると、'}
           <Text

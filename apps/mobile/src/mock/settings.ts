@@ -73,7 +73,8 @@ export interface BlockedPerson {
 }
 
 /** Where the account signs in. */
-export type SignInProvider = 'apple' | 'google'
+/** PHASE 1 signs in with Google only (onboarding.md); Sign in with Apple comes before the App Store. */
+export type SignInProvider = 'google'
 
 /** What the user chose in settings and in the tutorial. */
 export interface SettingsState {
@@ -275,10 +276,7 @@ export function settingsReducer(
         ...state,
         account: {
           provider: action.provider,
-          email:
-            action.provider === 'apple'
-              ? 'misaki.h@icloud.com'
-              : 'misaki.hinata@gmail.com',
+          email: 'misaki.hinata@gmail.com',
         },
       }
     case 'signOut':
@@ -292,7 +290,6 @@ export function settingsReducer(
 
 /** The name of a sign-in provider, as its own brand writes it. */
 export const providerName: Readonly<Record<SignInProvider, string>> = {
-  apple: 'Apple',
   google: 'Google',
 }
 

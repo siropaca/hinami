@@ -17,7 +17,7 @@ export function AccountRoute() {
     <AccountScreen
       vm={selectAccount(settings)}
       onBack={() => router.back()}
-      onSignIn={(provider) => dispatch({ type: 'signIn', provider })}
+      onSignIn={() => dispatch({ type: 'signIn', provider: 'google' })}
       onSignOut={() => setConfirming(true)}
       confirmingSignOut={confirming}
       onConfirmSignOut={(yes) => {
@@ -32,7 +32,7 @@ export function AccountRoute() {
   )
 }
 
-/** アカウントを削除. The app deletes on the server, then signs out of Apple or Google. */
+/** アカウントを削除. The app deletes on the server, then signs out of Google. */
 export function DeleteAccountRoute() {
   const router = useRouter()
   const { state } = useMockStore()

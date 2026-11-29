@@ -340,7 +340,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'account-signed-out',
     area: 'settings',
     title: 'アカウント (サインインしていないとき)',
-    note: '「Appleで続ける」を先に、「Google で続ける」を次に (審査ガイドライン 4.8)。Apple のボタンは明るい紙面で黒、暗い紙面で白',
+    note: 'サインインしていないとき。PHASE 1 は「Google で続ける」だけ (App Store に出す前に Sign in with Apple を足す)',
     tab: 'days',
     variants: ['light', 'dark', 'xlarge'],
     render: () => <AccountScreen onBack={noop} />,

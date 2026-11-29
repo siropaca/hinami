@@ -27,8 +27,8 @@ function closeTutorial(
 }
 
 /**
- * ようこそ. The app signs in with Apple (expo-apple-authentication, the OS sheet) or with Google
- * (the OS asks first, then the web sheet through expo-auth-session).
+ * ようこそ. PHASE 1 signs in with Google only (the OS asks first, then the web sheet through
+ * expo-auth-session). Sign in with Apple is added before the App Store (open-questions.md).
  */
 export function WelcomeRoute() {
   const router = useRouter()
@@ -37,10 +37,6 @@ export function WelcomeRoute() {
   return (
     <WelcomeScreen
       vm={selectWelcome()}
-      onApple={() => {
-        dispatch({ type: 'signIn', provider: 'apple' })
-        router.push('/onboarding/notif')
-      }}
       onGoogle={() => setSigningIn(true)}
       signingIn={signingIn}
       onSignInAnswer={(go) => {
