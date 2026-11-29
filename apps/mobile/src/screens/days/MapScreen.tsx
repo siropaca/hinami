@@ -1,0 +1,402 @@
+import { quietMotion, radius, screenMargin } from '@hinami/design'
+import { useEffect, useMemo, useRef } from 'react'
+import { Animated, Easing, PanResponder, View } from 'react-native'
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
+import { GlassIconButton } from '../../components/Controls'
+import { Icon } from '../../components/Icon'
+import { ItemThumb } from '../../components/ItemThumb'
+import { PressableScale } from '../../components/Motion'
+import { TopEdge } from '../../components/Screen'
+import { chromeBottomSpace } from '../../components/TabBarStandIn'
+import { Text } from '../../components/Text'
+import { useSpace, useTheme } from '../../theme/theme'
+import { DaysHeader, type DaysView } from '../DaysScreen'
+import { MapStandIn } from './MapStandIn'
+import {
+  centerOf,
+  clusterPins,
+  type PinCluster,
+  panned,
+  project,
+} from './mapProjection'
+import type { MapCamera, MapVM } from './types'
+
+/** The closest the map zooms in (km across). */
+const closestKm = 2.4
+
+/** Size of a pin's print. */
+const printSize = 42
+
+/** Props of MapScreen. */
+export interface MapScreenProps {
+  readonly vm: MapVM
+  /** What the map shows; the camera where the map opens when left out. */
+  readonly camera?: MapCamera
+  /** Called when the map is moved or zoomed (leave out for a still map). */
+  readonly onCamera?: (c: MapCamera) => void
+  /** Opens the sheet of one place (or of places that stay together at the closest zoom). */
+  readonly onOpenPlaces?: (keys: readonly string[]) => void
+  /** The pin whose sheet is open. */
+  readonly selectedKey?: string
+  readonly onView?: (v: DaysView) => void
+  readonly onSettings?: () => void
+}
+
+/**
+ * 日々, the 地図 view: every meal's place as a pin with its newest print, on a quiet paper map.
+ * It opens around the current location; near pins gather as the map zooms out, and a gathered
+ * pin zooms in when tapped. Not filtered (history.md "マップ").
+ */
+export function MapScreen({
+  vm,
+  camera,
+  onCamera,
+  onOpenPlaces,
+  selectedKey,
+  onView,
+  onSettings,
+}: MapScreenProps) {
+  const { colors } = useTheme()
+  const insets = useSafeAreaInsets()
+  const frame = useSafeAreaFrame()
+  const s = useSpace()
+  const cam = camera ?? vm.openCamera
+  const w = frame.width
+  const h = frame.height
+  const pins = useMemo(
+    () => clusterPins(vm.places, cam, w, h),
+    [vm.places, cam, w, h],
+  )
+  const drag = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current
+  const camRef = useRef(cam)
+  camRef.current = cam
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          onCamera !== undefined && Math.hypot(g.dx, g.dy) > 6,
+        onPanResponderMove: (_, g) => drag.setValue({ x: g.dx, y: g.dy }),
+        onPanResponderRelease: (_, g) => {
+          onCamera?.(panned(camRef.current, g.dx, g.dy, w))
+          drag.setValue({ x: 0, y: 0 })
+        },
+        onPanResponderTerminate: () => drag.setValue({ x: 0, y: 0 }),
+      }),
+    [onCamera, drag, w],
+  )
+  const here = vm.current ? project(vm.current, cam, w, h) : undefined
+  const open = (pin: PinCluster) => {
+    if (pin.places.length === 1 || cam.kmWide <= closestKm * 1.05) {
+      onOpenPlaces?.(pin.places.map((p) => p.key))
+      return
+    }
+    onCamera?.({
+      center: centerOf(pin.places),
+      kmWide: Math.max(closestKm, cam.kmWide / 4),
+    })
+  }
+  const zoomKey = cam.kmWide.toFixed(2)
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: colors.paper, overflow: 'hidden' }}
+      {...pan.panHandlers}
+    >
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: w,
+          height: h,
+          transform: drag.getTranslateTransform(),
+        }}
+      >
+        <MapStandIn camera={cam} width={w} height={h} />
+        {here ? <HereDot x={here.x} y={here.y} /> : null}
+        <View key={zoomKey} style={{ position: 'absolute', left: 0, top: 0 }}>
+          {[...pins]
+            .sort((a, b) => a.y - b.y)
+            .map((pin, i) => (
+              <Pin
+                key={pin.key}
+                pin={pin}
+                index={i}
+                selected={
+                  selectedKey !== undefined &&
+                  pin.places.some((p) => selectedKey.split(',').includes(p.key))
+                }
+                onPress={() => open(pin)}
+              />
+            ))}
+        </View>
+      </Animated.View>
+      <TopEdge height={insets.top + 52 + s('space6')} />
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          top: insets.top,
+          left: screenMargin,
+          right: screenMargin,
+        }}
+      >
+        <DaysHeader view="map" onView={onView} onSettings={onSettings} />
+        <View
+          pointerEvents="box-none"
+          style={{
+            alignItems: 'flex-end',
+            gap: s('space2'),
+            marginTop: s('space3'),
+          }}
+        >
+          <GlassIconButton
+            icon="location"
+            label="現在地のまわりを見る"
+            onPress={() => onCamera?.(vm.openCamera)}
+          />
+          {vm.places.length > 1 ? (
+            <GlassIconButton
+              icon="pin"
+              label="すべてのピンを見る"
+              onPress={() => onCamera?.(vm.allCamera)}
+            />
+          ) : null}
+        </View>
+      </View>
+      {vm.places.length <= 1 ? (
+        <SparseNote
+          bottom={chromeBottomSpace(insets.bottom) - 8}
+          text={
+            vm.places.length === 0
+              ? '記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。'
+              : '残すたびに、食べた場所にピンが増えていきます。ピンを押すと、そこで食べた日が並びます。'
+          }
+        />
+      ) : null}
+    </View>
+  )
+}
+
+/** The current location: an ink dot in a paper ring with a faint halo. */
+function HereDot({ x, y }: { readonly x: number; readonly y: number }) {
+  const { colors } = useTheme()
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityLabel="現在地"
+      style={{
+        position: 'absolute',
+        left: x - 14,
+        top: y - 14,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: `${colors.ink}14`,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <View
+        style={{
+          width: 13,
+          height: 13,
+          borderRadius: 7,
+          backgroundColor: colors.paper,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: colors.ink,
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+
+/**
+ * A pin: the place's newest print, framed like a printed photo, above a gold tag with the number
+ * of meals and a dot on the exact spot. Gathered places show a small pile of prints; places
+ * whose shop is not decided get an outlined tag (the spot is only roughly known). Pins drop in
+ * one after another when the map opens or zooms (quiet motion).
+ */
+function Pin({
+  pin,
+  index,
+  selected,
+  onPress,
+}: {
+  readonly pin: PinCluster
+  readonly index: number
+  readonly selected: boolean
+  readonly onPress: () => void
+}) {
+  const { colors, reduceMotion } = useTheme()
+  const v = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    Animated.timing(v, {
+      toValue: 1,
+      duration: quietMotion.enterMs,
+      delay: Math.min(index, quietMotion.staggerMax) * quietMotion.staggerMs,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [v, index])
+  const translateY = v.interpolate({
+    inputRange: [0, 1],
+    outputRange: [reduceMotion ? 0 : -14, 0],
+  })
+  const pile = pin.places.length > 1
+  const lead = pin.places[0]
+  const approx = pin.places.every((p) => p.kind === 'area')
+  const home = !pile && lead?.kind === 'home'
+  const frameW = printSize + 6
+  const tagH = 18
+  const height = frameW + 3 + tagH + 3 + 6
+  const label = pile
+    ? `${lead?.title ?? ''} ほか ${pin.places.length - 1} か所、${pin.count} 回`
+    : (lead?.a11yLabel ?? '')
+  const outline = `${colors.ink}40`
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: pin.x - frameW / 2,
+        top: pin.y - height + 3,
+        width: frameW,
+        alignItems: 'center',
+        opacity: v,
+        transform: [{ translateY }],
+      }}
+    >
+      <PressableScale
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={
+          pile ? '地図を近づけます' : 'その場所の食事を開きます'
+        }
+        style={{ alignItems: 'center' }}
+      >
+        <View style={{ width: frameW, height: frameW }}>
+          {pile
+            ? [5, -6].map((deg) => (
+                <View
+                  key={deg}
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    width: frameW,
+                    height: frameW,
+                    borderRadius: radius.radiusPhoto,
+                    backgroundColor: colors.paper,
+                    borderWidth: 0.75,
+                    borderColor: outline,
+                    transform: [{ rotate: `${deg}deg` }],
+                  }}
+                />
+              ))
+            : null}
+          <View
+            style={{
+              width: frameW,
+              height: frameW,
+              padding: 3,
+              borderRadius: radius.radiusPhoto,
+              backgroundColor: selected ? colors.gold : colors.paper,
+              borderWidth: selected ? 0 : 0.75,
+              borderColor: outline,
+            }}
+          >
+            <ItemThumb
+              t={pin.lead.thumb}
+              size={printSize - (selected ? 0 : 1.5)}
+            />
+          </View>
+        </View>
+        <View
+          style={{
+            marginTop: 3,
+            height: tagH,
+            minWidth: tagH + 4,
+            paddingHorizontal: 6,
+            borderRadius: tagH / 2,
+            backgroundColor: approx ? colors.paper : colors.gold,
+            borderWidth: approx ? 1 : 0,
+            borderColor: colors.gold,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 3,
+          }}
+        >
+          {home ? (
+            <Icon name="home" size={11} color={approx ? 'gold' : 'onGold'} />
+          ) : null}
+          <Text
+            variant="caption2"
+            color={approx ? 'gold' : 'onGold'}
+            allowFontScaling={false}
+            maxFontSizeMultiplier={1}
+            style={{ fontSize: 11, lineHeight: 13, fontWeight: '600' }}
+          >
+            {String(pin.count)}
+          </Text>
+        </View>
+        <View
+          style={{
+            marginTop: 3,
+            width: 6,
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: colors.gold,
+            borderWidth: 1.5,
+            borderColor: colors.paper,
+          }}
+        />
+      </PressableScale>
+    </Animated.View>
+  )
+}
+
+/** A paper slip above the strip that says what will appear on a map with few pins. */
+function SparseNote({
+  text,
+  bottom,
+}: {
+  readonly text: string
+  readonly bottom: number
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: screenMargin,
+        right: screenMargin,
+        bottom,
+        backgroundColor: colors.paper,
+        borderRadius: radius.radiusSlip,
+        borderWidth: 1,
+        borderColor: colors.rule,
+        paddingVertical: s('space3'),
+        paddingHorizontal: s('space4'),
+      }}
+    >
+      <Text variant="footnote" color="inkSecondary">
+        {text}
+      </Text>
+    </View>
+  )
+}

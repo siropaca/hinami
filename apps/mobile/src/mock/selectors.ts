@@ -17,6 +17,7 @@ import {
   nextStage,
   rankOf,
   shortDay,
+  weekdayOf,
 } from '@hinami/domain'
 import type {
   AchievementEntryVM,
@@ -226,7 +227,7 @@ export function seasonalCards(state: MockState): TopCardVM[] {
       type: 'album',
       id: 'album-autumn',
       title: '2026 秋のアルバムができました',
-      note: '9月から11月の 86 品を綴じました',
+      note: '9月から11月の記録を綴じました',
       photos: ['french', 'wagashi', 'sakeBottle', 'coffee3']
         .map((k) => photos[k])
         .filter((p) => p !== undefined),
@@ -236,7 +237,7 @@ export function seasonalCards(state: MockState): TopCardVM[] {
           {
             type: 'yearly' as const,
             id: 'yearly',
-            title: '1 年前の今ごろ',
+            title: '去年の秋も、特製醤油らーめんを大好きと残しています',
             note: '2025年11月30日 · 麺屋 ひかり',
             thumb: thumbOf(lastYear),
           },
@@ -267,7 +268,9 @@ export function selectDays(state: MockState): DaysVM {
     return {
       id,
       heading,
-      note: heading === note ? '' : note,
+      // 今日・昨日 get the date and weekday; dated headings only add the weekday, so the date
+      // is not printed twice (11月25日 · 水曜日).
+      note: heading === '今日' || heading === '昨日' ? note : weekdayOf(g.key),
       a11yLabel:
         heading === '今日' || heading === '昨日' ? `${heading}、${note}` : note,
       meals: g.meals.map((m) => mealRow(state, m)),

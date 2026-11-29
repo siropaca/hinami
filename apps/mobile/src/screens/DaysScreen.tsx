@@ -11,11 +11,11 @@ import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
-import { Thumb } from '../components/Photo'
 import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
+import { AlbumEntrance } from './days/AlbumEntrance'
 import type { DaysVM, DayVM, MealRowVM, TopCardVM } from './types'
 
 /** The three ways to look at 日々. */
@@ -116,6 +116,7 @@ export function TopCard({
           {card.body}
         </Text>
         <View style={{ flexDirection: 'row', gap: s('space5') }}>
+          <TextLink onPress={() => onOpen?.(card)}>読む</TextLink>
           <TextLink onPress={() => onClose?.(card)}>閉じる</TextLink>
         </View>
       </View>
@@ -151,21 +152,16 @@ export function TopCard({
   }
   if (card.type === 'album') {
     return (
-      <Pressable
-        onPress={() => onOpen?.(card)}
-        accessibilityRole="button"
-        style={box}
-      >
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-          {card.photos.slice(0, 4).map((p) => (
-            <Thumb key={p.id} photo={p} size={62} />
-          ))}
-        </View>
-        <Text variant="heading">{card.title}</Text>
-        <Text variant="footnote" color="inkSecondary">
-          {card.note}
-        </Text>
-      </Pressable>
+      // The same closed album that stands in the calendar at the turn of the season.
+      <AlbumEntrance
+        album={{
+          id: card.id,
+          title: card.title,
+          note: card.note,
+          thumbs: card.photos.map((p) => ({ itemId: p.id, photo: p })),
+        }}
+        onOpen={() => onOpen?.(card)}
+      />
     )
   }
   if (card.type === 'yearly') {
@@ -193,6 +189,9 @@ export function TopCard({
             </Text>
           </View>
         </View>
+        <TextLink variant="caption" onPress={() => onClose?.(card)}>
+          この楽しみは出さない
+        </TextLink>
       </Pressable>
     )
   }
@@ -285,7 +284,12 @@ export function MealRow({
           >
             {meal.placeType === 'home' ? '家' : meal.title}
           </Text>
-          <Text variant="caption" color="inkSecondary">
+          <Text
+            variant="caption"
+            color="inkSecondary"
+            numberOfLines={1}
+            style={{ flexShrink: 0 }}
+          >
             {[meal.time, meal.area, meal.hasMealPhoto ? 'お品書き' : undefined]
               .filter(Boolean)
               .join(' · ')}

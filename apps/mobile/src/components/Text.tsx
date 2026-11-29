@@ -57,7 +57,12 @@ export function Text({
           color: resolved,
           textAlign: align,
           letterSpacing: token.letterSpacing,
-          fontVariant: token.tabularNums ? ['tabular-nums'] : undefined,
+          // Cormorant's default old-style figures make 11 read like II; use lining figures.
+          fontVariant: token.tabularNums
+            ? ['tabular-nums']
+            : token.font === 'latin' || token.font === 'latinBold'
+              ? ['lining-nums']
+              : undefined,
         },
         style,
       ]}

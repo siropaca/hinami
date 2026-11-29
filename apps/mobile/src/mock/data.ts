@@ -9,6 +9,7 @@ import type {
   Place,
   TierRanking,
 } from '@hinami/domain'
+import { seasonItems, seasonMeals } from './days-records'
 
 /**
  * Mock records for the web mock and the gallery. "Now" is 2026-11-29 (Sunday) 13:05.
@@ -584,9 +585,9 @@ function build(): { meals: Meal[]; items: Item[] } {
 const built = build()
 
 /** All meals, in no particular order. */
-export const meals: readonly Meal[] = built.meals
+export const meals: readonly Meal[] = [...built.meals, ...seasonMeals]
 /** All items. */
-export const items: readonly Item[] = built.items
+export const items: readonly Item[] = [...built.items, ...seasonItems]
 
 /** Ranking state per kind and feeling (only tiers that have been compared). */
 export const rankings: Readonly<
