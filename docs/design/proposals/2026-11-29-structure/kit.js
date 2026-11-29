@@ -9,7 +9,8 @@ const ICONS = {
     '<circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 14.2c2.4 0 4 1.5 4.6 4.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
   search:
     '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  list: '<path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  album:
+    '<rect x="4.5" y="3.5" width="15" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.5" y="13" width="15" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/>',
   calendar:
     '<rect x="4.5" y="5.5" width="15" height="14.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 10h15M8.5 3.5v3.5M15.5 3.5v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
   map: '<path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.5v13" stroke="currentColor" stroke-width="1.5"/>',

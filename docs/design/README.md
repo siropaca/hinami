@@ -27,7 +27,7 @@ HINAMI の見た目の決まりの入口。どの資料に何があり、どれ�
 | 書体         | 見出し・品名は OS のヒラギノ明朝、本文と補足は OS の書体。月の数字・順位・ロゴは Cormorant Garamond        | [`direction.md`](direction.md)、[`tokens.md`](tokens.md) |
 | 文字と余白   | 親子の大きさを逆にしない 1 つの段 (日の見出し 22 > 店名 16 > 補足 13)。余白は近いものほど詰める            | [`direction.md`](direction.md)、[`tokens.md`](tokens.md) |
 | 一覧と日付   | 日ごとに見出し (今日・昨日・11月25日) を立て、写真は横幅いっぱい。日付印は一覧に置かず、トーストに押す     | [`direction.md`](direction.md)                           |
-| 写真         | 4:5 と 1:1 の 2 つ。写真には手を加えない。画面イメージの写真は仮置き                                       | [`direction.md`](direction.md)                           |
+| 写真         | 開いて見る所は撮ったままの比率、並べる所は正方形のサムネ。カメラは 3:4。写真には手を加えない               | [`direction.md`](direction.md)                           |
 | 気持ち       | 言葉を横長の印にしたボタンで答える。押すと墨で反転する。ランキングでは、ふつうの文字の段の見出しにする     | [`direction.md`](direction.md)                           |
 | ロゴ         | シンボル「皿と箸」、テキストロゴ、横組み・縦組みのセット、アプリのアイコン                                 | [`logo/README.md`](logo/README.md)                       |
 | トークン     | 色 (明暗と高コントラストの 4 通り)、文字の段、余白、角丸、線、写真、印、動きと振動                         | [`tokens.md`](tokens.md)                                 |

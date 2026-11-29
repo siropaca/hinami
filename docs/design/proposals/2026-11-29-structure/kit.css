@@ -278,7 +278,7 @@ img {
 .strip .prints img,
 .strip .prints .card {
   width: 30px;
-  height: 37px;
+  height: 30px;
   border-radius: 2px;
 }
 .strip .prints .bind {
@@ -394,7 +394,7 @@ img {
 }
 .strip-open .r3 .prints img {
   width: 30px;
-  height: 37px;
+  height: 30px;
   border-radius: 2px;
 }
 .strip-open .r3 .prints img.new {
@@ -571,7 +571,7 @@ svg.mini {
 }
 .thumbs > * {
   width: 113px;
-  height: 141px;
+  height: 113px;
   flex: none;
 }
 .caps {
@@ -604,7 +604,7 @@ svg.mini {
   font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
   font-size: 22px;
   letter-spacing: 0.18em;
-  line-height: 1;
+  line-height: 1.5;
 }
 .card .k {
   position: absolute;
@@ -639,7 +639,8 @@ svg.mini {
 .shelf .row > * img,
 .shelf .row > * .card {
   width: 100%;
-  height: 135px;
+  height: auto;
+  aspect-ratio: 1;
 }
 .shelf .labels {
   display: grid;
@@ -889,7 +890,8 @@ svg.mini {
 .grid3 img,
 .grid3 .card {
   width: 100%;
-  height: 141px;
+  height: auto;
+  aspect-ratio: 1;
 }
 .grid3 span {
   font-size: 11px;
@@ -929,7 +931,7 @@ svg.mini {
 }
 .res-book img {
   width: 56px;
-  height: 70px;
+  height: 56px;
 }
 .res-book b {
   font-size: 18px;
@@ -954,7 +956,7 @@ svg.mini {
 }
 .res img {
   width: 46px;
-  height: 57px;
+  height: 46px;
 }
 .res b {
   font-size: 15.5px;
@@ -987,7 +989,7 @@ svg.mini {
   left: 20px;
   right: 20px;
   top: 150px;
-  height: 437px;
+  height: 467px;
   border-radius: 3px;
   box-shadow: 0 0 0 999px rgba(11, 10, 8, 0.42);
   outline: 1px solid rgba(242, 237, 228, 0.55);
@@ -1176,7 +1178,7 @@ svg.mini {
 }
 .sheet .items img {
   width: 96px;
-  height: 120px;
+  height: 96px;
 }
 .sheet .items img.new {
   box-shadow:
@@ -1321,7 +1323,7 @@ svg.mini {
 }
 .pending img {
   width: 34px;
-  height: 42px;
+  height: 34px;
 }
 .pending .t {
   font-size: 13px;
@@ -1421,7 +1423,7 @@ svg.mini {
 }
 .mini-bar .inl img {
   width: 30px;
-  height: 37px;
+  height: 30px;
   border-radius: 2px;
 }
 .mini-bar .inl b {
