@@ -127,6 +127,8 @@ export type StripVM =
       /** Shorter from the second record of the same meal. */
       readonly short: boolean
       readonly thumbs: readonly ThumbVM[]
+      /** Records kept at once (from the photo library). */
+      readonly count?: number
     }
   | { readonly type: 'unlock'; readonly stamp: StampVM; readonly title: string }
   | { readonly type: 'firstKind'; readonly kindName: string }

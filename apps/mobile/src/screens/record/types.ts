@@ -1,0 +1,200 @@
+/**
+ * View models of the record area: the camera, the confirm card, 写真なしで残す, the sheets that
+ * open from them, and the OS surfaces drawn as stand-ins.
+ */
+import type { IconName } from '@hinami/design'
+import type { Crop, Photo } from '@hinami/domain'
+import type { ThumbVM } from '../types'
+
+/** One field of the confirm card (種類, 場所, シェア): what is in it, and where it came from. */
+export interface FieldVM {
+  readonly value: string
+  /** Where the value came from, or what tapping does (自動で付きました, 選ばなくても残ります). */
+  readonly note?: string
+  /** Not decided yet (判定中, 種類を選ぶ): drawn in the secondary ink. */
+  readonly pending?: boolean
+  /** A short tag after the value (買ってきた). */
+  readonly badge?: string
+}
+
+/** Which meal the next record joins (top of the camera and of 写真なしで残す). */
+export interface JoinVM {
+  /** いまの食事, 新しい食事, or ロック中. */
+  readonly label: string
+  readonly title?: string
+  readonly thumbs: readonly ThumbVM[]
+}
+
+/** The camera. */
+export interface CameraVM {
+  /** item: a record; namePhoto: the second photo of an item, to read its name. */
+  readonly mode: 'item' | 'namePhoto'
+  readonly join: JoinVM
+  /** Stand-in for the live preview. */
+  readonly preview: Photo
+  readonly permission: 'granted' | 'denied'
+  /** Opened from the lock screen (no screen to return to). */
+  readonly locked?: boolean
+  /** Locked camera after a shot: the date stamp (26.11.29). */
+  readonly keptStamp?: string
+  /** namePhoto: the item the label belongs to. */
+  readonly forName?: string
+}
+
+/** Something else in the photo that can become an item. */
+export interface AlsoInVM {
+  readonly name: string
+  readonly added: boolean
+}
+
+/** 前にも: the last time the same item was kept. */
+export interface PreviousVM {
+  readonly itemId: string
+  readonly text: string
+}
+
+/** The confirm card (確認カード). */
+export interface ConfirmVM {
+  /** kept: shot and already kept; picked: one photo from the library; inMulti: one of several. */
+  readonly mode: 'kept' | 'picked' | 'inMulti'
+  /** Read aloud for the photo (the name, or the kind). */
+  readonly title: string
+  readonly photo?: Photo
+  readonly crop?: Crop
+  /** The second photo that reads the name (label, tag, package). */
+  readonly namePhoto?: Photo
+  /** 新しい食事 / 同じ食事 · 2 品目. Tapping it opens 食事の分け直し. */
+  readonly meal: string
+  /** The photo's own date and time (photos from the library). */
+  readonly when?: string
+  readonly alsoIn: readonly AlsoInVM[]
+  readonly kind: FieldVM
+  readonly place: FieldVM
+  /** Only when there are friends. */
+  readonly share?: FieldVM
+  readonly memo: string
+  /** Names read from the photos, offered for the memo. */
+  readonly candidates: readonly string[]
+  readonly previous?: PreviousVM
+}
+
+/** The confirmation shown when × would throw something away. */
+export interface CloseDialogVM {
+  readonly title: string
+  readonly body: string
+  readonly discard: string
+  readonly keep: string
+}
+
+/** One photo in 確認 (複数枚). */
+export interface MultiItemVM {
+  readonly key: string
+  readonly photo: Photo
+  readonly kind: FieldVM
+  readonly alsoIn: readonly string[]
+  readonly removed: boolean
+}
+
+/** 確認 (複数枚): photos from the library, grouped by meal. */
+export interface MultiConfirmVM {
+  /** 5 枚 · 3 回の食事. */
+  readonly title: string
+  readonly groups: readonly {
+    readonly id: string
+    readonly when: string
+    readonly place: FieldVM
+    /** The photo whose place the group's place sheet edits. */
+    readonly firstKey: string
+    readonly items: readonly MultiItemVM[]
+  }[]
+  /** Items that will be kept (not removed). */
+  readonly count: number
+}
+
+/** 写真なしで残す. */
+export interface NoPhotoVM {
+  readonly join: JoinVM
+  readonly name: string
+  readonly kind: FieldVM
+  readonly previous?: PreviousVM
+  readonly place: FieldVM
+  readonly time: FieldVM
+  /** What the slip shows: the name, else the kind. */
+  readonly slipName: string
+  readonly canKeep: boolean
+}
+
+/** One row of 場所を選ぶ. */
+export interface PlaceRowVM {
+  readonly id: string
+  readonly icon: IconName
+  readonly name: string
+  readonly note?: string
+  /** いまの場所, いまの店. */
+  readonly tag?: string
+  readonly selected: boolean
+}
+
+/** 場所を選ぶ. */
+export interface PlaceSheetVM {
+  readonly query: string
+  /** ここで食べた. */
+  readonly here: readonly PlaceRowVM[]
+  /** 買ってきたもの (the shop it was bought at). */
+  readonly bought: readonly PlaceRowVM[]
+  /** Away from home, bought shops are found by search only. */
+  readonly boughtSearchOnly: boolean
+  /** The search field looks for the shop it was bought at. */
+  readonly boughtSearch: boolean
+  /** Location is off: nearby shops cannot be listed. */
+  readonly noLocation: boolean
+  /** Recorded at home: no shop candidates for ここで食べた. */
+  readonly atHome: boolean
+}
+
+/** One kind in 種類を選ぶ. */
+export interface KindRowVM {
+  readonly id: string
+  readonly name: string
+  /** The fine kind that matched (醤油 → ラーメン). */
+  readonly note?: string
+  readonly selected: boolean
+}
+
+/** 種類を選ぶ. */
+export interface KindSheetVM {
+  readonly query: string
+  readonly frequent: readonly KindRowVM[]
+  readonly groups: readonly {
+    readonly title: string
+    readonly rows: readonly KindRowVM[]
+  }[]
+  /** Nothing in the list matched: offer その他. */
+  readonly noMatch: boolean
+}
+
+/** 食事の分け直し. */
+export interface SplitSheetVM {
+  readonly options: readonly {
+    readonly id: 'previous' | 'new'
+    readonly title: string
+    readonly note: string
+    readonly thumbs: readonly ThumbVM[]
+    readonly selected: boolean
+    readonly disabled?: boolean
+  }[]
+}
+
+/** The OS photo picker (stand-in). */
+export interface PickerVM {
+  readonly sections: readonly {
+    readonly title: string
+    readonly photos: readonly {
+      readonly key: string
+      readonly photo: Photo
+      /** 1-based order of selection, when selected. */
+      readonly order?: number
+    }[]
+  }[]
+  readonly selectedCount: number
+}

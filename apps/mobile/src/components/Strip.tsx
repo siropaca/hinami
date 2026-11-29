@@ -299,7 +299,9 @@ export function Strip({
           variant="subhead"
           style={{ fontWeight: '600' }}
         >
-          残しました
+          {vm.count && vm.count > 1
+            ? `${vm.count} 件を残しました`
+            : '残しました'}
         </Text>
         {vm.short ? null : (
           <Text maxScale={stripTextCap} variant="footnote" color="inkSecondary">

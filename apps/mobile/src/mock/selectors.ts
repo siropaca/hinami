@@ -302,6 +302,7 @@ export function selectStrip(state: MockState): StripVM {
       title: meal ? placeTitle(meal) : '',
       stampDate: stampDate(new Date(state.now)),
       short: s.seq > 1,
+      count: s.count,
       thumbs: its.slice(-2).map(thumbOf),
     }
   }
@@ -951,7 +952,8 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
     label: `${isCurrent ? 'いまの食事' : '最後の記録'} · ${shortDay(dayOf(new Date(meal.at)), t)} ${clockTime(new Date(meal.at))}`,
     title: placeTitle(meal),
     count: its.length,
-    thumbs: its.map(thumbOf),
+    // Newest first: the one just kept is the one most likely to be fixed (recording.md).
+    thumbs: [...its].reverse().map(thumbOf),
     kindLine: last
       ? {
           title: kindName(last.kindId),

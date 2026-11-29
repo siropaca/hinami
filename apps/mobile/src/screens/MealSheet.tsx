@@ -1,8 +1,13 @@
 import { stampSize } from '@hinami/design'
 import { Pressable, ScrollView, View } from 'react-native'
-import { PrimaryButton, SecondaryButton } from '../components/Controls'
+import {
+  GlassIconButton,
+  PrimaryButton,
+  SecondaryButton,
+} from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
+import { PressableScale } from '../components/Motion'
 import { Rule } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
@@ -17,6 +22,9 @@ export interface MealSheetProps {
   readonly onPrevious?: (itemId: string) => void
   readonly onOpenMeal?: (mealId: string) => void
   readonly onUndo?: () => void
+  /** 直す one item (each print, newest first). */
+  readonly onEditItem?: (itemId: string) => void
+  readonly onClose?: () => void
 }
 
 /**
@@ -30,6 +38,8 @@ export function MealSheet({
   onPrevious,
   onOpenMeal,
   onUndo,
+  onEditItem,
+  onClose,
 }: MealSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -42,26 +52,53 @@ export function MealSheet({
         gap: s('space4'),
       }}
     >
-      <Pressable
-        onPress={() => onOpenMeal?.(vm.mealId)}
-        accessibilityRole="button"
-        style={{ flexDirection: 'row', alignItems: 'flex-end' }}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          gap: s('space3'),
+        }}
       >
-        <View style={{ flex: 1 }}>
+        <Pressable
+          onPress={() => onOpenMeal?.(vm.mealId)}
+          accessibilityRole="button"
+          accessibilityHint="食事の詳細を開きます"
+          style={{ flex: 1 }}
+        >
           <Text variant="caption" color="inkSecondary">
-            {vm.label}
+            {`${vm.label} · ${vm.count} 品`}
           </Text>
-          <Text variant="title">{vm.title}</Text>
-        </View>
-        <Text variant="caption" color="inkSecondary">{`${vm.count} 品`}</Text>
-      </Pressable>
+          <Text variant="title" numberOfLines={2}>
+            {vm.title}
+          </Text>
+        </Pressable>
+        {onClose ? (
+          <GlassIconButton
+            icon="close"
+            label="閉じる"
+            onPress={onClose}
+            size={38}
+          />
+        ) : null}
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 6 }}
+        contentContainerStyle={{ gap: 8 }}
       >
         {vm.thumbs.map((t) => (
-          <ItemThumb key={t.itemId} t={t} size={96} />
+          <PressableScale
+            key={t.itemId}
+            onPress={() => onEditItem?.(t.itemId)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t.name ?? ''}を直す`}
+            style={{ gap: 4, alignItems: 'center' }}
+          >
+            <ItemThumb t={t} size={96} />
+            <Text variant="caption" color="gold" style={{ fontWeight: '500' }}>
+              直す
+            </Text>
+          </PressableScale>
         ))}
       </ScrollView>
       <View>

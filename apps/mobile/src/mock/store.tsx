@@ -3,6 +3,7 @@ import {
   type Feeling,
   type Item,
   type Meal,
+  type Place,
   settle,
   type TierRanking,
 } from '@hinami/domain'
@@ -15,18 +16,32 @@ import {
 } from 'react'
 import * as data from './data'
 
+/** A beat that follows 残しました: an achievement stamp, or a first kind. */
+export type StripBeat =
+  | { readonly type: 'unlock'; readonly achievementId: string }
+  | { readonly type: 'firstKind'; readonly kindName: string }
+
 /** What the strip above the tab bar is showing. */
 export type StripPhase =
   /** Quiet: the current meal or the last record. */
   | { readonly type: 'idle' }
   /** Just kept: 残しました with the ink date stamp. */
-  | { readonly type: 'kept'; readonly mealId: string; readonly seq: number }
+  | {
+      readonly type: 'kept'
+      readonly mealId: string
+      readonly seq: number
+      /** The beats still to come after this one. */
+      readonly queue?: readonly StripBeat[]
+      /** More than one record kept at once (from the photo library). */
+      readonly count?: number
+    }
   /** One beat later: an achievement stamp, one at a time. */
   | {
       readonly type: 'unlock'
       readonly mealId: string
       readonly achievementId: string
       readonly seq: number
+      readonly queue?: readonly StripBeat[]
     }
   /** One beat later: a first kind (実績 パン、お目見え). */
   | {
@@ -34,6 +49,7 @@ export type StripPhase =
       readonly mealId: string
       readonly kindName: string
       readonly seq: number
+      readonly queue?: readonly StripBeat[]
     }
 
 /** The whole mock state. */
@@ -54,6 +70,10 @@ export interface MockState {
   readonly cannotCompare: readonly string[]
   /** Item ids kept in this session (取り消す works on these while the meal is current). */
   readonly keptThisSession: readonly string[]
+  /** Achievement stages each kept item unlocked, so 取り消す can take them back. */
+  readonly keptUnlocks: Readonly<
+    Record<string, readonly { id: string; n: number }[]>
+  >
 }
 
 /** Actions the mock understands. */
@@ -66,6 +86,10 @@ export type MockAction =
   | { readonly type: 'dismiss'; readonly cardId: string }
   | {
       readonly type: 'keep'
+      /** When the photo was taken (defaults to now). */
+      readonly at?: string
+      /** Where, when a new meal starts (defaults to the place of the last meal). */
+      readonly place?: Place
       readonly photoId?: string
       readonly name?: string
       readonly kindId: string
@@ -102,6 +126,7 @@ export const initialState: MockState = {
   seenFriendMeals: [],
   cannotCompare: [],
   keptThisSession: [],
+  keptUnlocks: {},
 }
 
 /**
@@ -163,7 +188,7 @@ export function reducer(state: MockState, action: MockAction): MockState {
       return { ...state, dismissed: [...state.dismissed, action.cardId] }
     case 'keep': {
       const current = currentMeal(state)
-      const at = state.now
+      const at = action.at ?? state.now
       const seq = state.keptThisSession.length + 1
       const mealId = current?.id ?? `m-new-${seq}`
       const itemId = `${mealId}-k${seq}`
@@ -174,6 +199,7 @@ export function reducer(state: MockState, action: MockAction): MockState {
         name: action.name,
         photoId: action.photoId,
       }
+      const last = [...state.meals].sort((x, y) => y.at.localeCompare(x.at))[0]
       const meals = current
         ? state.meals.map((m) =>
             m.id === current.id ? { ...m, itemIds: [...m.itemIds, itemId] } : m,
@@ -183,59 +209,96 @@ export function reducer(state: MockState, action: MockAction): MockState {
             {
               id: mealId,
               at,
-              place: {
-                type: 'shop',
-                shopId: 'yuge',
-                name: '喫茶 ゆげ',
-                area: '西荻窪',
-              } as const,
+              place: action.place ?? last?.place ?? { type: 'home' as const },
               itemIds: [itemId],
               mealPhotoIds: [],
             },
           ]
+      const items = [...state.items, item]
+      // Count the kind once per meal (achievements.md), before and after this record.
+      const mealsWithKind = (list: readonly Item[]) =>
+        new Set(
+          list.filter((i) => i.kindId === action.kindId).map((i) => i.mealId),
+        ).size
+      const before = mealsWithKind(state.items)
+      const after = mealsWithKind(items)
+      const unlocked: { id: string; n: number }[] = []
+      const achievements = state.achievements.map((a) => {
+        if (a.kindId !== action.kindId || after === before) return a
+        const stages = a.stages.map((st) => {
+          if (st.unlockedAt || st.n > after) return st
+          unlocked.push({ id: a.id, n: st.n })
+          return { ...st, unlockedAt: at }
+        })
+        return { ...a, count: after, progressAt: at, stages }
+      })
+      const kindName =
+        data.kinds.find((k) => k.id === action.kindId)?.name ?? ''
+      const queue: StripBeat[] = [
+        ...unlocked.map((u) => ({
+          type: 'unlock' as const,
+          achievementId: u.id,
+        })),
+        ...(before === 0 && kindName
+          ? [{ type: 'firstKind' as const, kindName }]
+          : []),
+      ]
       return {
         ...state,
         meals,
-        items: [...state.items, item],
+        items,
+        achievements,
         keptThisSession: [...state.keptThisSession, itemId],
-        strip: { type: 'kept', mealId, seq },
+        keptUnlocks: { ...state.keptUnlocks, [itemId]: unlocked },
+        strip: { type: 'kept', mealId, seq, queue },
       }
     }
     case 'stripNext': {
       const s = state.strip
-      if (s.type === 'kept') {
-        const firstTime = state.keptThisSession.length === 1
-        if (firstTime) {
-          return {
-            ...state,
-            strip: {
-              type: 'unlock',
-              mealId: s.mealId,
-              achievementId: 'kind-bread',
-              seq: s.seq,
-            },
-          }
-        }
-        return { ...state, strip: { type: 'idle' } }
+      if (s.type === 'idle') return state
+      const [next, ...rest] = s.queue ?? []
+      if (!next) return { ...state, strip: { type: 'idle' } }
+      const seq = s.seq
+      return {
+        ...state,
+        strip:
+          next.type === 'unlock'
+            ? {
+                type: 'unlock',
+                mealId: s.mealId,
+                achievementId: next.achievementId,
+                seq,
+                queue: rest,
+              }
+            : {
+                type: 'firstKind',
+                mealId: s.mealId,
+                kindName: next.kindName,
+                seq,
+                queue: rest,
+              },
       }
-      if (s.type === 'unlock') {
-        return {
-          ...state,
-          strip: {
-            type: 'firstKind',
-            mealId: s.mealId,
-            kindName: 'ジャム',
-            seq: s.seq,
-          },
-        }
-      }
-      return { ...state, strip: { type: 'idle' } }
     }
     case 'undoLast': {
       const last = state.keptThisSession[state.keptThisSession.length - 1]
       if (!last) return state
+      // 取り消すと、その品で解除した実績も消える (achievements.md).
+      const taken = state.keptUnlocks[last] ?? []
+      const achievements = state.achievements.map((a) => {
+        const mine = taken.filter((t) => t.id === a.id)
+        if (mine.length === 0) return a
+        return {
+          ...a,
+          stages: a.stages.map((st) =>
+            mine.some((t) => t.n === st.n)
+              ? { ...st, unlockedAt: undefined }
+              : st,
+          ),
+        }
+      })
       return {
         ...state,
+        achievements,
         items: state.items.filter((i) => i.id !== last),
         meals: state.meals
           .map((m) => ({
