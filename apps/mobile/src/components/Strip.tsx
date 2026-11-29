@@ -1,18 +1,13 @@
-import {
-  keepMotion,
-  quietMotion,
-  reducedMotionFadeMs,
-  stampSize,
-} from '@hinami/design'
+import { quietMotion, stampSize } from '@hinami/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
-import type { StripVM, ThumbVM } from '../screens/types'
+import type { StripVM } from '../screens/types'
 import { useTheme } from '../theme/theme'
 import { Icon } from './Icon'
-import { Thumb } from './Photo'
-import { Slip } from './Slip'
+import { Press } from './Motion'
 import { AchievementStamp, DateStamp } from './Stamp'
+import { StripPrints } from './StripPrints'
 import { Text } from './Text'
 
 /** Where the OS put the strip: above the tab bar, or inline in the minimized tab bar. */
@@ -25,69 +20,12 @@ export interface StripProps {
   readonly onPress?: () => void
   readonly onCamera?: () => void
   readonly onCameraLong?: () => void
+  /** The moment a stamp touches the strip: fire the haptic here (light for ink, medium for shu). */
+  readonly onStampTouch?: (weight: 'ink' | 'shu') => void
 }
-
-const printSize = 30
 
 /** The OS fixes the strip's height, so its text grows only this far (it stays one line per row). */
 const stripTextCap = 1.25
-
-/**
- * A small print of a thumbnail inside the strip.
- * @returns Photo or slip at print size.
- */
-function Print({ t }: { readonly t: ThumbVM }) {
-  if (t.photo) return <Thumb photo={t.photo} size={printSize} crop={t.crop} />
-  return <Slip name={t.name ?? ''} size={printSize} />
-}
-
-/**
- * Presses its child in like a stamp: from 1.15x to 1x on a spring (or a fade with Reduce Motion).
- * @returns Animated wrapper.
- */
-function Pressed({
-  children,
-  k,
-}: {
-  readonly children: React.ReactNode
-  readonly k: string
-}) {
-  const { reduceMotion } = useTheme()
-  const v = useRef(new Animated.Value(0)).current
-  // biome-ignore lint/correctness/useExhaustiveDependencies: replay when the key changes
-  useEffect(() => {
-    v.setValue(0)
-    const anim = reduceMotion
-      ? Animated.timing(v, {
-          toValue: 1,
-          duration: reducedMotionFadeMs,
-          useNativeDriver: true,
-        })
-      : Animated.spring(v, {
-          toValue: 1,
-          useNativeDriver: true,
-          stiffness: 520,
-          damping: 2 * keepMotion.dampingRatio * Math.sqrt(520),
-          mass: 1,
-        })
-    anim.start()
-  }, [k, reduceMotion])
-  const scale = reduceMotion
-    ? 1
-    : v.interpolate({
-        inputRange: [0, 1],
-        outputRange: [keepMotion.fromScale, 1],
-      })
-  const opacity = v.interpolate({
-    inputRange: [0, 0.4, 1],
-    outputRange: [0, 1, 1],
-  })
-  return (
-    <Animated.View style={{ transform: [{ scale }], opacity }}>
-      {children}
-    </Animated.View>
-  )
-}
 
 /**
  * Fades the text in when the strip's content changes.
@@ -189,8 +127,10 @@ export function CameraButton({
         onLongPress={onLongPress}
         onPressIn={() => {
           ring.setValue(0)
+          // A tap shows nothing: the ring starts only once the finger stays.
           Animated.timing(ring, {
             toValue: 1,
+            delay: quietMotion.longPressDelayMs,
             duration: quietMotion.longPressMs,
             easing: Easing.linear,
             useNativeDriver: false,
@@ -203,7 +143,7 @@ export function CameraButton({
             useNativeDriver: false,
           }).start()
         }}
-        delayLongPress={quietMotion.longPressMs}
+        delayLongPress={quietMotion.longPressDelayMs + quietMotion.longPressMs}
         accessibilityRole="button"
         accessibilityLabel="撮って残す"
         accessibilityHint="長押しで、写真なしで残します"
@@ -211,7 +151,7 @@ export function CameraButton({
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === 'longpress') onLongPress?.()
         }}
-        hitSlop={6}
+        hitSlop={8}
         style={({ pressed }) => ({
           width: size,
           height: size,
@@ -240,6 +180,7 @@ export function Strip({
   onPress,
   onCamera,
   onCameraLong,
+  onStampTouch,
 }: StripProps) {
   const inline = placement === 'inline'
   let lead: React.ReactNode = null
@@ -250,11 +191,11 @@ export function Strip({
     key = `idle-${vm.title}-${vm.when}`
     a11y = `${vm.label}、${vm.title}、${vm.when}`
     lead = (
-      <View style={{ flexDirection: 'row', gap: 3 }}>
-        {vm.thumbs.slice(0, inline ? 1 : 2).map((t) => (
-          <Print key={t.itemId} t={t} />
-        ))}
-      </View>
+      <StripPrints
+        prints={vm.thumbs}
+        visible={inline ? 1 : 2}
+        anchor={!inline}
+      />
     )
     body = inline ? (
       <Text maxScale={stripTextCap} variant="footnote" numberOfLines={1}>
@@ -271,11 +212,7 @@ export function Strip({
           {vm.label}
         </Text>
         <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
-          <Text
-            maxScale={stripTextCap}
-            variant="subhead"
-            style={{ fontWeight: '600' }}
-          >
+          <Text maxScale={stripTextCap} variant="name" bold>
             {vm.title}
           </Text>
           <Text maxScale={stripTextCap} variant="caption" color="inkSecondary">
@@ -287,20 +224,25 @@ export function Strip({
   } else if (vm.type === 'kept') {
     key = `kept-${vm.stampDate}-${vm.thumbs.length}-${vm.title}`
     a11y = `残しました、${vm.title}`
+    // The new print lands first, the earlier ones shift aside, and the ink date stamp is
+    // pressed beside it.
     lead = (
-      <Pressed k={key}>
-        <DateStamp size={stampSize.stampStrip} date={vm.stampDate} />
-      </Pressed>
+      <StripPrints
+        prints={vm.thumbs}
+        visible={inline ? 1 : 2}
+        anchor={!inline}
+        kept={{
+          date: vm.stampDate,
+          trigger: key,
+          onTouch: () => onStampTouch?.('ink'),
+        }}
+      />
     )
     body = (
       <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
-        <Text
-          maxScale={stripTextCap}
-          variant="subhead"
-          style={{ fontWeight: '600' }}
-        >
+        <Text maxScale={stripTextCap} variant="name" bold>
           {vm.count && vm.count > 1
-            ? `${vm.count} 件を残しました`
+            ? `${vm.count}件を残しました`
             : '残しました'}
         </Text>
         {vm.short ? null : (
@@ -312,18 +254,33 @@ export function Strip({
     )
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`
-    a11y = `実績を解除、${vm.title}`
+    a11y = `印を押しました、${vm.title}`
+    // The red stamp is pressed over the ink date stamp, a little off, as a shrine stamp over
+    // the brushed date in a goshuin book: both stay for the beat.
     lead = (
-      <Pressed k={key}>
-        <AchievementStamp
-          shape={vm.stamp.shape}
-          size={stampSize.stampStrip}
-          top={vm.stamp.top}
-          date={vm.stamp.date}
-          bottom={vm.stamp.bottom}
-          tilt={vm.stamp.tilt}
-        />
-      </Pressed>
+      <View
+        style={{
+          width: stampSize.stampStrip + 12,
+          height: stampSize.stampStrip,
+        }}
+      >
+        <DateStamp size={stampSize.stampStrip} date={vm.stamp.date ?? ''} />
+        <Press
+          trigger={key}
+          weight="shu"
+          onTouch={() => onStampTouch?.('shu')}
+          style={{ position: 'absolute', left: 12, top: -3 }}
+        >
+          <AchievementStamp
+            shape={vm.stamp.shape}
+            size={stampSize.stampStrip}
+            top={vm.stamp.top}
+            date={vm.stamp.date}
+            bottom={vm.stamp.bottom}
+            tilt={vm.stamp.tilt + 8}
+          />
+        </Press>
+      </View>
     )
     body = (
       <>
@@ -333,14 +290,9 @@ export function Strip({
           color="shu"
           numberOfLines={1}
         >
-          実績を解除
+          印を押しました
         </Text>
-        <Text
-          maxScale={stripTextCap}
-          variant="subhead"
-          numberOfLines={1}
-          style={{ fontWeight: '600' }}
-        >
+        <Text maxScale={stripTextCap} variant="name" bold numberOfLines={1}>
           {vm.title}
         </Text>
       </>
@@ -353,11 +305,7 @@ export function Strip({
         <Text maxScale={stripTextCap} variant="caption" color="shu">
           {'実績  '}
         </Text>
-        <Text
-          maxScale={stripTextCap}
-          variant="subhead"
-          style={{ fontWeight: '600' }}
-        >
+        <Text maxScale={stripTextCap} variant="name" bold>
           {`${vm.kindName}、お目見え`}
         </Text>
       </Text>

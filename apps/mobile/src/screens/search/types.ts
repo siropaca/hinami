@@ -42,7 +42,7 @@ export interface KindHitVM {
   /** The fine kind the page opens with (深煎り, 醤油), when a fine kind was typed. */
   readonly sub?: string
   readonly cover: ThumbVM
-  /** いちばん 而今 純米吟醸 · 2 品. */
+  /** いちばん 而今 純米吟醸 · 2品. */
   readonly note: string
 }
 
@@ -52,7 +52,7 @@ export interface NameHitVM {
   /** The newest item of the name (opened on tap). */
   readonly itemId: string
   readonly name: HitTextVM
-  /** 酒処 蔵や · 昨日 · 大好き, or 麺屋 ひかり · 3 回 · 最後 昨日 · 好き. */
+  /** 酒処 蔵や · 昨日 · 大好き, or 麺屋 ひかり · 3回 · 最後 昨日 · 好き. */
   readonly note: string
   /** The memo, when the typed word was found there. */
   readonly memo?: HitTextVM
@@ -72,11 +72,11 @@ export interface MealHitVM {
   readonly note: HitTextVM
   /** The meal memo, when the typed word was found there. */
   readonly memo?: HitTextVM
-  /** What was eaten: 而今 純米吟醸、十四代 本丸 ほか 2 品. */
+  /** What was eaten: 而今 純米吟醸、十四代 本丸 ほか2品. */
   readonly items: string
   readonly thumbs: readonly ThumbVM[]
   readonly more: number
-  /** Read as one: 麺屋 ひかり、11月28日 土曜日 12:20、1 品. */
+  /** Read as one: 麺屋 ひかり、11月28日 土曜日 12:20、1品. */
   readonly a11yLabel: string
 }
 
@@ -85,7 +85,7 @@ export interface MonthHitVM {
   readonly id: string
   /** 11月, or 2025年11月 in another year. */
   readonly heading: string
-  /** 記録 3 件 · 外食 2 回 · 2 軒. */
+  /** 記録3件 · 外食2回 · 2軒. */
   readonly summary: string
   readonly meals: readonly MealHitVM[]
 }
@@ -93,7 +93,7 @@ export interface MonthHitVM {
 /** The place every meal under 店と地域 shares (a shop that was typed). */
 export interface PlaceHitVM {
   readonly title: HitTextVM
-  /** 荻窪 · 3 回 · はじめて 2025年11月30日. */
+  /** 荻窪 · 3回 · はじめて 2025年11月30日. */
   readonly note: string
 }
 

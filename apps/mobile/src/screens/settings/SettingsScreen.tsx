@@ -37,7 +37,7 @@ export interface SettingsScreenProps {
 }
 
 /**
- * A count for a row's value: 2 か所. Nothing is shown for none, so a new account's settings
+ * A count for a row's value: 2か所. Nothing is shown for none, so a new account's settings
  * do not read as a column of なし.
  * @param n - How many.
  * @param unit - Counter word.
@@ -97,7 +97,7 @@ export function SettingsScreen({
         <SettingRow
           label="お知らせ"
           value={
-            vm.unreadNews > 0 ? `新しいお知らせ ${vm.unreadNews} 件` : undefined
+            vm.unreadNews > 0 ? `新しいお知らせ${vm.unreadNews}件` : undefined
           }
           unread={vm.unreadNews > 0}
           onPress={() => onOpen?.('news')}
@@ -158,7 +158,7 @@ export function SettingsScreen({
             onPress={() => onOpen?.('name')}
           />
           <SettingRow
-            label="シェアの既定"
+            label="はじめの見せ方"
             value={vm.friends.shareDefault}
             onPress={() => onOpen?.('share')}
           />
@@ -194,11 +194,12 @@ export function SettingsScreen({
           footnote="画面を確かめるための行で、アプリには出しません。"
         >
           <SettingRow
-            label="はじめての画面を見る (モック)"
+            label="はじめての画面を見る（モック）"
             onPress={() => onOpen?.('replayOnboarding')}
           />
           <SettingRow
-            label="写真を AI に送る同意を見る (モック)"
+            label="はじめての1品から試す（モック）"
+            note="撮ると、写真を AI に送るかを聞くシートが開きます。"
             onPress={() => onOpen?.('replayConsent')}
           />
         </SettingsGroup>

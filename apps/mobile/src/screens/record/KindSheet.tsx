@@ -16,7 +16,7 @@ export interface KindSheetProps {
 
 /**
  * One kind as a chip: the name in mincho, a gold check when it is the one chosen. "その他" chips
- * are drawn with a dashed edge, since they are a place to put things the list does not have yet.
+ * keep their name in pale ink, since they are a place to put what the list does not have yet.
  * @returns Chip.
  */
 function KindChip({
@@ -40,7 +40,6 @@ function KindChip({
         paddingVertical: 6,
         borderRadius: 20,
         borderWidth: 1,
-        borderStyle: other ? 'dashed' : 'solid',
         borderColor: row.selected ? colors.gold : colors.rule,
         flexDirection: 'row',
         alignItems: 'center',
@@ -85,7 +84,7 @@ export function KindSheet({ vm, onQuery, onChoose, onClose }: KindSheetProps) {
         <SearchField
           value={vm.query}
           onChangeText={onQuery}
-          placeholder="種類を探す (純米、浅煎りでも)"
+          placeholder="種類を探す（純米、浅煎りでも）"
         />
       </View>
 

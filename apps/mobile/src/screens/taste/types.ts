@@ -17,21 +17,22 @@ export interface AchievementTileVM {
   readonly stamp: StampVM
   /** The newest pressed stage's name, the next stage's name, or シークレット. */
   readonly title: string
-  /** Under the name: "5 回 · 11/25" when pressed, "1 / 2 回" in progress, empty for secrets. */
+  /**
+   * Under the name: "5回 · 11/25" when pressed, "7/10回" in progress, the milestone in words
+   * for breadth achievements ("5銘柄で押されます"), empty for secrets.
+   */
   readonly note: string
   readonly state: AchievementTileState
-  /** Stages pressed out of all, for achievements with more than one stage. */
-  readonly stages?: { readonly pressed: number; readonly total: number }
   readonly opens: AchievementOpens
   /** Read as one: name, state, count, date. */
   readonly a11yLabel: string
 }
 
-/** One group of 実績の一覧 (食べる / めぐる / シークレット). */
+/** One group of 実績の一覧 (味わう / めぐる / シークレット). */
 export interface AchievementGroupVM {
   readonly key: 'eat' | 'roam' | 'secret'
   readonly title: string
-  /** シークレット: "あと 2 個". */
+  /** シークレット: "あと2個". */
   readonly note?: string
   readonly tiles: readonly AchievementTileVM[]
 }
@@ -49,7 +50,10 @@ export interface TierStageVM {
   readonly stamp: StampVM
   readonly title: string
   readonly condition: string
-  /** "11月19日" when pressed, "7 / 10 回" for the next stage, undefined for later stages. */
+  /**
+   * "11月19日" when pressed, "いま7回" for the next stage, undefined for later stages and for
+   * breadth achievements (no count is shown for drinks).
+   */
   readonly status?: string
   readonly state: 'pressed' | 'next' | 'later'
 }
@@ -115,8 +119,11 @@ export type CompareVM =
       readonly key: string
       readonly kindName: string
       readonly tierLabel: string
+      /** The item being placed: it stays still while the opponents change. */
       readonly subject: CompareSideVM
       readonly opponent: CompareSideVM
+      /** A pale hint of how many questions are about left for this item (あと2問ほど). */
+      readonly hint: string
       /** A short note on what just happened (an item left as it was). */
       readonly notice?: string
     }

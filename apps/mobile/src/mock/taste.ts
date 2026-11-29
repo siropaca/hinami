@@ -112,16 +112,30 @@ const unitByTop: Readonly<Record<string, string>> = {
 }
 
 /**
+ * Whether an achievement counts breadth (別々の銘柄) rather than times. Drinks are counted this
+ * way so that no stamp praises how often one drinks (App Store Review Guideline 1.4.3); their
+ * frames show no ring and no fraction.
+ * @param a - Achievement.
+ * @returns True for breadth achievements.
+ */
+export function isBreadth(a: Achievement): boolean {
+  return a.breadth === true
+}
+
+/**
  * The unit of an achievement's count.
  * @param a - Achievement.
- * @returns 回, 軒, 種類 or 都道府県.
+ * @returns 回, 軒, 種類, 都道府県 or 銘柄.
  */
 function unitOf(a: Achievement): string {
+  if (isBreadth(a)) return '銘柄'
   return unitByTop[a.top] ?? '回'
 }
 
 /**
- * Fills the condition of a stage. Stages not reached are written as what will happen.
+ * Fills the condition of a stage. Stages not reached are written as a milestone, what happens
+ * then (「〜を10回記録したときに押されます」), never as a goal still to reach (「あと3回」).
+ * The same-shop condition names no shop before it is reached: any shop moves it on.
  * @param a - Achievement.
  * @param n - The stage count.
  * @param reached - Whether the stage is pressed.
@@ -134,9 +148,9 @@ function conditionOf(a: Achievement, n: number, reached: boolean): string {
       .replace('{shop}', a.shopName ?? '同じ店')
   }
   return a.condition
-    .replace('{shop} で', '同じ店で')
+    .replace(/「?\{shop\}」?\s?で/, '同じ店で')
     .replace('{n}', String(n))
-    .replace(/しました$/, 'すると押されます')
+    .replace(/しました。?$/, 'したときに押されます')
 }
 
 /**
@@ -153,14 +167,6 @@ function tileOf(
 ): AchievementTileVM {
   const latest = latestStage(a)
   const next = nextStage(a)
-  const staged = a.stages.length > 1
-  const pressedCount = a.stages.filter((s) => s.unlockedAt).length
-  const stages = staged
-    ? { pressed: pressedCount, total: a.stages.length }
-    : undefined
-  const stagesWords = stages
-    ? `、${stages.total} 段のうち ${stages.pressed} 段`
-    : ''
   if (latest?.unlockedAt) {
     const when = shortDay(dayFromIso(latest.unlockedAt), todayOf(state))
     const note =
@@ -173,9 +179,8 @@ function tileOf(
       title: latest.title,
       note,
       state: 'pressed',
-      stages,
       opens: isPrefectureFirst(a) ? 'prefectures' : 'tiers',
-      a11yLabel: `${latest.title}、${note}、印を押しました${stagesWords}`,
+      a11yLabel: `${latest.title}、${note}、印が押されています`,
     }
   }
   if (a.secret) {
@@ -186,12 +191,26 @@ function tileOf(
       note: '',
       state: 'secret',
       opens: 'none',
-      a11yLabel: 'シークレット、条件は解除すると分かります',
+      a11yLabel: 'シークレット、条件は印が押されると分かります',
     }
   }
   const target = next?.n ?? 1
   const single = a.stages.length === 1 && target === 1
-  const note = single ? 'まだ' : `${a.count} / ${target} ${unitOf(a)}`
+  const unit = unitOf(a)
+  const condition = conditionOf(a, target, false)
+  if (isBreadth(a)) {
+    // Breadth: the outline only, with the milestone in words. No ring, no fraction.
+    return {
+      id: a.id,
+      stamp: { ...stamp, progress: 0, progressText: next?.bottom ?? '' },
+      title: next?.title ?? '',
+      note: `${target}${unit}で押されます`,
+      state: 'yet',
+      opens: 'tiers',
+      a11yLabel: `${next?.title ?? ''}、${condition}`,
+    }
+  }
+  const note = single ? 'まだ' : `${a.count}/${target}${unit}`
   return {
     id: a.id,
     stamp: {
@@ -201,11 +220,10 @@ function tileOf(
     title: next?.title ?? '',
     note,
     state: a.count > 0 ? 'progress' : 'yet',
-    stages,
     opens: 'tiers',
     a11yLabel: single
-      ? `${next?.title ?? ''}、まだです`
-      : `${next?.title ?? ''}、まだです、${note}${stagesWords}`,
+      ? `${next?.title ?? ''}、${condition}`
+      : `${next?.title ?? ''}、${condition}、いま${a.count}${unit}`,
   }
 }
 
@@ -219,6 +237,12 @@ function tileOf(
 export function selectAchievementList(state: MockState): AchievementListVM {
   const shared = selectAchievements(state)
   const keys = ['eat', 'roam', 'secret'] as const
+  // 味わう rather than 食べる: the group holds drinks as much as food.
+  const groupTitles = {
+    eat: '味わう',
+    roam: 'めぐる',
+    secret: 'シークレット',
+  } as const
   const byId = new Map(state.achievements.map((a) => [a.id, a]))
   const moving = state.achievements.some((a) => a.count > 0)
   return {
@@ -240,10 +264,10 @@ export function selectAchievementList(state: MockState): AchievementListVM {
       }
       return {
         key,
-        title: g.title,
+        title: groupTitles[key],
         note:
           key === 'secret' && shared.secretsLeft > 0
-            ? `あと ${shared.secretsLeft} 個`
+            ? `あと${shared.secretsLeft}個`
             : undefined,
         tiles,
       }
@@ -256,9 +280,14 @@ const howById: ReadonlyArray<
   readonly [test: (a: Achievement) => boolean, family: string, how: string]
 > = [
   [
+    isBreadth,
+    '',
+    '別々の銘柄の数で数えます。同じ名前は、何度残しても1つと数えます。',
+  ],
+  [
     (a) => a.id.startsWith('kind-'),
     '',
-    '同じ食事の中では、同じ種類を 1 回と数えます。',
+    '同じ食事の中では、同じ種類を1回と数えます。',
   ],
   [
     (a) => a.id === 'same-shop',
@@ -296,6 +325,7 @@ export function selectTierSheet(
   const next = nextStage(a)
   const unit = unitOf(a)
   const single = a.stages.length === 1
+  const breadth = isBreadth(a)
   const stages: TierStageVM[] = a.stages.map((s) => {
     const seed = `${a.id}-${s.n}`
     if (s.unlockedAt) {
@@ -315,7 +345,9 @@ export function selectTierSheet(
         state: 'pressed',
       }
     }
+    // Breadth achievements draw every frame as an outline, with no ring and no fraction.
     const isNext = s === next
+    const counted = isNext && !single && !breadth
     return {
       n: s.n,
       stamp: {
@@ -324,12 +356,12 @@ export function selectTierSheet(
         top: a.top,
         bottom: '',
         tilt: 0,
-        progress: isNext ? a.count / s.n : 0,
-        progressText: isNext && !single ? `${a.count}/${s.n}` : s.bottom,
+        progress: counted ? a.count / s.n : 0,
+        progressText: counted ? `${a.count}/${s.n}` : s.bottom,
       },
       title: s.title,
       condition: conditionOf(a, s.n, false),
-      status: isNext && !single ? `${a.count} / ${s.n} ${unit}` : undefined,
+      status: counted ? `いま${a.count}${unit}` : undefined,
       state: isNext ? 'next' : 'later',
     }
   })
@@ -740,6 +772,19 @@ function sideOf(state: MockState, itemId: string): CompareSideVM {
 }
 
 /**
+ * About how many questions are left before the item's place is decided, this one included:
+ * each answer halves the gaps it can go to. Opponents skipped (比べられない, the same name) can
+ * add one, so it is said with ほど.
+ * @param step - The question.
+ * @returns Questions left, at least 1.
+ */
+export function questionsLeft(step: CompareStep): number {
+  if (step.opponentIndex === undefined) return 1
+  const gaps = step.hi - step.lo + 1
+  return Math.max(1, Math.ceil(Math.log2(gaps)))
+}
+
+/**
  * Builds the question screen of 比べる.
  * @param state - Mock state.
  * @param step - The question.
@@ -758,6 +803,7 @@ export function selectCompareQuestion(
     tierLabel: feelingLabel[step.feeling],
     subject: sideOf(state, step.subjectId),
     opponent: sideOf(state, step.opponentId),
+    hint: `あと${questionsLeft(step)}問ほど`,
     notice,
   }
 }
@@ -858,7 +904,7 @@ export function selectPendingQuestion(
     key: itemId,
     kindName: kindName(kindId),
     itemId,
-    question: `${side.name}は、いかがでしたか?`,
+    question: `${side.name}は、\nいかがでしたか`,
     note: side.place ? `${side.place} · ${side.date}` : side.date,
     thumb: side.thumb,
     chosen,
@@ -1043,7 +1089,7 @@ const sortOptions: SortSheetVM['options'] = [
 
 /** The heading of the shelf for each order. */
 const shelfTitles: Readonly<Record<TasteSort, string>> = {
-  liked: 'よく好きと残す種類',
+  liked: '「好き」の多い種類',
   records: 'よく残す種類',
   recent: '最近残した種類',
   manual: '自分で並べた順',
@@ -1096,7 +1142,13 @@ export function selectTasteSorted(
       )
     return 0
   })
-  return { ...vm, kinds, shelfTitle: shelfTitles[sort] }
+  // People who give no feelings see what they keep (selectTaste says so), whatever the order,
+  // unless they arranged the shelf by hand.
+  const shelfTitle =
+    vm.shelfTitle !== undefined && sort !== 'manual'
+      ? vm.shelfTitle
+      : shelfTitles[sort]
+  return { ...vm, kinds, shelfTitle }
 }
 
 /**
@@ -1117,8 +1169,8 @@ export function selectArrangeRows(
       kindId: t.kindId,
       name: t.name,
       note: t.bestName
-        ? `${t.count} 品 · いちばん ${t.bestName}`
-        : `${t.count} 品`,
+        ? `${t.count}品 · いちばん ${t.bestName}`
+        : `${t.count}品`,
       thumb: t.cover,
     }))
 }

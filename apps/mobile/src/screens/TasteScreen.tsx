@@ -1,13 +1,13 @@
 import { radius, stampSize } from '@hinami/design'
-import { Pressable, View } from 'react-native'
-import { GlassIconButton, SectionHeading } from '../components/Controls'
+import { Pressable, Text as RNText, View } from 'react-native'
+import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
-import { useSpace, useTextScale, useTheme } from '../theme/theme'
+import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
 import type { KindTileVM, TasteVM } from './types'
 
 /** The achievement card at the top of 好み: the stamp pressed last and its name. */
@@ -65,7 +65,20 @@ export function AchievementCard({
   )
 }
 
-/** One kind page on the shelf: the cover (いまのいちばん), the kind and the best item. */
+/** Cloth and paper of the books: objects, so they keep their colors in both papers. */
+const book = {
+  cloth: '#2A251F',
+  clothEdge: '#3B342C',
+  spine: '#1E1A16',
+  slip: '#F2ECE1',
+  slipInk: '#16130F',
+  foil: '#B8995F',
+} as const
+
+/**
+ * One kind page on the shelf, bound as a small cloth book: the print of いまのいちばん set into
+ * the cover and a paper title slip (題簽) with the kind's name. The best item's name sits under it.
+ */
 export function KindTile({
   tile,
   size,
@@ -76,23 +89,125 @@ export function KindTile({
   readonly onPress?: (id: string) => void
 }) {
   const s = useSpace()
+  const { platform } = useTheme()
+  const w = size
+  const pad = Math.round(w * 0.09)
+  const spine = Math.max(4, Math.round(w * 0.045))
+  const print = w - pad * 2 - spine
+  const slipH = Math.round(w * 0.26)
+  const h = pad + print + pad * 0.8 + slipH + pad
+  const f = Math.max(11, Math.round(w * 0.105))
   return (
     <PressableScale
       onPress={() => onPress?.(tile.kindId)}
       accessibilityRole="button"
       accessibilityLabel={`${tile.name}の頁${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
-      style={{ width: size, gap: s('space2') }}
+      style={{ width: w, gap: s('space2') }}
     >
-      <ItemThumb t={tile.cover} size={size} showKind={false} />
-      <View style={{ gap: 0 }}>
-        <Text variant="name" numberOfLines={1}>
-          {tile.name}
-        </Text>
-        <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-          {tile.bestName ?? `${tile.count} 品`}
-        </Text>
+      <View
+        style={{
+          width: w,
+          height: h,
+          borderRadius: 3,
+          backgroundColor: book.cloth,
+          borderWidth: 0.5,
+          borderColor: book.clothEdge,
+          flexDirection: 'row',
+          overflow: 'hidden',
+        }}
+      >
+        <View style={{ width: spine, backgroundColor: book.spine }} />
+        <View
+          style={{
+            flex: 1,
+            padding: pad,
+            paddingBottom: 0,
+            alignItems: 'center',
+          }}
+        >
+          <View
+            style={{ padding: 2, backgroundColor: book.slip, borderRadius: 1 }}
+          >
+            <ItemThumb t={tile.cover} size={print - 4} showKind={false} />
+          </View>
+          <View
+            style={{
+              marginTop: Math.round(pad * 0.8),
+              width: '78%',
+              height: slipH,
+              backgroundColor: book.slip,
+              borderRadius: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 0.5,
+              borderColor: book.foil,
+            }}
+          >
+            <RNText
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              allowFontScaling={false}
+              style={{
+                ...fontOf('minchoBold', platform),
+                fontSize: f,
+                color: book.slipInk,
+                letterSpacing: f * 0.08,
+              }}
+            >
+              {tile.name}
+            </RNText>
+          </View>
+        </View>
       </View>
+      <Text variant="caption" color="inkSecondary" numberOfLines={1}>
+        {tile.bestName ?? `${tile.count}品`}
+      </Text>
     </PressableScale>
+  )
+}
+
+/**
+ * Kinds with one record lie under the shelf as loose sheets, not bound yet (仮綴じ). The second
+ * record of the same kind binds the sheet into a book.
+ */
+export function LooseSheets({ sheets }: { readonly sheets: TasteVM['loose'] }) {
+  const s = useSpace()
+  const { colors } = useTheme()
+  if (sheets.length === 0) return null
+  return (
+    <View style={{ gap: s('space3') }}>
+      <SectionHeading title="まだ綴じていない紙" />
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space3') }}
+      >
+        {sheets.map((sh, i) => (
+          <View
+            key={sh.kindId}
+            accessible
+            accessibilityLabel={`${sh.name}、1品`}
+            style={{
+              width: 96,
+              padding: 6,
+              paddingBottom: 8,
+              gap: 4,
+              backgroundColor: colors.paper,
+              borderWidth: 1,
+              borderColor: colors.rule,
+              borderRadius: 1,
+              transform: [{ rotate: `${((i * 37) % 5) - 2}deg` }],
+            }}
+          >
+            <ItemThumb t={sh.thumb} size={82} />
+            <Text variant="nameSmall" numberOfLines={1} align="center">
+              {sh.name}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text variant="footnote" color="inkSecondary">
+        同じ種類をもう一品残すと、一冊に綴じられます。
+      </Text>
+    </View>
   )
 }
 
@@ -102,7 +217,6 @@ export interface TasteScreenProps {
   readonly onAchievements?: () => void
   readonly onKind?: (kindId: string) => void
   readonly onSort?: () => void
-  readonly onMore?: () => void
 }
 
 /**
@@ -114,7 +228,6 @@ export function TasteScreen({
   onAchievements,
   onKind,
   onSort,
-  onMore,
 }: TasteScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
@@ -124,19 +237,12 @@ export function TasteScreen({
   const count = vm.kinds.length
   const columns = count <= 1 ? 1 : count === 2 || scale >= 1.6 ? 2 : 3
   const gap = s('space3')
-  const size = Math.floor((width - gap * (columns - 1)) / columns)
+  const full = Math.floor((width - gap * (columns - 1)) / columns)
+  // A lone book stands at a book's width, not across the page.
+  const size = columns === 1 ? Math.min(full, 200) : full
   return (
     <Screen>
-      <View
-        style={{
-          height: 52,
-          flexDirection: 'row',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-        }}
-      >
-        <GlassIconButton icon="more" label="その他の操作" onPress={onMore} />
-      </View>
+      <View style={{ height: 52 }} />
       <Text variant="titleLarge" accessibilityRole="header">
         好み
       </Text>
@@ -146,7 +252,7 @@ export function TasteScreen({
       {vm.kinds.length > 0 ? (
         <>
           <SectionHeading
-            title={vm.shelfTitle ?? 'よく好きと残す種類'}
+            title={vm.shelfTitle ?? '「好き」の多い種類'}
             action="並べ替え"
             onAction={onSort}
           />
@@ -159,7 +265,7 @@ export function TasteScreen({
             }}
           >
             {vm.kinds.map((k, i) => (
-              <FadeIn key={k.kindId} index={i}>
+              <FadeIn key={k.kindId} index={i} once={`book-${k.kindId}`}>
                 <KindTile tile={k} size={size} onPress={onKind} />
               </FadeIn>
             ))}
@@ -168,11 +274,9 @@ export function TasteScreen({
       ) : (
         <TasteEmpty />
       )}
-      {vm.others > 0 ? (
-        <View style={{ marginTop: s('space8'), gap: s('space2') }}>
-          <Text variant="footnote" color="inkSecondary">
-            {`ほかに ${vm.others} の種類を残しています。同じ種類を 2 品残すと、頁ができます。`}
-          </Text>
+      {vm.loose.length > 0 ? (
+        <View style={{ marginTop: s('space8') }}>
+          <LooseSheets sheets={vm.loose} />
         </View>
       ) : null}
     </Screen>

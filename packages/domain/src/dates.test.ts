@@ -23,6 +23,7 @@ test('headings read 今日, 昨日, then the date', () => {
   assert.equal(dayHeading({ y: 2026, m: 11, d: 25 }, today), '11月25日')
   assert.equal(dayHeading({ y: 2025, m: 12, d: 31 }, today), '2025年12月31日')
   assert.equal(dayNote({ y: 2026, m: 11, d: 28 }, today), '11月28日 土曜日')
-  assert.equal(shortDay({ y: 2026, m: 11, d: 3 }, today), '11/03')
+  assert.equal(shortDay({ y: 2026, m: 11, d: 3 }, today), '11/3')
+  assert.equal(shortDay({ y: 2025, m: 11, d: 30 }, today), '2025年11月30日')
   assert.equal(clockTime(new Date(2026, 10, 29, 9, 5)), '9:05')
 })

@@ -66,7 +66,7 @@ export function MealSheet({
           style={{ flex: 1 }}
         >
           <Text variant="caption" color="inkSecondary">
-            {`${vm.label} · ${vm.count} 品`}
+            {`${vm.label} · ${vm.count}品`}
           </Text>
           <Text variant="title" numberOfLines={2}>
             {vm.title}
@@ -92,15 +92,22 @@ export function MealSheet({
             onPress={() => onEditItem?.(t.itemId)}
             accessibilityRole="button"
             accessibilityLabel={`${t.name ?? ''}を直す`}
-            style={{ gap: 4, alignItems: 'center' }}
           >
             <ItemThumb t={t} size={96} />
-            <Text variant="caption" color="gold" style={{ fontWeight: '500' }}>
-              直す
-            </Text>
           </PressableScale>
         ))}
       </ScrollView>
+      {vm.canUndo ? (
+        <Pressable
+          onPress={onUndo}
+          accessibilityRole="button"
+          style={{ alignItems: 'flex-start', paddingVertical: s('space2') }}
+        >
+          <Text variant="footnote" color="inkSecondary">
+            この記録を取り消す
+          </Text>
+        </Pressable>
+      ) : null}
       <View>
         {vm.kindLine ? (
           <>
@@ -180,23 +187,12 @@ export function MealSheet({
       </View>
       <View style={{ flexDirection: 'row', gap: s('space3') }}>
         <View style={{ flex: 1 }}>
-          <PrimaryButton label="直す" onPress={onEdit} />
+          <PrimaryButton label="品を足す" onPress={onAddItem} />
         </View>
         <View style={{ flex: 1 }}>
-          <SecondaryButton label="品を足す" onPress={onAddItem} />
+          <SecondaryButton label="直す" onPress={onEdit} />
         </View>
       </View>
-      {vm.canUndo ? (
-        <Pressable
-          onPress={onUndo}
-          accessibilityRole="button"
-          style={{ alignItems: 'center', paddingVertical: s('space2') }}
-        >
-          <Text variant="footnote" color="inkSecondary">
-            この記録を取り消す
-          </Text>
-        </Pressable>
-      ) : null}
     </ScrollView>
   )
 }

@@ -95,7 +95,7 @@ export interface ListEntryVM {
   readonly visual: ListVisualVM
   /** The undo action on the line: 戻す, 消す, 解除. */
   readonly action: string
-  /** Read as one: 西荻北のあたり、家として 14 回. */
+  /** Read as one: 西荻北のあたり、家として14回. */
   readonly a11yLabel: string
 }
 
@@ -119,7 +119,8 @@ export interface SettingsListVM {
 
 /** アカウント. */
 export interface AccountVM {
-  readonly provider: string
+  /** Where the account signs in (drawn with that provider's mark and name). */
+  readonly provider: 'apple' | 'google'
   readonly email: string
 }
 

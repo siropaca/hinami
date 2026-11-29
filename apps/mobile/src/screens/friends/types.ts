@@ -171,6 +171,20 @@ export interface UnfriendVM extends FriendMarkVM {
   readonly since: string
 }
 
+/** How the meals kept from now on are shared by default. */
+export type ShareChoice = 'friends' | 'self'
+
+/**
+ * The one question right after becoming friends: show the meals kept from now on to the new
+ * friend? Asked once (while the default is still 自分だけ), and never pre-selected.
+ */
+export interface ShareAskVM {
+  /** The friend's name for the sentence. */
+  readonly name: string
+  /** Undefined until answered. */
+  readonly answer?: ShareChoice
+}
+
 /** QR コードを見せる. */
 export interface QrShowVM {
   readonly myName: string
@@ -181,6 +195,8 @@ export interface QrShowVM {
   readonly totalSec: number
   /** Someone read the code and pressed 友だちになる. */
   readonly connected?: FriendMarkVM
+  /** The question asked after becoming friends, when it is asked. */
+  readonly shareAsk?: ShareAskVM
 }
 
 /** The steps of QR コードを読み取る. */
@@ -196,6 +212,8 @@ export interface QrScanVM {
   readonly seed: string
   /** This is the first friend: say how sharing works. */
   readonly firstFriend: boolean
+  /** The question asked after becoming friends, when it is asked. */
+  readonly shareAsk?: ShareAskVM
 }
 
 /** A stamp or message a friend sent to one of the user's own meals (for 食事の詳細's 見返し). */

@@ -1,11 +1,7 @@
 import { phraseBreak, quietMotion, textStyles } from '@hinami/design'
 import { type Feeling, feelingLabel } from '@hinami/domain'
 import { View } from 'react-native'
-import {
-  PrimaryButton,
-  SecondaryButton,
-  TextLink,
-} from '../../components/Controls'
+import { PrimaryButton, TextLink } from '../../components/Controls'
 import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
@@ -97,8 +93,8 @@ function Done({
   const body = any
     ? '付けた品は、自分の順位のその気持ちの段に入りました。'
     : vm.skipped
-      ? 'あとにした品は、残してから 7 日のあいだ、この頁から続けて付けられます。'
-      : 'この 7 日に残した品には、どれも気持ちが付いています。'
+      ? 'あとにした品は、残してから7日のあいだ、この頁から続けて付けられます。'
+      : 'この7日に残した品には、どれも気持ちが付いています。'
   return (
     <View style={{ flex: 1 }}>
       <FadeIn style={{ gap: s('space2') }}>
@@ -114,8 +110,7 @@ function Done({
         </Text>
         {any && vm.skipped ? (
           <Text variant="footnote" color="inkSecondary">
-            あとにした品は、残してから 7
-            日のあいだ、この頁から続けて付けられます。
+            あとにした品は、残してから7日のあいだ、この頁から続けて付けられます。
           </Text>
         ) : null}
       </FadeIn>
@@ -161,16 +156,20 @@ function Done({
       <FadeIn
         index={vm.answered.length + 1}
         delay={quietMotion.staggerMs}
-        style={{ gap: s('space3') }}
+        style={{ gap: s('space4'), alignItems: 'center' }}
       >
-        {vm.canCompare ? (
-          <>
+        <View style={{ alignSelf: 'stretch' }}>
+          {vm.canCompare ? (
             <PrimaryButton label="続けて比べる" onPress={onCompare} />
-            <SecondaryButton label="頁に戻る" onPress={onDone} />
-          </>
-        ) : (
-          <PrimaryButton label="頁に戻る" onPress={onDone} />
-        )}
+          ) : (
+            <PrimaryButton label="頁に戻る" onPress={onDone} />
+          )}
+        </View>
+        {vm.canCompare ? (
+          <TextLink variant="subhead" onPress={onDone}>
+            頁に戻る
+          </TextLink>
+        ) : null}
       </FadeIn>
     </View>
   )

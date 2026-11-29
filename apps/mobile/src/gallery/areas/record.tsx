@@ -6,6 +6,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { SheetFrame } from '../../components/Sheet'
 import { Strip, type StripPlacement } from '../../components/Strip'
+import { StripPrints } from '../../components/StripPrints'
 import {
   stripGap,
   stripHeight,
@@ -32,6 +33,7 @@ import {
   selectPicker,
   selectPlaceSheet,
   selectSplitSheet,
+  shutterKeepAction,
   withLongShop,
   withRecordDemo,
 } from '../../mock/record'
@@ -87,6 +89,14 @@ const withSlip = (s: MockState) =>
   ])
 /** The very first record of someone new. */
 const firstEver = (s: MockState) => play(freshStart(s), [keepFirst])
+/**
+ * The very first shot, before the consent is answered: kept with its photo only (kind あとで),
+ * and the strip back at rest.
+ */
+export const firstShot = (s: MockState) => {
+  const f = freshStart(s)
+  return play(f, [shutterKeepAction(f, false), nextBeat])
+}
 
 /* ------------------------------------------------------------------ chrome */
 
@@ -152,7 +162,7 @@ function Behind({ state }: { readonly state: MockState }) {
  * A sheet over 日々, drawn with the same frame the app uses on web.
  * @returns Screen with the sheet.
  */
-function OverSheet({
+export function OverSheet({
   state,
   detent,
   children,
@@ -348,6 +358,74 @@ function StripBeatsLoop({ states }: { readonly states: readonly MockState[] }) {
   )
 }
 
+/**
+ * The head of the strip repeating a keep: the prints at rest, then a new print landing first,
+ * the earlier ones shifting and the date stamp pressed beside them. Motion is on in this frame.
+ * @returns Capsules on a board.
+ */
+function LandingLoop({ state }: { readonly state: MockState }) {
+  const outer = useTheme()
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const t = setTimeout(() => setN((x) => x + 1), n % 2 === 0 ? 1400 : 2200)
+    return () => clearTimeout(t)
+  })
+  const rest = selectStrip(state)
+  const before = rest.type === 'idle' ? rest.thumbs : []
+  const landed = selectStrip(play(state, [keepSecond]))
+  const after = landed.type === 'kept' ? [...landed.thumbs].reverse() : []
+  const keptNow = n % 2 === 1
+  return (
+    <ThemeProvider
+      appearance={outer.appearance}
+      textScale={outer.textScale}
+      highContrast={outer.highContrast}
+      reduceMotion={false}
+    >
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: outer.colors.paper,
+          paddingTop: insets.top + s('space6'),
+          paddingHorizontal: 16,
+          gap: s('space6'),
+        }}
+      >
+        <Text variant="title" accessibilityRole="header">
+          撮った一枚が置かれる
+        </Text>
+        {(['regular', 'inline'] as const).map((placement) => (
+          <View key={placement} style={{ gap: s('space2') }}>
+            <Text variant="caption" color="inkSecondary">
+              {placement === 'regular' ? 'タブバーの上' : '縮んだとき'}
+            </Text>
+            <Glass
+              style={{
+                height: stripHeight,
+                borderRadius: stripHeight / 2,
+                justifyContent: 'center',
+                paddingLeft: 10,
+                alignSelf: placement === 'regular' ? 'stretch' : 'flex-start',
+                paddingRight: 16,
+              }}
+            >
+              <StripPrints
+                prints={keptNow ? after : before}
+                visible={placement === 'regular' ? 2 : 1}
+                kept={
+                  keptNow ? { date: today, trigger: `landing-${n}` } : undefined
+                }
+              />
+            </Glass>
+          </View>
+        ))}
+      </View>
+    </ThemeProvider>
+  )
+}
+
 /* ------------------------------------------------------------------ entries */
 
 const today = stampDate(new Date('2026-11-29T13:05'))
@@ -355,7 +433,7 @@ const today = stampDate(new Date('2026-11-29T13:05'))
 const quietSpecimens = (s: MockState): Specimen[] => [
   {
     title: 'いまの食事',
-    note: '次に撮ると同じ食事に入るとき。店名、時刻、最後の 2 品',
+    note: '次に撮ると同じ食事に入るとき。店名、時刻、最後の2品',
     vm: selectStrip(settled(s)),
   },
   {
@@ -370,7 +448,7 @@ const quietSpecimens = (s: MockState): Specimen[] => [
   },
   {
     title: '縮んだとき',
-    note: 'スクロールするとタブバーの間に入る。1 枚と店名、カメラは残る',
+    note: 'スクロールするとタブバーの間に入る。1枚と店名、カメラは残る',
     vm: selectStrip(settled(s)),
     placement: 'inline',
   },
@@ -384,12 +462,12 @@ const quietSpecimens = (s: MockState): Specimen[] => [
 const beatSpecimens = (s: MockState): Specimen[] => [
   {
     title: '1. 残しました',
-    note: '撮った画面に戻った瞬間。墨の日付印が押され、軽く 1 回振動する',
+    note: '撮った画面に戻った瞬間。墨の日付印が押され、軽く1回振動する',
     vm: selectStrip(kept(s)),
   },
   {
     title: '2. 実績を解除',
-    note: '次の一拍。朱の印を同じ位置に押し替え、少し重く振動する。いくつもなら 1 つずつ',
+    note: '次の一拍。朱の印を同じ位置に押し替え、少し重く振動する。いくつもなら1つずつ',
     vm: selectStrip(unlocked(s)),
   },
   {
@@ -398,8 +476,8 @@ const beatSpecimens = (s: MockState): Specimen[] => [
     vm: selectStrip(firstKind(s)),
   },
   {
-    title: '2 品目からは短く',
-    note: '同じ食事の 2 回目から。店名を外し、会食の最中に目立たない',
+    title: '2品目からは短く',
+    note: '同じ食事の2回目から。店名を外し、会食の最中に目立たない',
     vm: selectStrip(second(s)),
   },
 ]
@@ -421,7 +499,7 @@ const keptVariants = (s: MockState): Specimen[] => [
     note: '確認 (複数枚) で残したとき',
     vm: {
       type: 'kept',
-      title: '写真から 4 件',
+      title: '写真から4件',
       stampDate: today,
       short: false,
       thumbs: [],
@@ -456,7 +534,7 @@ const pushes = [
   {
     id: 'message',
     title: '涼子さん',
-    body: 'どこのお店?',
+    body: 'どこのお店？',
     time: '昨日',
   },
   {
@@ -528,7 +606,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kept',
     area: 'record',
     title: '元の画面の帯に「残しました」',
-    note: 'シャッターのあと、撮った写真が帯の最初の札の位置へ小さく飛び、そこに墨の日付印が押される。画面は移らない',
+    note: 'シャッターのあと、撮った写真は飛ぶ間に正方形のプリントになり、帯の先頭の札として置かれる。前の札は1つずれ、0.08秒あとに脇へ墨の日付印が押される。画面は移らない',
     tab: 'days',
     state: kept,
     render: (s) => <DaysScreen vm={selectDays(s)} />,
@@ -546,12 +624,21 @@ export const entries: readonly GalleryEntry[] = [
     ),
   },
 
+  {
+    id: 'kept-landing',
+    area: 'record',
+    title: '撮った一枚が帯に置かれる (動き)',
+    note: '帯の先頭の札の部品。新しいプリントが先頭に置かれ、前の札が1つずれ (入らない札は抜ける)、0.08秒あとに墨の日付印が押される。カメラは帯の先頭の札の位置を測って、そこへ飛ばす',
+    variants: ['light', 'dark'],
+    render: (s) => <LandingLoop state={settled(s)} />,
+  },
+
   /* ---- meal sheet ---- */
   {
     id: 'meal-sheet',
     area: 'record',
     title: 'いまの食事のシート (残した直後)',
-    note: '帯を押すと開く。直す (確認カード)、前にも、解除した実績、品を足す。取り消すは、いまの食事の間だけここに出す',
+    note: '帯を押すと開く。直す (残すときの画面)、前にも、解除した実績、品を足す。取り消すは、いまの食事の間だけここに出す',
     state: unlocked,
     render: (s) => {
       const vm = selectMealSheet(s)
@@ -595,8 +682,9 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'meal-sheet-first',
     area: 'record',
-    title: 'いまの食事のシート (はじめての 1 品)',
-    note: '記録が 1 つだけのとき。実績も前にもまだないので、品と直す・品を足す・取り消すだけが静かに並ぶ',
+    fresh: true,
+    title: 'いまの食事のシート (はじめての1品)',
+    note: '記録が1つだけのとき。実績も前にもまだないので、品と直す・品を足す・取り消すだけが静かに並ぶ',
     variants: ['light', 'dark', 'large'],
     state: firstEver,
     render: (s) => {
@@ -680,7 +768,7 @@ export const entries: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'name-photo',
     title: '名前を読む写真を撮る',
-    note: '確認カードから。ラベル・札・包装の 2 枚目。枠の印を内側に寄せ、品は 1 つのまま',
+    note: '残すときの画面から。ラベル・札・包装の2枚目。枠の印を内側に寄せ、品は1つのまま',
     variants: ['light', 'large'],
     state: kept,
     render: (s) => (
@@ -701,7 +789,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'picker',
     area: 'record',
     title: '写真の選択 (OS)',
-    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。HINAMI で残した写真は外して見せる。1 枚なら確認カード、何枚もなら確認 (複数枚)',
+    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。HINAMI で残した写真は外して見せる。1枚なら残すときの画面、何枚もなら確認 (複数枚)',
     variants: ['light', 'dark'],
     render: (s) => (
       <OverCard state={s}>
@@ -716,7 +804,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'confirm',
     area: 'record',
-    title: '確認カード (撮って残した品)',
+    title: '残すときの画面 (撮って残した品)',
     note: 'シートの「直す」から。写真は撮ったまま、下にアルバムのような日時。名前を読む写真の空き枠、一緒に写っているもの、種類・場所・シェア、メモ',
     state: kept,
     render: (s) => {
@@ -739,8 +827,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'confirm-area',
     area: 'record',
-    title: '確認カード (店の候補が複数)',
-    note: 'ビルの中など。店を決め打ちせず「道玄坂 · 候補 4 件」。券売機の写真から読めた名前を候補に出す',
+    title: '残すときの画面 (店の候補が複数)',
+    note: 'ビルの中など。店を決め打ちせず「道玄坂 · 候補4件」。券売機の写真から読めた名前を候補に出す',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
     render: (s) => {
@@ -763,7 +851,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'confirm-second',
     area: 'record',
-    title: '確認カード (同じ食事 · 2 品目、前にも)',
+    title: '残すときの画面 (同じ食事 · 2品目、前にも)',
     note: '前の品の店が最初から入る。同じ名前を前にも残していれば、時期と気持ちと何度目か',
     variants: ['light', 'dark'],
     state: second,
@@ -790,7 +878,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'confirm-home',
     area: 'record',
-    title: '確認カード (家で、買ってきたもの)',
+    title: '残すときの画面 (家で、買ってきたもの)',
     note: '家の記録に、買った店を選んだあと。「買ってきた」を添え、食事は家のまま',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
@@ -821,7 +909,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'confirm-pending',
     area: 'record',
-    title: '確認カード (判定中・電波がない)',
+    title: '残すときの画面 (判定中・電波がない)',
     note: '残した直後に開いたとき、電波がないとき。保存は先に済み、種類と店はあとからそっと入る',
     variants: ['light', 'dark'],
     state: kept,
@@ -842,10 +930,34 @@ export const entries: readonly GalleryEntry[] = [
     },
   },
   {
+    id: 'confirm-first',
+    area: 'record',
+    title: '残すときの画面 (はじめての1品、写真を AI に送るかを決める前)',
+    note: 'はじめのシャッターは何も聞かずに残す。写真を送るかを決めるまで、種類は「あとで」のまま。名前の候補も出さない',
+    variants: ['light', 'dark', 'xlarge'],
+    fresh: true,
+    state: firstShot,
+    render: (s) => {
+      const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'waiting' })
+      return vm ? (
+        <OverCard state={s}>
+          <ConfirmScreen
+            vm={vm}
+            onClose={noop}
+            onDone={noop}
+            onMeal={noop}
+            onKind={noop}
+            onPlace={noop}
+          />
+        </OverCard>
+      ) : null
+    },
+  },
+  {
     id: 'confirm-picked',
     area: 'record',
-    title: '確認カード (写真から 1 枚)',
-    note: '写真を 1 枚選んだとき。写真の日時と場所を使う。残すまで記録にならず、× は確かめてからやめる',
+    title: '残すときの画面 (写真から1枚)',
+    note: '写真を1枚選んだとき。写真の日時と場所を使う。残すまで記録にならず、× は確かめてからやめる',
     variants: ['light', 'dark', 'large'],
     render: (s) => {
       const vm = selectPickedConfirm(s, 'curry2', {
@@ -869,7 +981,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'confirm-sparse',
     area: 'record',
-    title: '確認カード (分からないことが多いとき)',
+    fresh: true,
+    title: '残すときの画面 (分からないことが多いとき)',
     note: '位置のない写真で、種類も判定できなかったとき。友だちもまだいない。空欄にせず、選べることと、選ばなくても残ることを書く',
     variants: ['light', 'dark', 'xlarge'],
     state: freshStart,
@@ -922,7 +1035,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'confirm-multi',
     area: 'record',
     title: '確認 (複数枚)',
-    note: '写真を何枚も選んで追加したとき。日時と場所で食事ごとにまとめ、場所は食事ごとに、種類は一覧の中で直す。品を押すと確認カード',
+    note: '写真を何枚も選んで追加したとき。日時と場所で食事ごとにまとめ、場所は食事ごとに、種類は一覧の中で直す。品を押すと残すときの画面',
     render: (s) => (
       <OverCard state={s}>
         <MultiConfirmScreen
@@ -1096,7 +1209,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kind-sheet-search',
     area: 'record',
     title: '種類を選ぶ (細かい種類で探す)',
-    note: '「醤油」と打つと、細かい種類からラーメンが見つかる。順位は種類ごとに 1 つのまま',
+    note: '「醤油」と打つと、細かい種類からラーメンが見つかる。順位は種類ごとに1つのまま',
     variants: ['light', 'dark'],
     render: (s) => (
       <OverSheet state={s} detent={0.8}>
@@ -1145,7 +1258,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'split-sheet',
     area: 'record',
     title: '食事の分け直し',
-    note: '確認カードの「同じ食事 · 2 品目」から。家で朝と昼を食べたときなど、場所で分けられないとき',
+    note: '残すときの画面の「同じ食事 · 2品目」から。家で朝と昼を食べたときなど、場所で分けられないとき',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
     render: (s) => (
@@ -1194,7 +1307,7 @@ export const entries: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'push',
     title: 'プッシュ通知',
-    note: 'アプリを閉じている間のことだけ送る (友だちの新しい食事、反応、友だちになった、運営からのお知らせ)。気持ちの 1 問と実績は送らない',
+    note: 'アプリを閉じている間のことだけ送る (友だちの新しい食事、反応、友だちになった、運営からのお知らせ)。気持ちの1問と実績は送らない',
     variants: ['light', 'large'],
     render: () => <NotificationsStandIn list={pushes} />,
   },

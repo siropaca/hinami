@@ -81,7 +81,7 @@ export function ReportSheet({
             通報する
           </Text>
           <Text variant="body" color="inkSecondary">
-            {`${vm.name} さんから届いた、どのメッセージですか?`}
+            {`${vm.name}さんから届いた、どのメッセージですか`}
           </Text>
           <View>
             <Rule />
@@ -112,7 +112,7 @@ export function ReportSheet({
           </Text>
           <Subject vm={vm} text={pickedText} />
           <Text variant="footnote" color="inkSecondary">
-            どれに当たりますか?
+            どれに当たりますか
           </Text>
           <View>
             <Rule />
@@ -129,7 +129,7 @@ export function ReportSheet({
             ))}
           </View>
           <Text variant="footnote" color="inkSecondary">
-            {`通報した${noun}は、あなたから見えなくなり、HINAMI に届きます。HINAMI が中身を確かめて対応します。${vm.name} さんに、あなたが通報したことは知らせません。`}
+            {`通報した${noun}は、あなたから見えなくなり、HINAMI に届きます。HINAMI が中身を確かめて対応します。${vm.name}さんに、あなたが通報したことは知らせません。`}
           </Text>
           <PrimaryButton
             label="通報する"
@@ -158,7 +158,7 @@ export function ReportSheet({
             <Rule />
             <ListRow
               icon="block"
-              label={`${vm.name} さんをブロックする`}
+              label={`${vm.name}さんをブロックする`}
               destructive
               onPress={onBlock}
             />
@@ -189,7 +189,7 @@ function Subject({
   return (
     <View style={{ gap: s('space2') }}>
       <Text variant="caption" color="inkSecondary">
-        {vm.subject?.label ?? `${vm.name} さんのメッセージ`}
+        {vm.subject?.label ?? `${vm.name}さんのメッセージ`}
       </Text>
       {vm.subject?.thumbs ? (
         <View style={{ flexDirection: 'row', gap: 4 }}>

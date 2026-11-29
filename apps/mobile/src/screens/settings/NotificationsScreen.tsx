@@ -54,7 +54,7 @@ export function NotificationsScreen({
       overlay={
         asking ? (
           <OsAlert
-            title="“HINAMI”は通知を送信します。よろしいですか?"
+            title="“HINAMI”は通知を送信します。よろしいですか？"
             message="通知方法は、テキスト、サウンド、アイコンバッジが利用できる可能性があります。通知方法は“設定”で設定できます。"
             actions={[
               { label: '許可しない', onPress: () => onAnswer?.(false) },

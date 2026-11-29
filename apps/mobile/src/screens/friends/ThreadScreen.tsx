@@ -13,7 +13,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
-import { Rule } from '../../components/Screen'
+import { Rule, useContentWidth } from '../../components/Screen'
 import { chromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -135,7 +135,7 @@ export function ThreadScreen({
             align="center"
             style={{ marginTop: s('space4') }}
           >
-            {`${vm.name} さんからの返事は、ここに届きます。`}
+            {`${vm.name}さんからの返事は、ここに届きます。`}
           </Text>
         )}
       </ScrollView>
@@ -262,6 +262,7 @@ function MessageBlock({
   const { colors } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
+  const width = useContentWidth()
   const mine = m.from === 'me'
   const time = (
     <Text
@@ -297,7 +298,7 @@ function MessageBlock({
       >
         <ReactionSeal
           stamp={m.stamp}
-          size={76}
+          size={72}
           pressed
           tilt={stampTilt(m.id)}
         />
@@ -310,7 +311,7 @@ function MessageBlock({
         accessible
         accessibilityLabel={m.a11yLabel}
         style={{
-          maxWidth: scale >= 1.3 ? '86%' : '76%',
+          maxWidth: Math.round(width * (scale >= 1.3 ? 0.86 : 0.76)),
           backgroundColor: mine ? colors.ink : colors.surface,
           borderRadius: radius.radiusSlip,
           paddingVertical: s('space2') + 2,
@@ -332,12 +333,17 @@ function MessageBlock({
           onPress={() => (m.ref ? onRef?.(m.ref) : undefined)}
         />
       ) : null}
+      {/* At the largest sizes the time goes under the message, so the line keeps its width. */}
       <View
-        style={{
-          flexDirection: mine ? 'row-reverse' : 'row',
-          alignItems: 'flex-end',
-          gap: s('space2'),
-        }}
+        style={
+          scale >= 1.6
+            ? { alignItems: mine ? 'flex-end' : 'flex-start', gap: 2 }
+            : {
+                flexDirection: mine ? 'row-reverse' : 'row',
+                alignItems: 'flex-end',
+                gap: s('space2'),
+              }
+        }
       >
         {body}
         {m.reported ? null : time}

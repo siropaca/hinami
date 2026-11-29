@@ -10,7 +10,6 @@ import { Platform } from 'react-native'
 import { Strip, type StripPlacement } from '../components/Strip'
 import { selectStrip } from '../mock/selectors'
 import { useMockStore } from '../mock/store'
-import { useSettings } from '../routes/settings/store'
 
 /**
  * Plays the haptic that belongs to a moment (no-op on web).
@@ -29,16 +28,20 @@ function haptic(kind: 'impactLight' | 'impactMedium' | 'selection') {
   Haptics.impactAsync(style).catch(() => undefined)
 }
 
-/** How long each beat of the strip stays before the next one. */
+/**
+ * How long each beat of the strip stays before the next one. The achievement comes one beat
+ * after 残しました (achievementBeatMs), so it reads as the result of keeping, not a new notice.
+ */
 const beatMs = {
-  kept: achievementBeatMs + 900,
+  kept: achievementBeatMs,
   unlock: 2000,
   firstKind: 2200,
 } as const
 
 /**
  * The strip connected to the mock store and the router. It runs the beats after a record is
- * kept: 残しました (ink stamp) → 実績を解除 (red stamp) → はじめての種類 → back to quiet.
+ * kept: 残しました (ink stamp) → 実績 (red stamp pressed over it) → はじめての種類 → quiet.
+ * Haptics fire when a stamp touches the strip, not when the beat changes.
  */
 export function StripContainer({
   placement,
@@ -46,14 +49,11 @@ export function StripContainer({
   readonly placement?: StripPlacement
 }) {
   const { state, dispatch } = useMockStore()
-  const { settings } = useSettings()
   const router = useRouter()
   const vm = selectStrip(state)
   const phase = state.strip
   useEffect(() => {
     if (phase.type === 'idle') return
-    if (phase.type === 'kept') haptic(keepMotion.haptic)
-    if (phase.type === 'unlock') haptic(achievementMotion.haptic)
     const t = setTimeout(
       () => dispatch({ type: 'stripNext' }),
       beatMs[phase.type],
@@ -65,13 +65,15 @@ export function StripContainer({
       vm={vm}
       placement={placement}
       onPress={() => router.push('/sheet')}
-      onCamera={() =>
-        // The first time, ask the consent to send photos to AI before the camera (data.md).
-        settings.sendToAI === undefined
-          ? router.push('/consent?next=camera')
-          : router.push('/camera')
+      onCamera={() => router.push('/camera')}
+      onCameraLong={() => {
+        // The ring has filled: confirm the long press, then open 写真なしで残す.
+        haptic('impactLight')
+        router.push('/no-photo')
+      }}
+      onStampTouch={(w) =>
+        haptic(w === 'shu' ? achievementMotion.haptic : keepMotion.haptic)
       }
-      onCameraLong={() => router.push('/no-photo')}
     />
   )
 }

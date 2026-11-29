@@ -1,7 +1,9 @@
 import type { Feeling } from '@hinami/domain'
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { TextLink } from '../components/Controls'
 import { FeelingRow, FeelingStamp } from '../components/FeelingStamp'
+import { FadeIn } from '../components/Motion'
 import { NavBar, navBarHeight } from '../components/NavBar'
 import { OriginalPhoto, Thumb } from '../components/Photo'
 import {
@@ -14,6 +16,34 @@ import { Slip } from '../components/Slip'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
 import type { MealVM } from './types'
+
+/**
+ * A feeling not given yet: one quiet line that opens the four stamps, so a meal of many items
+ * is not a wall of frames.
+ */
+export function FeelingAsk({
+  onChange,
+}: {
+  readonly onChange?: (f: Feeling) => void
+}) {
+  const s = useSpace()
+  const [open, setOpen] = useState(false)
+  if (!open) {
+    return (
+      <TextLink variant="footnote" onPress={() => setOpen(true)}>
+        気持ちを付ける
+      </TextLink>
+    )
+  }
+  return (
+    <FadeIn style={{ gap: s('space2') }}>
+      <Text variant="footnote" color="inkSecondary">
+        いかがでしたか
+      </Text>
+      <FeelingRow onChange={onChange} />
+    </FadeIn>
+  )
+}
 
 /** Props of MealScreen. */
 export interface MealScreenProps {
@@ -107,12 +137,7 @@ export function MealScreen({
                   <FeelingStamp feeling={it.feeling} pressed static />
                 </View>
               ) : (
-                <View style={{ gap: s('space2') }}>
-                  <Text variant="footnote" color="inkSecondary">
-                    いかがでしたか?
-                  </Text>
-                  <FeelingRow onChange={(f) => onFeeling?.(it.id, f)} />
-                </View>
+                <FeelingAsk onChange={(f) => onFeeling?.(it.id, f)} />
               )}
               {it.memo ? <Text variant="subhead">{it.memo}</Text> : null}
             </View>
@@ -123,7 +148,7 @@ export function MealScreen({
           <View style={{ marginTop: s('space8'), gap: s('space3') }}>
             <Rule />
             <Text variant="footnote" color="inkSecondary">
-              食事の写真 (お品書き、店の外観など)
+              食事の写真 · お品書き、店の外観など
             </Text>
             <View style={{ flexDirection: 'row', gap: s('space1') + 2 }}>
               {vm.mealPhotos.map((p) => (

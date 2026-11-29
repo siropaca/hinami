@@ -40,7 +40,7 @@ import type {
   ThumbVM,
   TopCardVM,
 } from '../screens/types'
-import { friendMeals, friends, kinds, notices } from './data'
+import { friendMeals, friends, kinds, notices, profile } from './data'
 import { photos } from './photos'
 import { currentMeal, type MockState } from './store'
 
@@ -67,6 +67,7 @@ export function thumbOf(item: Item): ThumbVM {
     crop: item.crop,
     name: item.name ?? kindName(item.kindId),
     kindName: kindName(item.kindId),
+    kindSeal: item.kindId ? kindById.get(item.kindId)?.seal : undefined,
   }
 }
 
@@ -127,6 +128,7 @@ function mealRow(state: MockState, meal: Meal): MealRowVM {
     thumbs: its.slice(0, 3).map(thumbOf),
     more: Math.max(0, its.length - 3),
     hasMealPhoto: meal.mealPhotoIds.length > 0,
+    recent: daysBetween(dayOf(new Date(meal.at)), today(state)) <= 1,
     names: its.slice(0, 3).map((i) => i.name),
   }
 }
@@ -178,7 +180,7 @@ export function allTopCards(state: MockState): TopCardVM[] {
       type: 'feeling',
       id: `feeling-${asked.item.id}`,
       itemId: asked.item.id,
-      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか?`,
+      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、\nいかがでしたか`,
       note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
       thumb: thumbOf(asked.item),
     })
@@ -281,6 +283,7 @@ export function selectDays(state: MockState): DaysVM {
   return {
     card: topCard(state),
     days,
+    writer: profile.name,
     since: firstDay
       ? `${firstDay.y}年${firstDay.m}月${firstDay.d}日`
       : undefined,
@@ -306,7 +309,8 @@ export function selectStrip(state: MockState): StripVM {
       stampDate: stampDate(new Date(state.now)),
       short: s.seq > 1,
       count: s.count,
-      thumbs: its.slice(-2).map(thumbOf),
+      // Newest first: the print just kept lands at the front.
+      thumbs: its.slice(-3).reverse().map(thumbOf),
     }
   }
   if (s.type === 'unlock') {
@@ -338,10 +342,10 @@ export function selectStrip(state: MockState): StripVM {
   const d = dayOf(new Date(meal.at))
   return {
     type: 'idle',
-    label: current ? 'いまの食事' : '最後の記録',
+    label: current ? 'いまの食事' : '前の食事',
     title: placeTitle(meal),
     when: `${shortDay(d, t)} ${clockTime(new Date(meal.at))}`,
-    thumbs: its.slice(0, 2).map(thumbOf),
+    thumbs: its.slice(-2).reverse().map(thumbOf),
   }
 }
 
@@ -439,10 +443,21 @@ export function selectTaste(state: MockState): TasteVM {
       latestTitle: latest?.title ?? '',
       note: latest
         ? `最近: ${latest.title}`
-        : '同じ種類を 2 回残すと、最初の印が押されます',
+        : '記録が重なると、ここに印が押されていきます',
     },
     kinds: pages,
     others: [...counts.values()].filter((c) => c.n < 2).length,
+    loose: [...counts.entries()]
+      .filter(([, c]) => c.n < 2)
+      .map(([id]) => {
+        const item = state.items.find((i) => i.kindId === id)
+        return item
+          ? { kindId: id, name: kindName(id), thumb: thumbOf(item) }
+          : undefined
+      })
+      .filter((x) => x !== undefined),
+    // People who give no feelings see what they keep, not what they like.
+    shelfTitle: state.items.some((i) => i.feeling) ? undefined : 'よく残す種類',
   }
 }
 
@@ -461,10 +476,28 @@ export function selectRanking(
   const t = today(state)
   const mealOf = new Map(state.meals.map((m) => [m.id, m]))
   // Only records whose shop is decided, and records at home, are ranked (compare.md 「載る品」).
-  const its = itemsOfKind(state, kindId).filter((i) => {
+  const all = itemsOfKind(state, kindId).filter((i) => {
     const type = mealOf.get(i.mealId)?.place.type
     return (!sub || i.subKind === sub) && (type === 'shop' || type === 'home')
   })
+  // The same name at the same place is one line: the newest record with a feeling stands for
+  // it (or the newest one), with how many times it was kept.
+  const keyOf = (i: Item) => {
+    const m = mealOf.get(i.mealId)
+    return `${i.name ?? i.id}|${m ? placeTitle(m) : ''}`
+  }
+  const groups = new Map<string, Item[]>()
+  for (const i of all)
+    groups.set(keyOf(i), [...(groups.get(keyOf(i)) ?? []), i])
+  const timesOf = new Map<string, number>()
+  const its: Item[] = []
+  for (const [k, list] of groups) {
+    const rep = list.find((i) => i.feeling) ?? list[0]
+    if (!rep) continue
+    its.push(rep)
+    timesOf.set(rep.id, list.length)
+    void k
+  }
   const entry = (i: Item, feeling?: Feeling) => {
     const m = mealOf.get(i.mealId)
     const tier = feeling ? state.rankings[kindId]?.[feeling] : undefined
@@ -477,6 +510,7 @@ export function selectRanking(
       place: m ? placeTitle(m) : '',
       date: m ? shortDay(dayOf(new Date(m.at)), t) : '',
       thumb: thumbOf(i),
+      times: timesOf.get(i.id) ?? 1,
     }
   }
   const tiers: RankTierVM[] = feelingOrder.map((f) => {
@@ -566,16 +600,16 @@ export function selectKindPage(
     coffee: {
       lines: [
         '深煎りに「大好き」が集まっています。',
-        '朝の一杯は、決まって喫茶 ゆげ のようです。',
+        '朝の一杯は、決まって「喫茶 ゆげ」のようです。',
       ],
-      basis: '記録から · 7 杯',
+      basis: '記録から · 7杯',
     },
     ramen: {
       lines: [
         '醤油の澄んだ一杯に「大好き」が続いています。',
         'つけ麺は、まだ合うものに出会っていないようです。',
       ],
-      basis: '記録から · 9 杯',
+      basis: '記録から · 9杯',
     },
   }
   const nexts: Record<
@@ -586,7 +620,7 @@ export function selectKindPage(
       {
         tag: '近い方向',
         title: 'グアテマラの中煎り',
-        reason: '大好きのマンデリンと同じく、苦みとコクのある豆です',
+        reason: '「大好き」のマンデリンと同じく、苦みとコクのある豆です',
       },
       {
         tag: 'いつもと違う',
@@ -598,7 +632,7 @@ export function selectKindPage(
       {
         tag: '近い方向',
         title: '煮干しの醤油',
-        reason: '大好きの中華そばと同じ、澄んだ醤油の一杯です',
+        reason: '「大好き」の中華そばと同じ、澄んだ醤油の一杯です',
       },
       {
         tag: 'いつもと違う',
@@ -748,7 +782,8 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
       },
       title: latest.title,
       condition: fill(a.condition, latest.n),
-      progressLabel: next ? `次の段まで ${a.count} / ${next.n}` : undefined,
+      progressLabel:
+        next && !a.breadth ? `次の段まで ${a.count}/${next.n}` : undefined,
       stages: a.stages.length,
     }
   }
@@ -761,15 +796,16 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
       top: a.top,
       bottom: '',
       tilt: 0,
-      progress: a.count / target,
-      progressText: a.secret ? '' : `${a.count}/${target}`,
+      // Alcohol (breadth) shows no ring and no fraction: nothing should read as one more glass.
+      progress: a.breadth ? 0 : a.count / target,
+      progressText: a.secret || a.breadth ? '' : `${a.count}/${target}`,
       secret: a.secret,
     },
     title: a.secret ? 'シークレット' : (next?.title ?? ''),
     condition: a.secret
-      ? '条件は、解除すると分かります'
+      ? '条件は、印が押されると分かります'
       : fill(a.condition, target),
-    progressLabel: a.secret ? undefined : `${a.count} / ${target} 回`,
+    progressLabel: a.secret || a.breadth ? undefined : `${a.count}/${target}回`,
     stages: a.stages.length,
   }
 }
@@ -781,7 +817,7 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
  */
 export function selectAchievements(state: MockState): AchievementsVM {
   const groupTitle = {
-    eat: '食べる',
+    eat: '味わう',
     roam: 'めぐる',
     secret: 'シークレット',
   } as const
@@ -952,7 +988,7 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
       : []
   return {
     mealId: meal.id,
-    label: `${isCurrent ? 'いまの食事' : '最後の記録'} · ${shortDay(dayOf(new Date(meal.at)), t)} ${clockTime(new Date(meal.at))}`,
+    label: `${isCurrent ? 'いまの食事' : '前の食事'} · ${shortDay(dayOf(new Date(meal.at)), t)} ${clockTime(new Date(meal.at))}`,
     title: placeTitle(meal),
     count: its.length,
     // Newest first: the one just kept is the one most likely to be fixed (recording.md).
@@ -971,7 +1007,7 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
         ? {
             itemId: prev.i.id,
             title: `前にも · ${shortDay(dayOf(new Date(prev.m.at)), t)}${prev.i.feeling ? ` · ${feelingLabel[prev.i.feeling]}` : ''}`,
-            note: `${placeTitle(prev.m)} で ${last.name}`,
+            note: `「${placeTitle(prev.m)}」で${last.name}`,
           }
         : undefined,
     achievements: unlocked,

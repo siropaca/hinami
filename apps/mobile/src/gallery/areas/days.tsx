@@ -1,5 +1,4 @@
 import { View } from 'react-native'
-import { Screen } from '../../components/Screen'
 import { SheetFrame } from '../../components/Sheet'
 import {
   albumCard,
@@ -13,7 +12,7 @@ import {
 } from '../../mock/days'
 import { allTopCards, seasonalCards, selectDays } from '../../mock/selectors'
 import { initialState, type MockState } from '../../mock/store'
-import { DaysEmpty, DaysScreen } from '../../screens/DaysScreen'
+import { DaysScreen } from '../../screens/DaysScreen'
 import { AlbumScreen } from '../../screens/days/AlbumScreen'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
 import { DayJumpScreen } from '../../screens/days/DayJumpScreen'
@@ -24,9 +23,9 @@ import type { TopCardVM } from '../../screens/types'
 import type { GalleryEntry } from '../types'
 
 const cardTitle: Readonly<Record<TopCardVM['type'], string>> = {
-  feeling: 'カード: 気持ちの 1 問',
+  feeling: 'カード: 気持ちの1問',
   notice: 'カード: 運営からのお知らせ',
-  lateAchievements: 'カード: あとから解除した実績',
+  lateAchievements: 'カード: あとから押された実績の印',
   best: 'カード: いちばんが替わりました',
   album: 'カード: 季節と年のアルバムができた',
   yearly: 'カード: 毎年の楽しみ',
@@ -139,12 +138,12 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'new',
     '新しく出会った',
-    'はじめて残した種類を、種類の段ごとに 1 つ。どの種類にも寄せない',
+    'はじめて残した種類を、種類の段ごとに1つ。どの種類にも寄せない',
   ],
   [
     'returned',
     '戻ってきた',
-    '5 か月以上あけて、同じ名前をまた残したもの。1 つなら大きく、撮ったままの比率で',
+    '5か月以上あけて、同じ名前をまた残したもの。1つなら大きく、撮ったままの比率で',
   ],
   ['still', 'ずっと好き', '前の季節から、好きと残し続けているもの'],
   [
@@ -158,7 +157,11 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
     '好みの移り変わり',
     '余白の書き込みの形。出どころは「記録から」と書く',
   ],
-  ['colophon', 'あとがき', '綴じた期間と、外した頁を戻す所'],
+  [
+    'colophon',
+    '奥付',
+    '最後の頁は「奥付」。綴じた期間と、外した頁を戻す所。ひとことは「あとがきを書く」。頁番号は奥付には付けない',
+  ],
 ]
 
 /** Gallery entries of 暦, 地図, the pin sheet and the albums (appended to 日々). */
@@ -167,7 +170,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'calendar',
     area: 'days',
     title: '暦 (今月)',
-    note: '月ごとに、その日の一枚。今日は金の丸。2 件からは件数を添える。左右にめくって月を移る',
+    note: '月ごとに、その日の一枚。件数も月の集計も出さない。記録のない日は枠を描かず、日付だけを薄い墨で。今日は細い金の輪。年も Cormorant。左右にめくって月を移る',
     tab: 'days',
     state: rich,
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
@@ -176,7 +179,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'calendar-past',
     area: 'days',
     title: '暦 (9月 · 夏のアルバムの入口)',
-    note: '季節の変わり目の月の頭に、終わった季節のアルバムを置く。綴じた本そのものの形',
+    note: '季節の変わり目の月の頭に、終わった季節のアルバムを置く。綴じた本そのものの形。墨の布は明暗で替えず、金の題簽には書名だけ。文は題簽の外に',
     tab: 'days',
     state: rich,
     render: (s) => <CalendarScreen vm={selectCalendar(s)} monthId="2026-09" />,
@@ -194,8 +197,9 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'calendar-sparse',
     area: 'days',
+    fresh: true,
     title: '暦 (記録が 2 日だけの月)',
-    note: '空いた日は罫の枠だけ。並んでいく様子を一文で添える',
+    note: '空いた日は日付だけ。はじめの日より前は空けておく。並んでいく様子を一文で添える',
     tab: 'days',
     state: keep(['m-1129-yuge', 'm-1128-hikari']),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
@@ -213,8 +217,9 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'calendar-empty',
     area: 'days',
-    title: '暦 (0 件)',
-    note: '罫だけの月。今日の枠は点線で、帯のカメラのボタンへ案内する',
+    fresh: true,
+    title: '暦 (0件)',
+    note: '日付だけの月。今日は細い金の輪。帯のカメラのボタンへ案内する',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: (s) => ({ ...s, meals: [], items: [] }),
@@ -235,7 +240,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'map',
     area: 'days',
     title: '地図 (開いたとき)',
-    note: '現在地のまわりで開く。ピンは最新の一枚と回数。近いピンはまとまり、押すと近づく',
+    note: '現在地のまわりで開く。ピンは最新の一枚を台紙に貼り、回数は台紙の下の余白に Cormorant の墨で書く (塗りの札にしない)。近いピンはまとまり、押すと近づく',
     tab: 'days',
     state: rich,
     render: (s) => <MapScreen vm={selectMap(s)} />,
@@ -271,7 +276,8 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'map-sparse',
     area: 'days',
-    title: '地図 (ピンが 1 つ)',
+    fresh: true,
+    title: '地図 (ピンが1つ)',
     note: 'ピンが少ないうちは、これから増えていくことを一文で添える',
     tab: 'days',
     variants: ['light', 'dark'],
@@ -281,7 +287,8 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'map-empty',
     area: 'days',
-    title: '地図 (0 件)',
+    fresh: true,
+    title: '地図 (0件)',
     note: '現在地だけの地図。家の記録が自分の地図にだけ出ることも、先に伝える',
     tab: 'days',
     variants: ['light'],
@@ -320,7 +327,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'album',
     area: 'days',
     title: '2026 秋のアルバム (表紙)',
-    note: '墨の表紙に四つ目綴じ、題簽、表紙の一枚、自分の言葉。めくると表紙が綴じ目を軸に開く',
+    note: '墨の布の表紙は明暗で替えない。四つ目綴じ、金の題簽 (書名の「2026」「秋」だけ)、その下に布へ書いた名前と月、表紙の一枚、自分の言葉。めくると綴じ目を軸に開き、下の頁の綴じ目の側に影が育ち、めくる頁は立つほど少し暗くなる',
     state: rich,
     render: (s) => albumAt(s, '2026-autumn', 'cover'),
   },
@@ -357,7 +364,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'album-card',
     area: 'days',
     title: 'カード: 秋のアルバムができました (12月)',
-    note: '季節が終わって次に開いたときに 1 枚。件数は出さず、写真で見せる。押すと表紙から開く',
+    note: '季節が終わって次に開いたときに1枚。件数は出さず、写真で見せる。押すと表紙から開く',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: december,
@@ -387,7 +394,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'days',
     area: 'days',
     title: '日々 (日)',
-    note: '開いた画面。今日から過去へ 1 本で続く。いちばん上のカードは一度に 1 枚',
+    note: '開いた画面。今日から過去へ 1 本で続く。いちばん上のカードは一度に1枚',
     tab: 'days',
     render: (s) => <DaysScreen vm={selectDays(s)} />,
   },
@@ -405,15 +412,12 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'days-empty',
     area: 'days',
-    title: '日々 (0 件)',
-    note: 'はじめて開いたとき。帯は「撮って残せます」と案内する',
+    title: '日々 (0件)',
+    note: 'はじめて開いたとき。見出しを出し、フォトコーナーとまだ押していない日付印の輪郭で場所を残す。帯は「撮って残せます」と案内する',
     tab: 'days',
+    fresh: true,
     state: (s) => ({ ...s, meals: [], items: [] }),
-    render: () => (
-      <Screen>
-        <DaysEmpty />
-      </Screen>
-    ),
+    render: (s) => <DaysScreen vm={selectDays(s)} />,
   },
   ...viewEntries,
 ]

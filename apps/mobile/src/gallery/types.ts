@@ -39,6 +39,8 @@ export interface GalleryEntry {
   readonly note?: string
   /** Draw the tab bar and the strip over the screen, with this tab selected. */
   readonly tab?: TabKey
+  /** A newcomer: no friends and no notices yet (the tab badge stays empty). */
+  readonly fresh?: boolean
   /** White status bar (camera, photo views). */
   readonly lightStatus?: boolean
   /** Which variants to draw. Defaults to all four. */

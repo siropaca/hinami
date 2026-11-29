@@ -1,4 +1,4 @@
-import { emWidth, radius } from '@hinami/design'
+import { emWidth } from '@hinami/design'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,6 +10,7 @@ import {
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
+import { PhotoCorners } from '../../components/PhotoCorners'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -35,11 +36,10 @@ const slipSize = 104
 
 /**
  * The slip as it will stand in 日々, written while the name is typed. Before anything is typed
- * it is an empty print slot (a dashed outline), waiting like a page of the album.
+ * its place waits the way an album keeps an empty place: four photo corners.
  * @returns Slip or slot.
  */
 function SlipPreview({ name }: { readonly name: string }) {
-  const { colors } = useTheme()
   if (name)
     return (
       <View importantForAccessibility="no-hide-descendants">
@@ -47,23 +47,12 @@ function SlipPreview({ name }: { readonly name: string }) {
       </View>
     )
   return (
-    <View
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        width: slipSize,
-        height: slipSize,
-        borderRadius: radius.radiusPhoto,
-        borderWidth: 1,
-        borderStyle: 'dashed',
-        borderColor: colors.inkSecondary,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-      }}
-    >
-      <Text variant="nameSmall" color="inkSecondary">
-        札
-      </Text>
+    <View importantForAccessibility="no-hide-descendants">
+      <PhotoCorners size={slipSize}>
+        <Text variant="nameSmall" color="inkSecondary">
+          札
+        </Text>
+      </PhotoCorners>
     </View>
   )
 }

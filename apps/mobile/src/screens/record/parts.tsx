@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   TextInput,
+  type TextInputInstance,
   type TextInputProps,
   View,
 } from 'react-native'
@@ -294,8 +295,9 @@ export function JoinPill({
 /* --------------------------------------------------------------- fields */
 
 /**
- * One field of the confirm card: the label, the value (mincho), where it came from, and a ▾
- * when it opens a sheet. With large text the label sits above the value.
+ * One field of the page (種類, 場所, シェア), written like an annotation on the ruled line of an
+ * album page: a small label in the margin and the value in mincho sitting on the rule below.
+ * There is no ⌄: the whole row is pressed to change it. With large text the label sits above.
  */
 export function FieldRow({
   label,
@@ -320,72 +322,64 @@ export function FieldRow({
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${label}、${field.value}${field.badge ? `、${field.badge}` : ''}`}
-      accessibilityHint={hint ?? field.note}
+      accessibilityHint={
+        hint ??
+        [field.note, onPress ? '押すと変えられます' : undefined]
+          .filter(Boolean)
+          .join('。')
+      }
       style={({ pressed }) => ({
+        minHeight: 44,
         flexDirection: stack ? 'column' : 'row',
-        alignItems: stack ? 'stretch' : 'flex-start',
+        alignItems: stack ? 'stretch' : 'flex-end',
         gap: stack ? s(2) : s('space4'),
-        paddingVertical: s('space3'),
+        paddingTop: s('space4'),
+        paddingBottom: s('space2'),
         backgroundColor: pressed ? colors.surface : 'transparent',
       })}
     >
       <Text
-        variant="footnote"
+        variant="caption"
         color="inkSecondary"
-        style={{ width: stack ? undefined : 52, paddingTop: large ? 4 : 2 }}
+        style={{
+          width: stack ? undefined : 48,
+          paddingBottom: stack ? 0 : large ? 4 : 2,
+        }}
       >
         {label}
       </Text>
-      <View
-        style={{
-          flex: stack ? undefined : 1,
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          gap: s('space2'),
-        }}
-      >
-        <View style={{ flex: 1, gap: 2 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'baseline',
-              columnGap: s('space2'),
-            }}
+      <View style={{ flex: stack ? undefined : 1, gap: 1 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            columnGap: s('space2'),
+          }}
+        >
+          <Text
+            variant={large ? 'heading' : 'name'}
+            color={field.pending ? 'inkSecondary' : 'ink'}
           >
-            <Text
-              variant={large ? 'heading' : 'name'}
-              color={field.pending ? 'inkSecondary' : 'ink'}
-            >
-              {field.value}
-            </Text>
-            {field.badge ? (
-              <Text
-                variant="caption"
-                color="gold"
-                style={{ fontWeight: '600' }}
-              >
-                {field.badge}
-              </Text>
-            ) : null}
-          </View>
-          {field.note ? (
+            {field.value}
+          </Text>
+          {field.badge ? (
             <Text variant="caption" color="inkSecondary">
-              {field.note}
+              {field.badge}
             </Text>
           ) : null}
         </View>
-        {onPress ? (
-          <View style={{ paddingTop: large ? 8 : 6 }}>
-            <Icon name="down" size={12} color="inkSecondary" />
-          </View>
+        {field.note ? (
+          <Text variant="caption" color="inkSecondary">
+            {field.note}
+          </Text>
         ) : null}
       </View>
     </Pressable>
   )
 }
 
-/** Rows separated by hairlines, with a hairline above and below. */
+/** Fields written on the ruled lines of the page: each row sits on a rule. */
 export function Fields({ children }: { readonly children: ReactNode }) {
   const list = (Array.isArray(children) ? children : [children]).filter(Boolean)
   return (
@@ -393,16 +387,18 @@ export function Fields({ children }: { readonly children: ReactNode }) {
       {list.map((c, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: fixed order of fields
         <View key={i}>
-          <Rule />
           {c}
+          <Rule />
         </View>
       ))}
-      <Rule />
     </View>
   )
 }
 
-/** A chip on the paper: a name with a gold ＋ (or a check once it is done). */
+/**
+ * A name on a tag (一緒に写っているもの, names read from the photo): square corners and a thin ink
+ * frame, like a small paper tag, with ＋ (or a check once it is done). Pressed area ≥ 44pt.
+ */
 export function NameChip({
   name,
   done,
@@ -421,23 +417,29 @@ export function NameChip({
     <PressableScale
       onPress={onPress}
       disabled={done}
+      hitSlop={5}
       accessibilityRole="button"
       accessibilityLabel={a11yLabel ?? name}
       accessibilityState={{ disabled: done }}
       style={{
-        minHeight: 36,
-        paddingLeft: 10,
-        paddingRight: 14,
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: done ? colors.rule : colors.gold,
+        minHeight: 34,
+        paddingLeft: 9,
+        paddingRight: 12,
+        paddingVertical: 4,
+        borderRadius: 1,
+        borderWidth: 0.8,
+        borderColor: done ? colors.rule : colors.ink,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
       }}
     >
-      <Icon name={done ? 'check' : 'plus'} size={14} color="gold" />
-      <Text variant="name">
+      <Icon
+        name={done ? 'check' : 'plus'}
+        size={12}
+        color={done ? 'inkSecondary' : 'ink'}
+      />
+      <Text variant="name" color={done ? 'inkSecondary' : 'ink'}>
         {name}
         {done && doneLabel ? (
           <Text variant="caption" color="inkSecondary">
@@ -523,6 +525,88 @@ export function MemoField({
         color: colors.ink,
       }}
     />
+  )
+}
+
+/**
+ * Joins the name line and the memo into the memo text (the first line is the item's name).
+ * @param name - The first line.
+ * @param memo - The rest.
+ * @returns Memo text.
+ */
+function joinNameMemo(name: string, memo: string): string {
+  return memo ? `${name}\n${memo}` : name
+}
+
+/**
+ * 名前 · メモ: one field whose first line is the item's name, set in mincho as it is typed, and
+ * whose next lines are the memo in the OS font. Return on the name line moves to the memo.
+ * The two parts are two inputs drawn as one field, so each keeps its own type on every platform.
+ */
+export function NameMemoField({
+  value,
+  onChangeText,
+}: {
+  readonly value: string
+  readonly onChangeText?: (text: string) => void
+}) {
+  const { colors, platform } = useTheme()
+  const scale = useTextScale()
+  const s = useSpace()
+  const memoRef = useRef<TextInputInstance>(null)
+  const [first = '', ...rest] = value.split('\n')
+  const memo = rest.join('\n')
+  return (
+    <View
+      style={{
+        borderRadius: radius.radiusField,
+        backgroundColor: colors.surface,
+        paddingHorizontal: 14,
+        paddingVertical: s('space2'),
+      }}
+    >
+      <TextInput
+        value={first}
+        onChangeText={(t) =>
+          onChangeText?.(joinNameMemo(t.replace(/\n/g, ' '), memo))
+        }
+        placeholder="名前"
+        placeholderTextColor={colors.inkSecondary}
+        accessibilityLabel="名前"
+        accessibilityHint="1行目は品の名前になります"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => memoRef.current?.focus()}
+        style={{
+          ...fontOf('mincho', platform),
+          fontSize: 18 * scale,
+          lineHeight: 27 * scale,
+          minHeight: 44,
+          color: colors.ink,
+          paddingVertical: 8,
+        }}
+      />
+      <Rule />
+      <TextInput
+        ref={memoRef}
+        multiline
+        value={memo}
+        onChangeText={(t) => onChangeText?.(joinNameMemo(first, t))}
+        placeholder="覚えておきたいこと"
+        placeholderTextColor={colors.inkSecondary}
+        accessibilityLabel="メモ"
+        style={{
+          minHeight: 64,
+          textAlignVertical: 'top',
+          ...fontOf('sans', platform),
+          fontSize: 15 * scale,
+          lineHeight: 22 * scale,
+          color: colors.ink,
+          paddingTop: 10,
+          paddingBottom: 6,
+        }}
+      />
+    </View>
   )
 }
 

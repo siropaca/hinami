@@ -1,8 +1,15 @@
 import type { Friend } from '@hinami/domain'
 import { Stack, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { mockNewFriend, qrLifetimeSec, selectQrShow } from '../../mock/friends'
+import {
+  mockNewFriend,
+  qrLifetimeSec,
+  selectQrShow,
+  shouldAskShare,
+} from '../../mock/friends'
 import { QrShowScreen } from '../../screens/friends/QrShowScreen'
+import type { ShareChoice } from '../../screens/friends/types'
+import { useSettings } from '../settings/store'
 import { friendsDispatch, useFriendsLocal } from './store'
 
 /**
@@ -24,6 +31,9 @@ export default function QrShowRoute() {
   const [seed, setSeed] = useState(newSeed)
   const [left, setLeft] = useState(qrLifetimeSec)
   const [connected, setConnected] = useState<Friend | undefined>()
+  const { settings, dispatch: settingsDispatch } = useSettings()
+  // The question after becoming friends: undefined when it is not asked this time.
+  const [share, setShare] = useState<{ answer?: ShareChoice }>()
   useEffect(() => {
     if (connected) return
     const timer = setInterval(() => {
@@ -43,15 +53,24 @@ export default function QrShowRoute() {
     <>
       <Stack.Screen options={{ presentation: 'modal' }} />
       <QrShowScreen
-        vm={selectQrShow(local, seed, left, connected)}
+        vm={selectQrShow(local, seed, left, connected, share)}
         onClose={() => router.back()}
         onScan={() => router.replace('/qr-scan')}
         onRename={() => router.push('/friend-name')}
         onCodePress={() => {
+          if (shouldAskShare(local, settings.shareDefault)) {
+            setShare({})
+            friendsDispatch({ type: 'askShare' })
+          }
           friendsDispatch({ type: 'addFriend', friend: mockNewFriend })
           setConnected(mockNewFriend)
         }}
+        onShare={(answer) => {
+          settingsDispatch({ type: 'setShareDefault', value: answer })
+          setShare({ answer })
+        }}
         onShowAgain={() => {
+          setShare(undefined)
           setConnected(undefined)
           setSeed(newSeed())
           setLeft(qrLifetimeSec)

@@ -120,14 +120,14 @@ export function TabBarStandIn({
                     height: 16,
                     borderRadius: 8,
                     paddingHorizontal: 4,
-                    backgroundColor: colors.gold,
+                    backgroundColor: colors.ink,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
                   <Text
                     variant="caption2"
-                    color="onGold"
+                    color="paper"
                     allowFontScaling={false}
                     style={{ fontSize: 10, lineHeight: 12, fontWeight: '600' }}
                   >

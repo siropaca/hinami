@@ -159,7 +159,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'achievements',
     area: 'taste',
     title: '実績の一覧',
-    note: '食べる · めぐる · シークレット。まとまりの中は、押した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる',
+    note: '味わう · めぐる · シークレット。まとまりの中は、押した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる。酒 (日本酒・ワイン) は銘柄の数で数え、輪も分数も出さない',
     tab: 'taste',
     render: (s) => (
       <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
@@ -169,8 +169,9 @@ export const entries: readonly GalleryEntry[] = [
     id: 'achievements-day-one',
     area: 'taste',
     title: '実績の一覧 (はじめての日)',
-    note: '朝の喫茶 ゆげ の 1 食だけ。どの枠にも輪が描かれはじめ、朝の一皿のシークレットが 1 つ押される',
+    note: '朝の喫茶 ゆげ の1食だけ。どの枠にも輪が描かれはじめ、朝の一皿のシークレットが1つ押される',
     tab: 'taste',
+    fresh: true,
     state: dayOneState,
     render: (s) => (
       <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
@@ -182,6 +183,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '実績の一覧 (記録の前)',
     note: '始めからある枠だけが、空いたまま並ぶ。種類の実績は、その種類を初めて残したときに現れる',
     tab: 'taste',
+    fresh: true,
     variants: ['light', 'dark', 'large'],
     state: noRecordsState,
     render: (s) => (
@@ -192,7 +194,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'tier-sheet',
     area: 'taste',
     title: '段ごとの枠 (ラーメン)',
-    note: '段の順 (低い段から)。押した段は日付、次の段は朱の輪と「9 / 10 回」、その先は空いた枠',
+    note: '段の順 (低い段から)。押した段は日付、次の段は朱の輪と「いま9回」、その先は空いた枠。まだの段の条件は「〜記録したときに押されます」と節目で書く',
     render: (s) => {
       const vm = selectTierSheet(s, 'kind-ramen')
       return (
@@ -218,10 +220,25 @@ export const entries: readonly GalleryEntry[] = [
     },
   },
   {
+    id: 'tier-sheet-sake',
+    area: 'taste',
+    title: '段ごとの枠 (日本酒、銘柄で数える)',
+    note: '酒は回数ではなく、別々の銘柄の数で数える。輪も分数も出さず、枠と「〜銘柄記録したときに押されます」だけ',
+    render: (s) => {
+      const vm = selectTierSheet(s, 'kind-sake')
+      return (
+        <SheetOver behind={achievementsBehind(s)} detent={0.62}>
+          {vm ? <TierSheet vm={vm} /> : null}
+        </SheetOver>
+      )
+    },
+  },
+  {
     id: 'tier-sheet-start',
     area: 'taste',
     title: '段ごとの枠 (はじめての日)',
     note: 'まだどの段も押していない。最初の段に輪が描かれ、その先の名前が順に強くなるのが読める',
+    fresh: true,
     variants: ['light', 'dark', 'large'],
     state: dayOneState,
     render: (s) => {
@@ -249,6 +266,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'taste',
     title: '都道府県の 47 の枠 (はじめての日)',
     note: '最初の土地だけが押され、残りの 46 は地図のように空いて待つ',
+    fresh: true,
     variants: ['light', 'dark'],
     state: dayOneState,
     render: (s) => (
@@ -261,8 +279,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'compare',
     area: 'taste',
-    title: '比べる (2 択)',
-    note: '同じ気持ちの中で、比べる面に 2 枚を並べる。選んだほうが少し前に出て、次の 2 枚が滑り込む。長い品名と店名',
+    title: '比べる (2択)',
+    note: '大きな2枚を上下に、親指の届く所へ。置いている品 (上) は動かさず、相手 (下) だけが替わる。「あと2問ほど」を薄く添える。順位が決まるまで金は出さない。長い品名と店名',
     state: compareDemoState,
     render: (s) => (
       <CompareScreen onClose={noop} vm={selectCompareStart(s, 'ramen')} />
@@ -272,7 +290,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'compare-settled',
     area: 'taste',
     title: '比べる · 順位が決まった',
-    note: '薄い仮の順位 (2位) が、ばねで金の順位に落ち着く。ごく軽く 1 回振動する (iOS)',
+    note: '薄い仮の順位 (2位) の上に、金の順位を箔押しのように押す (押す動きの金の重さ)。触れた瞬間にごく軽く1回振動する (iOS)。墨のボタンは1つ',
     render: (s) => {
       const vm = compareSettledDemo(s)
       return vm ? <CompareScreen onClose={noop} vm={vm} /> : null
@@ -281,8 +299,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'compare-two',
     area: 'taste',
-    title: '比べる (2 品だけ)',
-    note: '一度も比べていない段。最初の 1 問で、2 品とも順位が決まる',
+    title: '比べる (2品だけ)',
+    note: '一度も比べていない段。最初の1問で、2品とも順位が決まる',
     variants: ['light', 'dark', 'large'],
     state: compareTwoState,
     render: (s) => (
@@ -293,10 +311,11 @@ export const entries: readonly GalleryEntry[] = [
     id: 'compare-empty',
     area: 'taste',
     title: '比べる (比べる品がない)',
-    note: '同じ気持ちの品が 2 つ以上になると比べられる、と伝える',
+    note: 'フレンチは1品だけ。同じ気持ちの品が2つ以上になると比べられる、と伝える',
+    fresh: true,
     variants: ['light', 'dark'],
     render: (s) => (
-      <CompareScreen onClose={noop} vm={selectCompareStart(s, 'wine')} />
+      <CompareScreen onClose={noop} vm={selectCompareStart(s, 'french')} />
     ),
   },
   // ----- 気持ちがまだの品 -----
@@ -304,7 +323,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kp-pending',
     area: 'taste',
     title: '気持ちがまだの品 (続けて付ける)',
-    note: 'この 7 日の品を 1 品ずつ。件数は出さない。押すと印が墨で反転し、次の品へ',
+    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、⏎いかがでしたか」の2行に組み、4つの印は行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
     render: (s) => {
       const first = pendingQueue(s, 'coffee')[0]
       return first ? (

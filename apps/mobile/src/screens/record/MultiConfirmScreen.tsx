@@ -1,6 +1,5 @@
 import { Pressable, ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
-import { Icon } from '../../components/Icon'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
 import { Rule } from '../../components/Screen'
@@ -52,7 +51,7 @@ function ItemRow({
       <PressableScale
         onPress={onItem}
         accessibilityRole="button"
-        accessibilityLabel={`${it.kind.value}の確認カードを開く`}
+        accessibilityLabel={`${it.kind.value}を直す`}
         style={{ opacity: it.removed ? 0.3 : 1 }}
       >
         <Thumb photo={it.photo} size={printSize} />
@@ -70,6 +69,7 @@ function ItemRow({
           accessibilityRole="button"
           accessibilityLabel={`種類、${it.kind.value}`}
           accessibilityHint="種類を選び直せます"
+          hitSlop={{ top: 10, bottom: 10 }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
         >
           <Text
@@ -79,7 +79,6 @@ function ItemRow({
           >
             {it.kind.value}
           </Text>
-          <Icon name="down" size={11} color="inkSecondary" />
         </Pressable>
         {it.removed ? (
           <Text variant="caption" color="inkSecondary">
@@ -87,7 +86,7 @@ function ItemRow({
           </Text>
         ) : it.alsoIn.length > 0 ? (
           <Text variant="caption" color="inkSecondary">
-            {`一緒に写っているもの: ${it.alsoIn.join('、')}`}
+            {`${it.alsoIn.join('、')}も写っています`}
           </Text>
         ) : it.kind.note ? (
           <Text variant="caption" color="inkSecondary">
@@ -185,7 +184,7 @@ export function MultiConfirmScreen({
         ))}
       </ScrollView>
       <CardFooter
-        label={vm.count > 0 ? `${vm.count} 件を残す` : '残す写真がありません'}
+        label={vm.count > 0 ? `${vm.count}件を残す` : '残す写真がありません'}
         onPress={onKeep}
         disabled={vm.count === 0}
       />

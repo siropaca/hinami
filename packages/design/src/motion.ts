@@ -67,7 +67,33 @@ export const quietMotion = {
   stampSink: 0.92,
   stampInkMs: 180,
   /** The camera button's long press fills a ring before keeping without a photo. */
-  longPressMs: 380,
+  longPressMs: 500,
+  /** The ring starts only after the finger has stayed this long (a tap shows nothing). */
+  longPressDelayMs: 150,
   /** A card leaving after it was answered. */
   exitMs: 220,
+} as const
+
+/** How heavy a press is. The same gesture, three colors of the paper: ink, shu, gold. */
+export type PressWeight = 'ink' | 'shu' | 'gold'
+
+/**
+ * One physics for every stamp: it descends (accelerating), touches (the haptic fires here),
+ * then the ink spreads without overshoot. Only the weight changes.
+ */
+export const press = {
+  descendMs: 110,
+  spreadMs: 140,
+  /** Scale just before touching, so the ink seems to sink into the paper. */
+  touchScale: 0.985,
+  /** Scale the stamp starts from, per weight. */
+  fromScale: { ink: 1.12, shu: 1.22, gold: 1.06 },
+  /** Gold type is laid from slightly above. */
+  fromY: { ink: 0, shu: 0, gold: -4 },
+} as const
+
+/** The quiet "place" motion: paper is laid down from just above, not slid up from below. */
+export const place = {
+  fromScale: 1.015,
+  ms: 260,
 } as const

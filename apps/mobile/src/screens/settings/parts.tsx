@@ -108,7 +108,7 @@ export function SettingsGroup({
   )
 }
 
-/** The small gold mark of something unread. */
+/** The small ink mark of something unread (count and unread marks are ink, not gold). */
 export function UnreadMark({ size = 8 }: { readonly size?: number }) {
   const { colors } = useTheme()
   return (
@@ -117,7 +117,7 @@ export function UnreadMark({ size = 8 }: { readonly size?: number }) {
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: colors.gold,
+        backgroundColor: colors.ink,
       }}
     />
   )
@@ -236,8 +236,9 @@ export interface ChoiceRowProps {
 }
 
 /**
- * One answer among a few: a ring at the left that fills with gold when chosen. Every answer
- * has the same weight, so none looks like the expected one.
+ * One answer among a few, as iOS lists them: the label (and a note) at the left, and a gold
+ * check at the right on the one chosen. Every answer has the same weight, and none is chosen
+ * in advance where the person has to decide (the consent).
  */
 export function ChoiceRow({ label, note, selected, onPress }: ChoiceRowProps) {
   const { colors } = useTheme()
@@ -249,8 +250,9 @@ export function ChoiceRow({ label, note, selected, onPress }: ChoiceRowProps) {
       accessibilityState={{ checked: selected }}
       accessibilityLabel={[label, note].filter(Boolean).join('、')}
       style={({ pressed }) => ({
+        minHeight: 52,
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         gap: s('space3'),
         paddingVertical: s('space3'),
         marginHorizontal: -8,
@@ -259,21 +261,6 @@ export function ChoiceRow({ label, note, selected, onPress }: ChoiceRowProps) {
         backgroundColor: pressed ? colors.surface : 'transparent',
       })}
     >
-      <View
-        style={{
-          width: 22,
-          height: 22,
-          marginTop: 1,
-          borderRadius: 11,
-          borderWidth: selected ? 0 : 1.5,
-          borderColor: colors.inkSecondary,
-          backgroundColor: selected ? colors.gold : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {selected ? <Icon name="check" size={14} color="onGold" /> : null}
-      </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="body">{label}</Text>
         {note ? (
@@ -281,6 +268,9 @@ export function ChoiceRow({ label, note, selected, onPress }: ChoiceRowProps) {
             {note}
           </Text>
         ) : null}
+      </View>
+      <View style={{ width: 22, alignItems: 'center' }}>
+        {selected ? <Icon name="check" size={18} color="gold" /> : null}
       </View>
     </Pressable>
   )

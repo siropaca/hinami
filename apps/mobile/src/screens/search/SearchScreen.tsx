@@ -1,6 +1,6 @@
 import { radius } from '@hinami/design'
 import { type ReactNode, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { Pressable, type TextStyle, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   GlassIconButton,
@@ -11,6 +11,7 @@ import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
+import { PhotoCorners } from '../../components/PhotoCorners'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
@@ -35,12 +36,21 @@ import type {
   SearchStartVM,
 } from './types'
 
-/** Names shown before 「ほか N 品を見る」. */
+/** Names shown before 「ほかN品を見る」. */
 const namesShown = 5
 
+/** A link in a wrapping row may take the whole line and wrap its words at large text. */
+export const linkInRow = { maxWidth: '100%' } as const
+
+/** The browser's underline fine-tuning (iOS draws its own underline below the baseline). */
+const webUnderline = {
+  textUnderlineOffset: 4,
+  textDecorationThickness: 1,
+} as unknown as TextStyle
+
 /**
- * A text with the matched part set a step stronger (W6 mincho, or semibold ink for notes).
- * The hit is shown by weight only: gold stays for operations, and no marker covers the words.
+ * A text with the matched part underlined in gold, like a line drawn under a word in an index.
+ * The weight stays the same, so the name keeps its own face, and no marker covers the words.
  */
 export function HitText({
   value,
@@ -53,6 +63,7 @@ export function HitText({
   readonly color?: 'ink' | 'inkSecondary'
   readonly numberOfLines?: number
 }) {
+  const { colors, platform } = useTheme()
   const { text, hit } = value
   if (!hit) {
     return (
@@ -61,16 +72,20 @@ export function HitText({
       </Text>
     )
   }
-  const mincho =
-    variant === 'name' || variant === 'heading' || variant === 'title'
   return (
     <Text variant={variant} color={color} numberOfLines={numberOfLines}>
       {text.slice(0, hit.start)}
       <Text
         variant={variant}
         color="ink"
-        bold={mincho}
-        style={mincho ? undefined : { fontWeight: '600' }}
+        style={[
+          {
+            textDecorationLine: 'underline',
+            textDecorationStyle: 'solid',
+            textDecorationColor: colors.gold,
+          },
+          platform === 'web' ? webUnderline : null,
+        ]}
       >
         {text.slice(hit.start, hit.end)}
       </Text>
@@ -207,7 +222,7 @@ interface StartHandlers {
 
 /**
  * The index before the first record: what will be searchable, drawn as the empty lines of an
- * album's index (dashed prints and hairlines), waiting to be filled.
+ * album's index (places held by photo corners, and hairlines), waiting to be filled.
  */
 function IndexPlaceholder() {
   const { colors } = useTheme()
@@ -232,16 +247,7 @@ function IndexPlaceholder() {
             gap: s('space3'),
           }}
         >
-          <View
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: radius.radiusPhoto,
-              borderWidth: 1,
-              borderStyle: 'dashed',
-              borderColor: colors.rule,
-            }}
-          />
+          <PhotoCorners size={56} />
           <View style={{ flex: 1, gap: 8 }}>
             <Text variant="caption" color="inkSecondary">
               {l.label}
@@ -260,7 +266,10 @@ function IndexPlaceholder() {
   )
 }
 
-/** Room for the kinds, before any kind has two records. */
+/**
+ * Room for the kinds, before any kind has two records: small places held by photo corners, each
+ * with a hairline where the name will be written, like the kinds that will line up here.
+ */
 function KindsPlaceholder() {
   const { colors } = useTheme()
   const s = useSpace()
@@ -269,25 +278,27 @@ function KindsPlaceholder() {
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ flexDirection: 'row', gap: s('space2') }}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space4') }}
       >
-        {[96, 80, 112].map((w) => (
+        {[44, 32, 52].map((w) => (
           <View
             key={w}
             style={{
-              width: w,
-              height: 44,
-              borderRadius: 22,
-              borderWidth: 1,
-              borderStyle: 'dashed',
-              borderColor: colors.rule,
+              minHeight: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: s('space2'),
             }}
-          />
+          >
+            <PhotoCorners size={30} />
+            <View
+              style={{ width: w, height: 1, backgroundColor: colors.rule }}
+            />
+          </View>
         ))}
       </View>
       <Text variant="footnote" color="inkSecondary">
-        同じ種類を 2
-        品残すと、ここに並びます。押すと、その種類の記録をまとめて探せます。
+        同じ種類を2品残すと、ここに並びます。押すと、その種類の記録をまとめて探せます。
       </Text>
     </View>
   )
@@ -397,7 +408,7 @@ function KindHitCard({
         >
           <Text variant="heading">{`${hit.kindName}の頁`}</Text>
           {hit.sub ? (
-            <Text variant="footnote" color="gold" style={{ fontWeight: '600' }}>
+            <Text variant="footnote" color="inkSecondary">
               {hit.sub}
             </Text>
           ) : null}
@@ -503,7 +514,7 @@ function NameFeature({
       </PressableScale>
       {hit.kindName ? (
         <Text variant="footnote" color="inkSecondary">
-          {'この名前の記録は、いまはこの 1 品です。'}
+          {'この名前の記録は、いまはこの1品です。'}
           <Text
             variant="footnote"
             color="gold"
@@ -587,7 +598,7 @@ export function MealHitRow({
             variant="caption"
             color="inkSecondary"
             style={{ marginLeft: s('space2') }}
-          >{`ほか ${qty(meal.more, '品')}`}</Text>
+          >{`ほか${qty(meal.more, '品')}`}</Text>
         ) : null}
       </View>
     </PressableScale>
@@ -672,7 +683,7 @@ function SearchResults({
       ) : null}
       {single && first ? (
         <FadeIn key="single" index={1}>
-          <SectionHeading title="名前" note="1 件" />
+          <SectionHeading title="名前" note="1件" />
           <NameFeature hit={first} onPress={onItem} onKindChip={onKindChip} />
         </FadeIn>
       ) : null}
@@ -687,7 +698,7 @@ function SearchResults({
             ))}
             {hidden > 0 ? (
               <TextLink onPress={() => setOpen(true)}>
-                {`ほか ${qty(hidden, '品')}を見る`}
+                {`ほか${qty(hidden, '品')}を見る`}
               </TextLink>
             ) : null}
           </View>
@@ -749,10 +760,10 @@ function SearchNone({
             marginTop: s('space2'),
           }}
         >
-          <TextLink variant="subhead" onPress={onClear}>
+          <TextLink variant="subhead" onPress={onClear} style={linkInRow}>
             言葉を消す
           </TextLink>
-          <TextLink variant="subhead" onPress={onLabel}>
+          <TextLink variant="subhead" onPress={onLabel} style={linkInRow}>
             ラベルを撮って探す
           </TextLink>
         </View>
@@ -838,11 +849,6 @@ export function SearchScreen(props: SearchScreenProps) {
             />
           ) : null}
         </View>
-        {vm.type === 'start' && vm.records > 0 ? (
-          <Text variant="footnote" color="inkSecondary">
-            {`${qty(vm.records, '品')}の記録から探します`}
-          </Text>
-        ) : null}
         <View style={{ height: s('space6') }} />
         {vm.type === 'start' ? (
           <SearchStart

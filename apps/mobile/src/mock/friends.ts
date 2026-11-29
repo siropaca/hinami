@@ -25,6 +25,7 @@ import type {
   QrShowVM,
   ReportTarget,
   ReportVM,
+  ShareChoice,
   ThreadEntryVM,
   ThreadRowVM,
   ThreadsVM,
@@ -320,6 +321,11 @@ export interface FriendsLocal {
   readonly sent: readonly MockMessage[]
   /** Last time each thread was read. */
   readonly readAt: Readonly<Record<string, string>>
+  /**
+   * The question after becoming friends (これから残す食事を見せますか) was asked. It is asked
+   * only once, while the default of sharing is still 自分だけ.
+   */
+  readonly shareAsked: boolean
 }
 
 /** The mock starts with four friends, so the name is already set. */
@@ -336,6 +342,8 @@ export const initialFriendsLocal: FriendsLocal = {
     'f-kenji': '2026-11-24T22:00',
     'f-ryoko': '2026-11-28T09:00',
   },
+  // The four friends came before the question existed, so the next friend still asks it.
+  shareAsked: false,
 }
 
 /** Local state before the friend features were ever used: no name, no friends. */
@@ -367,6 +375,8 @@ export type FriendsAction =
       readonly friendId: string
       readonly at: string
     }
+  /** The question after becoming friends was asked (it is not asked again). */
+  | { readonly type: 'askShare' }
 
 /**
  * Applies one action to the area's state.
@@ -427,7 +437,24 @@ export function friendsReducer(
         ...local,
         readAt: { ...local.readAt, [action.friendId]: action.at },
       }
+    case 'askShare':
+      return { ...local, shareAsked: true }
   }
+}
+
+/**
+ * Whether to ask, right after becoming friends, if the meals kept from now on are shown to the
+ * friend. Asked once, and only while the default is 自分だけ (someone who chose 友だち in
+ * settings already answered it).
+ * @param local - Area state.
+ * @param shareDefault - The default of sharing in settings.
+ * @returns True when the question should be asked.
+ */
+export function shouldAskShare(
+  local: FriendsLocal,
+  shareDefault: ShareChoice,
+): boolean {
+  return !local.shareAsked && shareDefault === 'self'
 }
 
 // ---------------------------------------------------------------------------
@@ -647,7 +674,7 @@ function feedEntry(
       unseen ? '新しい食事' : undefined,
       f.name,
       time,
-      `${prints.length} 品`,
+      `${prints.length}品`,
       prints
         .map((p) => p.name)
         .filter(Boolean)
@@ -754,7 +781,7 @@ function refOf(
       type: 'friendMeal',
       id: m.id,
       label: mealOfDay(
-        `${friend.name} さん`,
+        `${friend.name}さん`,
         shortDay(dayOf(new Date(m.at)), t),
       ),
       thumbs: printsOf(m).map((p) => p.thumb),
@@ -925,7 +952,7 @@ export function selectReport(
       ...markOf(f),
       target,
       subject: {
-        label: mealOfDay(`${f.name} さん`, shortDay(dayOf(new Date(m.at)), t)),
+        label: mealOfDay(`${f.name}さん`, shortDay(dayOf(new Date(m.at)), t)),
         thumbs: printsOf(m).map((p) => p.thumb),
       },
       candidates: [],
@@ -939,7 +966,7 @@ export function selectReport(
       ...markOf(f),
       target,
       subject: {
-        label: `${f.name} さんのメッセージ`,
+        label: `${f.name}さんのメッセージ`,
         text: previewOf(msg),
       },
       candidates: [],
@@ -981,6 +1008,7 @@ export function selectQrShow(
   seed: string,
   remainingSec: number,
   connected?: Friend,
+  shareAsk?: { readonly answer?: ShareChoice },
 ): QrShowVM {
   const myName = local.myName ?? ''
   return {
@@ -990,6 +1018,10 @@ export function selectQrShow(
     remainingSec,
     totalSec: qrLifetimeSec,
     connected: connected ? markOf(connected) : undefined,
+    shareAsk:
+      connected && shareAsk
+        ? { name: connected.name, answer: shareAsk.answer }
+        : undefined,
   }
 }
 
@@ -1004,6 +1036,7 @@ export function selectQrScan(
   local: FriendsLocal,
   phase: QrScanVM['phase'],
   firstFriend: boolean,
+  shareAsk?: { readonly answer?: ShareChoice },
 ): QrScanVM {
   return {
     phase,
@@ -1011,6 +1044,10 @@ export function selectQrScan(
     found: markOf(mockNewFriend),
     seed: `${mockNewFriend.id}-qr`,
     firstFriend,
+    shareAsk:
+      phase === 'done' && shareAsk
+        ? { name: mockNewFriend.name, answer: shareAsk.answer }
+        : undefined,
   }
 }
 

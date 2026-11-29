@@ -26,7 +26,10 @@ function closeTutorial(
   else toDays()
 }
 
-/** ようこそ. The app signs in with Google (expo-auth-session / the OS web sheet). */
+/**
+ * ようこそ. The app signs in with Apple (expo-apple-authentication, the OS sheet) or with Google
+ * (the OS asks first, then the web sheet through expo-auth-session).
+ */
 export function WelcomeRoute() {
   const router = useRouter()
   const { dispatch } = useSettings()
@@ -34,12 +37,16 @@ export function WelcomeRoute() {
   return (
     <WelcomeScreen
       vm={selectWelcome()}
-      onContinue={() => setSigningIn(true)}
+      onApple={() => {
+        dispatch({ type: 'signIn', provider: 'apple' })
+        router.push('/onboarding/notif')
+      }}
+      onGoogle={() => setSigningIn(true)}
       signingIn={signingIn}
       onSignInAnswer={(go) => {
         setSigningIn(false)
         if (!go) return
-        dispatch({ type: 'signIn' })
+        dispatch({ type: 'signIn', provider: 'google' })
         router.push('/onboarding/notif')
       }}
     />

@@ -1,7 +1,9 @@
+import { quietMotion } from '@hinami/design'
 import { Image } from 'expo-image'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Svg, { Path } from 'react-native-svg'
 import { GlassIconButton, TextLink } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
@@ -16,7 +18,7 @@ import {
   useTheme,
 } from '../../theme/theme'
 import { qty } from './format'
-import { MealHitRow, NameRow } from './SearchScreen'
+import { linkInRow, MealHitRow, NameRow } from './SearchScreen'
 import type { LabelSearchVM, PhotoRect } from './types'
 
 /*
@@ -30,119 +32,93 @@ import type { LabelSearchVM, PhotoRect } from './types'
 /** The frame while aiming, before the label is found (0..1 of the photo). */
 const aimRect: PhotoRect = { x: 0.12, y: 0.16, w: 0.76, h: 0.62 }
 
-/** Length of each corner of the frame. */
-const cornerSize = 26
-const cornerStroke = 3
+/** Size of each photo corner of the frame. */
+const cornerSize = 24
 
-/** The four corners of the finder frame, drawn as open brackets. */
-function Corners({
-  color,
-}: {
-  readonly color: Animated.AnimatedInterpolation<string> | string
-}) {
-  const base = {
-    position: 'absolute' as const,
-    width: cornerSize,
-    height: cornerSize,
-    borderColor: color,
-  }
-  return (
-    <>
-      <Animated.View
-        style={[
-          base,
-          {
-            left: 0,
-            top: 0,
-            borderLeftWidth: cornerStroke,
-            borderTopWidth: cornerStroke,
-            borderTopLeftRadius: 8,
-          },
-        ]}
-      />
-      <Animated.View
-        style={[
-          base,
-          {
-            right: 0,
-            top: 0,
-            borderRightWidth: cornerStroke,
-            borderTopWidth: cornerStroke,
-            borderTopRightRadius: 8,
-          },
-        ]}
-      />
-      <Animated.View
-        style={[
-          base,
-          {
-            left: 0,
-            bottom: 0,
-            borderLeftWidth: cornerStroke,
-            borderBottomWidth: cornerStroke,
-            borderBottomLeftRadius: 8,
-          },
-        ]}
-      />
-      <Animated.View
-        style={[
-          base,
-          {
-            right: 0,
-            bottom: 0,
-            borderRightWidth: cornerStroke,
-            borderBottomWidth: cornerStroke,
-            borderBottomRightRadius: 8,
-          },
-        ]}
-      />
-    </>
-  )
+/** How far the corners close in while the words are read. */
+const tightenBy = 9
+
+/** How long the corners take to close in (slow: reading takes a moment). */
+const tightenMs = 1400
+
+/** Which corner of the frame. */
+type CornerAt = 'tl' | 'tr' | 'bl' | 'br'
+
+/** Triangle of each photo corner, legs along the frame's two edges. */
+const cornerPath: Readonly<Record<CornerAt, string>> = {
+  tl: `M0 0H${cornerSize}L0 ${cornerSize}Z`,
+  tr: `M${cornerSize} 0H0L${cornerSize} ${cornerSize}Z`,
+  bl: `M0 ${cornerSize}H${cornerSize}L0 0Z`,
+  br: `M${cornerSize} ${cornerSize}H0L${cornerSize} 0Z`,
+}
+
+/** Which way each corner moves when the frame tightens. */
+const cornerSign: Readonly<Record<CornerAt, readonly [number, number]>> = {
+  tl: [1, 1],
+  tr: [-1, 1],
+  bl: [1, -1],
+  br: [-1, -1],
 }
 
 /**
- * A soft line that sweeps down the label while the words are read (none with Reduce Motion).
- * @returns The sweep.
+ * The four corners of the finder frame, drawn as album photo corners (the small triangles that
+ * hold a print on the page): white while aiming, gold once the label is found. While the words
+ * are read they close in slowly, as if holding the label to read it; nothing sweeps across.
  */
-function ReadingSweep({ height }: { readonly height: number }) {
-  const { reduceMotion } = useTheme()
-  const v = useRef(new Animated.Value(0)).current
+function Corners({
+  found,
+  reading,
+}: {
+  /** 0..1: from white (aiming) to gold (found). */
+  readonly found: Animated.Value
+  readonly reading: boolean
+}) {
+  const { colors, reduceMotion } = useTheme()
+  const tight = useRef(new Animated.Value(0)).current
   useEffect(() => {
     if (reduceMotion) return
-    const loop = Animated.loop(
-      Animated.timing(v, {
-        toValue: 1,
-        duration: 900,
-        easing: Easing.inOut(Easing.quad),
-        useNativeDriver: true,
-      }),
+    Animated.timing(tight, {
+      toValue: reading ? 1 : 0,
+      duration: reading ? tightenMs : quietMotion.exitMs,
+      easing: reading ? Easing.out(Easing.quad) : Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [reading, reduceMotion, tight])
+  const white = found.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
+  const corner = (at: CornerAt) => {
+    const [sx, sy] = cornerSign[at]
+    const move = (sign: number) =>
+      tight.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, sign * tightenBy],
+      })
+    const layer = (color: string, opacity: typeof white | typeof found) => (
+      <Animated.View style={{ position: 'absolute', opacity }}>
+        <Svg width={cornerSize} height={cornerSize} aria-hidden>
+          <Path d={cornerPath[at]} fill={color} />
+        </Svg>
+      </Animated.View>
     )
-    loop.start()
-    return () => loop.stop()
-  }, [v, reduceMotion])
-  if (reduceMotion) return null
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: 8,
-        right: 8,
-        top: 0,
-        height: 2,
-        borderRadius: 1,
-        backgroundColor: 'rgba(255, 255, 255, 0.7)',
-        transform: [
-          {
-            translateY: v.interpolate({
-              inputRange: [0, 1],
-              outputRange: [6, Math.max(6, height - 8)],
-            }),
-          },
-        ],
-      }}
-    />
-  )
+    return (
+      <Animated.View
+        key={at}
+        style={{
+          position: 'absolute',
+          width: cornerSize,
+          height: cornerSize,
+          left: at === 'tl' || at === 'bl' ? 0 : undefined,
+          right: at === 'tr' || at === 'br' ? 0 : undefined,
+          top: at === 'tl' || at === 'tr' ? 0 : undefined,
+          bottom: at === 'bl' || at === 'br' ? 0 : undefined,
+          transform: [{ translateX: move(sx) }, { translateY: move(sy) }],
+        }}
+      >
+        {layer('rgba(255, 255, 255, 0.88)', white)}
+        {layer(colors.gold, found)}
+      </Animated.View>
+    )
+  }
+  return <>{(['tl', 'tr', 'bl', 'br'] as const).map(corner)}</>
 }
 
 /** Props of the viewfinder. */
@@ -157,7 +133,6 @@ interface FinderProps {
  * After the shutter the window narrows and the results come up below; the photo keeps its scale.
  */
 function Finder({ vm, width, compactHeight }: FinderProps) {
-  const { colors } = useTheme()
   const photoH = Math.round((width * 4) / 3)
   const result =
     vm.phase === 'found' || vm.phase === 'none' || vm.phase === 'unreadable'
@@ -184,10 +159,6 @@ function Finder({ vm, width, compactHeight }: FinderProps) {
   const frameW = lerp(aimRect.w * width, r.w * width)
   const top = Animated.add(imageTop, lerp(aimRect.y * photoH, r.y * photoH))
   const frameH = lerp(aimRect.h * photoH, r.h * photoH)
-  const color = p.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(255, 255, 255, 0.85)', colors.gold],
-  })
   const pill: Partial<Record<LabelSearchVM['phase'], string>> = {
     aim: 'ラベルや袋の文字を、枠に入れてください',
     locked: 'ラベルを見つけました',
@@ -228,8 +199,7 @@ function Finder({ vm, width, compactHeight }: FinderProps) {
           height: frameH,
         }}
       >
-        <Corners color={color} />
-        {vm.phase === 'reading' ? <ReadingSweep height={r.h * photoH} /> : null}
+        <Corners found={p} reading={vm.phase === 'reading'} />
       </Animated.View>
       {pill[vm.phase] ? (
         <View
@@ -356,7 +326,13 @@ function AimControls({
   )
 }
 
-/** The words read from the label; the chosen one is the one the records are looked up by. */
+/** The pause between the words read, so they appear one by one as if being read. */
+const wordStepMs = 160
+
+/**
+ * The words read from the label, appearing one by one in reading order; the chosen one is the
+ * one the records are looked up by.
+ */
 function WordChips({
   words,
   selected,
@@ -376,30 +352,33 @@ function WordChips({
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space2') }}
       >
-        {words.map((w) => {
+        {words.map((w, i) => {
           const on = w === selected
           return (
-            <Pressable
-              key={w}
-              onPress={() => onWord?.(w)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={`${w}で探す`}
-              style={({ pressed }) => ({
-                minHeight: 36,
-                paddingHorizontal: s('space4'),
-                paddingVertical: 6,
-                borderRadius: 18,
-                borderWidth: 1,
-                borderColor: on ? colors.gold : colors.rule,
-                justifyContent: 'center',
-                opacity: pressed ? 0.7 : 1,
-              })}
-            >
-              <Text variant="name" color={on ? 'gold' : 'ink'}>
-                {w}
-              </Text>
-            </Pressable>
+            <FadeIn key={w} delay={i * wordStepMs} style={{ maxWidth: '100%' }}>
+              <Pressable
+                onPress={() => onWord?.(w)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${w}で探す`}
+                hitSlop={4}
+                style={({ pressed }) => ({
+                  maxWidth: '100%',
+                  minHeight: 36,
+                  paddingHorizontal: s('space4'),
+                  paddingVertical: 6,
+                  borderRadius: 18,
+                  borderWidth: 1,
+                  borderColor: on ? colors.gold : colors.rule,
+                  justifyContent: 'center',
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                <Text variant="name" color={on ? 'gold' : 'ink'}>
+                  {w}
+                </Text>
+              </Pressable>
+            </FadeIn>
           )
         })}
       </View>
@@ -419,6 +398,8 @@ function LabelResult({
   const s = useSpace()
   const insets = useSafeAreaInsets()
   const word = vm.selected ?? ''
+  // What was found is laid after the words have appeared one by one.
+  const after = vm.phase === 'unreadable' ? 0 : vm.words.length * wordStepMs
   return (
     <ScrollView
       style={{ flex: 1 }}
@@ -436,24 +417,24 @@ function LabelResult({
         </FadeIn>
       ) : null}
       {vm.phase === 'found' ? (
-        <FadeIn index={1} style={{ gap: s('space4') }}>
+        <FadeIn delay={after} style={{ gap: s('space4') }}>
           <Text variant="heading" accessibilityRole="header">
-            {`前にも ${qty(vm.count, '回')}、残しています`}
+            {`前にも${qty(vm.count, '回')}、残しています`}
           </Text>
           {vm.names.map((n, i) => (
-            <FadeIn key={n.key} index={i + 2}>
+            <FadeIn key={n.key} index={i + 1} delay={after}>
               <NameRow hit={n} onPress={onItem} />
             </FadeIn>
           ))}
           {vm.meals.map((m, i) => (
-            <FadeIn key={m.mealId} index={i + 2}>
+            <FadeIn key={m.mealId} index={i + 1} delay={after}>
               <MealHitRow meal={m} onPress={onMeal} size={56} />
             </FadeIn>
           ))}
         </FadeIn>
       ) : null}
       {vm.phase === 'none' ? (
-        <FadeIn index={1} style={{ gap: s('space2') }}>
+        <FadeIn delay={after} style={{ gap: s('space2') }}>
           <Text variant="heading" accessibilityRole="header">
             この名前の記録は、まだありません
           </Text>
@@ -473,7 +454,8 @@ function LabelResult({
         </FadeIn>
       ) : null}
       <FadeIn
-        index={3}
+        index={2}
+        delay={after}
         style={{
           flexDirection: 'row',
           flexWrap: 'wrap',
@@ -481,10 +463,14 @@ function LabelResult({
           rowGap: s('space3'),
         }}
       >
-        <TextLink variant="subhead" onPress={onRetake}>
+        <TextLink variant="subhead" onPress={onRetake} style={linkInRow}>
           撮り直す
         </TextLink>
-        <TextLink variant="subhead" onPress={() => onSearch?.(word)}>
+        <TextLink
+          variant="subhead"
+          onPress={() => onSearch?.(word)}
+          style={linkInRow}
+        >
           {word ? `「${word}」で探す` : '言葉で探す'}
         </TextLink>
       </FadeIn>

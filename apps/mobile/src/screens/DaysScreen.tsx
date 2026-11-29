@@ -11,8 +11,9 @@ import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
+import { PhotoCorners } from '../components/PhotoCorners'
 import { Screen, useContentWidth } from '../components/Screen'
-import { AchievementStamp } from '../components/Stamp'
+import { AchievementStamp, DateStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import { AlbumEntrance } from './days/AlbumEntrance'
@@ -59,7 +60,7 @@ export interface TopCardHandlers {
   readonly onClose?: (card: TopCardVM) => void
 }
 
-/** The single card at the top of 日々 (気持ちの 1 問, お知らせ, アルバム ...). */
+/** The single card at the top of 日々 (気持ちの1問, お知らせ, アルバム ...). */
 export function TopCard({
   card,
   onFeeling,
@@ -98,10 +99,15 @@ export function TopCard({
           onChange={(f) => {
             if (picked) return
             setPicked(f)
-            // Let the ink settle in the stamp before the card leaves.
-            setTimeout(() => onFeeling?.(card.itemId, f), 650)
+            // Let the ink settle in the stamp, then the card leaves.
+            setTimeout(() => onFeeling?.(card.itemId, f), 400)
           }}
         />
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <TextLink variant="caption" onPress={() => onClose?.(card)}>
+            あとで
+          </TextLink>
+        </View>
       </View>
     )
   }
@@ -224,9 +230,9 @@ export function TopCard({
             ))}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading">{`実績が ${card.count} つ解除されました`}</Text>
+            <Text variant="heading">{`印を${card.count}つ押しました`}</Text>
             <Text variant="footnote" color="inkSecondary">
-              これまでの記録を見直して、さかのぼって解除しました
+              新しく加えた印の条件を、これまでの記録がもう満たしていました。
             </Text>
           </View>
         </View>
@@ -257,10 +263,10 @@ export function MealRow({
   const s = useSpace()
   const scale = useTextScale()
   const width = useContentWidth()
-  const gap = s('space1') + 2
+  const gap = s('space2')
   const size = Math.floor((width - gap * 2) / 3)
   const stacked = scale >= 1.3
-  const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more} 品`
+  const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more}品`
   return (
     <View style={{ gap: s('space2') }}>
       <PressableScale
@@ -307,9 +313,9 @@ export function MealRow({
         <Text
           variant="caption"
           color="inkSecondary"
-        >{`ほか ${meal.more} 品`}</Text>
+        >{`ほか${meal.more}品`}</Text>
       ) : null}
-      {meal.placeType === 'area' ? (
+      {meal.placeType === 'area' && meal.recent ? (
         <TextLink onPress={() => onChooseShop?.(meal.id)}>店を選ぶ</TextLink>
       ) : null}
     </View>
@@ -467,77 +473,160 @@ export function DaysScreen(props: DaysScreenProps) {
       />
       {vm.days.length === 0 ? <DaysEmpty /> : null}
       <View style={{ gap: s('space10') }}>
-        {vm.days.map((d, i) => (
-          <FadeIn key={d.id} index={i}>
-            <DaySection
-              day={d}
-              onOpenMeal={props.onOpenMeal}
-              onChooseShop={props.onChooseShop}
-            />
-          </FadeIn>
-        ))}
+        {vm.days.map((d, i) => {
+          const month = d.id.slice(0, 7)
+          const prevMonth = i > 0 ? vm.days[i - 1]?.id.slice(0, 7) : undefined
+          const opens = prevMonth !== undefined && prevMonth !== month
+          return (
+            <FadeIn key={d.id} index={i} once={`day-${d.id}`}>
+              {opens ? <MonthDoor id={d.id} /> : null}
+              <DaySection
+                day={d}
+                onOpenMeal={props.onOpenMeal}
+                onChooseShop={props.onChooseShop}
+              />
+            </FadeIn>
+          )
+        })}
       </View>
-      {vm.since && vm.days.length > 0 ? <Colophon since={vm.since} /> : null}
+      {vm.since && vm.days.length > 0 ? (
+        <Colophon since={vm.since} writer={vm.writer} />
+      ) : null}
     </Screen>
   )
 }
 
 /**
- * The colophon (奥付) at the very end of 日々: the album closes with the mark and the day it
- * began. With only a few records, it still makes the page read as the first page of a book.
+ * The door of a month in 日々: where the month changes, the Cormorant numeral and a rule open
+ * the next section, as a month opens in a bound diary.
  */
-export function Colophon({ since }: { readonly since: string }) {
+export function MonthDoor({ id }: { readonly id: string }) {
   const { colors } = useTheme()
   const s = useSpace()
+  const y = Number(id.slice(0, 4))
+  const m = Number(id.slice(5, 7))
   return (
     <View
       accessible
-      accessibilityLabel={`日次のはじまり、${since}`}
-      style={{
-        alignItems: 'center',
-        gap: s('space2'),
-        marginTop: s('space10') + s('space4'),
-      }}
+      accessibilityRole="header"
+      accessibilityLabel={`${y}年${m}月`}
+      style={{ marginBottom: s('space8'), gap: s('space2') }}
     >
-      <View style={{ width: 32, height: 1, backgroundColor: colors.rule }} />
-      <View style={{ height: s('space2') }} />
-      <SymbolMark size={30} />
-      <Text variant="nameSmall" color="inkSecondary">
-        日次のはじまり
-      </Text>
-      <Text variant="caption" color="inkSecondary">
-        {since}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+        <Text variant="dateDisplay">{String(m)}</Text>
+        <Text variant="name">月</Text>
+        <Text variant="caption" color="inkSecondary" style={{ marginLeft: 6 }}>
+          {String(y)}
+        </Text>
+      </View>
+      <View style={{ height: 1, backgroundColor: colors.ink }} />
     </View>
   )
 }
 
-/** 日々 with no records yet. */
+/**
+ * The colophon (奥付) at the very end of 日々, set as in a printed book between double rules
+ * (子持ち罫): the title, the day it began, who keeps it, and who binds it. With only a few
+ * records, it still closes the page as the first page of a book.
+ */
+export function Colophon({
+  since,
+  writer,
+}: {
+  readonly since: string
+  readonly writer?: string
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const rows: [string, string][] = [
+    ['はじまり', since],
+    ...(writer ? ([['記した人', writer]] as [string, string][]) : []),
+    ['綴じ手', 'HINAMI'],
+  ]
+  const ruled = (top: boolean) => (
+    <View style={{ gap: 2 }}>
+      <View
+        style={{
+          height: top ? 1.5 : 1,
+          backgroundColor: colors.ink,
+          opacity: 0.85,
+        }}
+      />
+      <View
+        style={{
+          height: top ? 1 : 1.5,
+          backgroundColor: colors.ink,
+          opacity: 0.85,
+        }}
+      />
+    </View>
+  )
+  return (
+    <View
+      accessible
+      accessibilityLabel={`奥付。日次。はじまり、${since}${writer ? `。記した人、${writer}` : ''}`}
+      style={{
+        alignSelf: 'center',
+        width: 232,
+        marginTop: s('space10') + s('space6'),
+        gap: s('space3'),
+      }}
+    >
+      {ruled(true)}
+      <View style={{ alignItems: 'center', gap: s('space1') }}>
+        <SymbolMark size={26} />
+        <Text variant="heading">日次</Text>
+      </View>
+      <View style={{ gap: 2 }}>
+        {rows.map(([k, v]) => (
+          <View
+            key={k}
+            style={{ flexDirection: 'row', alignItems: 'baseline' }}
+          >
+            <Text variant="caption" color="inkSecondary" style={{ width: 72 }}>
+              {k}
+            </Text>
+            <Text variant="nameSmall">{v}</Text>
+          </View>
+        ))}
+      </View>
+      {ruled(false)}
+    </View>
+  )
+}
+
+/**
+ * 日々 with no records yet: the page waits like a new album, with photo corners where today's
+ * prints will go and the date stamp not pressed yet.
+ */
 export function DaysEmpty() {
   const s = useSpace()
   const { colors } = useTheme()
   const width = useContentWidth()
-  const size = Math.floor((width - 12) / 3)
+  const gap = s('space2')
+  const size = Math.floor((width - gap * 2) / 3)
   return (
-    <View style={{ gap: s('space4'), paddingTop: s('space8') }}>
-      <Text variant="title">今日</Text>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        {[0, 1, 2].map((i) => (
-          <View
-            key={i}
-            style={{
-              width: size,
-              height: size,
-              borderRadius: radius.radiusPhoto,
-              borderWidth: 1,
-              borderColor: colors.rule,
-              borderStyle: 'dashed',
-            }}
+    <View style={{ gap: s('space4'), paddingTop: s('space6') }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text variant="title" style={{ flex: 1 }}>
+          今日
+        </Text>
+        <View style={{ opacity: 0.9 }}>
+          <DateStamp
+            size={stampSize.stampCard}
+            date=""
+            color={colors.rule}
+            tilt={0}
           />
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap }}>
+        {[0, 1, 2].map((i) => (
+          <PhotoCorners key={i} size={size} />
         ))}
       </View>
       <Text variant="body" color="inkSecondary">
-        ここに、今日口にしたものが並びます。下の金の丸を押して、最初の一品を残してみてください。
+        今日、口にしたものが、ここに並んでいきます。下の金の丸を押して、最初の一品を残してみてください。
       </Text>
     </View>
   )

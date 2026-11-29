@@ -1,4 +1,10 @@
-import { quietMotion } from '@hinami/design'
+import {
+  type PressWeight,
+  place,
+  press,
+  quietMotion,
+  reducedMotionFadeMs,
+} from '@hinami/design'
 import { type ReactNode, useEffect, useRef } from 'react'
 import {
   Animated,
@@ -71,33 +77,127 @@ export interface FadeInProps {
   /** Extra delay in ms. */
   readonly delay?: number
   readonly style?: StyleProp<ViewStyle>
+  /**
+   * A stable key: the item is placed only the first time it appears in this session, so going
+   * back to a screen does not replay it.
+   */
+  readonly once?: string
 }
 
+/** Keys of things already placed in this session. */
+const placed = new Set<string>()
+
 /**
- * Fades its children in while rising a few points, once, when it first appears.
- * Items in a group pass their index to appear one after another.
+ * Places its children like paper laid on the desk: it fades in while settling from just above
+ * (a hair larger to its size), once. Items in a group pass their index to be laid one by one.
  */
-export function FadeIn({ children, index = 0, delay = 0, style }: FadeInProps) {
+export function FadeIn({
+  children,
+  index = 0,
+  delay = 0,
+  style,
+  once,
+}: FadeInProps) {
   const { reduceMotion } = useTheme()
-  const v = useRef(new Animated.Value(0)).current
+  const already = once !== undefined && placed.has(once)
+  const v = useRef(new Animated.Value(already ? 1 : 0)).current
   // biome-ignore lint/correctness/useExhaustiveDependencies: plays once on mount
   useEffect(() => {
+    if (already) return
+    if (once !== undefined) placed.add(once)
     const wait =
       delay + Math.min(index, quietMotion.staggerMax) * quietMotion.staggerMs
     Animated.timing(v, {
       toValue: 1,
-      duration: quietMotion.enterMs,
+      duration: place.ms,
       delay: wait,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start()
   }, [])
-  const translateY = v.interpolate({
+  const scale = v.interpolate({
     inputRange: [0, 1],
-    outputRange: [reduceMotion ? 0 : quietMotion.enterRise, 0],
+    outputRange: [reduceMotion ? 1 : place.fromScale, 1],
   })
   return (
-    <Animated.View style={[style, { opacity: v, transform: [{ translateY }] }]}>
+    <Animated.View style={[style, { opacity: v, transform: [{ scale }] }]}>
+      {children}
+    </Animated.View>
+  )
+}
+
+/** Props of Press. */
+export interface PressProps {
+  readonly children: ReactNode
+  /** Changing this replays the press (a new stamp). */
+  readonly trigger: string | number
+  readonly weight?: PressWeight
+  /** Called at the moment the stamp touches the paper: fire the haptic here. */
+  readonly onTouch?: () => void
+  readonly style?: StyleProp<ViewStyle>
+}
+
+/**
+ * The one press shared by every stamp (date stamp, achievement stamp, rank): it descends,
+ * touches (onTouch), and the ink spreads without overshoot. With Reduce Motion it fades.
+ */
+export function Press({
+  children,
+  trigger,
+  weight = 'ink',
+  onTouch,
+  style,
+}: PressProps) {
+  const { reduceMotion } = useTheme()
+  const v = useRef(new Animated.Value(0)).current
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay when the trigger changes
+  useEffect(() => {
+    v.setValue(0)
+    if (reduceMotion) {
+      onTouch?.()
+      Animated.timing(v, {
+        toValue: 2,
+        duration: reducedMotionFadeMs,
+        useNativeDriver: true,
+      }).start()
+      return
+    }
+    Animated.timing(v, {
+      toValue: 1,
+      duration: press.descendMs,
+      easing: Easing.in(Easing.quad),
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (!finished) return
+      onTouch?.()
+      Animated.timing(v, {
+        toValue: 2,
+        duration: press.spreadMs,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start()
+    })
+  }, [trigger, reduceMotion])
+  const scale = reduceMotion
+    ? 1
+    : v.interpolate({
+        inputRange: [0, 1, 2],
+        outputRange: [press.fromScale[weight], press.touchScale, 1],
+      })
+  const translateY = reduceMotion
+    ? 0
+    : v.interpolate({
+        inputRange: [0, 1, 2],
+        outputRange: [press.fromY[weight], 0, 0],
+      })
+  const opacity = v.interpolate({
+    inputRange: [0, 0.5, 1, 2],
+    outputRange: [0, 0.7, 0.85, 1],
+  })
+  return (
+    <Animated.View
+      style={[style, { opacity, transform: [{ translateY }, { scale }] }]}
+    >
       {children}
     </Animated.View>
   )

@@ -138,7 +138,7 @@ function PinMeal({
         <Text
           variant="caption"
           color="inkSecondary"
-        >{`ほか ${meal.more} 品`}</Text>
+        >{`ほか${meal.more}品`}</Text>
       ) : null}
       {meal.undecided ? (
         <TextLink onPress={() => onChooseShop?.(meal.mealId)}>

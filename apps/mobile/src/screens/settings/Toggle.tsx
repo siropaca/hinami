@@ -10,8 +10,9 @@ export interface ToggleProps {
 }
 
 /**
- * The on/off switch of a setting. On iOS it is the OS switch (glass thumb), tinted with the
- * gold of operations; the web stand-in lives in Toggle.web.tsx.
+ * The on/off switch of a setting. On iOS it is the OS switch (glass thumb), tinted with ink when
+ * on, like a pressed stamp (gold stays for the camera, selection and links); the thumb takes
+ * the paper color, so it stands out on the dark paper too. The web stand-in is Toggle.web.tsx.
  */
 export function Toggle({ value, onChange, label }: ToggleProps) {
   const { colors } = useTheme()
@@ -20,7 +21,8 @@ export function Toggle({ value, onChange, label }: ToggleProps) {
       value={value}
       onValueChange={onChange}
       accessibilityLabel={label}
-      trackColor={{ false: colors.rule, true: colors.gold }}
+      trackColor={{ false: colors.rule, true: colors.ink }}
+      thumbColor={value ? colors.paper : '#FFFFFF'}
       ios_backgroundColor={colors.rule}
     />
   )

@@ -94,9 +94,8 @@ export function shortDay(day: DayKey, today: DayKey): string {
   const diff = daysBetween(day, today)
   if (diff === 0) return '今日'
   if (diff === 1) return '昨日'
-  if (day.y !== today.y)
-    return `${day.y}/${day.m}/${String(day.d).padStart(2, '0')}`
-  return `${day.m}/${String(day.d).padStart(2, '0')}`
+  if (day.y !== today.y) return `${day.y}年${day.m}月${day.d}日`
+  return `${day.m}/${day.d}`
 }
 
 /**

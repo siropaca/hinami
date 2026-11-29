@@ -1,4 +1,4 @@
-import { quietMotion, radius } from '@hinami/design'
+import { quietMotion } from '@hinami/design'
 import { useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, Pressable, View } from 'react-native'
 import { GlassIconButton } from '../../components/Controls'
@@ -30,9 +30,10 @@ export interface CalendarScreenProps {
 }
 
 /**
- * 日々, the 暦 view: a month at a time, turned like a wall calendar. Each day shows its one
- * print; the album of the season that has just ended waits at the head of the month where the
- * seasons change. At the largest text size the month becomes a list of days.
+ * 日々, the 暦 view: a month at a time, turned like a wall calendar. Each day with records shows
+ * its one print; other days only their numeral, in pale ink. Nothing is counted or totaled.
+ * The album of the season that has just ended waits at the head of the month where the seasons
+ * change. At the largest text size the month becomes a list of days.
  */
 export function CalendarScreen({
   vm,
@@ -128,7 +129,13 @@ function useMonthTurn(index: number) {
   return { opacity: v, transform: [{ translateX }] }
 }
 
-/** The month numeral in Cormorant, 月 in small mincho, the year, and the turning buttons. */
+/** The year beside the month numeral: Cormorant too, a size smaller (28pt, capped like it). */
+const yearSize = { size: 28, lineHeight: 30, cap: 1.2 } as const
+
+/**
+ * The month numeral in Cormorant, 月 in small mincho, the year in Cormorant, and the turning
+ * buttons. No totals: HINAMI does not count records up.
+ */
 function MonthHeader({
   month,
   onOlder,
@@ -139,59 +146,55 @@ function MonthHeader({
   readonly onNewer?: () => void
 }) {
   const s = useSpace()
-  const scale = useTextScale()
-  const stacked = scale >= 1.3
+  const y = Math.min(useTextScale(), yearSize.cap)
   return (
-    <View style={{ gap: s('space1') }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-        <View
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={month.a11yLabel}
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline' }}
-        >
-          <Text variant="dateDisplay" style={{ fontVariant: ['lining-nums'] }}>
-            {String(month.m)}
-          </Text>
-          <Text
-            variant="name"
-            style={{ marginLeft: 3, marginRight: s('space3') }}
-          >
-            月
-          </Text>
-          <Text variant="footnote" color="inkSecondary">
-            {String(month.y)}
-          </Text>
-        </View>
-        {onOlder || onNewer ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: s('space2'),
-              marginBottom: 4,
-            }}
-          >
-            <TurnButton
-              dir="older"
-              onPress={onOlder}
-              label={`前の月 (${month.m === 1 ? 12 : month.m - 1}月)`}
-            />
-            <TurnButton
-              dir="newer"
-              onPress={onNewer}
-              label={`次の月 (${month.m === 12 ? 1 : month.m + 1}月)`}
-            />
-          </View>
-        ) : null}
-      </View>
-      {month.summary ? (
-        <Text
-          variant="footnote"
-          color="inkSecondary"
-          style={stacked ? undefined : { marginTop: -2 }}
-        >
-          {month.summary}
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={month.a11yLabel}
+        style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline' }}
+      >
+        <Text variant="dateDisplay" style={{ fontVariant: ['lining-nums'] }}>
+          {String(month.m)}
         </Text>
+        <Text
+          variant="name"
+          maxScale={2}
+          style={{ marginLeft: 3, marginRight: s('space3') }}
+        >
+          月
+        </Text>
+        <Text
+          variant="rank"
+          color="inkSecondary"
+          style={{
+            fontSize: yearSize.size * y,
+            lineHeight: yearSize.lineHeight * y,
+          }}
+        >
+          {String(month.y)}
+        </Text>
+      </View>
+      {onOlder || onNewer ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: s('space2'),
+            marginBottom: 4,
+          }}
+        >
+          <TurnButton
+            dir="older"
+            onPress={onOlder}
+            label={`前の月、${month.m === 1 ? 12 : month.m - 1}月`}
+          />
+          <TurnButton
+            dir="newer"
+            onPress={onNewer}
+            label={`次の月、${month.m === 12 ? 1 : month.m + 1}月`}
+          />
+        </View>
       ) : null}
     </View>
   )
@@ -280,7 +283,11 @@ function MonthGrid({
   )
 }
 
-/** One day: its date (and count from two records), then its print or an empty slot. */
+/**
+ * One day: its date numeral, then its print. A day without records draws no frame, only the
+ * numeral in pale ink; days before the first record stay blank (the album had not begun).
+ * Today carries a thin gold ring around its numeral. No counts.
+ */
 function DayCell({
   day,
   size,
@@ -293,88 +300,59 @@ function DayCell({
   const { colors } = useTheme()
   const scale = useTextScale()
   const lineH = Math.round(16 * Math.min(scale, 1.6))
-  const date = day.today ? (
-    <View
-      style={{
-        minWidth: lineH + 2,
-        height: lineH,
-        paddingHorizontal: 4,
-        borderRadius: lineH / 2,
-        backgroundColor: colors.gold,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text
-        variant="caption2"
-        color="onGold"
-        style={{ fontWeight: '600', lineHeight: lineH }}
-      >
-        {String(day.d)}
-      </Text>
-    </View>
-  ) : (
+  if (day.beforeFirst)
+    return (
+      <View
+        style={{ width: size, height: lineH + 3 + size }}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
+    )
+  const numeral = (
     <Text
       variant="caption2"
-      color={day.count > 0 ? 'ink' : 'inkSecondary'}
+      color={day.kept ? 'ink' : 'inkSecondary'}
+      align={day.today ? 'center' : undefined}
       style={{
         lineHeight: lineH,
-        opacity: day.future ? 0.45 : 1,
-        paddingLeft: 1,
+        opacity: day.future ? 0.45 : day.kept || day.today ? 1 : 0.7,
+        fontWeight: day.today ? '600' : undefined,
       }}
     >
       {String(day.d)}
     </Text>
   )
-  const slot = day.thumb ? (
-    <ItemThumb t={day.thumb} size={size} />
-  ) : day.future ? (
-    <View style={{ width: size, height: size }} />
-  ) : (
+  const date = day.today ? (
     <View
       style={{
-        width: size,
-        height: size,
-        borderRadius: radius.radiusPhoto,
+        minWidth: lineH + 4,
+        height: lineH + 4,
+        marginTop: -2,
+        marginLeft: -3,
+        paddingHorizontal: 3,
+        borderRadius: (lineH + 4) / 2,
         borderWidth: 1,
-        borderColor: colors.rule,
-        borderStyle: day.today ? 'dashed' : 'solid',
-        opacity: day.today ? 1 : 0.38,
+        borderColor: colors.gold,
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
-    />
+    >
+      {numeral}
+    </View>
+  ) : (
+    <View style={{ paddingLeft: 1 }}>{numeral}</View>
   )
-  // From the larger text sizes the count goes on its own line (every cell keeps the line, so
-  // the prints of a week stay level).
-  const stacked = scale >= 1.3
-  const count =
-    day.count >= 2 ? (
-      <Text
-        variant="caption2"
-        color="inkSecondary"
-        numberOfLines={1}
-        style={{ lineHeight: lineH }}
-      >
-        {`${day.count} 件`}
-      </Text>
-    ) : null
   const body = (
     <View style={{ width: size, gap: 3 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          height: lineH,
-        }}
-      >
-        {date}
-        {stacked ? null : count}
-      </View>
-      {stacked ? <View style={{ height: lineH }}>{count}</View> : null}
-      {slot}
+      <View style={{ height: lineH, flexDirection: 'row' }}>{date}</View>
+      {day.thumb ? (
+        <ItemThumb t={day.thumb} size={size} />
+      ) : (
+        <View style={{ width: size, height: size }} />
+      )}
     </View>
   )
-  if (day.count === 0)
+  if (!day.kept)
     return (
       <View accessible accessibilityLabel={day.a11yLabel}>
         {body}
@@ -402,7 +380,7 @@ function DayList({
   readonly onOpenDay?: (id: string) => void
 }) {
   const s = useSpace()
-  const days = [...month.days].filter((d) => d.count > 0).reverse()
+  const days = [...month.days].filter((d) => d.kept).reverse()
   if (days.length === 0) return null
   return (
     <View style={{ gap: s('space5') }}>
@@ -422,12 +400,9 @@ function DayList({
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="title">{d.heading}</Text>
               <Text variant="footnote" color="inkSecondary">
-                {[
-                  d.heading === '今日' || d.heading === '昨日'
-                    ? d.note
-                    : d.weekday,
-                  `${d.count} 件`,
-                ].join(' · ')}
+                {d.heading === '今日' || d.heading === '昨日'
+                  ? d.note
+                  : d.weekday}
               </Text>
             </View>
           </Pressable>

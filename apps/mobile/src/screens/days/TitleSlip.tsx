@@ -1,10 +1,30 @@
 import type { ReactNode } from 'react'
 import { View, type ViewStyle } from 'react-native'
-import { useSpace, useTheme } from '../../theme/theme'
+import { ThemeProvider, useSpace, useTheme } from '../../theme/theme'
 
 /**
- * The title slip pasted on a bound book's cover (題簽): paper, framed by an ink line and a finer
- * one inside it, as the album covers and the entrances on 暦 show their titles.
+ * The album's cloth, fixed in both papers: the cover and the closed albums on 暦 are the same
+ * ink-dyed cloth whether the page around them is light or dark. Inside, the dark palette is in
+ * force, so `paper` is the cloth, `ink` the thread and `gold` the gold of the title slip.
+ */
+export function Cloth({ children }: { readonly children: ReactNode }) {
+  const outer = useTheme()
+  return (
+    <ThemeProvider
+      appearance="dark"
+      highContrast={outer.highContrast}
+      textScale={outer.textScale}
+      reduceMotion={outer.reduceMotion}
+    >
+      {children}
+    </ThemeProvider>
+  )
+}
+
+/**
+ * The title slip pasted on a bound book's cover (題簽): gold paper on the ink cloth, framed by a
+ * line and a finer one inside it in the cloth's color. It holds only the title (「2026」「秋」);
+ * everything else is written outside it. Draw it inside Cloth, where `paper` is the cloth.
  */
 export function TitleSlip({
   children,
@@ -22,8 +42,8 @@ export function TitleSlip({
     <View
       style={[
         {
-          backgroundColor: colors.paper,
-          borderRadius: 2,
+          backgroundColor: colors.gold,
+          borderRadius: 1.5,
           padding: 3,
         },
         style,
@@ -32,19 +52,20 @@ export function TitleSlip({
       <View
         style={{
           borderWidth: 1,
-          borderColor: colors.ink,
-          borderRadius: 1.5,
+          borderColor: colors.paper,
+          borderRadius: 1,
           padding: 2,
         }}
       >
         <View
           style={{
             borderWidth: 0.6,
-            borderColor: colors.ink,
-            borderRadius: 1,
-            paddingVertical: roomy ? s('space4') : s('space2'),
-            paddingHorizontal: roomy ? s('space5') : s('space3'),
-            gap: roomy ? s('space1') : 2,
+            borderColor: colors.paper,
+            borderRadius: 0.5,
+            paddingVertical: roomy ? s('space5') : s('space2'),
+            paddingHorizontal: roomy ? s('space4') : s('space3'),
+            alignItems: 'center',
+            gap: roomy ? s('space2') : 0,
           }}
         >
           {children}
@@ -52,4 +73,20 @@ export function TitleSlip({
       </View>
     </View>
   )
+}
+
+/**
+ * Reads the slip's title from an album title: 2026 秋のアルバム → 2026 and 秋 (a year's album
+ * has no season).
+ * @param title - The album title (or a sentence that starts with it).
+ * @returns Year and season.
+ */
+export function slipTitle(title: string): {
+  readonly year: string
+  readonly season?: string
+} {
+  const m = /^(\d{4})\s*(.*?)のアルバム/.exec(title)
+  if (!m) return { year: title }
+  const season = m[2] && m[2] !== '年' ? m[2] : undefined
+  return { year: m[1] ?? title, season }
 }

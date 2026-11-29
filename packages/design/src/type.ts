@@ -76,7 +76,10 @@ export interface TextStyleToken {
   readonly size: number
   readonly lineHeight: number
   readonly dynamicType: DynamicTypeStyle
-  /** Upper bound of the user's text size multiplier. Undefined means no cap. */
+  /**
+   * Upper bound of the user's text size multiplier. Follows how far iOS lets each Dynamic
+   * Type style grow at the largest accessibility size (AX5), so headings do not explode.
+   */
   readonly maxScale?: number
   readonly weight?: '400' | '500' | '600'
   readonly letterSpacing?: number
@@ -104,34 +107,63 @@ export const textStyles: Readonly<Record<TextStyleName, TextStyleToken>> = {
     font: 'mincho',
     size: 32,
     lineHeight: 42,
+    maxScale: 1.76,
     dynamicType: 'largeTitle',
   },
-  title: { font: 'mincho', size: 22, lineHeight: 30, dynamicType: 'title2' },
-  heading: { font: 'mincho', size: 18, lineHeight: 27, dynamicType: 'title3' },
-  name: { font: 'mincho', size: 16, lineHeight: 24, dynamicType: 'callout' },
-  nameSmall: {
+  title: {
     font: 'mincho',
+    size: 22,
+    lineHeight: 30,
+    maxScale: 2.55,
+    dynamicType: 'title2',
+  },
+  heading: {
+    font: 'mincho',
+    size: 18,
+    lineHeight: 27,
+    maxScale: 2.75,
+    dynamicType: 'title3',
+  },
+  name: {
+    font: 'mincho',
+    size: 16,
+    lineHeight: 24,
+    maxScale: 3.19,
+    dynamicType: 'callout',
+  },
+  nameSmall: {
+    font: 'minchoBold',
     size: 13,
     lineHeight: 19,
+    maxScale: 3.38,
     dynamicType: 'footnote',
   },
-  body: { font: 'sans', size: 17, lineHeight: 27, dynamicType: 'body' },
+  body: {
+    font: 'sans',
+    size: 17,
+    lineHeight: 27,
+    maxScale: 3.12,
+    dynamicType: 'body',
+  },
   subhead: {
     font: 'sans',
     size: 15,
     lineHeight: 23,
+    maxScale: 3.27,
     dynamicType: 'subheadline',
   },
   footnote: {
     font: 'sans',
     size: 13,
-    lineHeight: 20,
+    lineHeight: 21,
+    maxScale: 3.38,
     dynamicType: 'footnote',
   },
   caption: {
     font: 'sans',
     size: 12,
-    lineHeight: 17,
+    lineHeight: 18,
+    maxScale: 3.58,
     dynamicType: 'caption1',
     tabularNums: true,
   },
@@ -139,6 +171,7 @@ export const textStyles: Readonly<Record<TextStyleName, TextStyleToken>> = {
     font: 'sans',
     size: 11,
     lineHeight: 15,
+    maxScale: 3.64,
     dynamicType: 'caption2',
     tabularNums: true,
   },

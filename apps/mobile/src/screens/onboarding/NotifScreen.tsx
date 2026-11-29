@@ -102,7 +102,7 @@ export interface NotifScreenProps {
 /**
  * 通知のお願い: HINAMI's own page first, showing what arrives and when; the OS asks only
  * after 「受け取る」, since it can ask only once. 「あとで」 asks nothing and can be undone in
- * settings.
+ * settings. The two buttons stay pinned at the bottom while the page above scrolls.
  */
 export function NotifScreen({
   vm,
@@ -119,10 +119,10 @@ export function NotifScreen({
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        style={{ flex: 1 }}
         contentContainerStyle={{
-          flexGrow: 1,
           paddingTop: insets.top + s('space8'),
-          paddingBottom: insets.bottom + s('space4'),
+          paddingBottom: s('space6'),
           paddingHorizontal: screenMargin,
         }}
       >
@@ -183,18 +183,26 @@ export function NotifScreen({
             />
           </View>
         ) : null}
-        <View style={{ flex: 1, minHeight: s('space8') }} />
-        <View style={{ gap: s('space3') }}>
-          <PrimaryButton label="受け取る" onPress={onReceive} />
-          <SecondaryButton label="あとで" onPress={onLater} />
-          <Text variant="caption" color="inkSecondary" align="center">
-            あとからでも、設定の「通知」で受け取れます。
-          </Text>
-        </View>
       </ScrollView>
+      <View
+        style={{
+          gap: s('space3'),
+          paddingHorizontal: screenMargin,
+          paddingTop: s('space3'),
+          paddingBottom: insets.bottom + s('space3'),
+          backgroundColor: colors.paper,
+          boxShadow: `0 -16px 16px ${colors.paper}`,
+        }}
+      >
+        <PrimaryButton label="受け取る" onPress={onReceive} />
+        <SecondaryButton label="あとで" onPress={onLater} />
+        <Text variant="caption" color="inkSecondary" align="center">
+          あとからでも、設定の「通知」で受け取れます。
+        </Text>
+      </View>
       {asking ? (
         <OsAlert
-          title="“HINAMI”は通知を送信します。よろしいですか?"
+          title="“HINAMI”は通知を送信します。よろしいですか？"
           message="通知方法は、テキスト、サウンド、アイコンバッジが利用できる可能性があります。通知方法は“設定”で設定できます。"
           actions={[
             { label: '許可しない', onPress: () => onAnswer?.(false) },

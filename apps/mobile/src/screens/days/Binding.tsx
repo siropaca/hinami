@@ -9,8 +9,8 @@ export interface BindingProps {
   /** Width of the strip beside the spine. */
   readonly width?: number
   /**
-   * cover: the ink board of the album, stitched with paper-colored thread.
-   * page: an inner page, where only the holes show, faintly.
+   * cover: the ink cloth of the album (drawn inside Cloth, where `paper` is the cloth and `ink`
+   * the pale thread). page: an inner page, where only the holes show, faintly.
    */
   readonly tone?: 'cover' | 'page'
 }
@@ -29,7 +29,7 @@ export function Binding({ height, width = 22, tone = 'cover' }: BindingProps) {
   const top = holes[0] ?? 0
   const bottom = holes[3] ?? height
   const cover = tone === 'cover'
-  const thread = colors.paper
+  const thread = colors.ink
   return (
     <View
       pointerEvents="none"
@@ -64,7 +64,7 @@ export function Binding({ height, width = 22, tone = 'cover' }: BindingProps) {
               y1={0}
               x2={width - 0.5}
               y2={height}
-              stroke={colors.paper}
+              stroke={colors.ink}
               strokeOpacity={0.22}
               strokeWidth={1}
             />
@@ -76,7 +76,7 @@ export function Binding({ height, width = 22, tone = 'cover' }: BindingProps) {
             cx={hx}
             cy={y}
             r={cover ? 1.9 : 1.6}
-            fill={cover ? colors.ink : colors.paper}
+            fill={colors.paper}
             stroke={cover ? thread : colors.rule}
             strokeWidth={cover ? 1 : 0.9}
           />

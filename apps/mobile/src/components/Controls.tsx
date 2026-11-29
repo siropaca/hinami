@@ -146,6 +146,7 @@ export function SectionHeading({
     <View
       style={{
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'flex-end',
         borderBottomWidth: 1,
         borderBottomColor: colors.ink,
@@ -172,7 +173,7 @@ export function SectionHeading({
   )
 }
 
-/** A filled gold button (主な操作). */
+/** The filled primary button: ink with paper-colored words (金は帯のカメラと選んだものだけ). */
 export function PrimaryButton({
   label,
   onPress,
@@ -190,16 +191,18 @@ export function PrimaryButton({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       style={({ pressed }) => ({
-        height: 52,
+        minHeight: 52,
+        paddingVertical: 12,
         borderRadius: 26,
-        backgroundColor: colors.gold,
+        // Pressing is ink, as a pressed feeling stamp: gold stays for the camera and selection.
+        backgroundColor: colors.ink,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
         paddingHorizontal: 24,
       })}
     >
-      <Text variant="body" color="onGold" style={{ fontWeight: '600' }}>
+      <Text variant="body" color="paper" style={{ fontWeight: '600' }}>
         {label}
       </Text>
     </Pressable>
@@ -220,7 +223,8 @@ export function SecondaryButton({
       onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => ({
-        height: 52,
+        minHeight: 52,
+        paddingVertical: 12,
         borderRadius: 26,
         borderWidth: 1,
         borderColor: colors.rule,

@@ -1,7 +1,14 @@
-import { photo as photoRatio, quietMotion, stampSize } from '@hinami/design'
+import { photo as photoRatio, quietMotion } from '@hinami/design'
 import { Image } from 'expo-image'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, View } from 'react-native'
+import {
+  Animated,
+  Easing,
+  type HostInstance,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native'
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -13,6 +20,11 @@ import { Icon } from '../../components/Icon'
 import { PressableScale } from '../../components/Motion'
 import { photoUri } from '../../components/Photo'
 import { DateStamp } from '../../components/Stamp'
+import { stripPrintSize } from '../../components/StripPrints'
+import {
+  measureInWindow,
+  measureStripPrint,
+} from '../../components/stripAnchor'
 import {
   stripGap,
   stripHeight,
@@ -45,18 +57,52 @@ const barHeight = 52
 /** Size of the shutter. */
 const shutterSize = 78
 
+/** Where the shot lands: the center of the strip's first print and its size. */
+interface FlightTarget {
+  readonly x: number
+  readonly y: number
+  readonly size: number
+}
+
 /**
- * Where the strip's first print sits on the screen, so the shot can fly into it.
+ * Where the strip's first print sits when it cannot be measured (the gallery, or no strip in
+ * view): computed from the strip's layout above the tab bar.
  * @param width - Screen width.
  * @param height - Screen height.
  * @param bottomInset - Safe area bottom.
- * @returns Center of the print.
+ * @returns Center and size of the print.
  */
-function stripPrintCenter(width: number, height: number, bottomInset: number) {
+function fallbackTarget(
+  width: number,
+  height: number,
+  bottomInset: number,
+): FlightTarget {
   const bottom = Math.max(bottomInset - 12, 12)
   return {
-    x: Math.min(16 + 10 + stampSize.stampStrip / 2, width / 2),
+    x: Math.min(16 + 10 + stripPrintSize / 2, width / 2),
     y: height - bottom - tabBarHeight - stripGap - stripHeight / 2,
+    size: stripPrintSize,
+  }
+}
+
+/**
+ * Measures where the shot should land: the strip's first print as it is on the screen now,
+ * relative to the camera (the strip moves when the tab bar shrinks).
+ * @param camera - The camera's root view.
+ * @returns The target, or undefined to use the fallback.
+ */
+async function measureTarget(
+  camera: HostInstance | null,
+): Promise<FlightTarget | undefined> {
+  const [print, root] = await Promise.all([
+    measureStripPrint(),
+    measureInWindow(camera),
+  ])
+  if (!print || !root) return undefined
+  return {
+    x: print.x - root.x + print.width / 2,
+    y: print.y - root.y + print.height / 2,
+    size: print.width,
   }
 }
 
@@ -298,16 +344,19 @@ function Shutter({
  */
 function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
   const { colors } = useTheme()
+  // Scrolls inside the viewfinder, so the largest text sizes are never cut by its frame.
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.surface,
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.surface }}
+      contentContainerStyle={{
+        flexGrow: 1,
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 36,
+        paddingVertical: 24,
         gap: 14,
       }}
+      showsVerticalScrollIndicator={false}
     >
       <Icon name="camera" size={34} color="inkSecondary" />
       <Text variant="heading" align="center" accessibilityRole="header">
@@ -320,17 +369,20 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
       <View style={{ marginTop: 6, alignSelf: 'stretch' }}>
         <PrimaryButton label="設定を開く" onPress={onSettings} />
       </View>
-    </View>
+    </ScrollView>
   )
 }
 
 /**
  * HINAMI's camera. Always dark. A 3:4 viewfinder (the ratio it captures), which meal the shot
  * joins on top, and the shutter between 写真から (left) and 写真なし (right). The shutter
- * keeps the record at once (撮ったら残る): the frame flashes softly, then the shot shrinks and
- * flies into the strip as the camera fades, so the ink stamp is pressed where it landed.
- * Production: expo-camera (CameraView, 4:3 picture size, zoom) and expo-media-library to keep
- * the shot in the device's photos.
+ * keeps the record at once (撮ったら残る): the frame flashes softly, then the shot flies to the
+ * strip's real first print, trimmed on the way from 3:4 to a square print of the same size, as
+ * the camera fades. It lands as the strip's first print, and the ink date stamp is pressed
+ * beside it (StripPrints).
+ * Production: expo-camera (CameraView, 4:3 picture size, zoom). The shutter asks for nothing:
+ * saving the shot to the device's photos (expo-media-library) is off until it is turned on in
+ * settings (写真を端末に残す), and the OS asks there.
  */
 export function CameraScreen(props: CameraScreenProps) {
   return (
@@ -359,6 +411,7 @@ function CameraBody({
   const [flash, setFlash] = useState(false)
   const [zoom, setZoom] = useState<1 | 2>(1)
   const [busy, setBusy] = useState(false)
+  const root = useRef<HostInstance>(null)
   const shot = useRef(new Animated.Value(0)).current
   const blink = useRef(new Animated.Value(0)).current
   const zoomV = useRef(new Animated.Value(1)).current
@@ -378,8 +431,20 @@ function CameraBody({
   const vfH = Math.min(fullH, frame.height - top - bottomArea)
   const vfW = vfH < fullH ? vfH * photoRatio.photoCapture : W
   const vfLeft = (W - vfW) / 2
-  const target = stripPrintCenter(W, frame.height, insets.bottom)
   const fly = flyToStrip && vm.mode === 'item' && !vm.locked
+  // Where the shot lands, in camera points. Set just before the flight from the strip's real
+  // position; the fallback is the strip's place above the tab bar.
+  const fallback = fallbackTarget(W, frame.height, insets.bottom)
+  const dx = useRef(new Animated.Value(0)).current
+  const dy = useRef(new Animated.Value(0)).current
+  const shrink = useRef(new Animated.Value(0)).current
+
+  /** Points the flight at a target (offsets from the viewfinder's center, and the end size). */
+  function aimAt(t: FlightTarget) {
+    dx.setValue(t.x - (vfLeft + vfW / 2))
+    dy.setValue(t.y - (top + vfH / 2))
+    shrink.setValue(t.size / vfW - 1)
+  }
 
   const shoot = () => {
     if (busy || vm.permission === 'denied') return
@@ -397,8 +462,7 @@ function CameraBody({
     })
     const away = Animated.timing(shot, {
       toValue: 1,
-      duration: reduceMotion ? 220 : 460,
-      delay: 60,
+      duration: reduceMotion ? 220 : 480,
       easing: Easing.inOut(Easing.cubic),
       useNativeDriver: true,
     })
@@ -410,9 +474,15 @@ function CameraBody({
       Animated.sequence([flashIn, flashOut]).start(done)
       return
     }
-    Animated.sequence([flashIn, Animated.parallel([flashOut, away])]).start(
-      done,
-    )
+    aimAt(fallback)
+    // Measure while the frame flashes, then fly (the measurement never holds the shot back).
+    const aimed = measureTarget(root.current).then((t) => {
+      if (t) aimAt(t)
+    })
+    flashIn.start(() => {
+      flashOut.start()
+      aimed.finally(() => away.start(done))
+    })
   }
 
   const chrome = shot.interpolate({
@@ -425,39 +495,31 @@ function CameraBody({
     outputRange: [1, 1, 0],
     extrapolate: 'clamp',
   })
-  const shotOpacity = shot.interpolate({
-    inputRange: [0, 0.82, 1],
-    outputRange: [1, 1, 0],
+  // On the way, the 3:4 frame is trimmed to a square (the print the strip holds): the frame's
+  // height shrinks while its content is scaled back, so the picture is cut, never squeezed.
+  const square = vfW / vfH
+  const cropY = shot.interpolate({
+    inputRange: [0, 0.7, 1],
+    outputRange: [1, square, square],
   })
-  const dx = target.x - (vfLeft + vfW / 2)
-  const dy = target.y - (top + vfH / 2)
+  const uncropY = Animated.divide(1, cropY)
   const flyTransform = reduceMotion
     ? []
     : [
-        {
-          translateX: shot.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, dx],
-          }),
-        },
-        {
-          translateY: shot.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, dy],
-          }),
-        },
-        {
-          scale: shot.interpolate({
-            inputRange: [0, 1],
-            outputRange: [1, 30 / vfW],
-          }),
-        },
+        { translateX: Animated.multiply(shot, dx) },
+        { translateY: Animated.multiply(shot, dy) },
+        { scale: Animated.add(1, Animated.multiply(shot, shrink)) },
+        { scaleY: cropY },
       ]
+  // With Reduce Motion the shot does not travel: it fades where it was.
+  const shotOpacity = reduceMotion
+    ? shot.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
+    : 1
   const shutterLabel =
     vm.mode === 'namePhoto' ? '名前を読む写真を撮る' : '撮って残す'
 
   return (
-    <View style={{ flex: 1 }}>
+    <View ref={root} collapsable={false} style={{ flex: 1 }}>
       <Animated.View
         pointerEvents="none"
         style={{
@@ -566,7 +628,13 @@ function CameraBody({
         {vm.permission === 'denied' ? (
           <CameraDenied onSettings={onSettings} />
         ) : (
-          <>
+          <Animated.View
+            style={{
+              position: 'absolute',
+              inset: 0,
+              transform: fly && !reduceMotion ? [{ scaleY: uncropY }] : [],
+            }}
+          >
             <Animated.View
               style={{
                 position: 'absolute',
@@ -637,7 +705,7 @@ function CameraBody({
                 <ZoomPill zoom={zoom} onZoom={setZoom} />
               )}
             </Animated.View>
-          </>
+          </Animated.View>
         )}
       </Animated.View>
 

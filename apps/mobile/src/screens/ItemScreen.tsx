@@ -1,6 +1,10 @@
 import { type Feeling, feelingLabel } from '@hinami/domain'
 import { Pressable, View } from 'react-native'
-import { SectionHeading, TextLink } from '../components/Controls'
+import {
+  GlassIconButton,
+  SectionHeading,
+  TextLink,
+} from '../components/Controls'
 import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
 import { NavBar, navBarHeight } from '../components/NavBar'
@@ -17,6 +21,8 @@ export interface ItemScreenProps {
   readonly vm: ItemVM
   readonly onBack?: () => void
   readonly onMore?: () => void
+  /** 直す: opens the same page as when it was kept. */
+  readonly onEdit?: () => void
   readonly onFeeling?: (f: Feeling) => void
   readonly onKind?: (kindId: string) => void
   readonly onMeal?: (mealId: string) => void
@@ -31,6 +37,7 @@ export function ItemScreen({
   vm,
   onBack,
   onMore,
+  onEdit,
   onFeeling,
   onKind,
   onMeal,
@@ -41,7 +48,15 @@ export function ItemScreen({
   const screen = useScreenWidth()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} onMore={onMore} />
+      <NavBar
+        onBack={onBack}
+        onMore={onMore}
+        right={
+          onEdit ? (
+            <GlassIconButton icon="edit" label="直す" onPress={onEdit} />
+          ) : null
+        }
+      />
       <Screen topSpace={navBarHeight + s('space2')}>
         {vm.photo ? (
           <OriginalPhoto
@@ -76,7 +91,7 @@ export function ItemScreen({
 
         <View style={{ marginTop: s('space6'), gap: s('space2') }}>
           <Text variant="footnote" color="inkSecondary">
-            {vm.feeling ? '気持ち' : 'いかがでしたか?'}
+            {vm.feeling ? '気持ち' : 'いかがでしたか'}
           </Text>
           <FeelingRow value={vm.feeling} onChange={onFeeling} />
         </View>
@@ -116,7 +131,7 @@ export function ItemScreen({
 
         {vm.previous.length > 0 ? (
           <View style={{ marginTop: s('space8') }}>
-            <SectionHeading title="前にも" note={`${vm.previous.length} 回`} />
+            <SectionHeading title="前にも" note={`${vm.previous.length}回`} />
             {vm.previous.map((p) => (
               <Pressable
                 key={p.itemId}

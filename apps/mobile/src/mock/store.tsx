@@ -92,7 +92,8 @@ export type MockAction =
       readonly place?: Place
       readonly photoId?: string
       readonly name?: string
-      readonly kindId: string
+      /** Undefined while the kind is not known yet (before the AI consent): no achievement counts. */
+      readonly kindId?: string
     }
   | { readonly type: 'stripNext' }
   | { readonly type: 'undoLast' }
@@ -113,6 +114,7 @@ export type MockAction =
     }
   | { readonly type: 'cannotCompare'; readonly a: string; readonly b: string }
   | { readonly type: 'seeFriendMeal'; readonly id: string }
+  | { readonly type: 'deleteMeal'; readonly mealId: string }
 
 /** The initial mock state. */
 export const initialState: MockState = {
@@ -222,15 +224,28 @@ export function reducer(state: MockState, action: MockAction): MockState {
         ).size
       const before = mealsWithKind(state.items)
       const after = mealsWithKind(items)
+      // Alcohol counts distinct names (銘柄), never times.
+      const namesOfKind = (list: readonly Item[]) =>
+        new Set(
+          list
+            .filter((i) => i.kindId === action.kindId && i.name)
+            .map((i) => i.name?.trim()),
+        ).size
+      const namesBefore = namesOfKind(state.items)
+      const namesAfter = namesOfKind(items)
       const unlocked: { id: string; n: number }[] = []
+      const counted = action.kindId !== undefined && action.kindId !== ''
       const achievements = state.achievements.map((a) => {
-        if (a.kindId !== action.kindId || after === before) return a
+        if (!counted || a.kindId !== action.kindId) return a
+        const was = a.breadth ? namesBefore : before
+        const now = a.breadth ? namesAfter : after
+        if (now === was) return a
         const stages = a.stages.map((st) => {
-          if (st.unlockedAt || st.n > after) return st
+          if (st.unlockedAt || st.n > now) return st
           unlocked.push({ id: a.id, n: st.n })
           return { ...st, unlockedAt: at }
         })
-        return { ...a, count: after, progressAt: at, stages }
+        return { ...a, count: now, progressAt: at, stages }
       })
       const kindName =
         data.kinds.find((k) => k.id === action.kindId)?.name ?? ''
@@ -239,7 +254,7 @@ export function reducer(state: MockState, action: MockAction): MockState {
           type: 'unlock' as const,
           achievementId: u.id,
         })),
-        ...(before === 0 && kindName
+        ...(counted && before === 0 && kindName
           ? [{ type: 'firstKind' as const, kindName }]
           : []),
       ]
@@ -347,6 +362,17 @@ export function reducer(state: MockState, action: MockAction): MockState {
         ...state,
         cannotCompare: [...state.cannotCompare, `${action.a}|${action.b}`],
       }
+    case 'deleteMeal': {
+      const meal = state.meals.find((m) => m.id === action.mealId)
+      if (!meal) return state
+      const gone = new Set(meal.itemIds)
+      return {
+        ...state,
+        meals: state.meals.filter((m) => m.id !== action.mealId),
+        items: state.items.filter((i) => !gone.has(i.id)),
+        strip: { type: 'idle' },
+      }
+    }
     case 'seeFriendMeal':
       return {
         ...state,

@@ -32,6 +32,10 @@ export interface Kind {
   readonly subKinds: readonly string[]
   /** Kinds in "その他" get no page, no ranking and no achievements. */
   readonly isOther?: boolean
+  /** One character that stands for the kind, pressed as a small seal on photo-less slips. */
+  readonly seal?: string
+  /** Alcohol: achievements count distinct names (銘柄), never how many times (App Store 1.4.3). */
+  readonly alcohol?: boolean
 }
 
 /** A photo as it was taken. */
@@ -125,6 +129,11 @@ export interface Achievement {
   readonly shopName?: string
   /** Secret achievements show "?" until unlocked. */
   readonly secret?: boolean
+  /**
+   * Counts distinct names (銘柄), not times, and shows no progress ring or fraction. Used for
+   * alcohol so nothing reads as "one more glass".
+   */
+  readonly breadth?: boolean
 }
 
 /**

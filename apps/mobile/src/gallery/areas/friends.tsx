@@ -180,7 +180,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends',
     area: 'friends',
     title: '友だち',
-    note: '友だちがシェアした食事を、日ごとに新しい順に。新しい食事は余白に金の点。見えるのは品の写真とメモ、誰と、いつだけ',
+    note: '友だちがシェアした食事を、日ごとに新しい順に。新しい食事は余白に墨の小さな点。見えるのは品の写真とメモ、誰と、いつだけ',
     tab: 'friends',
     render: (s) => (
       <FriendsScreen vm={selectFriendsTab(s, initialFriendsLocal)} />
@@ -189,18 +189,20 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'friends-one',
     area: 'friends',
-    title: '友だち (1 人、1 食)',
-    note: '少ないとき。長い名前 (名前は 12 文字まで)。空いた枠と「シェアするたびに綴じられていきます」で、待っている頁にする',
+    title: '友だち (1人、1食)',
+    note: '少ないとき。長い名前 (名前は12文字まで)。フォトコーナーだけの空いた場所と「シェアするたびに綴じられていきます」で、待っている頁にする',
     tab: 'friends',
+    fresh: true,
     state: allSeen,
     render: (s) => <FriendsScreen vm={selectFriendsTab(s, oneFriendOneMeal)} />,
   },
   {
     id: 'friends-waiting',
     area: 'friends',
-    title: '友だち (1 人、シェアはまだ)',
-    note: '友だちになったばかり。空いた枠と、シェアが両方向でどう届くかを書く',
+    title: '友だち (1人、シェアはまだ)',
+    note: '友だちになったばかり。フォトコーナーの空いた場所と、シェアが両方向でどう届くかを書く',
     tab: 'friends',
+    fresh: true,
     state: allSeen,
     variants: ['light', 'dark', 'large'],
     render: (s) => <FriendsScreen vm={selectFriendsTab(s, oneFriendWaiting)} />,
@@ -208,9 +210,10 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'friends-empty',
     area: 'friends',
-    title: '友だち (0 人)',
+    title: '友だち (0人)',
     note: '何ができるか、どうつながるか (会って QR)、何を見せないか (気持ち・順位・場所)',
     tab: 'friends',
+    fresh: true,
     state: allSeen,
     render: (s) => (
       <FriendsScreen vm={selectFriendsTab(s, firstUseFriendsLocal)} />
@@ -221,13 +224,15 @@ export const entries: readonly GalleryEntry[] = [
     area: 'friends',
     title: '名前を決める',
     note: '友だちの機能をはじめて使うときだけ、QR の手前で。友だちの画面での見え方を、その場で見せる',
+    fresh: true,
     render: () => <NameScreen value="" onClose={noop} />,
   },
   {
     id: 'name-long',
     area: 'friends',
     title: '名前を決める (長い名前)',
-    note: '長い名前 (12 文字まで)。入力欄もプレビューも折り返して収まる',
+    note: '長い名前 (12文字まで)。入力欄もプレビューも折り返して収まる',
+    fresh: true,
     variants: ['light', 'dark', 'xlarge'],
     render: () => (
       <NameScreen value={mockLongNamedFriend.name} onClose={noop} />
@@ -237,7 +242,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-show',
     area: 'friends',
     title: 'QR コードを見せる',
-    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5 分で切れて替わる。現れるときは上から刷られるように',
+    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で切れて替わる。残りの時間は墨の細い線。現れるときは上から刷られるように',
     render: () => (
       <QrShowScreen
         vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
@@ -250,11 +255,36 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-show-connected',
     area: 'friends',
     title: 'QR コードを見せる (読み取られた)',
-    note: '相手が「友だちになる」を押すと、その場で知らせる。2 つの印が寄り添う',
-    variants: ['light', 'dark', 'large'],
+    note: '相手が「友だちになる」を押すと、その場で知らせる。2つの印が寄り添う。シェアの既定が「自分だけ」なら、これから残す食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「閉じる」は出さない)',
+    variants: ['light', 'dark', 'large', 'xlarge'],
     render: () => (
       <QrShowScreen
-        vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 120, mockNewFriend)}
+        vm={selectQrShow(
+          initialFriendsLocal,
+          'gallery-qr',
+          120,
+          mockNewFriend,
+          {},
+        )}
+        onClose={noop}
+      />
+    ),
+  },
+  {
+    id: 'qr-show-connected-answered',
+    area: 'friends',
+    title: 'QR コードを見せる (読み取られた · 見せると答えた)',
+    note: '答えは1文で返し、「閉じる」と「ほかの人にも見せる」を出す。既定は設定の「友だち」になる',
+    variants: ['light', 'dark'],
+    render: () => (
+      <QrShowScreen
+        vm={selectQrShow(
+          initialFriendsLocal,
+          'gallery-qr',
+          120,
+          mockNewFriend,
+          { answer: 'friends' },
+        )}
         onClose={noop}
       />
     ),
@@ -273,8 +303,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'qr-scan-found',
     area: 'friends',
-    title: 'QR コードを読み取る (はるか さん)',
-    note: '「はるか さんと友だちになりますか?」。枠は金に変わって、コードに寄る',
+    title: 'QR コードを読み取る (はるかさん)',
+    note: '「はるかさんと友だちになりますか」。枠は金に変わって、コードに寄る',
     lightStatus: true,
     variants: ['light', 'large', 'xlarge'],
     render: () => (
@@ -285,11 +315,28 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-scan-done',
     area: 'friends',
     title: 'QR コードを読み取る (はじめての友だち)',
-    note: 'はじめての友だちのときだけ、シェアの決まり (これまでの記録は自分だけのまま) を添える',
+    note: '友だちになった直後に、これから残す食事を「はるかさんにも見せますか」と1度だけ聞く。「見せる」「いまは自分だけ」はどちらも選んでいない状態で出し、答えるまで「閉じる」は出さない',
     lightStatus: true,
-    variants: ['light', 'large'],
+    fresh: true,
+    variants: ['light', 'large', 'xlarge'],
     render: () => (
-      <QrScanScreen vm={selectQrScan(firstUseFriendsLocal, 'done', true)} />
+      <QrScanScreen vm={selectQrScan(firstUseFriendsLocal, 'done', true, {})} />
+    ),
+  },
+  {
+    id: 'qr-scan-done-self',
+    area: 'friends',
+    title: 'QR コードを読み取る (はじめての友だち · いまは自分だけ)',
+    note: '答えは1文で返す。これまでの記録も、これから残す食事も自分だけのまま。食事ごとに「友だち」を選べることを添える',
+    lightStatus: true,
+    fresh: true,
+    variants: ['light'],
+    render: () => (
+      <QrScanScreen
+        vm={selectQrScan(firstUseFriendsLocal, 'done', true, {
+          answer: 'self',
+        })}
+      />
     ),
   },
   {
@@ -307,7 +354,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal',
     area: 'friends',
     title: '友だちの食事',
-    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母 さんへ」のスタンプ (まだ墨の入っていない輪) とメッセージ',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母へ」。スタンプは、印の中に言葉の頭の1字、下に言葉を横書きで (まだ墨の入っていない輪)。メッセージ',
     tab: 'friends',
     render: (s) => meal(s, initialFriendsLocal, 'fm-3'),
   },
@@ -315,7 +362,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal-sent',
     area: 'friends',
     title: '友だちの食事 (送ったあと)',
-    note: '押したスタンプは墨で押した印になり、ほかは退く。メッセージは食事の写真を添えてスレッドへ',
+    note: '押したスタンプは、ほかの印と同じ押す動き (墨の重さ) で押され、触れた瞬間に軽く振動する。ほかは退く。メッセージは食事の写真を添えてスレッドへ',
     tab: 'friends',
     variants: ['light', 'dark', 'large'],
     render: (s) => meal(s, reacted, 'fm-2'),
@@ -390,7 +437,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'threads',
     area: 'friends',
     title: 'メッセージ (スレッドの一覧)',
-    note: '友だちごとに 1 つ。未読は金の点。ほかの友だちには件数も中身も見えない',
+    note: '友だちごとに1つ。未読は金の点。ほかの友だちには件数も中身も見えない',
     tab: 'friends',
     render: (s) => (
       <ThreadsScreen vm={selectThreads(s, initialFriendsLocal)} onBack={noop} />
@@ -399,7 +446,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'threads-one',
     area: 'friends',
-    title: 'メッセージ (1 つ)',
+    title: 'メッセージ (1つ)',
     note: '少ないとき',
     tab: 'friends',
     state: allSeen,
@@ -411,7 +458,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'thread',
     area: 'friends',
-    title: 'スレッド (千夏 さん)',
+    title: 'スレッド (千夏さん)',
     note: '相手は紙の色、自分は墨の短冊。スタンプは頁に押す。どの食事への反応かは、上に添えた写真で分かる',
     tab: 'friends',
     render: (s) => thread(s, initialFriendsLocal, 'f-chinatsu'),
@@ -419,7 +466,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'thread-one',
     area: 'friends',
-    title: 'スレッド (スタンプ 1 つ)',
+    title: 'スレッド (スタンプ1つ)',
     note: '少ないとき。返事が届く場所を書いておく',
     tab: 'friends',
     state: allSeen,
@@ -430,7 +477,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-list',
     area: 'friends',
     title: '友だちの一覧',
-    note: '「友だち N 人」から。いつから友だちか、… から友だちをやめる・ブロック、QR で足す',
+    note: '「友だちN人」から。いつから友だちか、… から友だちをやめる・ブロック、QR で足す',
     tab: 'friends',
     render: (s) => (
       <FriendListScreen
@@ -442,7 +489,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'friend-list-one',
     area: 'friends',
-    title: '友だちの一覧 (1 人)',
+    title: '友だちの一覧 (1人)',
     note: '少ないとき',
     tab: 'friends',
     state: allSeen,
@@ -458,7 +505,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'unfriend',
     area: 'friends',
     title: '友だちをやめる・ブロック',
-    note: '2 つの道と、その意味。どちらも相手には知らせない',
+    note: '2つの道と、その意味。どちらも相手には知らせない',
     variants: ['light', 'dark', 'large'],
     render: (s) => unfriend(s, 'choose'),
   },

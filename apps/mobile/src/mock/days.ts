@@ -152,6 +152,7 @@ function mealRow(state: MockState, meal: Meal): MealRowVM {
     thumbs: its.slice(0, 3).map(thumbOf),
     more: Math.max(0, its.length - 3),
     hasMealPhoto: meal.mealPhotoIds.length > 0,
+    recent: daysBetween(dayOf(new Date(meal.at)), todayOf(state)) <= 1,
     names: its.slice(0, 3).map((i) => i.name),
   }
 }
@@ -206,7 +207,7 @@ interface Period {
   readonly span: string
   /** The month the entrance sits at the head of. */
   readonly after: { readonly y: number; readonly m: number }
-  /** Records needed before the album is made (memory.md: 季節は 10 件、年は 30 件). */
+  /** Records needed before the album is made (memory.md: 季節は10件、年は30件). */
   readonly needs: number
 }
 
@@ -331,25 +332,6 @@ function madeAlbums(state: MockState): Period[] {
 /* ----------------------------------------------------------------------- 暦 */
 
 /**
- * The 暦 month summary: 記録 N 件 · 外食 N 回 · N 軒 (history.md "月のまとめ").
- * Eating out counts meals not at home; shops count decided shops only. Zero parts are left out.
- * @param recs - Records of the month.
- * @returns Summary text, or undefined for an empty month.
- */
-function monthSummary(recs: readonly Rec[]): string | undefined {
-  if (recs.length === 0) return undefined
-  const meals = new Map(recs.map((r) => [r.meal.id, r.meal]))
-  const out = [...meals.values()].filter((m) => m.place.type !== 'home')
-  const shops = new Set(
-    out.flatMap((m) => (m.place.type === 'shop' ? [m.place.shopId] : [])),
-  )
-  const parts = [`記録 ${recs.length} 件`]
-  if (out.length > 0) parts.push(`外食 ${out.length} 回`)
-  if (shops.size > 0) parts.push(`${shops.size} 軒`)
-  return parts.join(' · ')
-}
-
-/**
  * The day's one print on the calendar: the last meal's first item photo (or its meal photo);
  * if the last meal has neither, an earlier meal's; if no meal has a photo, the last meal's slip.
  * @param state - Mock state.
@@ -394,6 +376,8 @@ function entranceOf(state: MockState, p: Period): AlbumEntranceVM {
     title: `${p.y} ${p.name}のアルバム`,
     note: `${p.span}を綴じました`,
     thumbs: loved.slice(0, 3).map((r) => thumbOf(r.item)),
+    year: String(p.y),
+    season: p.kind === 'year' ? undefined : p.name,
   }
 }
 
@@ -428,7 +412,8 @@ export function selectCalendar(state: MockState): CalendarVM {
       days.push({
         id,
         d,
-        count: dayRecs.length,
+        kept: dayRecs.length > 0,
+        beforeFirst: daysBetween(key, first) > 0,
         thumb: dayMeals.length > 0 ? dayPrint(s, dayMeals) : undefined,
         today: diff === 0,
         future: diff < 0,
@@ -436,25 +421,23 @@ export function selectCalendar(state: MockState): CalendarVM {
         note: heading === note ? '' : note,
         weekday: weekdayOf(key),
         a11yLabel:
-          dayRecs.length > 0
-            ? `${heading === '今日' || heading === '昨日' ? `${heading}、` : ''}${note}、${dayRecs.length} 件`
+          heading === '今日' || heading === '昨日'
+            ? `${heading}、${note}`
             : note,
       })
     }
-    const summary = monthSummary(inMonth)
     months.push({
       id: `${y}-${String(m).padStart(2, '0')}`,
       y,
       m,
-      summary,
-      a11yLabel: `${y}年${m}月${summary ? `、${summary}` : ''}`,
+      a11yLabel: `${y}年${m}月`,
       lead: new Date(y, m - 1, 1).getDay(),
       days,
       albums: albums
         .filter((p) => p.after.y === y && p.after.m === m)
         .map((p) => entranceOf(s, p)),
       isCurrent: y === t.y && m === t.m,
-      recordDays: days.filter((d) => d.count > 0).length,
+      recordDays: days.filter((d) => d.kept).length,
     })
   }
   return { months, empty: recs.length === 0 }
@@ -571,7 +554,7 @@ export function selectMap(
       count: meals.length,
       thumb,
       latestAt: newest[0]?.at ?? '',
-      a11yLabel: `${place.title}、${meals.length} 回`,
+      a11yLabel: `${place.title}、${meals.length}回`,
     })
   }
   places.sort(
@@ -627,22 +610,22 @@ export function selectPinSheet(
       thumbs: its.slice(0, 3).map(thumbOf),
       more: Math.max(0, its.length - 3),
       undecided: m.place.type === 'area',
-      a11yLabel: `${heading === note ? note : `${heading}、${note}`}、${time}、${its.length} 品`,
+      a11yLabel: `${heading === note ? note : `${heading}、${note}`}、${time}、${its.length}品`,
     }
   })
   const p = first.m.place
   const count = meals.length
   const title = several
-    ? `${first.place.title} ほか ${new Set(meals.map((x) => x.place?.key)).size - 1} か所`
+    ? `${first.place.title} ほか${new Set(meals.map((x) => x.place?.key)).size - 1}か所`
     : first.place.title
   const note =
     p.type === 'shop'
-      ? `${p.area} · ${count} 回`
+      ? `${p.area} · ${count}回`
       : p.type === 'area'
-        ? `店が決まっていない食事 · ${count} 回`
+        ? `店が決まっていない食事 · ${count}回`
         : p.type === 'notShop'
-          ? `店ではない場所 · ${count} 回`
-          : `${count} 回`
+          ? `店ではない場所 · ${count}回`
+          : `${count}回`
   return {
     key: keys.join(','),
     title,
@@ -965,6 +948,7 @@ export function selectAlbum(
       id: 'cover',
       removable: false,
       year: String(p.y),
+      season: p.kind === 'year' ? undefined : p.name,
       name: `${p.name}のアルバム`,
       span: spanMonths,
       hero: hero ? strip(hero) : undefined,
@@ -1050,12 +1034,12 @@ export function selectAlbum(
     type: 'colophon',
     id: 'colophon',
     removable: false,
-    title: 'あとがき',
-    span: `${p.start.y}年${p.start.m}月${p.start.d}日 – ${endText}`,
+    title: '奥付',
+    span: `${p.start.y}年${p.start.m}月${p.start.d}日〜${endText}`,
     boundOn: boundText,
     lines: [
       '記録から、この季節の頁を綴じました。',
-      '頁を外したり、ひとことを足したりできます。外した頁は、ここから戻せます。',
+      '頁を外したり、ひとことを書き添えたりできます。外した頁は、ここから戻せます。',
     ],
     hidden: pages.length - shown.length,
     words: words.colophon,
@@ -1157,7 +1141,7 @@ export function yearlyCard(state: MockState): TopCardVM | undefined {
     type: 'yearly',
     id: 'yearly',
     title: `去年の${now.name}${again ? 'も' : 'は'}、${name}を${feeling}と残しています`,
-    note: `${pick.day.y}/${pick.day.m} · ${placeTitle(pick.meal)}`,
+    note: `${pick.day.m}/${pick.day.d} · ${placeTitle(pick.meal)}`,
     thumb: thumbOf(pick.item),
   }
 }

@@ -41,7 +41,11 @@ export function useConfirmActions(
     onAlsoIn: (name) =>
       updateEdit(key, { added: [...(edit.added ?? []), name] }),
     onMemo: setMemo,
-    onCandidate: (name) => setMemo(memo.trim() ? `${name}\n${memo}` : name),
+    // A name read from the photo becomes the first line (the item's name); the memo stays.
+    onCandidate: (name) => {
+      const [, ...rest] = memo.split('\n')
+      setMemo([name, ...rest].join('\n'))
+    },
     onNamePhoto: () =>
       router.push({ pathname: '/name-photo', params: { target: key } }),
     onPrevious: (itemId) => {

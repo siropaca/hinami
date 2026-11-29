@@ -4,7 +4,8 @@ import { SymbolMark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { GoogleButton, GoogleMark } from '../onboarding/GoogleButton'
+import { AppleMark, SignInButtons } from '../onboarding/AppleButton'
+import { GoogleMark } from '../onboarding/GoogleButton'
 import {
   GraveButton,
   OsAlert,
@@ -20,7 +21,7 @@ export interface AccountScreenProps {
   readonly onBack?: () => void
   readonly onSignOut?: () => void
   readonly onDelete?: () => void
-  readonly onSignIn?: () => void
+  readonly onSignIn?: (provider: 'apple' | 'google') => void
   /** The check before signing out is showing. */
   readonly confirmingSignOut?: boolean
   readonly onConfirmSignOut?: (yes: boolean) => void
@@ -48,10 +49,14 @@ export function AccountScreen({
         lead="サインインしていません。記録は、サインインしたアカウントに残ります。"
         onBack={onBack}
       >
-        <GoogleButton onPress={onSignIn} />
+        <SignInButtons
+          onApple={() => onSignIn?.('apple')}
+          onGoogle={() => onSignIn?.('google')}
+        />
       </SettingsPage>
     )
   }
+  const name = vm.provider === 'apple' ? 'Apple' : 'Google'
   return (
     <SettingsPage
       title="アカウント"
@@ -59,7 +64,7 @@ export function AccountScreen({
       overlay={
         confirmingSignOut ? (
           <OsAlert
-            title="ログアウトしますか?"
+            title="ログアウトしますか？"
             message="記録はなくなりません。同じアカウントでサインインすれば、そのまま戻ります。"
             actions={[
               { label: 'キャンセル', onPress: () => onConfirmSignOut?.(false) },
@@ -76,7 +81,7 @@ export function AccountScreen({
       <View style={{ gap: s('space3') }}>
         <View
           accessible
-          accessibilityLabel={`${vm.provider} でサインイン中、${vm.email}`}
+          accessibilityLabel={`${name} でサインイン中、${vm.email}`}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -98,10 +103,14 @@ export function AccountScreen({
               justifyContent: 'center',
             }}
           >
-            <GoogleMark size={20} />
+            {vm.provider === 'apple' ? (
+              <AppleMark size={20} color={colors.ink} />
+            ) : (
+              <GoogleMark size={20} />
+            )}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="body">{`${vm.provider} でサインイン中`}</Text>
+            <Text variant="body">{`${name} でサインイン中`}</Text>
             <Text variant="footnote" color="inkSecondary" selectable>
               {vm.email}
             </Text>
@@ -159,7 +168,7 @@ export function DeleteAccountScreen({
       overlay={
         confirming ? (
           <OsAlert
-            title="アカウントを削除しますか?"
+            title="アカウントを削除しますか？"
             message="記録、写真、友だち、メッセージが、すべて消えます。この操作は取り消せません。"
             actions={[
               { label: 'キャンセル', onPress: () => onConfirm?.(false) },

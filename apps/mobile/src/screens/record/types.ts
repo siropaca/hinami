@@ -63,7 +63,7 @@ export interface ConfirmVM {
   readonly crop?: Crop
   /** The second photo that reads the name (label, tag, package). */
   readonly namePhoto?: Photo
-  /** 新しい食事 / 同じ食事 · 2 品目. Tapping it opens 食事の分け直し. */
+  /** 新しい食事 / 同じ食事 · 2品目. Tapping it opens 食事の分け直し. */
   readonly meal: string
   /** The photo's own date and time (photos from the library). */
   readonly when?: string
@@ -97,7 +97,7 @@ export interface MultiItemVM {
 
 /** 確認 (複数枚): photos from the library, grouped by meal. */
 export interface MultiConfirmVM {
-  /** 5 枚 · 3 回の食事. */
+  /** 5枚 · 3回の食事. */
   readonly title: string
   readonly groups: readonly {
     readonly id: string

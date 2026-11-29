@@ -15,6 +15,9 @@ export default function ItemRoute() {
     <ItemScreen
       vm={vm}
       onBack={() => router.back()}
+      onEdit={() =>
+        router.push({ pathname: '/confirm/[id]', params: { id: vm.id } })
+      }
       onFeeling={(feeling) =>
         dispatch({ type: 'setFeeling', itemId: vm.id, feeling })
       }

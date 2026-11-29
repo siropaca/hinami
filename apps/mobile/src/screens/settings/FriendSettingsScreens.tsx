@@ -57,7 +57,7 @@ export interface ShareDefaultScreenProps {
   readonly onBack?: () => void
 }
 
-/** シェアの既定: whether a new meal is kept for oneself or shown to friends. 自分だけ first. */
+/** はじめの見せ方: whether a new meal is kept for oneself or shown to friends. 自分だけ first. */
 export function ShareDefaultScreen({
   value,
   onChange,
@@ -65,7 +65,7 @@ export function ShareDefaultScreen({
 }: ShareDefaultScreenProps) {
   return (
     <SettingsPage
-      title="シェアの既定"
+      title="はじめの見せ方"
       lead="新しい食事を残したときに、はじめにどちらにしておくかを選べます。食事ごとに、あとから変えられます。"
       onBack={onBack}
     >

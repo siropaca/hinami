@@ -15,6 +15,9 @@ export default function MealRoute() {
     <MealScreen
       vm={vm}
       onBack={() => router.back()}
+      onMore={() =>
+        router.push({ pathname: '/meal-actions/[id]', params: { id: vm.id } })
+      }
       onItem={(itemId) =>
         router.push({ pathname: '/item/[id]', params: { id: itemId } })
       }

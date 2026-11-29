@@ -13,7 +13,7 @@ import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { Binding } from './Binding'
 import { MapStandIn } from './MapStandIn'
 import { fitCamera, project } from './mapProjection'
-import { TitleSlip } from './TitleSlip'
+import { Cloth, TitleSlip } from './TitleSlip'
 import type { AlbumPageVM, AlbumPrintVM, GeoPoint } from './types'
 
 /** Handlers of a page. */
@@ -57,8 +57,28 @@ export function AlbumPage(props: AlbumPageProps) {
   return <Leaf {...props} />
 }
 
-/** The cover: ink board, stitched spine, the title slip, one pasted print, the owner's line. */
-function Cover({
+/**
+ * The cover: the ink cloth (the same in both papers), the stitched spine, the gold title slip
+ * holding only the title (「2026」「秋」), the album's name and months written on the cloth
+ * under it, one pasted print, and the owner's line.
+ */
+function Cover(
+  props: AlbumPageProps & {
+    readonly page: Extract<AlbumPageVM, { type: 'cover' }>
+  },
+) {
+  return (
+    <Cloth>
+      <CoverBody {...props} />
+    </Cloth>
+  )
+}
+
+/**
+ * The cover drawn on the cloth (inside Cloth, `paper` is the cloth and `ink` the pale thread).
+ * @returns Cover.
+ */
+function CoverBody({
   page,
   width,
   height,
@@ -74,7 +94,7 @@ function Cover({
       style={{
         width,
         height,
-        backgroundColor: colors.ink,
+        backgroundColor: colors.paper,
         borderRadius: radius.radiusPhoto,
         flexDirection: 'row',
         overflow: 'hidden',
@@ -91,29 +111,50 @@ function Cover({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <FadeIn>
-          <TitleSlip roomy style={{ alignSelf: 'flex-start', maxWidth: inner }}>
-            <Text
-              variant="dateDisplay"
-              accessibilityRole="header"
-              style={{ fontVariant: ['lining-nums'] }}
+        <FadeIn once={`cover-${page.year}-${page.season ?? ''}`}>
+          <View style={{ alignSelf: 'flex-start', gap: s('space3') }}>
+            <TitleSlip
+              roomy
+              style={{ alignSelf: 'flex-start', maxWidth: inner }}
             >
-              {page.year}
-            </Text>
-            <Text variant="title">{page.name}</Text>
-            <Text variant="caption" color="inkSecondary">
-              {page.span}
-            </Text>
-          </TitleSlip>
+              <Text
+                variant="dateDisplay"
+                color="paper"
+                accessibilityRole="header"
+                accessibilityLabel={`${page.year} ${page.name}`}
+                style={{ fontVariant: ['lining-nums'] }}
+              >
+                {page.year}
+              </Text>
+              {page.season ? (
+                <Text
+                  variant="title"
+                  color="paper"
+                  bold
+                  importantForAccessibility="no"
+                >
+                  {page.season}
+                </Text>
+              ) : null}
+            </TitleSlip>
+            <View style={{ gap: 2 }}>
+              <Text variant="nameSmall" color="ink">
+                {page.name}
+              </Text>
+              <Text variant="caption" color="inkSecondary">
+                {page.span}
+              </Text>
+            </View>
+          </View>
         </FadeIn>
         <View style={{ flex: 1 }} />
         {page.hero?.photo ? (
-          <FadeIn index={2}>
+          <FadeIn index={2} once={`cover-hero-${page.hero.itemId}`}>
             <View
               style={{
                 alignSelf: 'center',
                 padding: 5,
-                backgroundColor: colors.paper,
+                backgroundColor: colors.ink,
                 borderRadius: radius.radiusPhoto,
               }}
             >
@@ -125,15 +166,15 @@ function Cover({
             </View>
           </FadeIn>
         ) : null}
-        <FadeIn index={3} style={{ gap: s('space2') }}>
+        <View style={{ gap: s('space2') }}>
           <Words
             pageId={page.id}
             words={page.words}
             onSave={onSaveWords}
-            inverse
+            onCloth
             prompt="表紙にひとことを書く"
           />
-        </FadeIn>
+        </View>
       </ScrollView>
     </View>
   )
@@ -182,23 +223,18 @@ function Leaf({
           paddingLeft: s('space4'),
           paddingRight: s('space5'),
           paddingTop: s('space4'),
-          paddingBottom: s('space5'),
+          paddingBottom: s('space8'),
           minHeight: height,
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-          <Text
-            variant="caption2"
-            color="inkSecondary"
-            style={{ flex: 1, letterSpacing: 0.6 }}
-          >
-            {albumTitle}
-          </Text>
-          <Text variant="caption" color="inkSecondary">
-            {String(folio)}
-          </Text>
-        </View>
+        <Text
+          variant="caption2"
+          color="inkSecondary"
+          style={{ letterSpacing: 0.6 }}
+        >
+          {albumTitle}
+        </Text>
         <View style={{ height: s('space6') }} />
         <PageBody
           page={page}
@@ -207,12 +243,24 @@ function Leaf({
           onRestorePages={onRestorePages}
         />
         <View style={{ flex: 1, minHeight: s('space8') }} />
-        <Words pageId={page.id} words={page.words} onSave={onSaveWords} />
+        <Words
+          pageId={page.id}
+          words={page.words}
+          onSave={onSaveWords}
+          prompt={
+            page.type === 'colophon'
+              ? 'あとがきを書く'
+              : 'この頁にひとことを書く'
+          }
+          label={
+            page.type === 'colophon' ? 'あとがき' : 'この頁に書く、ひとこと'
+          }
+        />
         {page.removable ? (
           <Pressable
             onPress={() => onHidePage?.(page.id)}
             accessibilityRole="button"
-            accessibilityHint="あとがきの頁から戻せます"
+            accessibilityHint="奥付の頁から戻せます"
             hitSlop={8}
             style={{ marginTop: s('space3'), alignSelf: 'flex-start' }}
           >
@@ -222,6 +270,23 @@ function Leaf({
           </Pressable>
         ) : null}
       </ScrollView>
+      {page.type !== 'colophon' ? (
+        <Text
+          variant="rank"
+          color="inkSecondary"
+          allowFontScaling={false}
+          importantForAccessibility="no"
+          style={{
+            position: 'absolute',
+            right: s('space5'),
+            bottom: s('space3'),
+            fontSize: 15,
+            lineHeight: 18,
+          }}
+        >
+          {String(folio)}
+        </Text>
+      ) : null}
     </View>
   )
 }
@@ -603,7 +668,7 @@ function Colophon({
           }}
         >
           <Text variant="footnote" color="inkSecondary">
-            {`外した頁が ${page.hidden} つあります`}
+            {`外した頁が${page.hidden}つあります`}
           </Text>
           <TextLink onPress={onRestorePages}>すべて戻す</TextLink>
         </View>
@@ -682,22 +747,26 @@ function Words({
   pageId,
   words,
   onSave,
-  inverse,
+  onCloth,
   prompt = 'この頁にひとことを書く',
+  label = 'この頁に書く、ひとこと',
 }: {
   readonly pageId: string
   readonly words?: string
   readonly onSave?: (pageId: string, words: string) => void
-  /** On the ink cover. */
-  readonly inverse?: boolean
+  /** On the cover's cloth (inside Cloth): the pale thread's ink, no gold. */
+  readonly onCloth?: boolean
   readonly prompt?: string
+  /** Read aloud for the field. */
+  readonly label?: string
 }) {
   const { colors, platform, textScale } = useTheme()
   const s = useSpace()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(words ?? '')
-  const fg = inverse ? colors.paper : colors.ink
-  const sub = inverse ? colors.paper : colors.inkSecondary
+  const inverse = onCloth
+  const fg = colors.ink
+  const sub = colors.inkSecondary
   if (editing) {
     return (
       <View style={{ gap: s('space3') }}>
@@ -709,14 +778,14 @@ function Words({
           maxLength={80}
           placeholder="ひとこと"
           placeholderTextColor={sub}
-          accessibilityLabel="この頁に書く、ひとこと"
+          accessibilityLabel={label}
           style={{
             ...fontOf('mincho', platform),
             fontSize: 18 * textScale,
             lineHeight: 27 * textScale,
             color: fg,
             borderBottomWidth: 1,
-            borderBottomColor: inverse ? `${colors.paper}66` : colors.rule,
+            borderBottomColor: colors.rule,
             paddingVertical: s('space2'),
           }}
         />
@@ -731,7 +800,7 @@ function Words({
           >
             <Text
               variant="footnote"
-              color={inverse ? 'paper' : 'gold'}
+              color={inverse ? 'ink' : 'gold'}
               style={{ fontWeight: '600' }}
             >
               書き終える
@@ -745,7 +814,7 @@ function Words({
               setEditing(false)
             }}
           >
-            <Text variant="footnote" color={inverse ? 'paper' : 'inkSecondary'}>
+            <Text variant="footnote" color="inkSecondary">
               やめる
             </Text>
           </Pressable>
@@ -776,10 +845,10 @@ function Words({
       hitSlop={8}
       style={{ flexDirection: 'row', alignItems: 'center', gap: s('space2') }}
     >
-      <Icon name="edit" size={15} color={inverse ? 'paper' : 'gold'} />
+      <Icon name="edit" size={15} color={inverse ? 'ink' : 'gold'} />
       <Text
         variant="footnote"
-        color={inverse ? 'paper' : 'gold'}
+        color={inverse ? 'ink' : 'gold'}
         style={{ fontWeight: '500', opacity: inverse ? 0.86 : 1 }}
       >
         {prompt}

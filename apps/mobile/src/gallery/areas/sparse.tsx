@@ -17,17 +17,19 @@ export const entries: readonly GalleryEntry[] = [
     id: 'days-first',
     area: 'days',
     title: '日々 (はじめての 1 日)',
-    note: '記録が 1 つでも、日の見出しと奥付 (日次のはじまり) で、アルバムの最初の頁として成り立つ',
+    note: '記録が1つでも、日の見出しと奥付 (日次のはじまり) で、アルバムの最初の頁として成り立つ',
     tab: 'days',
+    fresh: true,
     state: (s) => trimTo(s, ['m-1129-yuge'], { noAchievements: true }),
     render: (s) => <DaysScreen vm={selectDays(s)} />,
   },
   {
     id: 'taste-one',
     area: 'taste',
-    title: '好み (頁が 1 つ)',
-    note: '頁が 1 つなら大きな表紙を 1 枚、2 つなら半分ずつ。実績のカードは、まだ押されていない印の輪郭で待つ',
+    title: '好み (頁が1つ)',
+    note: '頁が1つなら大きな表紙を1枚、2つなら半分ずつ。実績のカードは、まだ押されていない印の輪郭で待つ',
     tab: 'taste',
+    fresh: true,
     state: (s) =>
       trimTo(s, ['m-1129-yuge', 'm-1125-yuge'], { noAchievements: true }),
     render: (s) => <TasteScreen vm={selectTaste(s)} />,
@@ -35,7 +37,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'taste-two',
     area: 'taste',
-    title: '好み (頁が 2 つ)',
+    title: '好み (頁が2つ)',
     tab: 'taste',
     variants: ['light', 'dark'],
     state: (s) => trimTo(s, ['m-1129-yuge', 'm-1125-yuge', 'm-1123-mugi']),
@@ -44,7 +46,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'kind-page-sparse',
     area: 'taste',
-    title: '種類の頁 (2 品、気持ちはまだ)',
+    title: '種類の頁 (2品、気持ちはまだ)',
     note: '表紙は「最近の一品」。順位は罫の見本で場所を残し、どうすれば並ぶかを 1 文で伝える',
     tab: 'taste',
     state: (s) =>
@@ -57,7 +59,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'meal-sparse',
     area: 'taste',
-    title: '食事の詳細 (写真のない 1 品、長い名前)',
+    title: '食事の詳細 (写真のない1品、長い名前)',
     note: '写真がなくても、札が紙面いっぱいに立つ。長い名前は句の切れ目で折り返す',
     tab: 'days',
     state: (s) => {

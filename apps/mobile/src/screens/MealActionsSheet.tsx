@@ -1,0 +1,66 @@
+import { useState } from 'react'
+import { ScrollView, View } from 'react-native'
+import { ListRow, PrimaryButton, SecondaryButton } from '../components/Controls'
+import { Rule } from '../components/Screen'
+import { Text } from '../components/Text'
+import { useSpace } from '../theme/theme'
+
+/** Props of MealActionsSheet. */
+export interface MealActionsSheetProps {
+  readonly title: string
+  readonly onEdit?: () => void
+  readonly onShare?: () => void
+  readonly onAddItem?: () => void
+  readonly onSplit?: () => void
+  readonly onDelete?: () => void
+}
+
+/**
+ * The 「…」 of a meal: tending a record after the fact (直す, who sees it, adding an item,
+ * splitting the meal) and, last, deleting it with one calm confirmation.
+ */
+export function MealActionsSheet(props: MealActionsSheetProps) {
+  const s = useSpace()
+  const [confirming, setConfirming] = useState(false)
+  if (confirming) {
+    return (
+      <View style={{ padding: s('space5'), gap: s('space4') }}>
+        <Text variant="heading">この食事を消しますか</Text>
+        <Text variant="body" color="inkSecondary">
+          写真と品の記録、付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
+        </Text>
+        <PrimaryButton label="消す" onPress={props.onDelete} />
+        <SecondaryButton label="やめる" onPress={() => setConfirming(false)} />
+      </View>
+    )
+  }
+  return (
+    <ScrollView
+      contentContainerStyle={{ padding: s('space5'), gap: s('space2') }}
+    >
+      <Text variant="caption" color="inkSecondary">
+        食事
+      </Text>
+      <Text variant="heading" numberOfLines={2}>
+        {props.title}
+      </Text>
+      <View style={{ height: s('space2') }} />
+      <Rule />
+      <ListRow icon="edit" label="直す" onPress={props.onEdit} />
+      <Rule />
+      <ListRow icon="share" label="見せる人" onPress={props.onShare} />
+      <Rule />
+      <ListRow icon="plus" label="品を足す" onPress={props.onAddItem} />
+      <Rule />
+      <ListRow icon="stack" label="食事を分ける" onPress={props.onSplit} />
+      <Rule />
+      <ListRow
+        icon="trash"
+        label="この食事を消す"
+        destructive
+        chevron={false}
+        onPress={() => setConfirming(true)}
+      />
+    </ScrollView>
+  )
+}

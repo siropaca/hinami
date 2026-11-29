@@ -73,13 +73,13 @@ export function UnfriendSheet({
               icon="block"
               label="ブロックする"
               destructive
-              note={`友だちをやめたうえで、${vm.name} さんの QR コードでは友だちになれないようにします。`}
+              note={`友だちをやめたうえで、${vm.name}さんの QR コードでは友だちになれないようにします。`}
               onPress={() => setStep('block')}
             />
             <Rule />
           </View>
           <Text variant="footnote" color="inkSecondary">
-            {`どちらも、${vm.name} さんには知らせません。`}
+            {`どちらも、${vm.name}さんには知らせません。`}
           </Text>
           <View style={{ alignItems: 'center', marginTop: s('space2') }}>
             <TextLink variant="subhead" onPress={onClose}>
@@ -91,13 +91,13 @@ export function UnfriendSheet({
         <FadeIn key={step} style={{ gap: s('space4') }}>
           <Text variant="heading" accessibilityRole="header">
             {step === 'unfriend'
-              ? `${vm.name} さんと、友だちをやめますか?`
-              : `${vm.name} さんを、ブロックしますか?`}
+              ? `${vm.name}さんと、友だちをやめますか`
+              : `${vm.name}さんを、ブロックしますか`}
           </Text>
           <Text variant="body" color="inkSecondary">
             {step === 'unfriend'
-              ? `お互いのシェアした食事と、これまでのやりとりが見えなくなります。もう一度つながるときは、会って QR コードを読み取ります。${vm.name} さんには知らせません。`
-              : `友だちをやめたうえで、${vm.name} さんの QR コードでは、友だちになれなくなります。${vm.name} さんには知らせません。ブロックは、設定の「ブロックした人」から解除できます。`}
+              ? `お互いのシェアした食事と、これまでのやりとりが見えなくなります。もう一度つながるときは、会って QR コードを読み取ります。${vm.name}さんには知らせません。`
+              : `友だちをやめたうえで、${vm.name}さんの QR コードでは、友だちになれなくなります。${vm.name}さんには知らせません。ブロックは、設定の「ブロックした人」から解除できます。`}
           </Text>
           <View style={{ gap: s('space4'), marginTop: s('space2') }}>
             <DestructiveButton

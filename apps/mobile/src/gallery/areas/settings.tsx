@@ -99,8 +99,9 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'settings-early',
     area: 'settings',
+    fresh: true,
     title: '設定 (はじめたばかり)',
-    note: '友だちの機能を使う前は、名前 · シェアの既定 · ブロックした人を出さない。0 件の行は値を出さず、「なし」を並べない',
+    note: '友だちの機能を使う前は、名前 · はじめの見せ方 · ブロックした人を出さない。0件の行は値を出さず、「なし」を並べない',
     tab: 'days',
     variants: ['light', 'dark', 'xlarge'],
     render: (s) => (
@@ -111,7 +112,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'news',
     area: 'settings',
     title: 'お知らせ',
-    note: '運営からのお知らせ (日々のカードで一度出したもの) と、さかのぼって解除した実績を新しい順に。未読は金の点と「未読」の文字',
+    note: '運営からのお知らせ (日々のカードで一度出したもの) と、さかのぼって押された実績の印を新しい順に。未読は墨の点と「未読」の文字',
     tab: 'days',
     render: (s) => (
       <NewsScreen onBack={noop} vm={selectNews(s, initialSettings)} />
@@ -120,7 +121,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'news-one',
     area: 'settings',
-    title: 'お知らせ (1 件だけ)',
+    title: 'お知らせ (1件だけ)',
     note: 'はじめのうちは、ようこその 1 通だけ',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
@@ -137,6 +138,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'news-empty',
     area: 'settings',
+    fresh: true,
     title: 'お知らせ (まだない)',
     note: '空の一行に、何がいつ並ぶかを書く',
     tab: 'days',
@@ -285,6 +287,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'settings-sub-empty',
     area: 'settings',
+    fresh: true,
     title: '思い出に出さない (まだない)',
     note: '空の一行に、空の写真の枠と、何がいつ並ぶかの一文',
     tab: 'days',
@@ -296,6 +299,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'settings-sub-taste-empty',
     area: 'settings',
+    fresh: true,
     title: '好みに入れない (まだない)',
     note: '空でも、期間を足す入口は残す',
     tab: 'days',
@@ -316,7 +320,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'settings-share',
     area: 'settings',
-    title: 'シェアの既定',
+    title: 'はじめの見せ方',
     note: '最初は「自分だけ」',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
@@ -331,6 +335,15 @@ export const entries: readonly GalleryEntry[] = [
     render: () => (
       <AccountScreen onBack={noop} vm={selectAccount(initialSettings)} />
     ),
+  },
+  {
+    id: 'account-signed-out',
+    area: 'settings',
+    title: 'アカウント (サインインしていないとき)',
+    note: '「Appleで続ける」を先に、「Google で続ける」を次に (審査ガイドライン 4.8)。Apple のボタンは明るい紙面で黒、暗い紙面で白',
+    tab: 'days',
+    variants: ['light', 'dark', 'xlarge'],
+    render: () => <AccountScreen onBack={noop} />,
   },
   {
     id: 'account-signout',
@@ -363,7 +376,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'delete-account-sparse',
     area: 'settings',
-    title: 'アカウントを削除 (記録が 1 回だけ)',
+    fresh: true,
+    title: 'アカウントを削除 (記録が1回だけ)',
     note: '友だちを使う前、写真を端末に残さない人。数が小さくても同じ形',
     tab: 'days',
     variants: ['light', 'dark', 'large'],

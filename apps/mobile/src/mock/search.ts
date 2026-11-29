@@ -357,14 +357,14 @@ function nameHits(
 }
 
 /**
- * The names of a meal's items on one line: 而今 純米吟醸、十四代 本丸 ほか 2 品.
+ * The names of a meal's items on one line: 而今 純米吟醸、十四代 本丸 ほか2品.
  * @param its - Items of the meal.
  * @returns Names.
  */
 function itemLine(its: readonly Item[]): string {
   const names = its.slice(0, 3).map((i) => i.name ?? kindName(i.kindId))
   const more = its.length - names.length
-  return `${names.join('、')}${more > 0 ? ` ほか ${qty(more, '品')}` : ''}`
+  return `${names.join('、')}${more > 0 ? ` ほか${qty(more, '品')}` : ''}`
 }
 
 /**
@@ -483,7 +483,7 @@ function monthSummary(
   onePlace = false,
 ): string {
   const records = meals.reduce((n, m) => n + itemsOf(state, m).length, 0)
-  if (onePlace) return `記録 ${qty(records, '件')}`
+  if (onePlace) return `記録${qty(records, '件')}`
   const out = meals.filter(
     (m) => m.place.type !== 'home' && m.itemIds.length > 0,
   ).length
@@ -491,8 +491,8 @@ function monthSummary(
     meals.flatMap((m) => (m.place.type === 'shop' ? [m.place.shopId] : [])),
   ).size
   return [
-    `記録 ${qty(records, '件')}`,
-    out > 0 ? `外食 ${qty(out, '回')}` : undefined,
+    `記録${qty(records, '件')}`,
+    out > 0 ? `外食${qty(out, '回')}` : undefined,
     shops > 0 ? qty(shops, '軒') : undefined,
   ]
     .filter(Boolean)

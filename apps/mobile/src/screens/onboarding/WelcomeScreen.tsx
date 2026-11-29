@@ -9,8 +9,8 @@ import { Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { OsAlert } from '../settings/parts'
+import { SignInButtons } from './AppleButton'
 import { DrawnSymbol, symbolDrawMs } from './DrawnSymbol'
-import { GoogleButton } from './GoogleButton'
 import type { WelcomeVM } from './types'
 
 /** When each part of ようこそ appears, in ms from opening (after the symbol has drawn itself). */
@@ -51,7 +51,10 @@ export function DrawnRule({ delay }: { readonly delay: number }) {
 /** Props of WelcomeScreen. */
 export interface WelcomeScreenProps {
   readonly vm: WelcomeVM
-  readonly onContinue?: () => void
+  /** Sign in with Apple (the OS sheet). */
+  readonly onApple?: () => void
+  /** Sign in with Google (the OS asks first, then the web sheet). */
+  readonly onGoogle?: () => void
   readonly onTerms?: () => void
   readonly onPrivacy?: () => void
   /** The OS asks before opening the Google sign-in sheet (the mock draws a stand-in). */
@@ -62,12 +65,15 @@ export interface WelcomeScreenProps {
 /**
  * ようこそ: one quiet page. The symbol draws itself (the plate, then the chopsticks laid
  * across), the name appears, and the first page of an album is ruled and filled with a
- * morning, a noon and a night. Three lines say what HINAMI does; 「Google で続ける」 makes the
- * account in one tap, with the words on the terms right under it.
+ * morning, a noon and a night. Three lines say what HINAMI does. 「Appleで続ける」 (first) or
+ * 「Google で続ける」 makes the account in one tap, with the words on the terms right under them;
+ * they stay pinned at the bottom while the page above scrolls (so they are never pushed off
+ * the screen at the largest text sizes).
  */
 export function WelcomeScreen({
   vm,
-  onContinue,
+  onApple,
+  onGoogle,
   onTerms,
   onPrivacy,
   signingIn,
@@ -83,10 +89,10 @@ export function WelcomeScreen({
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        style={{ flex: 1 }}
         contentContainerStyle={{
-          flexGrow: 1,
           paddingTop: insets.top + s('space8'),
-          paddingBottom: insets.bottom + s('space4'),
+          paddingBottom: s('space6'),
           paddingHorizontal: screenMargin,
         }}
       >
@@ -147,34 +153,43 @@ export function WelcomeScreen({
             </FadeIn>
           ))}
         </View>
-        <View style={{ flex: 1, minHeight: s('space8') }} />
-        <FadeIn delay={beat.action} style={{ gap: s('space3') }}>
-          <GoogleButton onPress={onContinue} />
-          <Text variant="caption" color="inkSecondary" align="center">
-            {'続けると、'}
-            <Text
-              variant="caption"
-              color="gold"
-              accessibilityRole="link"
-              onPress={onTerms}
-              style={{ fontWeight: '600' }}
-            >
-              利用規約
-            </Text>
-            {'と\n'}
-            <Text
-              variant="caption"
-              color="gold"
-              accessibilityRole="link"
-              onPress={onPrivacy}
-              style={{ fontWeight: '600' }}
-            >
-              プライバシーポリシー
-            </Text>
-            {'に同意したことになります。'}
-          </Text>
-        </FadeIn>
       </ScrollView>
+      <FadeIn
+        delay={beat.action}
+        style={{
+          gap: s('space3'),
+          paddingHorizontal: screenMargin,
+          paddingTop: s('space3'),
+          paddingBottom: insets.bottom + s('space3'),
+          backgroundColor: colors.paper,
+          boxShadow: `0 -16px 16px ${colors.paper}`,
+        }}
+      >
+        <SignInButtons onApple={onApple} onGoogle={onGoogle} />
+        <Text variant="caption" color="inkSecondary" align="center">
+          {'続けると、'}
+          <Text
+            variant="caption"
+            color="gold"
+            accessibilityRole="link"
+            onPress={onTerms}
+            style={{ fontWeight: '600' }}
+          >
+            利用規約
+          </Text>
+          {'と'}
+          <Text
+            variant="caption"
+            color="gold"
+            accessibilityRole="link"
+            onPress={onPrivacy}
+            style={{ fontWeight: '600' }}
+          >
+            プライバシーポリシー
+          </Text>
+          {'に同意したことになります。'}
+        </Text>
+      </FadeIn>
       {signingIn ? (
         <OsAlert
           title="“HINAMI”がサインインのために“google.com”を使用しようとしています"

@@ -6,7 +6,7 @@ import { NavBar, navBarHeight } from '../../components/NavBar'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
-import { DrawnStamp, StagePips } from './parts'
+import { DrawnStamp } from './parts'
 import type {
   AchievementListVM,
   AchievementOpens,
@@ -85,11 +85,6 @@ export function AchievementTile({
           {tile.note}
         </Text>
       ) : null}
-      {tile.stages ? (
-        <View style={{ marginTop: 2 }}>
-          <StagePips pressed={tile.stages.pressed} total={tile.stages.total} />
-        </View>
-      ) : null}
     </View>
   )
   return (
@@ -133,7 +128,7 @@ export interface AchievementsScreenProps {
 
 /**
  * 実績の一覧: every achievement drawn the same way, so the empty frames show what is left to fill.
- * 食べる / めぐる / シークレット; inside each, pressed newest first, then in progress, then the rest.
+ * 味わう / めぐる / シークレット; inside each, pressed newest first, then in progress, then the rest.
  * Stamps appear one after another and the red rings draw themselves.
  */
 export function AchievementsScreen({
@@ -165,7 +160,20 @@ export function AchievementsScreen({
         </Text>
         {vm.groups.map((g) => (
           <View key={g.key} style={{ marginTop: s('space8') }}>
-            <SectionHeading title={g.title} note={g.note} />
+            {/* At the largest sizes the note goes under the heading, so the line keeps its width. */}
+            <SectionHeading
+              title={g.title}
+              note={layout === 'rows' ? undefined : g.note}
+            />
+            {layout === 'rows' && g.note ? (
+              <Text
+                variant="caption"
+                color="inkSecondary"
+                style={{ marginTop: -s('space2'), marginBottom: s('space4') }}
+              >
+                {g.note}
+              </Text>
+            ) : null}
             <View
               style={
                 layout === 'grid'

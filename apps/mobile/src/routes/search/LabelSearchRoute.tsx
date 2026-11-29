@@ -13,7 +13,7 @@ const libraryPhoto = 'wineLabel'
 
 /** How long the frame takes to find the label, and the words to be read (mock timings). */
 const findMs = 1100
-const readMs = 900
+const readMs = 1500
 
 /**
  * ラベルで探す, a full-screen cover over the tabs. Aim → the frame finds the label → shutter →

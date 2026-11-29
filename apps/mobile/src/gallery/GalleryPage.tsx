@@ -28,7 +28,7 @@ const variantLabel: Readonly<Record<GalleryVariant, string>> = {
   light: '明るい紙面',
   dark: '暗い紙面',
   large: '文字を大きく (明)',
-  xlarge: 'いちばん大きく (暗)',
+  xlarge: 'いちばん大きく AX5 (暗)',
 }
 
 const allVariants: readonly GalleryVariant[] = [
@@ -73,7 +73,9 @@ function Chrome({
       <View style={{ height: tabBarHeight }}>
         <TabBarStandIn
           active={entry.tab}
-          friendsBadge={friendsBadge(state, initialFriendsLocal)}
+          friendsBadge={
+            entry.fresh ? 0 : friendsBadge(state, initialFriendsLocal)
+          }
         />
       </View>
     </View>
@@ -96,7 +98,7 @@ function Frame({
   const state = entry.state ? entry.state(initialState) : initialState
   const appearance =
     variant === 'dark' || variant === 'xlarge' ? 'dark' : 'light'
-  const textScale = variant === 'large' ? 1.35 : variant === 'xlarge' ? 2 : 1
+  const textScale = variant === 'large' ? 1.35 : variant === 'xlarge' ? 3.12 : 1
   return (
     <View style={{ gap: 8 }}>
       <Text variant="caption" color="inkSecondary">

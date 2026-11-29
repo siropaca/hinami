@@ -18,7 +18,7 @@ export function NameRoute() {
   )
 }
 
-/** シェアの既定 in settings. */
+/** はじめの見せ方 in settings. */
 export function ShareRoute() {
   const router = useRouter()
   const { settings, dispatch } = useSettings()

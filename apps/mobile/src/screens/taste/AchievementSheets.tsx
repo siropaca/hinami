@@ -148,8 +148,9 @@ export interface TierSheetProps {
 }
 
 /**
- * 段ごとの枠: one achievement's stages from the lowest. Pressed stages carry their date, the next
- * stage draws its red ring with "7 / 10 回", and later stages stay as empty frames to fill.
+ * 段ごとの枠: one achievement's stages from the lowest. Pressed stages carry their date; stages not
+ * pressed yet say, as a milestone, when they will be pressed. The next stage draws its red ring
+ * (none for drinks, which count 銘柄 and show no count), later stages stay as empty frames.
  */
 export function TierSheet({ vm }: TierSheetProps) {
   const s = useSpace()
@@ -263,7 +264,7 @@ export function PrefectureSheet({ vm }: PrefectureSheetProps) {
           family="都道府県"
           title={vm.title}
           how={vm.note}
-          right={`${vm.visited} / 47`}
+          right={`${vm.visited}/47`}
         />
       </View>
       {vm.regions.map((r) => (

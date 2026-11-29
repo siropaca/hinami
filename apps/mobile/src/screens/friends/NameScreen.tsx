@@ -3,6 +3,7 @@ import { TextInput, View } from 'react-native'
 import { PrimaryButton } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PhotoCorners } from '../../components/PhotoCorners'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -97,7 +98,7 @@ export function NameScreen({
           color="inkSecondary"
           style={{ marginTop: s('space2') }}
         >
-          {`${[...value].length} / ${nameMax} 文字`}
+          {`${[...value].length}/${nameMax}文字`}
         </Text>
 
         <View style={{ marginTop: s('space8'), gap: s('space3') }}>
@@ -116,6 +117,7 @@ export function NameScreen({
             <View
               style={{
                 flexDirection: 'row',
+                flexWrap: 'wrap',
                 alignItems: 'center',
                 gap: s('space2'),
               }}
@@ -134,17 +136,7 @@ export function NameScreen({
             </View>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               {[0, 1, 2].map((i) => (
-                <View
-                  key={i}
-                  style={{
-                    width: print,
-                    height: print,
-                    borderRadius: radius.radiusPhoto,
-                    borderWidth: 1,
-                    borderStyle: 'dashed',
-                    borderColor: colors.rule,
-                  }}
-                />
+                <PhotoCorners key={i} size={print} />
               ))}
             </View>
           </FadeIn>

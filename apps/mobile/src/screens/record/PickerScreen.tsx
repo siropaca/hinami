@@ -54,7 +54,7 @@ export function PickerScreen({
             写真
           </Text>
           <Text variant="caption2" color="inkSecondary">
-            {count > 0 ? `${count} 枚を選択中` : '残す写真を選んでください'}
+            {count > 0 ? `${count}枚を選択中` : '残す写真を選んでください'}
           </Text>
         </View>
         <Glass interactive style={{ borderRadius: 22, minWidth: 44 }}>

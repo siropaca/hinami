@@ -1,4 +1,4 @@
-import { feelingStamp, quietMotion } from '@hinami/design'
+import { feelingStamp, quietMotion, withAlpha } from '@hinami/design'
 import { type Feeling, feelingLabel, feelingOrder } from '@hinami/domain'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
@@ -27,9 +27,11 @@ function Face({
   readonly feeling: Feeling
   readonly filled: boolean
 }) {
-  const { colors } = useTheme()
+  const { colors, appearance } = useTheme()
   const s = useSpace()
-  const ink = colors.ink
+  // On dark paper, unpressed frames step back a little so they do not outshine the photos.
+  const ink =
+    appearance === 'dark' && !filled ? withAlpha(colors.ink, 0.72) : colors.ink
   const fg = filled ? colors.paper : ink
   return (
     <View
@@ -92,7 +94,8 @@ export function FeelingStamp({
       toValue: to,
       useNativeDriver: true,
       stiffness: 500,
-      damping: to === 1 ? 40 : 18,
+      // Critically damped both ways: a stamp sinks and lifts, it never bounces.
+      damping: 46,
       mass: 1,
     }).start()
   const scale = sink.interpolate({

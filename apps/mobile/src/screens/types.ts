@@ -12,6 +12,8 @@ export interface ThumbVM {
   readonly crop?: Crop
   readonly name?: string
   readonly kindName?: string
+  /** The kind's one-character seal, pressed on small slips. */
+  readonly kindSeal?: string
 }
 
 /** One meal in a day. */
@@ -27,6 +29,8 @@ export interface MealRowVM {
   readonly more: number
   /** The meal has a menu or signboard photo (shown as a note, not in the row). */
   readonly hasMealPhoto: boolean
+  /** Today or yesterday: 店を選ぶ is offered only while the meal is fresh in memory. */
+  readonly recent: boolean
   /** Names under the photos, when known. */
   readonly names: readonly (string | undefined)[]
 }
@@ -94,6 +98,8 @@ export interface DaysVM {
   readonly days: readonly DayVM[]
   /** The day of the very first record, for the colophon at the end (2025年11月30日). */
   readonly since?: string
+  /** Who keeps this album, for the colophon (記した人). */
+  readonly writer?: string
 }
 
 /** A stamp to draw (unlocked or not). */
@@ -114,8 +120,8 @@ export interface StampVM {
 export type StripVM =
   | {
       readonly type: 'idle'
-      /** いまの食事 when the next photo joins this meal, otherwise 最後の記録. */
-      readonly label: 'いまの食事' | '最後の記録'
+      /** いまの食事 when the next photo joins this meal, otherwise 前の食事. */
+      readonly label: 'いまの食事' | '前の食事'
       readonly title: string
       readonly when: string
       readonly thumbs: readonly ThumbVM[]
@@ -153,6 +159,12 @@ export interface TasteVM {
   readonly kinds: readonly KindTileVM[]
   /** Kinds with a single record (no page yet). */
   readonly others: number
+  /** Kinds with a single record, shown as loose sheets not bound yet (仮綴じ). */
+  readonly loose: readonly {
+    readonly kindId: string
+    readonly name: string
+    readonly thumb: ThumbVM
+  }[]
   /** The shelf's heading, which follows the chosen order (よく好きと残す種類 by default). */
   readonly shelfTitle?: string
 }
@@ -165,6 +177,8 @@ export interface RankEntryVM {
   readonly place: string
   readonly date: string
   readonly thumb: ThumbVM
+  /** How many times the same name at the same place was kept (folded into this line). */
+  readonly times?: number
 }
 
 /** One tier of the ranking (a feeling, or まだ). */
@@ -272,7 +286,7 @@ export interface AchievementEntryVM {
   readonly stamp: StampVM
   readonly title: string
   readonly condition: string
-  /** "1 / 2 回", shown in words beside the ring. */
+  /** "1/2回", shown in words beside the ring. */
   readonly progressLabel?: string
   readonly stages: number
 }

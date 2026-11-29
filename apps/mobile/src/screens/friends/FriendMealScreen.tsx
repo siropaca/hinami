@@ -22,6 +22,8 @@ export interface FriendMealScreenProps {
   /** … : 通報. */
   readonly onMore?: () => void
   readonly onStamp?: (stamp: ReactionStamp) => void
+  /** The sent seal touches the paper (the route plays a light haptic). */
+  readonly onStampTouch?: () => void
   readonly onMessage?: (text: string) => void
   /** Opens the thread with this friend. */
   readonly onThread?: () => void
@@ -37,6 +39,7 @@ export function FriendMealScreen({
   onBack,
   onMore,
   onStamp,
+  onStampTouch,
   onMessage,
   onThread,
 }: FriendMealScreenProps) {
@@ -45,6 +48,10 @@ export function FriendMealScreen({
   const screen = useScreenWidth()
   const scale = useTextScale()
   const sent = vm.sentStamp
+  // Four seals across; two at the largest sizes, where the words under them grow.
+  const columns = scale >= 1.6 ? 2 : 4
+  const columnGap = s('space2')
+  const cell = Math.floor((width - columnGap * (columns - 1)) / columns)
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onMore={onMore} />
@@ -101,19 +108,19 @@ export function FriendMealScreen({
         </View>
 
         <View style={{ marginTop: s('space10') }}>
-          <SectionHeading title={`${vm.name} さんへ`} />
+          <SectionHeading title={`${vm.name}へ`} />
           <Text variant="footnote" color="inkSecondary">
             {sent
-              ? `「${reactionOf(sent).label}」を送りました。${vm.name} さんとのやりとりに届いています。`
-              : 'スタンプを 1 つ送れます。'}
+              ? `「${reactionOf(sent).label}」を送りました。${vm.name}さんとのやりとりに届いています。`
+              : 'スタンプを1つ送れます。'}
           </Text>
           <View
             style={{
               marginTop: s('space4'),
               flexDirection: 'row',
               flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              rowGap: s('space4'),
+              columnGap,
+              rowGap: s('space5'),
             }}
           >
             {reactionStamps.map((r) => {
@@ -130,10 +137,18 @@ export function FriendMealScreen({
                     selected: chosen,
                   }}
                   style={({ pressed }) => ({
+                    width: cell,
+                    alignItems: 'center',
                     opacity: sent && !chosen ? 0.32 : pressed ? 0.7 : 1,
                   })}
                 >
-                  <ReactionSeal stamp={r.key} pressed={chosen} animate />
+                  <ReactionSeal
+                    stamp={r.key}
+                    pressed={chosen}
+                    animate
+                    onTouch={onStampTouch}
+                    labelWidth={cell}
+                  />
                 </Pressable>
               )
             })}
@@ -142,7 +157,7 @@ export function FriendMealScreen({
             <MessageField placeholder="メッセージを送る" onSend={onMessage} />
             {vm.sentMessage || sent ? (
               <TextLink onPress={onThread}>
-                {`${vm.name} さんとのやりとりを見る`}
+                {`${vm.name}さんとのやりとりを見る`}
               </TextLink>
             ) : (
               <Text variant="caption" color="inkSecondary">

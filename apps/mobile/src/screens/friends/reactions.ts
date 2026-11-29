@@ -6,24 +6,26 @@
  *   friends, so reactions use other words.
  * - They read the same for a coffee, a bowl of ramen or a glass of wine.
  * - Ink, round seals: shu stays with achievements, the rectangle with feelings.
+ * - Inside the seal only the first character, like the face of a hand seal; the word itself is
+ *   written under the seal, across (design review 2026-11-29).
  */
 
 /** Keys of the reaction stamps. */
 export type ReactionStamp = 'yummy' | 'envy' | 'metoo' | 'together'
 
-/** One reaction stamp: its word and how the word breaks inside the round seal. */
+/** One reaction stamp: its word and the one character cut into the seal. */
 export interface ReactionDef {
   readonly key: ReactionStamp
   readonly label: string
-  /** Lines inside the seal (one or two). */
-  readonly lines: readonly string[]
+  /** The character inside the seal: the first of the word. */
+  readonly mark: string
 }
 
 const defs: Readonly<Record<ReactionStamp, ReactionDef>> = {
-  yummy: { key: 'yummy', label: 'おいしそう', lines: ['おいし', 'そう'] },
-  envy: { key: 'envy', label: 'いいな', lines: ['いいな'] },
-  metoo: { key: 'metoo', label: 'わたしも', lines: ['わたし', 'も'] },
-  together: { key: 'together', label: '今度一緒に', lines: ['今度', '一緒に'] },
+  yummy: { key: 'yummy', label: 'おいしそう', mark: 'お' },
+  envy: { key: 'envy', label: 'いいな', mark: 'い' },
+  metoo: { key: 'metoo', label: 'わたしも', mark: 'わ' },
+  together: { key: 'together', label: '今度一緒に', mark: '今' },
 }
 
 /** The reaction stamps, in the order they are offered. */

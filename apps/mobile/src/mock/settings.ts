@@ -15,7 +15,7 @@ import type {
   SettingsListVM,
   SettingsVM,
 } from '../screens/settings/types'
-import { friendMeals, friends, notices } from './data'
+import { friendMeals, friends, mockNow, notices } from './data'
 import { photos } from './photos'
 import { achievementStamps, placeTitle, thumbOf } from './selectors'
 import type { MockState } from './store'
@@ -72,6 +72,9 @@ export interface BlockedPerson {
   readonly at: string
 }
 
+/** Where the account signs in. */
+export type SignInProvider = 'apple' | 'google'
+
 /** What the user chose in settings and in the tutorial. */
 export interface SettingsState {
   /** The OS permission for notifications. notAsked: chose あとで in the tutorial. */
@@ -94,7 +97,10 @@ export interface SettingsState {
   readonly name?: string
   readonly shareDefault: 'self' | 'friends'
   /** The signed-in account. Undefined after signing out or deleting the account. */
-  readonly account?: { readonly provider: 'google'; readonly email: string }
+  readonly account?: {
+    readonly provider: SignInProvider
+    readonly email: string
+  }
 }
 
 /** Every kind of notification on. */
@@ -150,7 +156,8 @@ export const freshSettings: SettingsState = {
   permission: 'notAsked',
   notify: allOn,
   promo: false,
-  keepPhotos: true,
+  // Not asked at the first shutter: shots stay in HINAMI until this is turned on in settings.
+  keepPhotos: false,
   homes: [],
   notInTaste: [],
   notInMemories: [],
@@ -174,6 +181,8 @@ export type SettingsAction =
   | { readonly type: 'setPromo'; readonly on: boolean }
   | { readonly type: 'setKeepPhotos'; readonly on: boolean }
   | { readonly type: 'setConsent'; readonly answers: ConsentAnswers }
+  /** The mock only: forget the consent, so the next shot is a first shot again. */
+  | { readonly type: 'forgetConsent' }
   | { readonly type: 'removeHome'; readonly id: string }
   | { readonly type: 'restoreTaste'; readonly id: string }
   | {
@@ -189,7 +198,7 @@ export type SettingsAction =
       readonly type: 'setShareDefault'
       readonly value: SettingsState['shareDefault']
     }
-  | { readonly type: 'signIn' }
+  | { readonly type: 'signIn'; readonly provider: SignInProvider }
   | { readonly type: 'signOut' }
   | { readonly type: 'deleteAccount' }
   | { readonly type: 'reset' }
@@ -219,6 +228,8 @@ export function settingsReducer(
         sendToAI: action.answers.sendToAI ?? state.sendToAI,
         improve: action.answers.improve ?? state.improve,
       }
+    case 'forgetConsent':
+      return { ...state, sendToAI: undefined, improve: undefined }
     case 'removeHome':
       return { ...state, homes: state.homes.filter((h) => h.id !== action.id) }
     case 'restoreTaste':
@@ -262,7 +273,13 @@ export function settingsReducer(
     case 'signIn':
       return {
         ...state,
-        account: { provider: 'google', email: 'misaki.hinata@gmail.com' },
+        account: {
+          provider: action.provider,
+          email:
+            action.provider === 'apple'
+              ? 'misaki.h@icloud.com'
+              : 'misaki.hinata@gmail.com',
+        },
       }
     case 'signOut':
       return { ...state, account: undefined }
@@ -271,6 +288,12 @@ export function settingsReducer(
     case 'reset':
       return initialSettings
   }
+}
+
+/** The name of a sign-in provider, as its own brand writes it. */
+export const providerName: Readonly<Record<SignInProvider, string>> = {
+  apple: 'Apple',
+  google: 'Google',
 }
 
 /** Today in the mock. */
@@ -290,7 +313,7 @@ export function listDate(iso: string, mock: MockState): string {
 }
 
 /**
- * A period: 8月4日 〜 8月17日, with the year when it is not this year.
+ * A period: 8月4日〜8月17日, with the year when it is not this year.
  * @param from - First day (ISO date).
  * @param to - Last day (ISO date).
  * @param mock - Mock state.
@@ -302,7 +325,7 @@ export function periodText(from: string, to: string, mock: MockState): string {
   const now = today(mock)
   const head = `${a.y !== now.y ? `${a.y}年` : ''}${a.m}月${a.d}日`
   const tail = `${b.y !== a.y ? `${b.y}年` : ''}${b.m}月${b.d}日`
-  return `${head} 〜 ${tail}`
+  return `${head}〜${tail}`
 }
 
 /**
@@ -335,7 +358,7 @@ export const notifyLines: readonly {
   {
     kind: 'friendMeals',
     title: '友だちが食事を見せてくれたとき',
-    note: '1 回の食事につき、1 回だけお知らせします。',
+    note: '1回の食事につき、1回だけお知らせします。',
   },
   {
     kind: 'news',
@@ -382,7 +405,9 @@ export function selectSettings(
             blocked: settings.blocked.length,
           }
         : undefined,
-    account: settings.account ? 'Google' : 'サインインしていません',
+    account: settings.account
+      ? providerName[settings.account.provider]
+      : 'サインインしていません',
     version,
   }
 }
@@ -401,8 +426,8 @@ export function selectNews(mock: MockState, settings: SettingsState): NewsVM {
       type: 'lateAchievements' as const,
       id: 'late',
       date: listDate('2026-11-25', mock),
-      title: '実績が 2 つ解除されました',
-      note: '新しい実績を足したので、これまでの記録を見直して、さかのぼって解除しました。',
+      title: '印を2つ押しました',
+      note: '新しく加えた印の条件を、これまでの記録がもう満たしていました。',
       stamps: achievementStamps(mock)
         .filter((s) => s.date)
         .slice(0, 2),
@@ -436,9 +461,10 @@ export function selectNotice(id: string): NoticeVM | undefined {
   const n = notices.find((x) => x.id === id)
   if (!n) return undefined
   const at = dayOf(new Date(`${n.at}T12:00`))
+  const year = at.y !== dayOf(new Date(mockNow)).y ? `${at.y}年` : ''
   return {
     id: n.id,
-    date: `${at.y}年${at.m}月${at.d}日`,
+    date: `${year}${at.m}月${at.d}日`,
     title: n.title,
     body: n.body,
   }
@@ -476,10 +502,10 @@ export function selectHomes(
           return {
             id: h.id,
             title: h.area,
-            note: `${since}から · 家として ${h.meals} 回`,
+            note: `${since}から · 家として${h.meals}回`,
             visual: { type: 'map', seed: h.seed },
             action: '消す',
-            a11yLabel: `${h.area}、${since}から、家として ${h.meals} 回`,
+            a11yLabel: `${h.area}、${since}から、家として${h.meals}回`,
           }
         }),
       },
@@ -569,7 +595,7 @@ export function selectNotInMemories(
     const first = mock.items.find((i) => i.id === meal?.itemIds[0])
     if (!meal || !first) return []
     const title = placeTitle(meal)
-    const note = `${listDate(meal.at, mock)} · ${meal.itemIds.length} 品`
+    const note = `${listDate(meal.at, mock)} · ${meal.itemIds.length}品`
     return [
       {
         id: e.id,
@@ -670,7 +696,10 @@ export function selectBlocked(
  */
 export function selectAccount(settings: SettingsState): AccountVM | undefined {
   if (!settings.account) return undefined
-  return { provider: 'Google', email: settings.account.email }
+  return {
+    provider: settings.account.provider,
+    email: settings.account.email,
+  }
 }
 
 /**
@@ -695,24 +724,24 @@ export function selectDeleteAccount(
     0,
   )
   const feelingLine = [
-    feelings > 0 ? `${feelings} 品の気持ち` : undefined,
-    rankedKinds > 0 ? `${rankedKinds} つの種類の順位` : undefined,
+    feelings > 0 ? `${feelings}品の気持ち` : undefined,
+    rankedKinds > 0 ? `${rankedKinds}つの種類の順位` : undefined,
   ]
     .filter(Boolean)
     .join('と、')
   const goes: { label: string; value: string }[] = [
     {
       label: '記録',
-      value: `${mock.items.length} 品、${mock.meals.length} 回の食事`,
+      value: `${mock.items.length}品、${mock.meals.length}回の食事`,
     },
-    ...(photoCount > 0 ? [{ label: '写真', value: `${photoCount} 枚` }] : []),
+    ...(photoCount > 0 ? [{ label: '写真', value: `${photoCount}枚` }] : []),
     ...(feelingLine ? [{ label: '気持ちと順位', value: feelingLine }] : []),
-    ...(stamps > 0 ? [{ label: '実績', value: `${stamps} の印` }] : []),
+    ...(stamps > 0 ? [{ label: '実績', value: `${stamps}個の印` }] : []),
     ...(settings.name !== undefined
       ? [
           {
             label: '友だち',
-            value: `${friends.length} 人の友だちと、やりとりしたスタンプとメッセージ`,
+            value: `${friends.length}人の友だちと、やりとりしたスタンプとメッセージ`,
           },
         ]
       : []),
@@ -772,7 +801,7 @@ export function selectNotif(withPromo: boolean, promo: boolean): NotifVM {
       title: `${friend?.name ?? '友だち'}さんが、食事を見せてくれました`,
       body: [
         sample?.placeName,
-        `${sample?.itemNames[0] ?? ''}${more > 0 ? ` ほか ${more} 品` : ''}`,
+        `${sample?.itemNames[0] ?? ''}${more > 0 ? ` ほか${more}品` : ''}`,
       ]
         .filter(Boolean)
         .join(' · '),

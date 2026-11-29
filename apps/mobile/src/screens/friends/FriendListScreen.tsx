@@ -40,7 +40,7 @@ export function FriendListScreen({
           友だち
         </Text>
         <Text variant="footnote" color="inkSecondary">
-          {n > 0 ? `${n} 人` : 'まだいません'}
+          {n > 0 ? `${n}人` : 'まだいません'}
         </Text>
         <View style={{ height: s('space6') }} />
         {n > 0 ? (
@@ -85,7 +85,7 @@ export function FriendListScreen({
           style={{ marginTop: s('space8') }}
         >
           {vm.blockedCount > 0
-            ? `ブロックした ${vm.blockedCount} 人は、設定の「ブロックした人」から解除できます。`
+            ? `ブロックした${vm.blockedCount}人は、設定の「ブロックした人」から解除できます。`
             : '友だちをやめても、ブロックしても、相手には知らせません。'}
         </Text>
       </Screen>

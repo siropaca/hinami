@@ -1,4 +1,4 @@
-import { quietMotion, radius, screenMargin } from '@hinami/design'
+import { quietMotion, screenMargin } from '@hinami/design'
 import { Animated, Pressable, View } from 'react-native'
 import {
   GlassIconButton,
@@ -7,9 +7,10 @@ import {
 } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
+import { PhotoCorners } from '../../components/PhotoCorners'
 import { Rule, Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
-import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { useSpace, useTextScale } from '../../theme/theme'
 import { FriendMark, GlassPill, NewDot } from './parts'
 import { reactionOf } from './reactions'
 import type { FriendFeedDayVM, FriendFeedEntryVM, FriendsTabVM } from './types'
@@ -81,11 +82,11 @@ export function FriendsScreen({
           <Pressable
             onPress={onFriendList}
             accessibilityRole="button"
-            accessibilityLabel={`友だち ${vm.friendsCount} 人、一覧を開く`}
+            accessibilityLabel={`友だち${vm.friendsCount}人、一覧を開く`}
             hitSlop={8}
           >
             <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
-              {`${vm.friendsCount} 人 ›`}
+              {`${vm.friendsCount}人 ›`}
             </Text>
           </Pressable>
         )}
@@ -172,7 +173,7 @@ function FeedDay({
 
 /**
  * One friend's meal: who and when, then the prints with the memo under each, like captions
- * written under photos in an album. A new meal carries a gold dot in the margin.
+ * written under photos in an album. A new meal carries a small ink dot in the margin.
  */
 export function FeedEntry({
   entry,
@@ -260,7 +261,7 @@ export function FeedEntry({
       {entry.more > 0 || entry.sentStamp ? (
         <Text variant="caption" color="inkSecondary">
           {[
-            entry.more > 0 ? `ほか ${entry.more} 品` : undefined,
+            entry.more > 0 ? `ほか${entry.more}品` : undefined,
             entry.sentStamp
               ? `「${reactionOf(entry.sentStamp).label}」を送りました`
               : undefined,
@@ -273,9 +274,8 @@ export function FeedEntry({
   )
 }
 
-/** Three empty print frames, the album page waiting for what friends will share. */
+/** Three empty places held by photo corners, the album page waiting for what friends share. */
 function EmptyPrints() {
-  const { colors } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
   const width = useContentWidth()
@@ -289,17 +289,7 @@ function EmptyPrints() {
       style={{ flexDirection: 'row', gap }}
     >
       {['a', 'b', 'c'].slice(0, columns).map((k) => (
-        <View
-          key={k}
-          style={{
-            width: size,
-            height: size,
-            borderRadius: radius.radiusPhoto,
-            borderWidth: 1,
-            borderStyle: 'dashed',
-            borderColor: colors.rule,
-          }}
-        />
+        <PhotoCorners key={k} size={size} />
       ))}
     </View>
   )
@@ -311,7 +301,7 @@ function EmptyPrints() {
  */
 function FeedWaiting({ who }: { readonly who?: string }) {
   const s = useSpace()
-  const name = who ? `${who} さん` : '友だち'
+  const name = who ? `${who}さん` : '友だち'
   return (
     <FadeIn style={{ gap: s('space3') }}>
       <Text variant="title">今日</Text>
@@ -338,7 +328,7 @@ export function FriendsEmpty({
   const promises = [
     'シェアを選んだ食事の、品の写真とメモだけが見えます',
     '気持ちや順位、場所は見せません',
-    'スタンプとメッセージは、2 人のあいだだけで届きます',
+    'スタンプとメッセージは、2人のあいだだけで届きます',
   ]
   return (
     <View style={{ paddingTop: s('space8'), gap: s('space6') }}>

@@ -89,7 +89,7 @@ export function RankRow({
       <ItemThumb t={e.thumb} size={54} />
       <View style={{ flex: 1, gap: 1 }}>
         <Text variant="name" numberOfLines={1}>
-          {e.name}
+          {e.times && e.times > 1 ? `${e.name}  ×${e.times}` : e.name}
         </Text>
         <Text variant="caption" color="inkSecondary" numberOfLines={1}>
           {`${e.place} · ${e.date}`}
@@ -143,7 +143,7 @@ export function Ranking({
             <Text
               variant="caption"
               color="inkSecondary"
-            >{`${t.entries.length} 品`}</Text>
+            >{`${t.entries.length}品`}</Text>
           </View>
           {(open ? t.entries : t.entries.slice(0, shownPerTier)).map((e) => (
             <RankRow key={e.itemId} e={e} onPress={onItem} />
@@ -153,7 +153,7 @@ export function Ranking({
       {hidden > 0 && !open ? (
         <TextLink
           onPress={() => setOpen(true)}
-        >{`ほか ${hidden} 品を見る`}</TextLink>
+        >{`ほか${hidden}品を見る`}</TextLink>
       ) : null}
     </View>
   )
@@ -169,7 +169,7 @@ export function RankingWaiting() {
   const s = useSpace()
   return (
     <View style={{ gap: s('space3') }}>
-      {[1, 2].map((n) => (
+      {[1].map((n) => (
         <View
           key={n}
           accessibilityElementsHidden
@@ -242,6 +242,54 @@ export function KindPageScreen(props: KindPageScreenProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const width = useContentWidth()
+  // Before any feeling, what the person has kept comes first; the ranking waits in one line.
+  const waiting = !vm.ranking.some((t) => t.feeling !== undefined)
+  const records = (
+    <View style={{ marginTop: s('space8') }}>
+      <SectionHeading title="すべての記録" note={`${vm.count}品`} />
+      <View style={{ gap: s('space1') }}>
+        {vm.records.map((r) => (
+          <Pressable
+            key={r.key}
+            onPress={() => props.onItem?.(r.itemId)}
+            accessibilityRole="button"
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: s('space3'),
+              paddingVertical: s('space2'),
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <ItemThumb t={r.thumb} size={46} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <Text variant="name" numberOfLines={1}>
+                {r.count > 1 ? `${r.name}  ×${r.count}` : r.name}
+              </Text>
+              <Text variant="caption" color="inkSecondary" numberOfLines={1}>
+                {r.feeling ? `${r.note} · ${feelingLabel[r.feeling]}` : r.note}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  )
+  const ranking =
+    vm.ranking.length > 0 ? (
+      <View style={{ marginTop: s('space8') }}>
+        <SectionHeading
+          title="自分の順位"
+          action="比べる"
+          onAction={props.onCompare}
+        />
+        <Ranking
+          tiers={vm.ranking}
+          onItem={props.onItem}
+          initialOpen={props.rankingOpen}
+        />
+      </View>
+    ) : null
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={props.onBack} onMore={props.onMore} />
@@ -360,7 +408,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
                   {vm.preface.basis}
                 </Text>
                 <TextLink variant="caption" onPress={props.onNotRight}>
-                  違う
+                  当てはまらない
                 </TextLink>
               </View>
             </View>
@@ -402,24 +450,12 @@ export function KindPageScreen(props: KindPageScreenProps) {
           </View>
         ) : null}
 
-        {vm.ranking.length > 0 ? (
-          <View style={{ marginTop: s('space8') }}>
-            <SectionHeading
-              title="自分の順位"
-              action="比べる"
-              onAction={props.onCompare}
-            />
-            <Ranking
-              tiers={vm.ranking}
-              onItem={props.onItem}
-              initialOpen={props.rankingOpen}
-            />
-          </View>
-        ) : null}
+        {waiting ? records : null}
+        {ranking}
 
         {vm.stamps.length > 0 ? (
           <View style={{ marginTop: s('space8') }}>
-            <SectionHeading title="この頁の印" note="解除した実績 · 新しい順" />
+            <SectionHeading title="この頁の印" note="押した印 · 新しい順" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -457,41 +493,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
           </View>
         ) : null}
 
-        <View style={{ marginTop: s('space8') }}>
-          <SectionHeading title="すべての記録" note={`${vm.count} 品`} />
-          <View style={{ gap: s('space1') }}>
-            {vm.records.map((r) => (
-              <Pressable
-                key={r.key}
-                onPress={() => props.onItem?.(r.itemId)}
-                accessibilityRole="button"
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: s('space3'),
-                  paddingVertical: s('space2'),
-                  opacity: pressed ? 0.7 : 1,
-                })}
-              >
-                <ItemThumb t={r.thumb} size={46} />
-                <View style={{ flex: 1, gap: 1 }}>
-                  <Text variant="name" numberOfLines={1}>
-                    {r.count > 1 ? `${r.name}  ×${r.count}` : r.name}
-                  </Text>
-                  <Text
-                    variant="caption"
-                    color="inkSecondary"
-                    numberOfLines={1}
-                  >
-                    {r.feeling
-                      ? `${r.note} · ${feelingLabel[r.feeling]}`
-                      : r.note}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        </View>
+        {waiting ? null : records}
       </Screen>
     </View>
   )

@@ -222,11 +222,16 @@ function HereDot({ x, y }: { readonly x: number; readonly y: number }) {
   )
 }
 
+/** Height of the bottom margin of a pin's mount, where the number of meals is written. */
+const tallyH = 15
+
 /**
- * A pin: the place's newest print, framed like a printed photo, above a gold tag with the number
- * of meals and a dot on the exact spot. Gathered places show a small pile of prints; places
- * whose shop is not decided get an outlined tag (the spot is only roughly known). Pins drop in
- * one after another when the map opens or zooms (quiet motion).
+ * A pin: the place's newest print in a paper mount, like a small instant print, with the number
+ * of meals written in Cormorant on the mount's lower margin (never on the photo, never filled),
+ * and an ink dot on the exact spot. Gathered places show a small pile of prints; places whose
+ * shop is not decided write their number in pale ink (the spot is only roughly known). Pins drop
+ * in one after another when the map opens or zooms (quiet motion). The chosen pin's mount turns
+ * gold (a selected state).
  */
 function Pin({
   pin,
@@ -258,13 +263,15 @@ function Pin({
   const lead = pin.places[0]
   const approx = pin.places.every((p) => p.kind === 'area')
   const home = !pile && lead?.kind === 'home'
-  const frameW = printSize + 6
-  const tagH = 18
-  const height = frameW + 3 + tagH + 3 + 6
+  const pad = 3
+  const frameW = printSize + pad * 2
+  const frameH = frameW + tallyH
+  const height = frameH + 3 + 6
   const label = pile
-    ? `${lead?.title ?? ''} ほか ${pin.places.length - 1} か所、${pin.count} 回`
+    ? `${lead?.title ?? ''} ほか${pin.places.length - 1}か所、${pin.count}回`
     : (lead?.a11yLabel ?? '')
   const outline = `${colors.ink}40`
+  const ink = selected ? 'onGold' : approx ? 'inkSecondary' : 'ink'
   return (
     <Animated.View
       style={{
@@ -286,7 +293,7 @@ function Pin({
         }
         style={{ alignItems: 'center' }}
       >
-        <View style={{ width: frameW, height: frameW }}>
+        <View style={{ width: frameW, height: frameH }}>
           {pile
             ? [5, -6].map((deg) => (
                 <View
@@ -296,7 +303,7 @@ function Pin({
                     left: 0,
                     top: 0,
                     width: frameW,
-                    height: frameW,
+                    height: frameH,
                     borderRadius: radius.radiusPhoto,
                     backgroundColor: colors.paper,
                     borderWidth: 0.75,
@@ -309,8 +316,9 @@ function Pin({
           <View
             style={{
               width: frameW,
-              height: frameW,
-              padding: 3,
+              height: frameH,
+              padding: pad,
+              paddingBottom: 0,
               borderRadius: radius.radiusPhoto,
               backgroundColor: selected ? colors.gold : colors.paper,
               borderWidth: selected ? 0 : 0.75,
@@ -321,36 +329,27 @@ function Pin({
               t={pin.lead.thumb}
               size={printSize - (selected ? 0 : 1.5)}
             />
+            <View
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 2,
+              }}
+            >
+              {home ? <Icon name="home" size={9} color={ink} /> : null}
+              <Text
+                variant="rank"
+                color={ink}
+                allowFontScaling={false}
+                maxFontSizeMultiplier={1}
+                style={{ fontSize: 14, lineHeight: tallyH }}
+              >
+                {String(pin.count)}
+              </Text>
+            </View>
           </View>
-        </View>
-        <View
-          style={{
-            marginTop: 3,
-            height: tagH,
-            minWidth: tagH + 4,
-            paddingHorizontal: 6,
-            borderRadius: tagH / 2,
-            backgroundColor: approx ? colors.paper : colors.gold,
-            borderWidth: approx ? 1 : 0,
-            borderColor: colors.gold,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 3,
-          }}
-        >
-          {home ? (
-            <Icon name="home" size={11} color={approx ? 'gold' : 'onGold'} />
-          ) : null}
-          <Text
-            variant="caption2"
-            color={approx ? 'gold' : 'onGold'}
-            allowFontScaling={false}
-            maxFontSizeMultiplier={1}
-            style={{ fontSize: 11, lineHeight: 13, fontWeight: '600' }}
-          >
-            {String(pin.count)}
-          </Text>
         </View>
         <View
           style={{
@@ -358,7 +357,7 @@ function Pin({
             width: 6,
             height: 6,
             borderRadius: 3,
-            backgroundColor: colors.gold,
+            backgroundColor: colors.ink,
             borderWidth: 1.5,
             borderColor: colors.paper,
           }}

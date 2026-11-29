@@ -13,7 +13,8 @@ import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { FriendMark } from './parts'
 import { QrCode } from './QrCode'
-import type { QrShowVM } from './types'
+import { ShareAsk } from './ShareAsk'
+import type { QrShowVM, ShareChoice } from './types'
 
 /** Props of QrShowScreen. */
 export interface QrShowScreenProps {
@@ -23,6 +24,8 @@ export interface QrShowScreenProps {
   readonly onRename?: () => void
   /** After someone connected: show a fresh code for the next person. */
   readonly onShowAgain?: () => void
+  /** The answer to the question after becoming friends. */
+  readonly onShare?: (choice: ShareChoice) => void
   /** Draw the code band by band (off in the gallery's still frames). */
   readonly animate?: boolean
   /** Mock only: pressing the code stands in for a friend reading it. */
@@ -50,6 +53,7 @@ export function QrShowScreen({
   onScan,
   onRename,
   onShowAgain,
+  onShare,
   animate = true,
   onCodePress,
 }: QrShowScreenProps) {
@@ -68,7 +72,12 @@ export function QrShowScreen({
         contentStyle={vm.connected ? { flexGrow: 1 } : undefined}
       >
         {vm.connected ? (
-          <Connected vm={vm} onClose={onClose} onShowAgain={onShowAgain} />
+          <Connected
+            vm={vm}
+            onClose={onClose}
+            onShowAgain={onShowAgain}
+            onShare={onShare}
+          />
         ) : (
           <View style={{ alignItems: 'center' }}>
             <View
@@ -119,7 +128,7 @@ export function QrShowScreen({
                 style={{
                   width: `${Math.max(0, Math.min(1, vm.remainingSec / vm.totalSec)) * 100}%`,
                   height: 1,
-                  backgroundColor: colors.gold,
+                  backgroundColor: colors.ink,
                 }}
               />
             </View>
@@ -130,7 +139,7 @@ export function QrShowScreen({
               style={{ marginTop: s('space2'), fontVariant: ['tabular-nums'] }}
               accessibilityLiveRegion="none"
             >
-              {`あと ${clock(vm.remainingSec)} で、新しい QR コードに替わります`}
+              {`あと${clock(vm.remainingSec)}で、新しい QR コードに替わります`}
             </Text>
             <Text
               variant="body"
@@ -163,20 +172,27 @@ export function QrShowScreen({
 
 /**
  * Someone read the code: the two marks are set side by side, and what changes from now on.
+ * When the default of sharing is still 自分だけ, it asks once whether the meals kept from now on
+ * are shown to the new friend; the way on appears after the answer.
  * @returns The connected state.
  */
 function Connected({
   vm,
   onClose,
   onShowAgain,
+  onShare,
 }: {
   readonly vm: QrShowVM
   readonly onClose?: () => void
   readonly onShowAgain?: () => void
+  readonly onShare?: (choice: ShareChoice) => void
 }) {
+  const { colors } = useTheme()
   const s = useSpace()
   const friend = vm.connected
   if (!friend) return null
+  const ask = vm.shareAsk
+  const waiting = ask !== undefined && ask.answer === undefined
   return (
     <View
       style={{
@@ -197,33 +213,54 @@ function Connected({
           今日から友だち
         </Text>
       </FadeIn>
-      <FadeIn index={3} style={{ alignItems: 'center', gap: s('space3') }}>
+      <FadeIn
+        index={3}
+        style={{ alignSelf: 'stretch', alignItems: 'center', gap: s('space3') }}
+      >
         <Text
           variant="title"
           align="center"
           accessibilityRole="header"
           style={{ marginTop: s('space6') }}
         >
-          {`${friend.name} さんと友だちになりました`}
+          {`${friend.name}さんと友だちになりました`}
         </Text>
         <Text variant="body" color="inkSecondary" align="center">
-          {`${friend.name} さんがシェアした食事が、友だちのタブに届くようになります。あなたの食事は、「友だち」を選んだものだけが見えます。`}
+          {ask
+            ? `${friend.name}さんがシェアした食事が、友だちのタブに届くようになります。`
+            : `${friend.name}さんがシェアした食事が、友だちのタブに届くようになります。あなたの食事は、「友だち」を選んだものだけが見えます。`}
         </Text>
       </FadeIn>
-      <FadeIn
-        index={5}
-        style={{
-          marginTop: s('space8'),
-          alignSelf: 'stretch',
-          gap: s('space4'),
-          alignItems: 'center',
-        }}
-      >
-        <View style={{ alignSelf: 'stretch' }}>
-          <PrimaryButton label="閉じる" onPress={onClose} />
-        </View>
-        <TextLink onPress={onShowAgain}>ほかの人にも見せる</TextLink>
-      </FadeIn>
+      {ask ? (
+        <FadeIn
+          index={4}
+          style={{
+            alignSelf: 'stretch',
+            marginTop: s('space8'),
+            paddingTop: s('space6'),
+            borderTopWidth: 1,
+            borderTopColor: colors.rule,
+          }}
+        >
+          <ShareAsk vm={ask} onAnswer={onShare} />
+        </FadeIn>
+      ) : null}
+      {waiting ? null : (
+        <FadeIn
+          index={5}
+          style={{
+            marginTop: s('space8'),
+            alignSelf: 'stretch',
+            gap: s('space4'),
+            alignItems: 'center',
+          }}
+        >
+          <View style={{ alignSelf: 'stretch' }}>
+            <PrimaryButton label="閉じる" onPress={onClose} />
+          </View>
+          <TextLink onPress={onShowAgain}>ほかの人にも見せる</TextLink>
+        </FadeIn>
+      )}
     </View>
   )
 }

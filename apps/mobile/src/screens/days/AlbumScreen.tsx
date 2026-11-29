@@ -1,6 +1,8 @@
+import { radius } from '@hinami/design'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, PanResponder, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { NavBar, navBarHeight } from '../../components/NavBar'
@@ -15,6 +17,79 @@ const pageTurnMs = 380
 /** The cover is a heavier board, so it opens a little slower. */
 const coverTurnMs = 560
 
+/** How dark the shadow by the binding gets on the page below, at its deepest. */
+const bindingShadow = 0.26
+
+/** How much the turning page darkens as it nears edge-on. */
+const edgeDarken = 0.1
+
+/**
+ * The light on a page while the pages turn: the shadow the lifted page casts on the binding
+ * side of the page below grows as it turns (and is gone once it has turned), and the turning
+ * page itself darkens a little (~10%) as it nears edge-on. Decoration only; never with Reduce
+ * Motion (the pages cross-fade then).
+ * @returns Overlays that take no touches.
+ */
+function TurnShade({
+  pos,
+  index,
+  width,
+}: {
+  readonly pos: Animated.Value
+  readonly index: number
+  readonly width: number
+}) {
+  const id = `turn-${index}`
+  // This page lies under page index - 1 while that one turns (pos from index - 1 to index).
+  const shadow = pos.interpolate({
+    inputRange: [index - 1, index - 0.25, index],
+    outputRange: [0, bindingShadow, 0],
+    extrapolate: 'clamp',
+  })
+  // This page turns while pos goes from index to index + 1.
+  const darken = pos.interpolate({
+    inputRange: [index, index + 0.6, index + 1],
+    outputRange: [0, edgeDarken, edgeDarken],
+    extrapolate: 'clamp',
+  })
+  return (
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: width * 0.45,
+          opacity: shadow,
+        }}
+      >
+        <Svg width="100%" height="100%" aria-hidden>
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor="#000" stopOpacity={1} />
+              <Stop offset="0.35" stopColor="#000" stopOpacity={0.45} />
+              <Stop offset="1" stopColor="#000" stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+        </Svg>
+      </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundColor: '#000',
+          borderRadius: radius.radiusPhoto,
+          opacity: darken,
+        }}
+      />
+    </>
+  )
+}
+
 /** Props of AlbumScreen. */
 export interface AlbumScreenProps extends AlbumPageHandlers {
   readonly vm: AlbumVM
@@ -24,9 +99,11 @@ export interface AlbumScreenProps extends AlbumPageHandlers {
 }
 
 /**
- * 季節と年のアルバム, opened over everything: a bound book on the desk. It opens on its ink cover;
- * swiping (or the buttons below) turns the cover and then the pages around the stitched spine,
- * as a real album's leaves turn. With Reduce Motion the pages cross-fade instead.
+ * 季節と年のアルバム, opened over everything: a bound book on the desk. It opens on its ink cloth
+ * cover; swiping (or the buttons below) turns the cover and then the pages around the stitched
+ * spine, as a real album's leaves turn: the lifted page casts a growing shadow on the binding
+ * side of the page below and darkens a little near edge-on. The page number is printed once, at
+ * the foot of each page on the fore-edge side. With Reduce Motion the pages cross-fade instead.
  */
 export function AlbumScreen({
   vm,
@@ -104,7 +181,7 @@ export function AlbumScreen({
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
       <View
         {...pan.panHandlers}
-        accessibilityLabel={`${vm.title}、${page + 1} / ${n} 頁`}
+        accessibilityLabel={`${vm.title}、${n}頁のうち${page + 1}頁目`}
         onLayout={(e) =>
           setSize({
             w: Math.round(e.nativeEvent.layout.width),
@@ -178,6 +255,9 @@ export function AlbumScreen({
                     height={size.h}
                     {...handlers}
                   />
+                  {reduceMotion ? null : (
+                    <TurnShade pos={pos} index={i} width={size.w} />
+                  )}
                 </Animated.View>
               )
             })
@@ -214,14 +294,18 @@ export function AlbumScreen({
               onPress={page === 0 ? undefined : () => turnTo(page - 1)}
             />
           </View>
-          <View style={{ minWidth: 76, alignItems: 'center' }}>
-            <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-              {current?.type === 'cover'
-                ? '表紙'
-                : current?.type === 'colophon'
-                  ? 'あとがき'
-                  : `${page} / ${n - 2}`}
-            </Text>
+          <View style={{ minWidth: 56, alignItems: 'center' }}>
+            {/* The page number is printed once, on the page itself; here only the ends. */}
+            {current?.type === 'cover' || current?.type === 'colophon' ? (
+              <Text
+                variant="caption"
+                color="inkSecondary"
+                numberOfLines={1}
+                maxScale={1.3}
+              >
+                {current.type === 'cover' ? '表紙' : '奥付'}
+              </Text>
+            ) : null}
           </View>
           <View style={{ opacity: page === n - 1 ? 0.35 : 1 }}>
             <GlassIconButton

@@ -32,8 +32,8 @@ interface Settled {
  */
 function leftNotice(name: string, rank: Rank): string {
   return rank.state === 'none'
-    ? `${name}は、ほかに比べられる品がないので、まだ比べていない品として残しました。`
-    : `${name}は、ほかに比べられる品がないので、いまの仮の順位のまま残しました。`
+    ? `「${name}」は、ほかに比べられる品がないので、まだ比べていない品として残しました。`
+    : `「${name}」は、ほかに比べられる品がないので、いまの仮の順位のまま残しました。`
 }
 
 /** 比べる (modal), opened from 「自分の順位」 on a kind page. Every answer goes to the store at once. */

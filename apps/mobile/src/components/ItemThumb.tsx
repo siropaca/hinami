@@ -18,6 +18,7 @@ export function ItemThumb({ t, size, showKind }: ItemThumbProps) {
       name={t.name ?? ''}
       size={size}
       kind={showKind ? t.kindName : undefined}
+      seal={t.kindSeal}
     />
   )
 }

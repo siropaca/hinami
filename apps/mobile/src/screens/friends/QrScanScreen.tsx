@@ -1,6 +1,6 @@
 import { paletteFor, quietMotion } from '@hinami/design'
 import { type ReactNode, useEffect, useRef } from 'react'
-import { Animated, Easing, Pressable, View } from 'react-native'
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -24,7 +24,8 @@ import {
 import { FriendMark } from './parts'
 import { QrCode } from './QrCode'
 import { MarksMeet } from './QrShowScreen'
-import type { QrScanVM } from './types'
+import { ShareAsk } from './ShareAsk'
+import type { QrScanVM, ShareChoice } from './types'
 
 /** Props of QrScanScreen. */
 export interface QrScanScreenProps {
@@ -32,13 +33,16 @@ export interface QrScanScreenProps {
   readonly onClose?: () => void
   /** 友だちになる. */
   readonly onBefriend?: () => void
+  /** The answer to the question after becoming friends. */
+  readonly onShare?: (choice: ShareChoice) => void
   readonly onRetry?: () => void
   readonly onShowMine?: () => void
 }
 
 /**
  * QR コードを読み取る: the camera, always dark like the OS camera. Reading a code asks once
- * (「はるか さんと友だちになりますか?」) and 友だちになる makes the friendship on the spot.
+ * (「はるかさんと友だちになりますか」) and 友だちになる makes the friendship on the spot. Right
+ * after, it asks once whether the meals kept from now on are shown to the new friend.
  *
  * Mock: the viewfinder is a stand-in (a friend's phone held up, showing a code). Production uses
  * expo-camera's barcode scanning (CameraView with barcodeScannerSettings: qr); a code read by the
@@ -66,6 +70,7 @@ function ScanBody({
   vm,
   onClose,
   onBefriend,
+  onShare,
   onRetry,
   onShowMine,
 }: QrScanScreenProps) {
@@ -232,13 +237,22 @@ function ScanBody({
           </View>
         ) : (
           <FadeIn key={vm.phase}>
-            <Glass style={{ borderRadius: 32, padding: s('space5') }}>
-              <PhaseCard
-                vm={vm}
-                onClose={onClose}
-                onBefriend={onBefriend}
-                onRetry={onRetry}
-              />
+            <Glass style={{ borderRadius: 32 }}>
+              <ScrollView
+                style={{
+                  maxHeight: frame.height - insets.top - insets.bottom - 72,
+                }}
+                contentContainerStyle={{ padding: s('space5') }}
+                showsVerticalScrollIndicator={false}
+              >
+                <PhaseCard
+                  vm={vm}
+                  onClose={onClose}
+                  onBefriend={onBefriend}
+                  onShare={onShare}
+                  onRetry={onRetry}
+                />
+              </ScrollView>
             </Glass>
           </FadeIn>
         )}
@@ -298,13 +312,16 @@ function PhaseCard({
   vm,
   onClose,
   onBefriend,
+  onShare,
   onRetry,
 }: {
   readonly vm: QrScanVM
   readonly onClose?: () => void
   readonly onBefriend?: () => void
+  readonly onShare?: (choice: ShareChoice) => void
   readonly onRetry?: () => void
 }) {
+  const { colors } = useTheme()
   const s = useSpace()
   const f = vm.found
   if (vm.phase === 'expired' || !f) {
@@ -326,7 +343,7 @@ function PhaseCard({
       <View style={{ gap: s('space3'), alignItems: 'center' }}>
         <FriendMark initial={f.initial} size={56} />
         <Text variant="heading" align="center">
-          {`${f.name} さんとは、もう友だちです`}
+          {`${f.name}さんとは、もう友だちです`}
         </Text>
         <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
           <PrimaryButton label="閉じる" onPress={onClose} />
@@ -335,24 +352,42 @@ function PhaseCard({
     )
   }
   if (vm.phase === 'done') {
+    const ask = vm.shareAsk
     return (
       <View style={{ gap: s('space3'), alignItems: 'center' }}>
         <MarksMeet mine={vm.myInitial} theirs={f.initial} size={56} />
         <Text
           variant="heading"
           align="center"
+          accessibilityRole="header"
           style={{ marginTop: s('space2') }}
         >
-          {`${f.name} さんと友だちになりました`}
+          {`${f.name}さんと友だちになりました`}
         </Text>
-        <Text variant="footnote" color="inkSecondary" align="center">
-          {vm.firstFriend
-            ? `これから残す食事は、確認カードや食事の詳細で「友だち」を選ぶと、${f.name} さんに見えます。これまでの記録は、自分だけのままです。`
-            : `${f.name} さんがシェアした食事が、友だちのタブに届くようになります。`}
-        </Text>
-        <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
-          <PrimaryButton label="閉じる" onPress={onClose} />
-        </View>
+        {ask ? (
+          <View
+            style={{
+              alignSelf: 'stretch',
+              marginTop: s('space2'),
+              paddingTop: s('space4'),
+              borderTopWidth: 1,
+              borderTopColor: colors.rule,
+            }}
+          >
+            <ShareAsk vm={ask} onAnswer={onShare} variant="name" />
+          </View>
+        ) : (
+          <Text variant="footnote" color="inkSecondary" align="center">
+            {vm.firstFriend
+              ? `これから残す食事は、食事ごとに「友だち」を選ぶと、${f.name}さんに見えます。これまでの記録は、自分だけのままです。`
+              : `${f.name}さんがシェアした食事が、友だちのタブに届くようになります。`}
+          </Text>
+        )}
+        {ask && !ask.answer ? null : (
+          <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
+            <PrimaryButton label="閉じる" onPress={onClose} />
+          </View>
+        )}
       </View>
     )
   }
@@ -360,9 +395,14 @@ function PhaseCard({
     <View style={{ gap: s('space3'), alignItems: 'center' }}>
       <FriendMark initial={f.initial} size={56} />
       <Text variant="heading" align="center">
-        {`${f.name} さんと友だちになりますか?`}
+        {`${f.name}さんと友だちになりますか`}
       </Text>
-      <Text variant="footnote" color="inkSecondary" align="center">
+      <Text
+        variant="footnote"
+        color="inkSecondary"
+        align="center"
+        style={{ alignSelf: 'stretch' }}
+      >
         友だちになると、お互いがシェアした食事が見えるようになります。
       </Text>
       <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>

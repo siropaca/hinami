@@ -4,6 +4,7 @@ import { selectFriendMeal } from '../../mock/friends'
 import { useMockStore } from '../../mock/store'
 import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
 import { Gone } from './Gone'
+import { sealTouchHaptic } from './haptics'
 import { friendsDispatch, useFriendsLocal } from './store'
 
 /** 友だちの食事, connected to the mock. Opening it counts as seen (the tab badge goes down). */
@@ -45,6 +46,7 @@ export default function FriendMealRoute() {
           ref,
         })
       }
+      onStampTouch={sealTouchHaptic}
       onMessage={(text) =>
         friendsDispatch({
           type: 'send',

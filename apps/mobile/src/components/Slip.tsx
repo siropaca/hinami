@@ -8,6 +8,8 @@ export interface SlipProps {
   readonly size: number
   /** Kind shown small at the bottom (卵料理). Hidden on small slips. */
   readonly kind?: string
+  /** The kind's one-character seal, pressed on small slips instead of the name's first letter. */
+  readonly seal?: string
 }
 
 /** Names up to this many characters are set vertically, one character per line. */
@@ -36,9 +38,9 @@ function initialOf(name: string): string {
  * mincho. Names of three characters or less stand vertically; longer names lie horizontally,
  * broken by Japanese rules (fitName) and shrunk so the whole name fits (2 lines on small slips,
  * 3 on middle ones, 4 on large ones) before it is cut. Slips of 60pt or less (in lists, next to
- * the name in text) show the first character alone, like a name seal.
+ * the name in text) carry the kind's one-character seal (一字印) in a thin ink square instead.
  */
-export function Slip({ name, size, kind }: SlipProps) {
+export function Slip({ name, size, kind, seal }: SlipProps) {
   const { colors, platform } = useTheme()
   const chars = [...name]
   const showKind = kind !== undefined && size >= 80
@@ -57,19 +59,33 @@ export function Slip({ name, size, kind }: SlipProps) {
   const mincho = fontOf('mincho', platform)
   let body: React.ReactNode
   if (size <= monogramMax) {
-    const f = Math.round(size * 0.52)
+    // A small seal: the kind's character in a thin ink square, like a name seal (一字印).
+    const box = Math.round(size * 0.62)
+    const f = Math.round(box * 0.62)
     body = (
-      <RNText
-        allowFontScaling={false}
+      <View
         style={{
-          ...mincho,
-          fontSize: f,
-          lineHeight: f * 1.1,
-          color: colors.ink,
+          width: box,
+          height: box,
+          borderWidth: Math.max(1, size / 40),
+          borderColor: colors.ink,
+          borderRadius: 2,
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        {initialOf(name)}
-      </RNText>
+        <RNText
+          allowFontScaling={false}
+          style={{
+            ...fontOf('minchoBold', platform),
+            fontSize: f,
+            lineHeight: f * 1.08,
+            color: colors.ink,
+          }}
+        >
+          {seal ?? initialOf(name)}
+        </RNText>
+      </View>
     )
   } else if (chars.length <= verticalMax) {
     const f = Math.max(9, Math.round(size * 0.19))

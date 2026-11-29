@@ -10,8 +10,10 @@ export interface CalendarDayVM {
   /** "2026-11-29". */
   readonly id: string
   readonly d: number
-  /** Records (items) of the day. */
-  readonly count: number
+  /** The day has records (counts are not shown: HINAMI does not total records). */
+  readonly kept: boolean
+  /** Before the very first record: left blank, the album had not begun. */
+  readonly beforeFirst: boolean
   /** The day's one print: the last meal's first item photo (or a slip). */
   readonly thumb?: ThumbVM
   readonly today: boolean
@@ -22,7 +24,7 @@ export interface CalendarDayVM {
   readonly note: string
   /** 火曜日. */
   readonly weekday: string
-  /** Read as one: 11月25日 火曜日、3 件. */
+  /** Read as one: 11月25日 火曜日. */
   readonly a11yLabel: string
 }
 
@@ -35,6 +37,10 @@ export interface AlbumEntranceVM {
   /** 6月から8月を綴じました. */
   readonly note: string
   readonly thumbs: readonly ThumbVM[]
+  /** The title slip: 2026 (read from the title when left out). */
+  readonly year?: string
+  /** The title slip's season: 夏 (none for a year's album). */
+  readonly season?: string
 }
 
 /** One month of the calendar. */
@@ -43,8 +49,7 @@ export interface MonthVM {
   readonly id: string
   readonly y: number
   readonly m: number
-  /** 記録 18 件 · 外食 9 回 · 7 軒 (none for a month without records). */
-  readonly summary?: string
+  /** Read as one: 2026年11月. */
   readonly a11yLabel: string
   /** Empty places before the 1st (0 = the month starts on Sunday). */
   readonly lead: number
@@ -122,7 +127,7 @@ export interface PinMealVM {
 export interface PinSheetVM {
   readonly key: string
   readonly title: string
-  /** 西荻窪 · 4 回. */
+  /** 西荻窪 · 4回. */
   readonly note: string
   /** Shown for home: it stays on the owner's map. */
   readonly privacy?: string
@@ -153,9 +158,11 @@ interface AlbumPageBase {
 export type AlbumPageVM =
   | (AlbumPageBase & {
       readonly type: 'cover'
-      /** 2026. */
+      /** 2026: the title slip holds only the year and the season. */
       readonly year: string
-      /** 秋のアルバム. */
+      /** 秋 (none for a year's album). */
+      readonly season?: string
+      /** Written on the cloth under the slip: 秋のアルバム. */
       readonly name: string
       /** 9月 · 10月 · 11月. */
       readonly span: string

@@ -5,6 +5,7 @@ import {
 } from '@expo-google-fonts/cormorant-garamond'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { Platform } from 'react-native'
 import { MockStoreProvider } from '../mock/store'
 import { ThemeProvider, useTheme } from '../theme/theme'
 
@@ -25,6 +26,11 @@ function RootStack() {
       </Stack>
     </>
   )
+}
+
+// The app is Japanese: the browser needs this for phrase-aware line breaking (word-break: auto-phrase).
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  document.documentElement.lang = 'ja'
 }
 
 /** Loads the bundled numerals font, then provides the theme and the mock store. */

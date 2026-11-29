@@ -6,7 +6,7 @@
 import { stampDate } from '@hinami/design'
 import {
   clockTime,
-  dayHeading,
+  dayNote,
   dayOf,
   type Feeling,
   feelingLabel,
@@ -62,6 +62,11 @@ export interface RecordEdit {
   readonly namePhoto?: string
   /** 食事の分け直し. */
   readonly meal?: 'previous' | 'new'
+  /**
+   * What the AI read after the record was kept: the first record is kept before the consent is
+   * asked, and is read only once 送る is chosen.
+   */
+  readonly read?: { readonly kindId: string; readonly name?: string }
 }
 
 /** Which record a sheet edits: a kept item, a photo from the library, or 写真なしで残す. */
@@ -97,7 +102,7 @@ export function targetKey(t: RecordTarget): string {
 
 /* ------------------------------------------------------------------ kinds */
 
-/** Prefix of the "その他" kind of a top level (麺 (その他)). */
+/** Prefix of the "その他" kind of a top level (その他の麺). */
 const otherPrefix = 'other:'
 
 /** Top levels in the order the kind sheet lists them. */
@@ -124,7 +129,7 @@ const groupOrder = [
 export function kindLabel(id: string | undefined): string {
   if (!id) return ''
   if (id.startsWith(otherPrefix))
-    return `${id.slice(otherPrefix.length)} (その他)`
+    return `その他の${id.slice(otherPrefix.length)}`
   return kindName(id)
 }
 
@@ -217,6 +222,40 @@ export const cameraSubjects: ReadonlyArray<{
 export function nextSubject(state: MockState) {
   const n = state.keptThisSession.length % cameraSubjects.length
   return cameraSubjects[n] ?? { photo: 'bread', kindId: 'bread' }
+}
+
+/**
+ * The kind id of a record kept before its photo could be read (the first shot, before the
+ * consent). The store's keep takes a kind id; an empty one reads as "not decided" everywhere.
+ */
+export const unreadKind = ''
+
+/**
+ * The keep action of the shutter. Before the consent to send photos to the AI is answered (the
+ * very first shot), the record is kept with only its photo: no kind, no name, no achievements.
+ * @param state - Mock state.
+ * @param consented - Whether the consent has been answered.
+ * @returns Action for the store.
+ */
+export function shutterKeepAction(
+  state: MockState,
+  consented: boolean,
+): MockAction {
+  const s = nextSubject(state)
+  if (!consented) return { type: 'keep', photoId: s.photo, kindId: unreadKind }
+  return { type: 'keep', photoId: s.photo, kindId: s.kindId, name: s.name }
+}
+
+/**
+ * What the AI reads from a photo of the mock camera (once it may be sent).
+ * @param photoId - The photo.
+ * @returns Its kind and name, or undefined for a photo the mock does not know.
+ */
+export function readingOf(
+  photoId: string | undefined,
+): RecordEdit['read'] | undefined {
+  const s = cameraSubjects.find((c) => c.photo === photoId)
+  return s ? { kindId: s.kindId, name: s.name } : undefined
 }
 
 /* ------------------------------------------------------------------ places */
@@ -377,8 +416,11 @@ function whereOf(meal: Meal | undefined): Where {
 
 /** Options the gallery uses to show the moments before AI and the location answer. */
 export interface ConfirmOptions {
-  /** pending: just kept, still being read. offline: no signal yet. */
-  readonly ai?: 'pending' | 'offline'
+  /**
+   * pending: just kept, still being read. offline: no signal yet. waiting: the consent to send
+   * photos to the AI has not been answered (the first record).
+   */
+  readonly ai?: 'pending' | 'offline' | 'waiting'
   /** Location is off (or the photo has none). */
   readonly noLocation?: boolean
   /** No friends yet: シェア is not shown. */
@@ -428,7 +470,7 @@ function placeField(
   if (where.type === 'notShop') return { value: '店ではない', note: where.area }
   const count = (nearby[where.area] ?? []).length
   return {
-    value: `${where.area} · 候補 ${count} 件`,
+    value: `${where.area} · 候補${count}件`,
     pending: true,
     note: '選ばなくても残ります',
   }
@@ -449,6 +491,12 @@ function kindField(
   from: 'photo' | 'name' = 'photo',
 ): FieldVM {
   if (chosen) return { value: kindLabel(chosen), note: '選びました' }
+  if (opts.ai === 'waiting' && !aiKind)
+    return {
+      value: 'あとで',
+      pending: true,
+      note: '写真を AI に送るかを決めると入ります。ご自分で選ぶこともできます。',
+    }
   if (opts.ai === 'pending')
     return { value: '判定中', pending: true, note: 'まもなく入ります' }
   if (opts.ai === 'offline')
@@ -507,7 +555,7 @@ function previousOf(
   const feeling: Feeling | undefined = last.i.feeling
   return {
     itemId: last.i.id,
-    text: `前にも · ${shortDay(dayOf(new Date(last.at)), t)}${feeling ? ` · ${feelingLabel[feeling]}` : ''} (${same.length + 1} 度目)`,
+    text: `前にも · ${shortDay(dayOf(new Date(last.at)), t)}${feeling ? ` · ${feelingLabel[feeling]}` : ''} · ${same.length + 1}度目`,
   }
 }
 
@@ -629,17 +677,29 @@ function photoFallback(): Photo {
 /* ------------------------------------------------------------------ confirm */
 
 /**
- * The meal label of an item: 新しい食事, or 同じ食事 · N 品目.
+ * The meal a kept item is in, as the card's pill says it: 喫茶 ゆげ · 13:05. 新しい食事 only when
+ * the item is being split off (分け直し, or another shop chosen).
+ * @param state - Mock state.
+ * @param meal - The meal the item is in.
  * @param index - Position of the item in its meal.
- * @param edit - The edit (分け直し, another shop).
+ * @param edit - The edit (分け直し).
  * @param sameShop - Whether the chosen place keeps the meal's shop.
  * @returns Label.
  */
-function mealLabel(index: number, edit: RecordEdit, sameShop: boolean): string {
+function mealLabel(
+  state: MockState,
+  meal: Meal | undefined,
+  index: number,
+  edit: RecordEdit,
+  sameShop: boolean,
+): string {
   if (edit.meal === 'new') return '新しい食事'
-  if (index <= 0 && edit.meal !== 'previous') return '新しい食事'
   if (!sameShop && edit.meal !== 'previous') return '新しい食事'
-  return `同じ食事 · ${Math.max(index, 1) + 1} 品目`
+  const sorted = [...state.meals].sort((a, b) => a.at.localeCompare(b.at))
+  const earlier = sorted[sorted.findIndex((m) => m.id === meal?.id) - 1]
+  const target = edit.meal === 'previous' && index <= 0 ? earlier : meal
+  if (!target) return '新しい食事'
+  return `${placeTitle(target)} · ${clockTime(new Date(target.at))}`
 }
 
 /**
@@ -660,7 +720,9 @@ export function selectConfirm(
   if (!item) return undefined
   const meal = state.meals.find((m) => m.id === item.mealId)
   const index = meal?.itemIds.indexOf(item.id) ?? 0
-  const memo = edit.memo ?? [item.name, item.memo].filter(Boolean).join('\n')
+  const memo =
+    edit.memo ??
+    [item.name ?? edit.read?.name, item.memo].filter(Boolean).join('\n')
   const where = whereOf(meal)
   const sameShop =
     !edit.place ||
@@ -672,18 +734,19 @@ export function selectConfirm(
   return {
     mode: 'kept',
     title: item.name ?? kindLabel(item.kindId),
-    when: `${dayHeading(dayOf(at), t)} · ${clockTime(at)}`,
+    // The date under the print, like an album caption (the pill above has the time).
+    when: dayNote(dayOf(at), t),
     photo: item.photoId ? photos[item.photoId] : undefined,
     crop: item.crop,
     namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
-    meal: mealLabel(index, edit, sameShop),
+    meal: mealLabel(state, meal, index, edit, sameShop),
     alsoIn: alsoInOf(item.photoId, edit),
-    kind: kindField(item.kindId, edit.kindId, opts),
+    kind: kindField(item.kindId || edit.read?.kindId, edit.kindId, opts),
     place: placeField(where, edit.place, opts),
     share: shareField(edit, opts),
     memo,
     candidates:
-      opts.ai === 'pending'
+      opts.ai === 'pending' || (opts.ai === 'waiting' && !edit.read)
         ? []
         : candidatesFor([item.photoId, edit.namePhoto], meal?.id, memo),
     previous: previousOf(
@@ -771,7 +834,7 @@ export function selectPickedConfirm(
     title: kindLabel(edit.kindId ?? lib.kindId) || '写真',
     photo,
     namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
-    meal: edit.meal === 'previous' ? '同じ食事 · 2 品目' : '新しい食事',
+    meal: edit.meal === 'previous' ? '同じ食事 · 2品目' : '新しい食事',
     when: `${libraryWhen(state, lib.at)} · 写真の日時`,
     alsoIn: alsoInOf(photoKey, edit),
     kind: kindField(lib.kindId, edit.kindId),
@@ -795,14 +858,14 @@ export function closeDialogFor(
 ): CloseDialogVM | undefined {
   if (mode === 'picked')
     return {
-      title: 'この写真を残さずに閉じますか?',
+      title: 'この写真を残さずに閉じますか？',
       body: '閉じると、この写真は記録に入りません。あとから、もう一度選べます。',
       discard: '残さずに閉じる',
       keep: '続ける',
     }
   if (!memoChanged) return undefined
   return {
-    title: '書いたメモを消して閉じますか?',
+    title: '書いたメモを消して閉じますか？',
     body: 'メモだけが消えます。記録はそのまま残ります。',
     discard: 'メモを消して閉じる',
     keep: '書き続ける',
@@ -869,7 +932,7 @@ export function selectMultiConfirm(
   })
   const count = picked.filter((p) => !removed.includes(p.key)).length
   return {
-    title: `${picked.length} 枚 · ${groups.length} 回の食事`,
+    title: `${picked.length}枚 · ${groups.length}回の食事`,
     groups: vmGroups,
     count,
   }
@@ -1192,7 +1255,7 @@ export function selectSplitSheet(
         id: 'previous',
         title: '前の食事に入れる',
         note: previousMeal
-          ? `${placeTitle(previousMeal)} · ${clockTime(new Date(previousMeal.at))} から`
+          ? `${placeTitle(previousMeal)} · ${clockTime(new Date(previousMeal.at))}から`
           : '今日の前の食事はありません',
         thumbs: others,
         selected: inPrevious,

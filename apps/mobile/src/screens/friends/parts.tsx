@@ -1,9 +1,7 @@
 import type { IconName } from '@hinami/design'
-import { quietMotion, radius, textStyles } from '@hinami/design'
-import { useEffect, useRef, useState } from 'react'
+import { radius, textStyles } from '@hinami/design'
+import { useState } from 'react'
 import {
-  Animated,
-  Easing,
   Pressable,
   Text as RNText,
   TextInput,
@@ -12,6 +10,7 @@ import {
 } from 'react-native'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
+import { Press } from '../../components/Motion'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { type ReactionStamp, reactionOf } from './reactions'
@@ -25,7 +24,7 @@ import { type ReactionStamp, reactionOf } from './reactions'
 export interface FriendMarkProps {
   readonly initial: string
   readonly size?: number
-  /** An empty seat: a dashed circle (no friend yet). */
+  /** An empty seat: a thin ring with nothing in it (no friend yet). */
   readonly empty?: boolean
   /** A paper ring around the disc, for marks that overlap. */
   readonly ring?: boolean
@@ -53,8 +52,7 @@ export function FriendMark({
         borderRadius: size / 2,
         backgroundColor: empty ? 'transparent' : colors.surface,
         borderWidth: empty ? 1 : ring ? 3 : 0,
-        borderStyle: empty ? 'dashed' : 'solid',
-        borderColor: empty ? colors.inkSecondary : colors.paper,
+        borderColor: empty ? colors.rule : colors.paper,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -76,7 +74,10 @@ export function FriendMark({
   )
 }
 
-/** The small gold dot of something new (a meal not opened, a thread not read). */
+/**
+ * The small ink dot of something new (a meal not opened, a thread not read). Ink, not gold:
+ * gold stays with selection, links and decided ranks.
+ */
 export function NewDot({ style }: { readonly style?: ViewStyle }) {
   const { colors } = useTheme()
   return (
@@ -88,7 +89,7 @@ export function NewDot({ style }: { readonly style?: ViewStyle }) {
           width: 7,
           height: 7,
           borderRadius: 3.5,
-          backgroundColor: colors.gold,
+          backgroundColor: colors.ink,
         },
         style,
       ]}
@@ -96,7 +97,7 @@ export function NewDot({ style }: { readonly style?: ViewStyle }) {
   )
 }
 
-/** A count in a small gold capsule (メッセージ 2). */
+/** A count in a small ink capsule (メッセージ 2), like the count on the tab. */
 export function CountBadge({ count }: { readonly count: number }) {
   const { colors } = useTheme()
   return (
@@ -106,14 +107,14 @@ export function CountBadge({ count }: { readonly count: number }) {
         height: 18,
         borderRadius: 9,
         paddingHorizontal: 5,
-        backgroundColor: colors.gold,
+        backgroundColor: colors.ink,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
       <Text
         variant="caption2"
-        color="onGold"
+        color="paper"
         allowFontScaling={false}
         style={{ fontSize: 11, lineHeight: 13, fontWeight: '600' }}
       >
@@ -176,91 +177,60 @@ export function GlassPill({
 /** Props of ReactionSeal. */
 export interface ReactionSealProps {
   readonly stamp: ReactionStamp
-  /** Diameter before the text-size growth. */
+  /** Diameter of the seal (at least 56; it grows a little with large text). */
   readonly size?: number
   /** Pressed: the inked double ring, tilted like a seal pressed by hand. */
   readonly pressed?: boolean
   readonly tilt?: number
-  /** Play the press when `pressed` turns on while shown (a reaction being sent). */
+  /** Press it with the shared stamp press when `pressed` turns on while shown (being sent). */
   readonly animate?: boolean
+  /** The moment the seal touches the paper (the route plays a light haptic). */
+  readonly onTouch?: () => void
+  /** Write the word under the seal (off where the word is said beside it). */
+  readonly labeled?: boolean
+  /** Width the word under the seal may use (defaults to a little more than the seal). */
+  readonly labelWidth?: number
 }
 
 /**
- * A reaction stamp: a round seal with its word set vertically in mincho, like the face of a
- * hand seal. Before it is pressed it is a thin
- * ring waiting for ink; once sent it is pressed in ink with a double ring and a slight tilt,
- * like the date stamp. Ink only: shu belongs to achievements, the rectangle to feelings.
- * The word inside is set by the seal, so the seal itself grows with large text.
+ * A reaction stamp: a round seal with only the first character of its word cut in mincho, like
+ * the face of a hand seal, and the word written under it, across, in small mincho. Before it is
+ * pressed the seal is a thin ring waiting for ink; once sent it is pressed in ink with a double
+ * ring and a slight tilt (the shared Press, weight ink). Ink only: shu belongs to achievements,
+ * the rectangle to feelings.
  */
 export function ReactionSeal({
   stamp,
-  size = 64,
+  size = 60,
   pressed = false,
   tilt = -6,
   animate = false,
+  onTouch,
+  labeled = true,
+  labelWidth,
 }: ReactionSealProps) {
-  const { colors, platform, reduceMotion } = useTheme()
+  const { colors, platform } = useTheme()
+  const s = useSpace()
   const scale = useTextScale()
-  const d = Math.round(size * Math.min(Math.max(scale, 1), 1.5))
+  const d = Math.round(Math.max(56, size) * Math.min(Math.max(scale, 1), 1.3))
   const def = reactionOf(stamp)
-  const fontSize = Math.round(d * 0.2)
-  const v = useRef(new Animated.Value(pressed ? 1 : 0)).current
+  const fontSize = Math.round(d * 0.42)
+  // A seal already pressed when it appears is drawn still; one pressed while shown is pressed.
   const [wasPressed] = useState(pressed)
-  useEffect(() => {
-    if (!pressed) {
-      v.setValue(0)
-      return
-    }
-    if (!animate || wasPressed) {
-      v.setValue(1)
-      return
-    }
-    v.setValue(0)
-    Animated.timing(v, {
-      toValue: 1,
-      duration: quietMotion.stampInkMs + 120,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start()
-  }, [pressed, animate, wasPressed, v])
-  const sink = v.interpolate({
-    inputRange: [0, 0.35, 1],
-    outputRange: [1, quietMotion.stampSink, 1],
-  })
-  const rotate = v.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', `${tilt}deg`],
-  })
-  // Set vertically, the first line as the right column, like the face of a hand seal.
-  const word = (color: string) => (
-    <View
+  const [touched, setTouched] = useState(pressed)
+  const mark = (
+    <RNText
+      allowFontScaling={false}
       style={{
-        flexDirection: 'row-reverse',
-        alignItems: 'flex-start',
-        gap: Math.round(fontSize * 0.28),
+        ...fontOf('minchoBold', platform),
+        fontSize,
+        lineHeight: Math.round(fontSize * 1.18),
+        color: colors.ink,
+        textAlign: 'center',
       }}
     >
-      {def.lines.map((l) => (
-        <View key={l} style={{ alignItems: 'center' }}>
-          {[...l].map((ch, i) => (
-            <RNText
-              // biome-ignore lint/suspicious/noArrayIndexKey: characters repeat
-              key={i}
-              allowFontScaling={false}
-              style={{
-                ...fontOf('mincho', platform),
-                fontSize,
-                lineHeight: Math.round(fontSize * 1.12),
-                color,
-                textAlign: 'center',
-              }}
-            >
-              {ch}
-            </RNText>
-          ))}
-        </View>
-      ))}
-    </View>
+      {def.mark}
+    </RNText>
   )
   const ring = (w: number, inset: number, color: string) => (
     <View
@@ -276,52 +246,62 @@ export function ReactionSeal({
       }}
     />
   )
+  const face = {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  } as const
+  const inked = (
+    <View style={[face, { transform: [{ rotate: `${tilt}deg` }] }]}>
+      {ring(Math.max(1.8, d * 0.034), 0, colors.ink)}
+      {ring(Math.max(0.8, d * 0.012), Math.round(d * 0.08), colors.ink)}
+      {mark}
+    </View>
+  )
   return (
-    <Animated.View
+    <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{
-        width: d,
-        height: d,
-        transform: reduceMotion
-          ? [{ rotate: pressed ? `${tilt}deg` : '0deg' }]
-          : [{ scale: sink }, { rotate }],
-      }}
+      style={{ alignItems: 'center', gap: s('space1') }}
     >
-      {/* The waiting ring. */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-        }}
-      >
-        {ring(1.2, 1, colors.inkSecondary)}
-        {word(colors.ink)}
-      </Animated.View>
-      {/* The pressed seal. */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: v,
-        }}
-      >
-        {ring(Math.max(1.6, d * 0.03), 0, colors.ink)}
-        {ring(Math.max(0.8, d * 0.011), Math.round(d * 0.07), colors.ink)}
-        {word(colors.ink)}
-      </Animated.View>
-    </Animated.View>
+      <View style={{ width: d, height: d }}>
+        {pressed && touched ? null : (
+          <View style={face}>
+            {ring(1.2, 1, colors.inkSecondary)}
+            {mark}
+          </View>
+        )}
+        {pressed && animate && !wasPressed ? (
+          <Press
+            trigger={stamp}
+            weight="ink"
+            onTouch={() => {
+              setTouched(true)
+              onTouch?.()
+            }}
+            style={face}
+          >
+            {inked}
+          </Press>
+        ) : pressed ? (
+          inked
+        ) : null}
+      </View>
+      {labeled ? (
+        <Text
+          variant="nameSmall"
+          align="center"
+          color={pressed ? 'ink' : 'inkSecondary'}
+          style={{ width: labelWidth ?? Math.max(d + 16, 72) }}
+        >
+          {def.label}
+        </Text>
+      ) : null}
+    </View>
   )
 }
 

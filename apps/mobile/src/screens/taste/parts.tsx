@@ -1,7 +1,7 @@
-import { rankMotion, reducedMotionFadeMs } from '@hinami/design'
 import type { Rank as RankValue } from '@hinami/domain'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, View } from 'react-native'
+import { Press } from '../../components/Motion'
 import { Rank } from '../../components/Rank'
 import { AchievementStamp } from '../../components/Stamp'
 import { useTheme } from '../../theme/theme'
@@ -62,20 +62,8 @@ export function DrawnStamp({ stamp, size, delay = 0 }: DrawnStampProps) {
   )
 }
 
-/** Wait before the rank settles, so the row is seen first. */
+/** Wait before the rank is pressed, so the row is seen first. */
 const settleDelayMs = 280
-
-/**
- * Spring settings that settle in about rankMotion.durationMs with rankMotion.dampingRatio.
- * @returns Stiffness and damping for Animated.spring (mass 1).
- */
-function rankSpring(): { stiffness: number; damping: number } {
-  const omega = 4 / (rankMotion.dampingRatio * (rankMotion.durationMs / 1000))
-  return {
-    stiffness: omega * omega,
-    damping: 2 * rankMotion.dampingRatio * omega,
-  }
-}
 
 /** Props of SettlingRank. */
 export interface SettlingRankProps {
@@ -85,13 +73,14 @@ export interface SettlingRankProps {
   readonly to: RankValue
   readonly size: number
   readonly width: number
-  /** Called the moment the rank starts turning gold (the route plays the haptic). */
+  /** Called the moment the gold touches the paper (the route plays the selection haptic). */
   readonly onSettle?: () => void
 }
 
 /**
- * 順位が決まる: the pale tentative rank (or the empty slot) gives way to the gold rank, which
- * settles on a spring (rankMotion). With Reduce Motion it is a short fade.
+ * 順位が決まる: after a breath, the gold rank is pressed like foil (the shared Press, weight
+ * gold: laid from just above, touching, the gold spreading without overshoot). The pale
+ * tentative rank (or the empty slot) stays under it until the gold touches.
  */
 export function SettlingRank({
   from,
@@ -100,98 +89,46 @@ export function SettlingRank({
   width,
   onSettle,
 }: SettlingRankProps) {
-  const { reduceMotion } = useTheme()
-  const v = useRef(new Animated.Value(0)).current
+  const [down, setDown] = useState(false)
+  const [touched, setTouched] = useState(false)
   const settled = useRef(onSettle)
   settled.current = onSettle
   useEffect(() => {
-    const anim = reduceMotion
-      ? Animated.timing(v, {
-          toValue: 1,
-          duration: reducedMotionFadeMs,
-          useNativeDriver: true,
-        })
-      : Animated.spring(v, {
-          toValue: 1,
-          mass: 1,
-          ...rankSpring(),
-          useNativeDriver: true,
-        })
-    const t = setTimeout(() => {
-      settled.current?.()
-      anim.start()
-    }, settleDelayMs)
-    return () => {
-      clearTimeout(t)
-      anim.stop()
-    }
-  }, [reduceMotion, v])
+    const t = setTimeout(() => setDown(true), settleDelayMs)
+    return () => clearTimeout(t)
+  }, [])
   const pale: RankValue =
     from.value === undefined
       ? { state: 'none' }
       : { state: 'tentative', value: from.value }
-  const paleOpacity = v.interpolate({
-    inputRange: [0, 0.6],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  })
-  const goldOpacity = v.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  })
-  const scale = reduceMotion
-    ? 1
-    : v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] })
   return (
     <View style={{ width }}>
-      <Animated.View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ position: 'absolute', top: 0, left: 0, opacity: paleOpacity }}
-      >
-        <Rank rank={pale} size={size} width={width} />
-      </Animated.View>
-      <Animated.View style={{ opacity: goldOpacity, transform: [{ scale }] }}>
-        <Rank rank={to} size={size} width={width} />
-      </Animated.View>
-    </View>
-  )
-}
-
-/**
- * Small dots for the stages of an achievement: pressed ones filled in shu, the rest outlined.
- * Decoration; the tile reads the stages in words.
- * @returns Row of dots.
- */
-export function StagePips({
-  pressed,
-  total,
-}: {
-  readonly pressed: number
-  readonly total: number
-}) {
-  const { colors } = useTheme()
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{ flexDirection: 'row', gap: 3, justifyContent: 'center' }}
-    >
-      {Array.from({ length: total }, (_, i) => (
+      {touched ? null : (
         <View
-          // biome-ignore lint/suspicious/noArrayIndexKey: dots have no identity
-          key={i}
-          style={{
-            width: 5,
-            height: 5,
-            borderRadius: 2.5,
-            borderWidth: 1,
-            borderColor: i < pressed ? colors.shu : colors.rule,
-            backgroundColor: i < pressed ? colors.shu : 'transparent',
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', top: 0, left: 0 }}
+        >
+          <Rank rank={pale} size={size} width={width} />
+        </View>
+      )}
+      {down ? (
+        <Press
+          trigger="settle"
+          weight="gold"
+          onTouch={() => {
+            setTouched(true)
+            settled.current?.()
           }}
-        />
-      ))}
+        >
+          <Rank rank={to} size={size} width={width} />
+        </Press>
+      ) : (
+        // Keeps the row's height until the gold is pressed.
+        <View style={{ opacity: 0 }} accessibilityElementsHidden>
+          <Rank rank={to} size={size} width={width} />
+        </View>
+      )}
     </View>
   )
 }

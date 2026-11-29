@@ -15,7 +15,7 @@ const track = { width: 51, height: 31, thumb: 27 } as const
 
 /**
  * A stand-in for the iOS switch on web (react-native-web draws a Material switch). The thumb
- * slides with quiet motion; the track turns gold when on.
+ * slides with quiet motion; the track turns ink when on (the thumb takes the paper color).
  */
 export function Toggle({ value, onChange, label }: ToggleProps) {
   const { colors } = useTheme()
@@ -35,7 +35,7 @@ export function Toggle({ value, onChange, label }: ToggleProps) {
         width: track.width,
         height: track.height,
         borderRadius: track.height / 2,
-        backgroundColor: value ? colors.gold : colors.rule,
+        backgroundColor: value ? colors.ink : colors.rule,
       }}
     >
       <Animated.View
@@ -46,7 +46,7 @@ export function Toggle({ value, onChange, label }: ToggleProps) {
           width: track.thumb,
           height: track.thumb,
           borderRadius: track.thumb / 2,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: value ? colors.paper : '#FFFFFF',
           boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
         }}
       />

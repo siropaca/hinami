@@ -89,7 +89,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'parts-stamps',
     area: 'parts',
     title: '印 (実績の朱印と、残したときの日付印)',
-    note: '形は 3 つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだの印は罫の色の輪郭に、朱の輪で進み具合を出す',
+    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだの印は罫の色の輪郭に、朱の輪で進み具合を出す',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="解除した印 (92pt)">
@@ -98,7 +98,7 @@ export const entries: readonly GalleryEntry[] = [
             size={stampSize.stampAchievement}
             top="コーヒー"
             date="26.11.25"
-            bottom="5 回"
+            bottom="5回"
             tilt={-4}
           />
           <AchievementStamp
@@ -106,7 +106,7 @@ export const entries: readonly GalleryEntry[] = [
             size={stampSize.stampAchievement}
             top="同じ店"
             date="26.11.25"
-            bottom="3 回"
+            bottom="3回"
             tilt={3}
           />
           <AchievementStamp
@@ -155,7 +155,7 @@ export const entries: readonly GalleryEntry[] = [
               size={sz}
               top="パン"
               date="26.11.29"
-              bottom="2 回"
+              bottom="2回"
               tilt={-3}
             />
           ))}
