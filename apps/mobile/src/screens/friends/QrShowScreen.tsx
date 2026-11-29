@@ -1,0 +1,278 @@
+import { paletteFor, quietMotion, radius } from '@hinami/design'
+import { useEffect, useRef } from 'react'
+import { Animated, Easing, Pressable, View } from 'react-native'
+import {
+  PrimaryButton,
+  SecondaryButton,
+  TextLink,
+} from '../../components/Controls'
+import { FadeIn } from '../../components/Motion'
+import { NavBar, navBarHeight } from '../../components/NavBar'
+import { Screen, useContentWidth } from '../../components/Screen'
+import { Text } from '../../components/Text'
+import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { FriendMark } from './parts'
+import { QrCode } from './QrCode'
+import type { QrShowVM } from './types'
+
+/** Props of QrShowScreen. */
+export interface QrShowScreenProps {
+  readonly vm: QrShowVM
+  readonly onClose?: () => void
+  readonly onScan?: () => void
+  readonly onRename?: () => void
+  /** After someone connected: show a fresh code for the next person. */
+  readonly onShowAgain?: () => void
+  /** Draw the code band by band (off in the gallery's still frames). */
+  readonly animate?: boolean
+  /** Mock only: pressing the code stands in for a friend reading it. */
+  readonly onCodePress?: () => void
+}
+
+/**
+ * Formats seconds as m:ss.
+ * @param sec - Seconds.
+ * @returns 4:32
+ */
+function clock(sec: number): string {
+  const m = Math.floor(sec / 60)
+  return `${m}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`
+}
+
+/**
+ * QR コードを見せる: the code to be read in person. Showing it is the request; the friend who
+ * reads it and presses 友だちになる accepts. The code changes every time and expires in a few
+ * minutes, so a screenshot that travels cannot bring strangers in.
+ */
+export function QrShowScreen({
+  vm,
+  onClose,
+  onScan,
+  onRename,
+  onShowAgain,
+  animate = true,
+  onCodePress,
+}: QrShowScreenProps) {
+  const { colors, highContrast } = useTheme()
+  const s = useSpace()
+  const scale = useTextScale()
+  const width = useContentWidth()
+  const card = Math.min(width, 300)
+  const light = paletteFor('light', highContrast)
+  return (
+    <View style={{ flex: 1 }}>
+      <NavBar onClose={onClose} />
+      <Screen
+        withChrome={false}
+        topSpace={navBarHeight + s('space4')}
+        contentStyle={vm.connected ? { flexGrow: 1 } : undefined}
+      >
+        {vm.connected ? (
+          <Connected vm={vm} onClose={onClose} onShowAgain={onShowAgain} />
+        ) : (
+          <View style={{ alignItems: 'center' }}>
+            <View
+              style={{
+                flexDirection: scale >= 1.3 ? 'column' : 'row',
+                alignItems: 'center',
+                gap: s('space3'),
+              }}
+            >
+              <FriendMark initial={vm.myInitial} size={40} />
+              <Text
+                variant="title"
+                align="center"
+                accessibilityRole="header"
+                accessibilityLabel={`${vm.myName}の QR コード`}
+              >
+                {vm.myName}
+              </Text>
+            </View>
+            <Pressable
+              onPress={onCodePress}
+              disabled={!onCodePress}
+              accessible={false}
+              style={{
+                marginTop: s('space6'),
+                padding: s('space3'),
+                backgroundColor: light.paper,
+                borderRadius: radius.radiusSlip,
+                borderWidth: 1,
+                borderColor: colors.rule,
+              }}
+            >
+              <QrCode
+                seed={vm.seed}
+                size={card - s('space3') * 2}
+                animate={animate}
+              />
+            </Pressable>
+            <View
+              style={{
+                width: card,
+                height: 1,
+                marginTop: s('space4'),
+                backgroundColor: colors.rule,
+              }}
+            >
+              <View
+                style={{
+                  width: `${Math.max(0, Math.min(1, vm.remainingSec / vm.totalSec)) * 100}%`,
+                  height: 1,
+                  backgroundColor: colors.gold,
+                }}
+              />
+            </View>
+            <Text
+              variant="caption"
+              color="inkSecondary"
+              align="center"
+              style={{ marginTop: s('space2'), fontVariant: ['tabular-nums'] }}
+              accessibilityLiveRegion="none"
+            >
+              {`あと ${clock(vm.remainingSec)} で、新しい QR コードに替わります`}
+            </Text>
+            <Text
+              variant="body"
+              color="inkSecondary"
+              align="center"
+              style={{ marginTop: s('space6') }}
+            >
+              会っている友だちに、HINAMI
+              で読み取ってもらってください。読み取った人が「友だちになる」を押すと、その場で友だちになります。
+            </Text>
+            <View
+              style={{
+                marginTop: s('space8'),
+                alignSelf: 'stretch',
+                gap: s('space4'),
+                alignItems: 'center',
+              }}
+            >
+              <View style={{ alignSelf: 'stretch' }}>
+                <SecondaryButton label="読み取る側になる" onPress={onScan} />
+              </View>
+              <TextLink onPress={onRename}>名前を変える</TextLink>
+            </View>
+          </View>
+        )}
+      </Screen>
+    </View>
+  )
+}
+
+/**
+ * Someone read the code: the two marks are set side by side, and what changes from now on.
+ * @returns The connected state.
+ */
+function Connected({
+  vm,
+  onClose,
+  onShowAgain,
+}: {
+  readonly vm: QrShowVM
+  readonly onClose?: () => void
+  readonly onShowAgain?: () => void
+}) {
+  const s = useSpace()
+  const friend = vm.connected
+  if (!friend) return null
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingBottom: navBarHeight,
+      }}
+    >
+      <MarksMeet mine={vm.myInitial} theirs={friend.initial} />
+      <FadeIn index={2}>
+        <Text
+          variant="caption"
+          color="inkSecondary"
+          align="center"
+          style={{ marginTop: s('space3') }}
+        >
+          今日から友だち
+        </Text>
+      </FadeIn>
+      <FadeIn index={3} style={{ alignItems: 'center', gap: s('space3') }}>
+        <Text
+          variant="title"
+          align="center"
+          accessibilityRole="header"
+          style={{ marginTop: s('space6') }}
+        >
+          {`${friend.name} さんと友だちになりました`}
+        </Text>
+        <Text variant="body" color="inkSecondary" align="center">
+          {`${friend.name} さんがシェアした食事が、友だちのタブに届くようになります。あなたの食事は、「友だち」を選んだものだけが見えます。`}
+        </Text>
+      </FadeIn>
+      <FadeIn
+        index={5}
+        style={{
+          marginTop: s('space8'),
+          alignSelf: 'stretch',
+          gap: s('space4'),
+          alignItems: 'center',
+        }}
+      >
+        <View style={{ alignSelf: 'stretch' }}>
+          <PrimaryButton label="閉じる" onPress={onClose} />
+        </View>
+        <TextLink onPress={onShowAgain}>ほかの人にも見せる</TextLink>
+      </FadeIn>
+    </View>
+  )
+}
+
+/**
+ * Two marks, the user's and the new friend's, slide in from apart and come to rest overlapping
+ * a little, like two prints set side by side on a page (quiet motion).
+ * @returns The pair of marks.
+ */
+export function MarksMeet({
+  mine,
+  theirs,
+  size = 72,
+}: {
+  readonly mine: string
+  readonly theirs: string
+  readonly size?: number
+}) {
+  const { reduceMotion } = useTheme()
+  const v = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    Animated.timing(v, {
+      toValue: 1,
+      duration: reduceMotion ? 200 : quietMotion.enterMs + 160,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [v, reduceMotion])
+  const apart = reduceMotion ? 0 : size * 0.35
+  const left = v.interpolate({ inputRange: [0, 1], outputRange: [-apart, 0] })
+  const right = v.interpolate({ inputRange: [0, 1], outputRange: [apart, 0] })
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ flexDirection: 'row' }}
+    >
+      <Animated.View style={{ opacity: v, transform: [{ translateX: left }] }}>
+        <FriendMark initial={mine} size={size} />
+      </Animated.View>
+      <Animated.View
+        style={{
+          marginLeft: -size * 0.18,
+          opacity: v,
+          transform: [{ translateX: right }],
+        }}
+      >
+        <FriendMark initial={theirs} size={size} ring />
+      </Animated.View>
+    </View>
+  )
+}

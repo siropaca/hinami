@@ -1,4 +1,473 @@
+import type { ReactNode } from 'react'
+import { View } from 'react-native'
+import { SheetFrame } from '../../components/Sheet'
+import { friends } from '../../mock/data'
+import {
+  type FriendsAction,
+  type FriendsLocal,
+  firstUseFriendsLocal,
+  friendsReducer,
+  initialFriendsLocal,
+  mockLongNamedFriend,
+  mockNewFriend,
+  selectFriendList,
+  selectFriendMeal,
+  selectFriendsTab,
+  selectQrScan,
+  selectQrShow,
+  selectReport,
+  selectThread,
+  selectThreads,
+  selectUnfriend,
+} from '../../mock/friends'
+import type { MockState } from '../../mock/store'
+import { FriendListScreen } from '../../screens/friends/FriendListScreen'
+import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
+import { FriendsScreen } from '../../screens/friends/FriendsScreen'
+import { NameScreen } from '../../screens/friends/NameScreen'
+import { QrScanScreen } from '../../screens/friends/QrScanScreen'
+import { QrShowScreen } from '../../screens/friends/QrShowScreen'
+import { ReportSheet } from '../../screens/friends/ReportSheet'
+import { ThreadScreen } from '../../screens/friends/ThreadScreen'
+import { ThreadsScreen } from '../../screens/friends/ThreadsScreen'
+import {
+  UnfriendSheet,
+  type UnfriendStep,
+} from '../../screens/friends/UnfriendSheet'
 import type { GalleryEntry } from '../types'
 
-/** Gallery entries of the friends area. */
-export const entries: readonly GalleryEntry[] = []
+/** Handlers for the gallery's still frames, so the navigation buttons are drawn. */
+const noop = () => undefined
+
+/**
+ * Applies actions to a local state (to set up a frame).
+ * @param base - Starting state.
+ * @param actions - What happened.
+ * @returns The state after them.
+ */
+function after(
+  base: FriendsLocal,
+  actions: readonly FriendsAction[],
+): FriendsLocal {
+  return actions.reduce(friendsReducer, base)
+}
+
+/** Every friend of the mock data removed, to start sparse states from. */
+const nobody: FriendsLocal = {
+  ...initialFriendsLocal,
+  removed: friends.map((f) => f.id),
+}
+
+/** One friend (with the longest name a name can have) who shared one meal. */
+const oneFriendOneMeal = after(nobody, [
+  { type: 'addFriend', friend: mockLongNamedFriend },
+])
+
+/** One friend just made by QR, who has not shared anything yet. */
+const oneFriendWaiting = after(nobody, [
+  { type: 'addFriend', friend: mockNewFriend },
+])
+
+/** One friend and a thread with a single stamp the user sent. */
+const oneStamp = after(oneFriendOneMeal, [
+  {
+    type: 'send',
+    friendId: mockLongNamedFriend.id,
+    at: '2026-11-29T08:40',
+    stamp: 'yummy',
+    ref: { type: 'friendMeal', id: 'fm-9' },
+  },
+])
+
+/** けんじ's meal after sending a stamp and a message from it. */
+const reacted = after(initialFriendsLocal, [
+  {
+    type: 'send',
+    friendId: 'f-kenji',
+    at: '2026-11-29T13:05',
+    stamp: 'yummy',
+    ref: { type: 'friendMeal', id: 'fm-2' },
+  },
+  {
+    type: 'send',
+    friendId: 'f-kenji',
+    at: '2026-11-29T13:05',
+    text: '焼き加減がきれいですね',
+    ref: { type: 'friendMeal', id: 'fm-2' },
+  },
+])
+
+/** Marks every friend meal of the data as seen (so the tab badge matches sparse frames). */
+function allSeen(s: MockState): MockState {
+  return { ...s, seenFriendMeals: ['fm-1', 'fm-2', 'fm-3', 'fm-4'] }
+}
+
+/**
+ * Draws a screen with a sheet over it (the web stand-in of the OS sheet).
+ * @returns The screen and the sheet.
+ */
+function WithSheet({
+  behind,
+  detent,
+  children,
+}: {
+  readonly behind: ReactNode
+  readonly detent: number
+  readonly children: ReactNode
+}) {
+  return (
+    <View style={{ flex: 1 }}>
+      {behind}
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      >
+        <SheetFrame detent={detent}>{children}</SheetFrame>
+      </View>
+    </View>
+  )
+}
+
+/**
+ * The thread entry for a local state.
+ * @param s - Mock state.
+ * @param local - Area state.
+ * @param friendId - Friend.
+ * @returns The thread screen, or nothing.
+ */
+function thread(s: MockState, local: FriendsLocal, friendId: string) {
+  const vm = selectThread(s, local, friendId)
+  return vm ? <ThreadScreen vm={vm} onBack={noop} onMore={noop} /> : null
+}
+
+/**
+ * The friend meal entry for a local state.
+ * @param s - Mock state.
+ * @param local - Area state.
+ * @param id - Shared meal.
+ * @returns The meal screen, or nothing.
+ */
+function meal(s: MockState, local: FriendsLocal, id: string) {
+  const vm = selectFriendMeal(s, local, id)
+  return vm ? <FriendMealScreen vm={vm} onBack={noop} onMore={noop} /> : null
+}
+
+/**
+ * The unfriend sheet over the friend list.
+ * @param s - Mock state.
+ * @param step - Step of the sheet.
+ * @returns The frame.
+ */
+function unfriend(s: MockState, step: UnfriendStep) {
+  const vm = selectUnfriend(s, initialFriendsLocal, 'f-kenji')
+  return (
+    <WithSheet
+      behind={
+        <FriendListScreen
+          vm={selectFriendList(s, initialFriendsLocal)}
+          onBack={noop}
+        />
+      }
+      detent={0.56}
+    >
+      {vm ? <UnfriendSheet vm={vm} initialStep={step} /> : null}
+    </WithSheet>
+  )
+}
+
+/** Gallery entries of 友だち. */
+export const entries: readonly GalleryEntry[] = [
+  {
+    id: 'friends',
+    area: 'friends',
+    title: '友だち',
+    note: '友だちがシェアした食事を、日ごとに新しい順に。新しい食事は余白に金の点。見えるのは品の写真とメモ、誰と、いつだけ',
+    tab: 'friends',
+    render: (s) => (
+      <FriendsScreen vm={selectFriendsTab(s, initialFriendsLocal)} />
+    ),
+  },
+  {
+    id: 'friends-one',
+    area: 'friends',
+    title: '友だち (1 人、1 食)',
+    note: '少ないとき。長い名前 (名前は 12 文字まで)。空いた枠と「シェアするたびに綴じられていきます」で、待っている頁にする',
+    tab: 'friends',
+    state: allSeen,
+    render: (s) => <FriendsScreen vm={selectFriendsTab(s, oneFriendOneMeal)} />,
+  },
+  {
+    id: 'friends-waiting',
+    area: 'friends',
+    title: '友だち (1 人、シェアはまだ)',
+    note: '友だちになったばかり。空いた枠と、シェアが両方向でどう届くかを書く',
+    tab: 'friends',
+    state: allSeen,
+    variants: ['light', 'dark', 'large'],
+    render: (s) => <FriendsScreen vm={selectFriendsTab(s, oneFriendWaiting)} />,
+  },
+  {
+    id: 'friends-empty',
+    area: 'friends',
+    title: '友だち (0 人)',
+    note: '何ができるか、どうつながるか (会って QR)、何を見せないか (気持ち・順位・場所)',
+    tab: 'friends',
+    state: allSeen,
+    render: (s) => (
+      <FriendsScreen vm={selectFriendsTab(s, firstUseFriendsLocal)} />
+    ),
+  },
+  {
+    id: 'name',
+    area: 'friends',
+    title: '名前を決める',
+    note: '友だちの機能をはじめて使うときだけ、QR の手前で。友だちの画面での見え方を、その場で見せる',
+    render: () => <NameScreen value="" onClose={noop} />,
+  },
+  {
+    id: 'name-long',
+    area: 'friends',
+    title: '名前を決める (長い名前)',
+    note: '長い名前 (12 文字まで)。入力欄もプレビューも折り返して収まる',
+    variants: ['light', 'dark', 'xlarge'],
+    render: () => (
+      <NameScreen value={mockLongNamedFriend.name} onClose={noop} />
+    ),
+  },
+  {
+    id: 'qr-show',
+    area: 'friends',
+    title: 'QR コードを見せる',
+    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5 分で切れて替わる。現れるときは上から刷られるように',
+    render: () => (
+      <QrShowScreen
+        vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
+        animate={false}
+        onClose={noop}
+      />
+    ),
+  },
+  {
+    id: 'qr-show-connected',
+    area: 'friends',
+    title: 'QR コードを見せる (読み取られた)',
+    note: '相手が「友だちになる」を押すと、その場で知らせる。2 つの印が寄り添う',
+    variants: ['light', 'dark', 'large'],
+    render: () => (
+      <QrShowScreen
+        vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 120, mockNewFriend)}
+        onClose={noop}
+      />
+    ),
+  },
+  {
+    id: 'qr-scan',
+    area: 'friends',
+    title: 'QR コードを読み取る',
+    note: 'カメラはいつも暗い。閉じるは右上。読み取る側からも、自分のコードを見せる側に移れる',
+    lightStatus: true,
+    variants: ['light', 'large'],
+    render: () => (
+      <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'scanning', false)} />
+    ),
+  },
+  {
+    id: 'qr-scan-found',
+    area: 'friends',
+    title: 'QR コードを読み取る (はるか さん)',
+    note: '「はるか さんと友だちになりますか?」。枠は金に変わって、コードに寄る',
+    lightStatus: true,
+    variants: ['light', 'large', 'xlarge'],
+    render: () => (
+      <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'found', false)} />
+    ),
+  },
+  {
+    id: 'qr-scan-done',
+    area: 'friends',
+    title: 'QR コードを読み取る (はじめての友だち)',
+    note: 'はじめての友だちのときだけ、シェアの決まり (これまでの記録は自分だけのまま) を添える',
+    lightStatus: true,
+    variants: ['light', 'large'],
+    render: () => (
+      <QrScanScreen vm={selectQrScan(firstUseFriendsLocal, 'done', true)} />
+    ),
+  },
+  {
+    id: 'qr-scan-expired',
+    area: 'friends',
+    title: 'QR コードを読み取る (切れている)',
+    note: 'スクリーンショットが回ってきたときなど',
+    lightStatus: true,
+    variants: ['light'],
+    render: () => (
+      <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'expired', false)} />
+    ),
+  },
+  {
+    id: 'friend-meal',
+    area: 'friends',
+    title: '友だちの食事',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母 さんへ」のスタンプ (まだ墨の入っていない輪) とメッセージ',
+    tab: 'friends',
+    render: (s) => meal(s, initialFriendsLocal, 'fm-3'),
+  },
+  {
+    id: 'friend-meal-sent',
+    area: 'friends',
+    title: '友だちの食事 (送ったあと)',
+    note: '押したスタンプは墨で押した印になり、ほかは退く。メッセージは食事の写真を添えてスレッドへ',
+    tab: 'friends',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => meal(s, reacted, 'fm-2'),
+  },
+  {
+    id: 'friend-meal-long',
+    area: 'friends',
+    title: '友だちの食事 (長い名前、写真のない品)',
+    note: '長い品名と、写真のない品の札',
+    tab: 'friends',
+    variants: ['light', 'dark', 'xlarge'],
+    render: (s) => meal(s, initialFriendsLocal, 'fm-7'),
+  },
+  {
+    id: 'report',
+    area: 'friends',
+    title: '通報 (友だちの食事)',
+    note: '理由を選んで送る。通報したものは自分から見えなくなり、運営に届く。相手には知らせない',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => {
+      const vm = selectReport(s, initialFriendsLocal, {
+        type: 'meal',
+        id: 'fm-2',
+      })
+      return (
+        <WithSheet behind={meal(s, initialFriendsLocal, 'fm-2')} detent={0.78}>
+          {vm ? <ReportSheet vm={vm} initialReason="photo" /> : null}
+        </WithSheet>
+      )
+    },
+  },
+  {
+    id: 'report-thread',
+    area: 'friends',
+    title: '通報 (スレッドの … から)',
+    note: 'どのメッセージかを先に選ぶ。メッセージを長く押すと、理由から始まる',
+    variants: ['light', 'dark'],
+    render: (s) => {
+      const vm = selectReport(s, initialFriendsLocal, {
+        type: 'thread',
+        friendId: 'f-chinatsu',
+      })
+      return (
+        <WithSheet
+          behind={thread(s, initialFriendsLocal, 'f-chinatsu')}
+          detent={0.78}
+        >
+          {vm ? <ReportSheet vm={vm} /> : null}
+        </WithSheet>
+      )
+    },
+  },
+  {
+    id: 'report-done',
+    area: 'friends',
+    title: '通報 (送ったあと)',
+    note: 'お礼と、続けてブロックする道',
+    variants: ['light', 'dark'],
+    render: (s) => {
+      const vm = selectReport(s, initialFriendsLocal, {
+        type: 'meal',
+        id: 'fm-2',
+      })
+      return (
+        <WithSheet behind={meal(s, initialFriendsLocal, 'fm-2')} detent={0.78}>
+          {vm ? <ReportSheet vm={vm} initialStep="done" /> : null}
+        </WithSheet>
+      )
+    },
+  },
+  {
+    id: 'threads',
+    area: 'friends',
+    title: 'メッセージ (スレッドの一覧)',
+    note: '友だちごとに 1 つ。未読は金の点。ほかの友だちには件数も中身も見えない',
+    tab: 'friends',
+    render: (s) => (
+      <ThreadsScreen vm={selectThreads(s, initialFriendsLocal)} onBack={noop} />
+    ),
+  },
+  {
+    id: 'threads-one',
+    area: 'friends',
+    title: 'メッセージ (1 つ)',
+    note: '少ないとき',
+    tab: 'friends',
+    state: allSeen,
+    variants: ['light', 'dark', 'large'],
+    render: (s) => (
+      <ThreadsScreen vm={selectThreads(s, oneStamp)} onBack={noop} />
+    ),
+  },
+  {
+    id: 'thread',
+    area: 'friends',
+    title: 'スレッド (千夏 さん)',
+    note: '相手は紙の色、自分は墨の短冊。スタンプは頁に押す。どの食事への反応かは、上に添えた写真で分かる',
+    tab: 'friends',
+    render: (s) => thread(s, initialFriendsLocal, 'f-chinatsu'),
+  },
+  {
+    id: 'thread-one',
+    area: 'friends',
+    title: 'スレッド (スタンプ 1 つ)',
+    note: '少ないとき。返事が届く場所を書いておく',
+    tab: 'friends',
+    state: allSeen,
+    variants: ['light', 'dark', 'large'],
+    render: (s) => thread(s, oneStamp, mockLongNamedFriend.id),
+  },
+  {
+    id: 'friend-list',
+    area: 'friends',
+    title: '友だちの一覧',
+    note: '「友だち N 人」から。いつから友だちか、… から友だちをやめる・ブロック、QR で足す',
+    tab: 'friends',
+    render: (s) => (
+      <FriendListScreen
+        vm={selectFriendList(s, initialFriendsLocal)}
+        onBack={noop}
+      />
+    ),
+  },
+  {
+    id: 'friend-list-one',
+    area: 'friends',
+    title: '友だちの一覧 (1 人)',
+    note: '少ないとき',
+    tab: 'friends',
+    state: allSeen,
+    variants: ['light', 'dark', 'large'],
+    render: (s) => (
+      <FriendListScreen
+        vm={selectFriendList(s, oneFriendOneMeal)}
+        onBack={noop}
+      />
+    ),
+  },
+  {
+    id: 'unfriend',
+    area: 'friends',
+    title: '友だちをやめる・ブロック',
+    note: '2 つの道と、その意味。どちらも相手には知らせない',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => unfriend(s, 'choose'),
+  },
+  {
+    id: 'unfriend-block',
+    area: 'friends',
+    title: '友だちをやめる・ブロック (ブロックの確認)',
+    note: '何が起きるか、どこで解除できるかを書いて 1 度だけ確かめる',
+    variants: ['light', 'dark'],
+    render: (s) => unfriend(s, 'block'),
+  },
+]

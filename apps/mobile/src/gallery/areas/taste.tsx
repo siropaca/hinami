@@ -1,14 +1,94 @@
+import type { ReactNode } from 'react'
+import { StyleSheet, View } from 'react-native'
+import { SheetFrame } from '../../components/Sheet'
 import {
   selectItem,
   selectKindPage,
   selectMeal,
   selectTaste,
 } from '../../mock/selectors'
+import { initialState, type MockState } from '../../mock/store'
+import {
+  compareDemoState,
+  compareSettledDemo,
+  compareTwoState,
+  dayOneState,
+  longNamesState,
+  noRecordsState,
+  pendingDoneDemo,
+  pendingQueue,
+  selectAchievementList,
+  selectArrangeRows,
+  selectCompareStart,
+  selectKindPageView,
+  selectPendingDone,
+  selectPendingQuestion,
+  selectPrefectureSheet,
+  selectSortSheet,
+  selectTasteSorted,
+  selectTierSheet,
+} from '../../mock/taste'
 import { ItemScreen } from '../../screens/ItemScreen'
 import { KindPageScreen } from '../../screens/KindPageScreen'
 import { MealScreen } from '../../screens/MealScreen'
 import { TasteScreen } from '../../screens/TasteScreen'
+import {
+  PrefectureSheet,
+  TierSheet,
+} from '../../screens/taste/AchievementSheets'
+import { AchievementsScreen } from '../../screens/taste/AchievementsScreen'
+import { ArrangeScreen } from '../../screens/taste/ArrangeScreen'
+import { CompareScreen } from '../../screens/taste/CompareScreen'
+import { PendingScreen } from '../../screens/taste/PendingScreen'
+import { SortSheet } from '../../screens/taste/SortSheet'
 import type { GalleryEntry } from '../types'
+
+/** Draws the navigation buttons in frames (the gallery does not navigate). */
+const noop = () => undefined
+
+/**
+ * A sheet over the screen it was opened from (the web stand-in of the OS form sheet).
+ * @returns The screen, dimmed, with the sheet rising from the bottom.
+ */
+function SheetOver({
+  behind,
+  detent,
+  children,
+}: {
+  readonly behind: ReactNode
+  readonly detent: number
+  readonly children: ReactNode
+}) {
+  return (
+    <View style={{ flex: 1 }}>
+      {behind}
+      <View style={StyleSheet.absoluteFill}>
+        <SheetFrame detent={detent}>{children}</SheetFrame>
+      </View>
+    </View>
+  )
+}
+
+/**
+ * 実績の一覧 behind a sheet.
+ * @param s - Mock state.
+ * @returns The list.
+ */
+function achievementsBehind(s: MockState): ReactNode {
+  return <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
+}
+
+/**
+ * The kind ids of 好み in the order of the shelf.
+ * @param s - Mock state.
+ * @returns Kind ids.
+ */
+function shelfOrder(s: MockState): string[] {
+  return selectTaste(s).kinds.map((k) => k.kindId)
+}
+
+/** The end of 気持ちがまだの品 for コーヒー: both cups of ブレンド answered. */
+const coffeeDone = pendingDoneDemo(initialState)
 
 /** Gallery entries of 好み, the kind page, and the record details. */
 export const entries: readonly GalleryEntry[] = [
@@ -73,5 +153,252 @@ export const entries: readonly GalleryEntry[] = [
       const vm = selectItem(s, 'm-1128-hikari-i1')
       return vm ? <ItemScreen vm={vm} /> : null
     },
+  },
+  // ----- 実績の一覧 and its sheets -----
+  {
+    id: 'achievements',
+    area: 'taste',
+    title: '実績の一覧',
+    note: '食べる · めぐる · シークレット。まとまりの中は、押した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる',
+    tab: 'taste',
+    render: (s) => (
+      <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
+    ),
+  },
+  {
+    id: 'achievements-day-one',
+    area: 'taste',
+    title: '実績の一覧 (はじめての日)',
+    note: '朝の喫茶 ゆげ の 1 食だけ。どの枠にも輪が描かれはじめ、朝の一皿のシークレットが 1 つ押される',
+    tab: 'taste',
+    state: dayOneState,
+    render: (s) => (
+      <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
+    ),
+  },
+  {
+    id: 'achievements-empty',
+    area: 'taste',
+    title: '実績の一覧 (記録の前)',
+    note: '始めからある枠だけが、空いたまま並ぶ。種類の実績は、その種類を初めて残したときに現れる',
+    tab: 'taste',
+    variants: ['light', 'dark', 'large'],
+    state: noRecordsState,
+    render: (s) => (
+      <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
+    ),
+  },
+  {
+    id: 'tier-sheet',
+    area: 'taste',
+    title: '段ごとの枠 (ラーメン)',
+    note: '段の順 (低い段から)。押した段は日付、次の段は朱の輪と「9 / 10 回」、その先は空いた枠',
+    render: (s) => {
+      const vm = selectTierSheet(s, 'kind-ramen')
+      return (
+        <SheetOver behind={achievementsBehind(s)} detent={0.62}>
+          {vm ? <TierSheet vm={vm} /> : null}
+        </SheetOver>
+      )
+    },
+  },
+  {
+    id: 'tier-sheet-shop',
+    area: 'taste',
+    title: '段ごとの枠 (同じ店、長い店名)',
+    note: '印には「同じ店」とだけ入れ、店の名前は印の下の文字に出す。長い店名も折り返して読める',
+    state: longNamesState,
+    render: (s) => {
+      const vm = selectTierSheet(s, 'same-shop')
+      return (
+        <SheetOver behind={achievementsBehind(s)} detent={0.62}>
+          {vm ? <TierSheet vm={vm} /> : null}
+        </SheetOver>
+      )
+    },
+  },
+  {
+    id: 'tier-sheet-start',
+    area: 'taste',
+    title: '段ごとの枠 (はじめての日)',
+    note: 'まだどの段も押していない。最初の段に輪が描かれ、その先の名前が順に強くなるのが読める',
+    variants: ['light', 'dark', 'large'],
+    state: dayOneState,
+    render: (s) => {
+      const vm = selectTierSheet(s, 'kind-coffee')
+      return (
+        <SheetOver behind={achievementsBehind(s)} detent={0.62}>
+          {vm ? <TierSheet vm={vm} /> : null}
+        </SheetOver>
+      )
+    },
+  },
+  {
+    id: 'pref-sheet',
+    area: 'taste',
+    title: '都道府県の 47 の枠',
+    note: '北から、地方ごとに。最初の土地 (東京都) は「はじまり」、京都府は「はじめて」で押してある',
+    render: (s) => (
+      <SheetOver behind={achievementsBehind(s)} detent={0.7}>
+        <PrefectureSheet vm={selectPrefectureSheet(s)} />
+      </SheetOver>
+    ),
+  },
+  {
+    id: 'pref-sheet-day-one',
+    area: 'taste',
+    title: '都道府県の 47 の枠 (はじめての日)',
+    note: '最初の土地だけが押され、残りの 46 は地図のように空いて待つ',
+    variants: ['light', 'dark'],
+    state: dayOneState,
+    render: (s) => (
+      <SheetOver behind={achievementsBehind(s)} detent={0.7}>
+        <PrefectureSheet vm={selectPrefectureSheet(s)} />
+      </SheetOver>
+    ),
+  },
+  // ----- 比べる -----
+  {
+    id: 'compare',
+    area: 'taste',
+    title: '比べる (2 択)',
+    note: '同じ気持ちの中で、比べる面に 2 枚を並べる。選んだほうが少し前に出て、次の 2 枚が滑り込む。長い品名と店名',
+    state: compareDemoState,
+    render: (s) => (
+      <CompareScreen onClose={noop} vm={selectCompareStart(s, 'ramen')} />
+    ),
+  },
+  {
+    id: 'compare-settled',
+    area: 'taste',
+    title: '比べる · 順位が決まった',
+    note: '薄い仮の順位 (2位) が、ばねで金の順位に落ち着く。ごく軽く 1 回振動する (iOS)',
+    render: (s) => {
+      const vm = compareSettledDemo(s)
+      return vm ? <CompareScreen onClose={noop} vm={vm} /> : null
+    },
+  },
+  {
+    id: 'compare-two',
+    area: 'taste',
+    title: '比べる (2 品だけ)',
+    note: '一度も比べていない段。最初の 1 問で、2 品とも順位が決まる',
+    variants: ['light', 'dark', 'large'],
+    state: compareTwoState,
+    render: (s) => (
+      <CompareScreen onClose={noop} vm={selectCompareStart(s, 'sake')} />
+    ),
+  },
+  {
+    id: 'compare-empty',
+    area: 'taste',
+    title: '比べる (比べる品がない)',
+    note: '同じ気持ちの品が 2 つ以上になると比べられる、と伝える',
+    variants: ['light', 'dark'],
+    render: (s) => (
+      <CompareScreen onClose={noop} vm={selectCompareStart(s, 'wine')} />
+    ),
+  },
+  // ----- 気持ちがまだの品 -----
+  {
+    id: 'kp-pending',
+    area: 'taste',
+    title: '気持ちがまだの品 (続けて付ける)',
+    note: 'この 7 日の品を 1 品ずつ。件数は出さない。押すと印が墨で反転し、次の品へ',
+    render: (s) => {
+      const first = pendingQueue(s, 'coffee')[0]
+      return first ? (
+        <PendingScreen
+          onClose={noop}
+          vm={selectPendingQuestion(s, 'coffee', first)}
+        />
+      ) : null
+    },
+  },
+  {
+    id: 'kp-pending-slip',
+    area: 'taste',
+    title: '気持ちがまだの品 (写真のない品、長い名前)',
+    note: '写真のない品は札で。長い名前も札の中で折り返す',
+    state: longNamesState,
+    render: (s) => (
+      <PendingScreen
+        onClose={noop}
+        vm={selectPendingQuestion(s, 'coffee', 'm-1125-yuge-i1', 'love')}
+      />
+    ),
+  },
+  {
+    id: 'kp-pending-done',
+    area: 'taste',
+    title: '気持ちがまだの品 (付け終えた)',
+    note: '付けた気持ちを押した印で並べ、比べられる品ができたら「続けて比べる」へ',
+    state: () => coffeeDone.state,
+    render: (s) => (
+      <PendingScreen
+        onClose={noop}
+        vm={selectPendingDone(s, 'coffee', coffeeDone.answered, false)}
+      />
+    ),
+  },
+  // ----- 種類の頁の状態 -----
+  {
+    id: 'kp-sub',
+    area: 'taste',
+    title: '種類の頁 (ラーメン · 醤油)',
+    note: '細かい種類に切り替えた。順番は種類の順位のまま、数字は醤油の中で詰めて数え直す (好きの段の 2位 → 1位)',
+    tab: 'taste',
+    render: (s) => (
+      <KindPageScreen vm={selectKindPageView(s, 'ramen', '醤油')} sub="醤油" />
+    ),
+  },
+  {
+    id: 'ranking-open',
+    area: 'taste',
+    title: '種類の頁 (ラーメン) · 自分の順位を開いた',
+    note: '大好き → 好き → ふつう → 合わなかった → まだ のすべての段',
+    tab: 'taste',
+    render: (s) => {
+      const vm = selectKindPage(s, 'ramen')
+      return (
+        <KindPageScreen
+          rankingOpen
+          vm={{
+            ...vm,
+            cover: undefined,
+            pending: [],
+            preface: undefined,
+            next: [],
+          }}
+        />
+      )
+    },
+  },
+  // ----- 好み: 並べ替え -----
+  {
+    id: 'taste-sort',
+    area: 'taste',
+    title: '好み · 並べ替え',
+    note: '好きが多い順 · 記録が多い順 · 新しい順 · 自分で並べる',
+    render: (s) => (
+      <SheetOver
+        behind={<TasteScreen vm={selectTasteSorted(s, 'liked')} />}
+        detent={0.5}
+      >
+        <SortSheet vm={selectSortSheet('liked')} />
+      </SheetOver>
+    ),
+  },
+  {
+    id: 'taste-arrange',
+    area: 'taste',
+    title: '好み · 自分で並べる',
+    note: '右端のつまみを押したまま動かして並べ替える。読み上げでは「上へ」「下へ」で動かす',
+    render: (s) => (
+      <ArrangeScreen
+        rows={selectArrangeRows(s, shelfOrder(s))}
+        likedOrder={shelfOrder(s)}
+      />
+    ),
   },
 ]

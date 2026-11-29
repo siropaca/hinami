@@ -126,15 +126,39 @@ export function currentMeal(state: MockState): Meal | undefined {
  */
 export function reducer(state: MockState, action: MockAction): MockState {
   switch (action.type) {
-    case 'setFeeling':
+    case 'setFeeling': {
+      const item = state.items.find((i) => i.id === action.itemId)
+      // A re-rated item moves to its new tier as not compared yet (compare.md 「気持ちを付け直す」),
+      // so it leaves the order and the pending places of the tier it was in.
+      const old = item?.feeling
+      const kind = item?.kindId
+      const byKind = kind ? state.rankings[kind] : undefined
+      const oldTier = old && byKind ? byKind[old] : undefined
+      const rankings =
+        kind && old && oldTier && old !== action.feeling
+          ? {
+              ...state.rankings,
+              [kind]: {
+                ...byKind,
+                [old]: {
+                  order: oldTier.order.filter((id) => id !== action.itemId),
+                  pending: oldTier.pending.filter(
+                    (p) => p.itemId !== action.itemId,
+                  ),
+                },
+              },
+            }
+          : state.rankings
       return {
         ...state,
+        rankings,
         items: state.items.map((i) =>
           i.id === action.itemId
             ? { ...i, feeling: action.feeling, feelingAt: state.now }
             : i,
         ),
       }
+    }
     case 'dismiss':
       return { ...state, dismissed: [...state.dismissed, action.cardId] }
     case 'keep': {

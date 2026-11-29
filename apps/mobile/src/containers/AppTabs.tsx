@@ -3,8 +3,9 @@ import {
   NativeTabs,
   type NativeTabsTriggerIconProps,
 } from 'expo-router/native-tabs'
-import { selectFriends } from '../mock/selectors'
+import { friendsBadge } from '../mock/friends'
 import { useMockStore } from '../mock/store'
+import { useFriendsLocal } from '../routes/friends/store'
 import { useTheme } from '../theme/theme'
 import { StripContainer } from './StripContainer'
 
@@ -30,7 +31,7 @@ function Accessory() {
 export default function AppTabs() {
   const { colors } = useTheme()
   const { state } = useMockStore()
-  const unseen = selectFriends(state).unseen
+  const unseen = friendsBadge(state, useFriendsLocal())
   return (
     <NativeTabs minimizeBehavior="onScrollDown" tintColor={colors.gold}>
       <NativeTabs.BottomAccessory>

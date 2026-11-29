@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { breakName, fitName } from './linebreak.ts'
+import { breakName, fitName, phraseBreak } from './linebreak.ts'
 
 const noStart = /^[ーぁぃぅぇぉっゃゅょァィゥェォッャュョ、。・）」]/
 
@@ -61,4 +61,13 @@ test('cuts with an ellipsis when nothing fits', () => {
   assert.equal(f.truncated, true)
   assert.equal(f.lines.length, 2)
   assert.ok(f.lines[1]?.endsWith('…'))
+})
+
+test('titles break after particles and commas', () => {
+  assert.equal(
+    phraseBreak('好き嫌いはないほうです', 6),
+    '好き嫌いは\nないほうです',
+  )
+  assert.equal(phraseBreak('コーヒー、ふたたび', 6), 'コーヒー、\nふたたび')
+  assert.equal(phraseBreak('三度ある', 6), '三度ある')
 })

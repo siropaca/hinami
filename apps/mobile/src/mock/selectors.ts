@@ -455,10 +455,12 @@ export function selectRanking(
   sub?: string,
 ): RankTierVM[] {
   const t = today(state)
-  const its = itemsOfKind(state, kindId).filter(
-    (i) => !sub || i.subKind === sub,
-  )
   const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  // Only records whose shop is decided, and records at home, are ranked (compare.md 「載る品」).
+  const its = itemsOfKind(state, kindId).filter((i) => {
+    const type = mealOf.get(i.mealId)?.place.type
+    return (!sub || i.subKind === sub) && (type === 'shop' || type === 'home')
+  })
   const entry = (i: Item, feeling?: Feeling) => {
     const m = mealOf.get(i.mealId)
     const tier = feeling ? state.rankings[kindId]?.[feeling] : undefined
@@ -874,7 +876,6 @@ export function selectFriends(state: MockState): FriendsVM {
       friendName: f?.name ?? '',
       initial: f?.initial ?? '',
       when: `${shortDay(d, t)} ${clockTime(new Date(fm.at))}`,
-      place: fm.area ? `${fm.placeName} · ${fm.area}` : fm.placeName,
       photos: fm.photoIds.map((k) => photos[k]).filter((p) => p !== undefined),
       itemNames: fm.itemNames,
       reactions: fm.reactions,

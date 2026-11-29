@@ -84,7 +84,7 @@ export function TabBarStandIn({
               accessibilityRole="tab"
               accessibilityLabel={
                 friendsBadge > 0 && t.key === 'friends'
-                  ? `${t.label}、新しい食事 ${friendsBadge}`
+                  ? `${t.label}、新しいお知らせ ${friendsBadge}`
                   : t.label
               }
               accessibilityState={{ selected: on }}

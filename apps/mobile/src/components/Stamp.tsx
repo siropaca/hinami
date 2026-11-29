@@ -174,7 +174,13 @@ export function AchievementStamp(props: AchievementStampProps) {
       {progress > 0 ? (
         <G rotation={-90}>
           <Outline
-            spec={g.outer}
+            // Rotated a quarter turn so the ring starts at the top; swap the oval's radii so
+            // it still lies on the outline.
+            spec={
+              g.outer.type === 'ellipse'
+                ? { ...g.outer, rx: g.outer.ry, ry: g.outer.rx }
+                : g.outer
+            }
             stroke={colors.shu}
             width={stampStroke.outer}
             dash={[progress * length, length]}

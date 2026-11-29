@@ -1,18 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
-import { selectKindPage } from '../mock/selectors'
 import { useMockStore } from '../mock/store'
+import { achievementIdOfStamp, selectKindPageView } from '../mock/taste'
 import { KindPageScreen } from '../screens/KindPageScreen'
 
 /** 種類の頁, connected to the mock store. */
 export default function KindRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, sub: initialSub } = useLocalSearchParams<{
+    id: string
+    sub?: string
+  }>()
   const router = useRouter()
   const { state } = useMockStore()
-  const [sub, setSub] = useState<string | undefined>()
+  const [sub, setSub] = useState<string | undefined>(initialSub)
   return (
     <KindPageScreen
-      vm={selectKindPage(state, id, sub)}
+      vm={selectKindPageView(state, id, sub)}
       sub={sub}
       onSub={setSub}
       showLater
@@ -26,6 +29,14 @@ export default function KindRoute() {
       onPending={() =>
         router.push({ pathname: '/pending/[kind]', params: { kind: id } })
       }
+      onStamp={(stampId) => {
+        const achievement = achievementIdOfStamp(state, stampId)
+        if (achievement)
+          router.push({
+            pathname: '/achievement/[id]',
+            params: { id: achievement },
+          })
+      }}
     />
   )
 }

@@ -1,0 +1,208 @@
+import type { Photo } from '@hinami/domain'
+import type { ThumbVM } from '../types'
+import type { ReactionStamp } from './reactions'
+
+/**
+ * View models of 友だち (docs/ux/connect.md). Friends only ever see an item's photo and memo,
+ * who and when: never the feeling, the rank, the kind or the place.
+ */
+
+/** A friend as drawn in lists: the name and the one-character monogram. */
+export interface FriendMarkVM {
+  readonly friendId: string
+  readonly name: string
+  readonly initial: string
+}
+
+/** One item of a friend's meal: the photo (or none) and the memo. */
+export interface FriendPrintVM {
+  readonly key: string
+  readonly thumb: ThumbVM
+  readonly photo?: Photo
+  /** The first line of the memo (the name the friend wrote). */
+  readonly name?: string
+  /** The rest of the memo. */
+  readonly memo?: string
+}
+
+/** A friend's shared meal in the feed. */
+export interface FriendFeedEntryVM extends FriendMarkVM {
+  readonly id: string
+  /** 11:40 */
+  readonly time: string
+  readonly prints: readonly FriendPrintVM[]
+  /** Items beyond the three prints shown. */
+  readonly more: number
+  /** Not opened yet (counts toward the tab badge). */
+  readonly unseen: boolean
+  /** The stamp sent to this meal, if any. */
+  readonly sentStamp?: ReactionStamp
+  readonly a11yLabel: string
+}
+
+/** A day in the feed: 今日 · 11月29日 日曜日, then the meals shared that day. */
+export interface FriendFeedDayVM {
+  readonly id: string
+  readonly heading: string
+  readonly note: string
+  readonly a11yLabel: string
+  readonly entries: readonly FriendFeedEntryVM[]
+}
+
+/** 友だち (the tab). */
+export interface FriendsTabVM {
+  readonly friendsCount: number
+  /** The friend's name when there is exactly one (for the sentences of sparse pages). */
+  readonly onlyFriendName?: string
+  /** Threads with something unread (stamps or messages). */
+  readonly unreadThreads: number
+  /** Friends' meals not opened yet. */
+  readonly newMeals: number
+  readonly days: readonly FriendFeedDayVM[]
+}
+
+/** 友だちの食事. */
+export interface FriendMealVM extends FriendMarkVM {
+  readonly id: string
+  /** 今日 · 11月29日 日曜日 · 11:40 */
+  readonly when: string
+  readonly prints: readonly FriendPrintVM[]
+  readonly sentStamp?: ReactionStamp
+  /** A message was sent from this meal. */
+  readonly sentMessage: boolean
+}
+
+/** The meal a message or stamp answers, shown with its prints above it in the thread. */
+export interface MealRefVM {
+  readonly type: 'friendMeal' | 'myMeal'
+  readonly id: string
+  /** 千夏 さんの 11/26 の食事 / あなたの 11/28 の食事 */
+  readonly label: string
+  readonly thumbs: readonly ThumbVM[]
+}
+
+/** One message (or stamp) in a thread. */
+export interface ThreadMessageVM {
+  readonly type: 'message'
+  readonly key: string
+  readonly id: string
+  readonly from: 'me' | 'friend'
+  readonly time: string
+  readonly text?: string
+  readonly stamp?: ReactionStamp
+  /** Shown only when it differs from the message before. */
+  readonly ref?: MealRefVM
+  /** Reported by the user: hidden, with a quiet line in its place. */
+  readonly reported: boolean
+  readonly a11yLabel: string
+}
+
+/** A day line in a thread. */
+export interface ThreadDayVM {
+  readonly type: 'day'
+  readonly key: string
+  readonly label: string
+}
+
+/** Anything in a thread, in order. */
+export type ThreadEntryVM = ThreadMessageVM | ThreadDayVM
+
+/** スレッド: the exchange with one friend. */
+export interface ThreadVM extends FriendMarkVM {
+  /** 10月12日から友だち */
+  readonly since: string
+  readonly entries: readonly ThreadEntryVM[]
+}
+
+/** One row of メッセージ (the thread list). */
+export interface ThreadRowVM extends FriendMarkVM {
+  readonly preview: string
+  readonly time: string
+  readonly unread: boolean
+  readonly a11yLabel: string
+}
+
+/** メッセージ (one thread per friend). */
+export interface ThreadsVM {
+  readonly rows: readonly ThreadRowVM[]
+}
+
+/** A friend in 友だちの一覧. */
+export interface FriendRowVM extends FriendMarkVM {
+  /** 10月12日から */
+  readonly since: string
+}
+
+/** 友だちの一覧. */
+export interface FriendListVM {
+  readonly friends: readonly FriendRowVM[]
+  readonly blockedCount: number
+}
+
+/** What is being reported. */
+export type ReportTarget =
+  | { readonly type: 'meal'; readonly id: string }
+  | { readonly type: 'message'; readonly id: string }
+  /** From the thread's … : the user picks the message first. */
+  | { readonly type: 'thread'; readonly friendId: string }
+
+/** A message that can be picked for a report. */
+export interface ReportCandidateVM {
+  readonly id: string
+  readonly text: string
+  readonly note: string
+}
+
+/** 通報 (the sheet). */
+export interface ReportVM extends FriendMarkVM {
+  readonly target: ReportTarget
+  /** What the report is about, shown at the top. */
+  readonly subject?: {
+    readonly label: string
+    readonly thumbs?: readonly ThumbVM[]
+    readonly text?: string
+  }
+  /** For a thread: the friend's messages, newest first. */
+  readonly candidates: readonly ReportCandidateVM[]
+}
+
+/** 友だちをやめる・ブロック (the sheet). */
+export interface UnfriendVM extends FriendMarkVM {
+  readonly since: string
+}
+
+/** QR コードを見せる. */
+export interface QrShowVM {
+  readonly myName: string
+  readonly myInitial: string
+  /** Changes every time the code is shown or renewed. */
+  readonly seed: string
+  readonly remainingSec: number
+  readonly totalSec: number
+  /** Someone read the code and pressed 友だちになる. */
+  readonly connected?: FriendMarkVM
+}
+
+/** The steps of QR コードを読み取る. */
+export type QrScanPhase = 'scanning' | 'found' | 'done' | 'already' | 'expired'
+
+/** QR コードを読み取る. */
+export interface QrScanVM {
+  readonly phase: QrScanPhase
+  readonly myInitial: string
+  /** The person whose code was read. */
+  readonly found?: FriendMarkVM
+  /** The pattern drawn on the friend's phone in the viewfinder (stand-in). */
+  readonly seed: string
+  /** This is the first friend: say how sharing works. */
+  readonly firstFriend: boolean
+}
+
+/** A stamp or message a friend sent to one of the user's own meals (for 食事の詳細's 見返し). */
+export interface MealReactionVM extends FriendMarkVM {
+  readonly id: string
+  readonly stamp?: ReactionStamp
+  readonly text?: string
+  /** 昨日 20:40 */
+  readonly when: string
+}

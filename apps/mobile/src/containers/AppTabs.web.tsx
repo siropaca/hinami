@@ -10,8 +10,9 @@ import {
   type TabKey,
   tabBarHeight,
 } from '../components/TabBarStandIn'
-import { selectFriends } from '../mock/selectors'
+import { friendsBadge } from '../mock/friends'
 import { useMockStore } from '../mock/store'
+import { useFriendsLocal } from '../routes/friends/store'
 import { StripContainer } from './StripContainer'
 
 const hrefOf: Record<TabKey, '/' | '/taste' | '/friends' | '/search'> = {
@@ -30,7 +31,7 @@ export default function AppTabs() {
   const router = useRouter()
   const segments = useSegments() as string[]
   const { state } = useMockStore()
-  const unseen = selectFriends(state).unseen
+  const unseen = friendsBadge(state, useFriendsLocal())
   const group = segments.find((s) =>
     ['(days)', '(taste)', '(friends)', '(search)'].includes(s),
   )

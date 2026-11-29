@@ -1,0 +1,62 @@
+import type { Friend } from '@hinami/domain'
+import { Stack, useRouter } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { mockNewFriend, qrLifetimeSec, selectQrShow } from '../../mock/friends'
+import { QrShowScreen } from '../../screens/friends/QrShowScreen'
+import { friendsDispatch, useFriendsLocal } from './store'
+
+/**
+ * Makes a fresh seed for a QR code.
+ * @returns A seed that differs every time.
+ */
+function newSeed(): string {
+  return `qr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+/**
+ * QR コードを見せる. The code renews itself when it expires. In the mock, pressing the code
+ * stands in for a friend reading it and pressing 友だちになる (production learns it from the
+ * server and sends the push notification 友だちになりました).
+ */
+export default function QrShowRoute() {
+  const router = useRouter()
+  const local = useFriendsLocal()
+  const [seed, setSeed] = useState(newSeed)
+  const [left, setLeft] = useState(qrLifetimeSec)
+  const [connected, setConnected] = useState<Friend | undefined>()
+  useEffect(() => {
+    if (connected) return
+    const timer = setInterval(() => {
+      setLeft((v) => {
+        if (v > 1) return v - 1
+        setSeed(newSeed())
+        return qrLifetimeSec
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [connected])
+  useEffect(() => {
+    if (!local.myName)
+      router.replace({ pathname: '/friend-name', params: { next: 'show' } })
+  }, [local.myName, router])
+  return (
+    <>
+      <Stack.Screen options={{ presentation: 'modal' }} />
+      <QrShowScreen
+        vm={selectQrShow(local, seed, left, connected)}
+        onClose={() => router.back()}
+        onScan={() => router.replace('/qr-scan')}
+        onRename={() => router.push('/friend-name')}
+        onCodePress={() => {
+          friendsDispatch({ type: 'addFriend', friend: mockNewFriend })
+          setConnected(mockNewFriend)
+        }}
+        onShowAgain={() => {
+          setConnected(undefined)
+          setSeed(newSeed())
+          setLeft(qrLifetimeSec)
+        }}
+      />
+    </>
+  )
+}

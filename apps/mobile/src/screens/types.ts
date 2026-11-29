@@ -151,6 +151,8 @@ export interface TasteVM {
   readonly kinds: readonly KindTileVM[]
   /** Kinds with a single record (no page yet). */
   readonly others: number
+  /** The shelf's heading, which follows the chosen order (よく好きと残す種類 by default). */
+  readonly shelfTitle?: string
 }
 
 /** A ranked entry. */
@@ -307,7 +309,6 @@ export interface FriendMealVM {
   readonly friendName: string
   readonly initial: string
   readonly when: string
-  readonly place: string
   readonly photos: readonly Photo[]
   readonly itemNames: readonly string[]
   readonly reactions: number

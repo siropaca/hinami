@@ -12,7 +12,8 @@ import {
   tabBarHeight,
 } from '../components/TabBarStandIn'
 import { Text } from '../components/Text'
-import { selectFriends, selectStrip } from '../mock/selectors'
+import { friendsBadge, initialFriendsLocal } from '../mock/friends'
+import { selectStrip } from '../mock/selectors'
 import { initialState, type MockState, MockStoreProvider } from '../mock/store'
 import { ThemeProvider, useTheme } from '../theme/theme'
 import { galleryEntries } from './registry'
@@ -72,7 +73,7 @@ function Chrome({
       <View style={{ height: tabBarHeight }}>
         <TabBarStandIn
           active={entry.tab}
-          friendsBadge={selectFriends(state).unseen}
+          friendsBadge={friendsBadge(state, initialFriendsLocal)}
         />
       </View>
     </View>

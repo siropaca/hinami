@@ -146,7 +146,7 @@ export function TasteScreen({
       {vm.kinds.length > 0 ? (
         <>
           <SectionHeading
-            title="よく好きと残す種類"
+            title={vm.shelfTitle ?? 'よく好きと残す種類'}
             action="並べ替え"
             onAction={onSort}
           />

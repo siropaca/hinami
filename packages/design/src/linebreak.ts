@@ -232,3 +232,109 @@ export function fitName(
   kept[kept.length - 1] = `${cut.join('')}…`
   return { lines: kept, fontSize: min, truncated: true }
 }
+
+// Phrase breaking for short titles (achievement names): cut after particles and commas.
+
+/** Characters a Japanese phrase often ends with (読点, particles, a space). */
+const phraseEnds = new Set([
+  '、',
+  ' ',
+  ':',
+  'は',
+  'が',
+  'に',
+  'を',
+  'で',
+  'と',
+  'の',
+  'も',
+  'へ',
+  '・',
+])
+
+/**
+ * Whether a character is a kanji (or 々).
+ * @param ch - One character.
+ * @returns True for kanji.
+ */
+function isKanjiChar(ch: string): boolean {
+  const c = ch.codePointAt(0) ?? 0
+  return (c >= 0x4e00 && c <= 0x9fff) || c === 0x3005
+}
+
+/**
+ * Whether a character is hiragana.
+ * @param ch - One character.
+ * @returns True for hiragana.
+ */
+function isHiraganaChar(ch: string): boolean {
+  const c = ch.codePointAt(0) ?? 0
+  return c >= 0x3041 && c <= 0x309f
+}
+
+/**
+ * Splits a long name line by line, filling each line and cutting after a particle, a comma or
+ * a space where one is close to the end of the line (otherwise where the line is full).
+ * @param chars - The characters.
+ * @param maxChars - Characters per line.
+ * @returns Lines.
+ */
+function greedyLines(chars: readonly string[], maxChars: number): string[] {
+  const lines: string[] = []
+  let start = 0
+  while (chars.length - start > maxChars) {
+    const floor = start + Math.ceil(maxChars / 2)
+    const find = (test: (ch: string) => boolean) => {
+      for (let i = start + maxChars; i > floor; i--) {
+        if (test(chars[i - 1] ?? '')) return i
+      }
+      return undefined
+    }
+    let cut =
+      find((ch) => ch === ' ' || ch === '、') ??
+      find((ch) => phraseEnds.has(ch)) ??
+      start + maxChars
+    while (cut > start + 1 && noStart.has(chars[cut] ?? '')) cut -= 1
+    lines.push(chars.slice(start, cut).join('').trimEnd())
+    start = cut
+  }
+  lines.push(chars.slice(start).join(''))
+  return lines
+}
+
+/**
+ * Breaks a Japanese name between phrases (文節), so a narrow column reads "コーヒー、/ふたたび"
+ * instead of leaving one character alone on the last line. A name that needs two lines is cut
+ * where both halves are most even; a longer one is filled line by line.
+ * @param text - The name.
+ * @param maxChars - Full-width characters that fit on one line.
+ * @returns The name, with line breaks where it reads best.
+ */
+export function phraseBreak(text: string, maxChars: number): string {
+  const chars = [...text]
+  if (maxChars < 2 || chars.length <= maxChars || text.includes('\n'))
+    return text
+  if (chars.length > maxChars * 2)
+    return greedyLines(chars, maxChars).join('\n')
+  let best: number | undefined
+  let bestScore = Number.POSITIVE_INFINITY
+  for (let i = 1; i < chars.length - 1; i++) {
+    const prev = chars[i - 1] ?? ''
+    const next = chars[i] ?? ''
+    const strong = prev === '、' || prev === ' ' || prev === ':'
+    const particle = !strong && phraseEnds.has(prev)
+    const script =
+      isKanjiChar(prev) && isHiraganaChar(next) && !phraseEnds.has(next)
+    if (!strong && !particle && !script) continue
+    if (noStart.has(next)) continue
+    if (i > maxChars || chars.length - i > maxChars) continue
+    const score =
+      Math.abs(chars.length - 2 * i) + (strong ? -3 : particle ? 0 : 2)
+    if (score < bestScore) {
+      bestScore = score
+      best = i
+    }
+  }
+  if (best === undefined) return greedyLines(chars, maxChars).join('\n')
+  return `${chars.slice(0, best).join('').trimEnd()}\n${chars.slice(best).join('')}`
+}

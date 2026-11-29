@@ -1,0 +1,220 @@
+import { phraseBreak, quietMotion, textStyles } from '@hinami/design'
+import { type Feeling, feelingLabel } from '@hinami/domain'
+import { View } from 'react-native'
+import {
+  PrimaryButton,
+  SecondaryButton,
+  TextLink,
+} from '../../components/Controls'
+import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
+import { ItemThumb } from '../../components/ItemThumb'
+import { FadeIn } from '../../components/Motion'
+import { NavBar, navBarHeight } from '../../components/NavBar'
+import { Rule, Screen, useContentWidth } from '../../components/Screen'
+import { Text } from '../../components/Text'
+import { useSpace, useTextScale } from '../../theme/theme'
+import type { PendingVM } from './types'
+
+/** Props of PendingScreen. */
+export interface PendingScreenProps {
+  readonly vm: PendingVM
+  readonly onClose?: () => void
+  readonly onFeeling?: (feeling: Feeling) => void
+  /** Leave this item for later (it stays on the page for its 7 days). */
+  readonly onLater?: () => void
+  readonly onCompare?: () => void
+  readonly onDone?: () => void
+}
+
+/**
+ * One item waiting for a feeling: the square print, the question, the four feeling stamps.
+ * @returns Question block.
+ */
+function Question({
+  vm,
+  onFeeling,
+  onLater,
+}: {
+  readonly vm: Extract<PendingVM, { type: 'question' }>
+  readonly onFeeling?: (feeling: Feeling) => void
+  readonly onLater?: () => void
+}) {
+  const s = useSpace()
+  const width = useContentWidth()
+  const scale = useTextScale()
+  const answered = vm.chosen !== undefined
+  return (
+    <FadeIn style={{ flex: 1 }}>
+      <View style={{ flex: 1, gap: s('space5') }}>
+        <ItemThumb
+          t={vm.thumb}
+          size={scale >= 1.6 ? Math.round(width * 0.6) : width}
+          showKind
+        />
+        <View style={{ gap: s('space1') }}>
+          <Text variant="heading" accessibilityRole="header">
+            {phraseBreak(
+              vm.question,
+              Math.floor(width / (textStyles.heading.size * scale)),
+            )}
+          </Text>
+          <Text variant="footnote" color="inkSecondary">
+            {vm.note}
+          </Text>
+        </View>
+      </View>
+      <View style={{ gap: s('space4'), paddingTop: s('space6') }}>
+        <FeelingRow
+          value={vm.chosen}
+          onChange={answered ? undefined : onFeeling}
+        />
+        <View style={{ alignItems: 'flex-end' }}>
+          <TextLink onPress={answered ? undefined : onLater}>あとで</TextLink>
+        </View>
+      </View>
+    </FadeIn>
+  )
+}
+
+/**
+ * The end: what was answered, pressed as feeling stamps, and the way on to 比べる.
+ * @returns Done block.
+ */
+function Done({
+  vm,
+  onCompare,
+  onDone,
+}: {
+  readonly vm: Extract<PendingVM, { type: 'done' }>
+  readonly onCompare?: () => void
+  readonly onDone?: () => void
+}) {
+  const s = useSpace()
+  const scale = useTextScale()
+  const stacked = scale >= 1.3
+  const any = vm.answered.length > 0
+  const heading = any ? '気持ちを付けました' : 'いま付ける品はありません'
+  const body = any
+    ? '付けた品は、自分の順位のその気持ちの段に入りました。'
+    : vm.skipped
+      ? 'あとにした品は、残してから 7 日のあいだ、この頁から続けて付けられます。'
+      : 'この 7 日に残した品には、どれも気持ちが付いています。'
+  return (
+    <View style={{ flex: 1 }}>
+      <FadeIn style={{ gap: s('space2') }}>
+        <Text
+          variant="heading"
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+        >
+          {heading}
+        </Text>
+        <Text variant="body" color="inkSecondary">
+          {body}
+        </Text>
+        {any && vm.skipped ? (
+          <Text variant="footnote" color="inkSecondary">
+            あとにした品は、残してから 7
+            日のあいだ、この頁から続けて付けられます。
+          </Text>
+        ) : null}
+      </FadeIn>
+      {any ? (
+        <View style={{ marginTop: s('space5') }}>
+          {vm.answered.map((a, i) => (
+            <FadeIn key={a.itemId} index={i + 1}>
+              <Rule />
+              <View
+                accessible
+                accessibilityLabel={`${a.name}、${a.note}、${feelingLabel[a.feeling]}`}
+                style={{
+                  flexDirection: stacked ? 'column' : 'row',
+                  alignItems: stacked ? 'flex-start' : 'center',
+                  gap: s('space3'),
+                  paddingVertical: s('space3'),
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: s('space3'),
+                    flex: stacked ? undefined : 1,
+                  }}
+                >
+                  <ItemThumb t={a.thumb} size={46} />
+                  <View style={{ flex: 1, gap: 1 }}>
+                    <Text variant="name">{a.name}</Text>
+                    <Text variant="caption" color="inkSecondary">
+                      {a.note}
+                    </Text>
+                  </View>
+                </View>
+                <FeelingStamp feeling={a.feeling} pressed static />
+              </View>
+            </FadeIn>
+          ))}
+          <Rule />
+        </View>
+      ) : null}
+      <View style={{ flex: 1, minHeight: s('space8') }} />
+      <FadeIn
+        index={vm.answered.length + 1}
+        delay={quietMotion.staggerMs}
+        style={{ gap: s('space3') }}
+      >
+        {vm.canCompare ? (
+          <>
+            <PrimaryButton label="続けて比べる" onPress={onCompare} />
+            <SecondaryButton label="頁に戻る" onPress={onDone} />
+          </>
+        ) : (
+          <PrimaryButton label="頁に戻る" onPress={onDone} />
+        )}
+      </FadeIn>
+    </View>
+  )
+}
+
+/**
+ * 気持ちがまだの品: the kind's items from the last 7 days, answered one after another. No counts
+ * are shown, so nothing piles up as a duty; skipping leaves an item on the page for its 7 days.
+ */
+export function PendingScreen({
+  vm,
+  onClose,
+  onFeeling,
+  onLater,
+  onCompare,
+  onDone,
+}: PendingScreenProps) {
+  const s = useSpace()
+  return (
+    <View style={{ flex: 1 }}>
+      <NavBar onClose={onClose} />
+      <Screen
+        withChrome={false}
+        topSpace={navBarHeight + s('space2')}
+        contentStyle={{ flexGrow: 1 }}
+      >
+        <Text
+          variant="caption"
+          color="inkSecondary"
+          style={{ marginBottom: s('space3') }}
+        >
+          {`${vm.kindName} · 気持ちがまだの品`}
+        </Text>
+        {vm.type === 'question' ? (
+          <Question
+            key={vm.key}
+            vm={vm}
+            onFeeling={onFeeling}
+            onLater={onLater}
+          />
+        ) : (
+          <Done vm={vm} onCompare={onCompare} onDone={onDone} />
+        )}
+      </Screen>
+    </View>
+  )
+}

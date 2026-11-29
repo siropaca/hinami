@@ -109,12 +109,14 @@ const shownPerTier = 3
 export function Ranking({
   tiers,
   onItem,
+  initialOpen = false,
 }: {
   readonly tiers: readonly RankTierVM[]
   readonly onItem?: (itemId: string) => void
+  readonly initialOpen?: boolean
 }) {
   const s = useSpace()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialOpen)
   const head = tiers.filter((t) => t.feeling === 'love' || t.feeling === 'like')
   const rest = tiers.filter(
     (t) => !(t.feeling === 'love' || t.feeling === 'like'),
@@ -215,6 +217,8 @@ export function RankingWaiting() {
 /** Props of KindPageScreen. */
 export interface KindPageScreenProps {
   readonly vm: KindPageVM
+  /** Start with every tier of the ranking unfolded. */
+  readonly rankingOpen?: boolean
   readonly sub?: string
   readonly onSub?: (sub?: string) => void
   readonly onBack?: () => void
@@ -405,7 +409,11 @@ export function KindPageScreen(props: KindPageScreenProps) {
               action="比べる"
               onAction={props.onCompare}
             />
-            <Ranking tiers={vm.ranking} onItem={props.onItem} />
+            <Ranking
+              tiers={vm.ranking}
+              onItem={props.onItem}
+              initialOpen={props.rankingOpen}
+            />
           </View>
         ) : null}
 
