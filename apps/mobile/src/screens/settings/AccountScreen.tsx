@@ -2,6 +2,7 @@ import { View } from 'react-native'
 import { PrimaryButton, TextLink } from '../../components/Controls'
 import { SymbolMark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
+import { HeadingGroup } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { GoogleButton, GoogleMark } from '../onboarding/GoogleButton'
@@ -222,14 +223,16 @@ export function AccountDeletedScreen({
       <FadeIn style={{ alignItems: 'center', gap: s('space6') }}>
         <SymbolMark size={56} color={colors.inkSecondary} />
         <View style={{ gap: s('space3'), alignItems: 'center' }}>
-          <Text variant="title" align="center" accessibilityRole="header">
-            アカウントを削除しました
-          </Text>
-          <Text variant="body" color="inkSecondary" align="center">
-            {
-              '記録と写真は、すべて消えました。\nこれまで使っていただき、\nありがとうございました。'
-            }
-          </Text>
+          <HeadingGroup>
+            <Text variant="title" align="center" accessibilityRole="header">
+              アカウントを削除しました
+            </Text>
+            <Text variant="body" color="inkSecondary" align="center">
+              {
+                '記録と写真は、すべて消えました。\nこれまで使っていただき、\nありがとうございました。'
+              }
+            </Text>
+          </HeadingGroup>
         </View>
       </FadeIn>
       <FadeIn index={3}>

@@ -8,7 +8,12 @@ import {
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { PhotoCorners } from '../../components/PhotoCorners'
-import { Rule, Screen, useContentWidth } from '../../components/Screen'
+import {
+  HeadingGroup,
+  Rule,
+  Screen,
+  useContentWidth,
+} from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import { FriendMark, GlassPill, NewDot } from './parts'
@@ -339,11 +344,13 @@ export function FriendsEmpty({
         </View>
       </FadeIn>
       <FadeIn index={1} style={{ gap: s('space3') }}>
-        <Text variant="heading">気の知れた人と、食事を見せ合えます</Text>
-        <Text variant="body" color="inkSecondary">
-          友だちになった人にだけ、シェアした食事が届きます。スタンプやメッセージも受け取れます。会っているときに、片方が
-          QR コードを見せて、もう片方が読み取ると、その場で友だちになります。
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading">気の知れた人と、食事を見せ合えます</Text>
+          <Text variant="body" color="inkSecondary">
+            友だちになった人にだけ、シェアした食事が届きます。スタンプやメッセージも受け取れます。会っているときに、片方が
+            QR コードを見せて、もう片方が読み取ると、その場で友だちになります。
+          </Text>
+        </HeadingGroup>
       </FadeIn>
       <FadeIn index={2} style={{ gap: s('space3') }}>
         <PrimaryButton label="QR コードを見せる" onPress={onShowQr} />

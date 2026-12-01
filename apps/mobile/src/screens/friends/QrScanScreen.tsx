@@ -14,6 +14,7 @@ import {
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
+import { HeadingGroup } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
   ThemeProvider,
@@ -327,11 +328,13 @@ function PhaseCard({
   if (vm.phase === 'expired' || !f) {
     return (
       <View style={{ gap: s('space3') }}>
-        <Text variant="heading">この QR コードは切れています</Text>
-        <Text variant="footnote" color="inkSecondary">
-          QR コードは見せるたびに変わり、5
-          分で切れます。もう一度、見せてもらってください。
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading">この QR コードは切れています</Text>
+          <Text variant="footnote" color="inkSecondary">
+            QR コードは見せるたびに変わり、5
+            分で切れます。もう一度、見せてもらってください。
+          </Text>
+        </HeadingGroup>
         <View style={{ marginTop: s('space2') }}>
           <PrimaryButton label="もう一度読み取る" onPress={onRetry} />
         </View>
@@ -394,17 +397,19 @@ function PhaseCard({
   return (
     <View style={{ gap: s('space3'), alignItems: 'center' }}>
       <FriendMark initial={f.initial} size={56} />
-      <Text variant="heading" align="center">
-        {`${f.name}さんと友だちになりますか`}
-      </Text>
-      <Text
-        variant="footnote"
-        color="inkSecondary"
-        align="center"
-        style={{ alignSelf: 'stretch' }}
-      >
-        友だちになると、お互いがシェアした食事が見えるようになります。
-      </Text>
+      <HeadingGroup>
+        <Text variant="heading" align="center">
+          {`${f.name}さんと友だちになりますか`}
+        </Text>
+        <Text
+          variant="footnote"
+          color="inkSecondary"
+          align="center"
+          style={{ alignSelf: 'stretch' }}
+        >
+          友だちになると、お互いがシェアした食事が見えるようになります。
+        </Text>
+      </HeadingGroup>
       <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
         <PrimaryButton label="友だちになる" onPress={onBefriend} />
       </View>

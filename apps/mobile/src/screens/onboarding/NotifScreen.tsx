@@ -132,7 +132,7 @@ export function NotifScreen({
         <Text
           variant="subhead"
           color="inkSecondary"
-          style={{ marginTop: s('space3') }}
+          style={{ marginTop: s('space2') }}
         >
           HINAMI
           から通知を送るのは、次のときだけです。記録をうながす通知は送りません。

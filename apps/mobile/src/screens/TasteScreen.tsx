@@ -4,7 +4,7 @@ import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { FadeIn, PressableScale } from '../components/Motion'
-import { Screen, useContentWidth } from '../components/Screen'
+import { HeadingGroup, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -288,11 +288,13 @@ export function TasteEmpty() {
   const s = useSpace()
   return (
     <View style={{ gap: s('space3'), paddingVertical: s('space6') }}>
-      <Text variant="heading">種類ごとのページは、まだありません</Text>
-      <Text variant="body" color="inkSecondary">
-        同じ種類を 2
-        品残すと、ここにページができます。いちばん好きな一品が、ページの表紙になります。
-      </Text>
+      <HeadingGroup>
+        <Text variant="heading">種類ごとのページは、まだありません</Text>
+        <Text variant="body" color="inkSecondary">
+          同じ種類を 2
+          品残すと、ここにページができます。いちばん好きな一品が、ページの表紙になります。
+        </Text>
+      </HeadingGroup>
     </View>
   )
 }

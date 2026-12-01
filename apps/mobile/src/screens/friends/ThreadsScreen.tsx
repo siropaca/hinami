@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
-import { Rule, Screen } from '../../components/Screen'
+import { HeadingGroup, Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import { FriendMark, NewDot } from './parts'
@@ -30,10 +30,12 @@ export function ThreadsScreen({ vm, onBack, onOpen }: ThreadsScreenProps) {
         <View style={{ height: s('space6') }} />
         {vm.rows.length === 0 ? (
           <View style={{ gap: s('space3') }}>
-            <Text variant="heading">やりとりは、まだありません</Text>
-            <Text variant="body" color="inkSecondary">
-              友だちの食事を開いて、スタンプやメッセージを送ると、ここに友だちごとのやりとりが並びます。
-            </Text>
+            <HeadingGroup>
+              <Text variant="heading">やりとりは、まだありません</Text>
+              <Text variant="body" color="inkSecondary">
+                友だちの食事を開いて、スタンプやメッセージを送ると、ここに友だちごとのやりとりが並びます。
+              </Text>
+            </HeadingGroup>
           </View>
         ) : (
           <View>

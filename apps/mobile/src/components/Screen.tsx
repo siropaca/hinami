@@ -11,7 +11,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { useTheme } from '../theme/theme'
+import { useSpace, useTheme } from '../theme/theme'
 import { chromeBottomSpace } from './TabBarStandIn'
 
 /**
@@ -125,4 +125,20 @@ export function Rule({
       ]}
     />
   )
+}
+
+/**
+ * A heading and the text that explains it, kept together as one block: space1 (4pt) between
+ * them, so the space after the block stays the container's. Screen titles (titleLarge) and
+ * their lead keep space2 instead (見出しと本文は詰める).
+ */
+export function HeadingGroup({
+  children,
+  style,
+}: {
+  readonly children: ReactNode
+  readonly style?: ViewStyle
+}) {
+  const s = useSpace()
+  return <View style={[{ gap: s('space1') }, style]}>{children}</View>
 }

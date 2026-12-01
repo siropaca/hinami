@@ -12,7 +12,7 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
-import { Screen, useContentWidth } from '../../components/Screen'
+import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -317,10 +317,12 @@ function SearchStart({
     return (
       <View style={{ gap: s('space8') }}>
         <FadeIn style={{ gap: s('space3') }}>
-          <Text variant="heading">ここは、記録の索引になります</Text>
-          <Text variant="body" color="inkSecondary">
-            残した品は、名前、店、地域、メモ、種類で、あとから引けるようになります。最初の一品を残すと、索引ができはじめます。
-          </Text>
+          <HeadingGroup>
+            <Text variant="heading">ここは、記録の索引になります</Text>
+            <Text variant="body" color="inkSecondary">
+              残した品は、名前、店、地域、メモ、種類で、あとから引けるようになります。最初の一品を残すと、索引ができはじめます。
+            </Text>
+          </HeadingGroup>
         </FadeIn>
         <FadeIn index={1}>
           <IndexPlaceholder />
@@ -627,10 +629,12 @@ function MonthBlock({
           columnGap: s('space3'),
         }}
       >
-        <Text variant="heading">{month.heading}</Text>
-        <Text variant="caption" color="inkSecondary">
-          {month.summary}
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading">{month.heading}</Text>
+          <Text variant="caption" color="inkSecondary">
+            {month.summary}
+          </Text>
+        </HeadingGroup>
       </View>
       <View style={{ gap: s('space5') }}>
         {month.meals.map((m, i) => (
@@ -747,10 +751,12 @@ function SearchNone({
   return (
     <View style={{ gap: s('space10') }}>
       <FadeIn style={{ gap: s('space3'), paddingTop: s('space4') }}>
-        <Text variant="heading">{`「${query}」に合う記録は、見つかりませんでした`}</Text>
-        <Text variant="body" color="inkSecondary">
-          言葉を短くするか、種類の名前でも探してみてください。ひらがなとカタカナ、全角と半角の違いは、気にしなくて大丈夫です。
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading">{`「${query}」に合う記録は、見つかりませんでした`}</Text>
+          <Text variant="body" color="inkSecondary">
+            言葉を短くするか、種類の名前でも探してみてください。ひらがなとカタカナ、全角と半角の違いは、気にしなくて大丈夫です。
+          </Text>
+        </HeadingGroup>
         <View
           style={{
             flexDirection: 'row',

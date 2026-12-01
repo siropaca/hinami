@@ -19,7 +19,7 @@ import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { PhotoCorners } from '../components/PhotoCorners'
-import { Screen, useContentWidth } from '../components/Screen'
+import { HeadingGroup, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp, DateStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -228,10 +228,12 @@ export function TopCard({
         dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
         onOpen={() => onOpen?.(card)}
       >
-        <Text variant="heading">{card.title}</Text>
-        <Text variant="footnote" color="inkSecondary">
-          {card.body}
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading">{card.title}</Text>
+          <Text variant="footnote" color="inkSecondary">
+            {card.body}
+          </Text>
+        </HeadingGroup>
       </CardShell>
     )
   }
@@ -372,10 +374,12 @@ export function TopCard({
       head="はじめに"
       dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
     >
-      <Text variant="heading">撮るだけで残ります</Text>
-      <Text variant="footnote" color="inkSecondary">
-        下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。
-      </Text>
+      <HeadingGroup>
+        <Text variant="heading">撮るだけで残ります</Text>
+        <Text variant="footnote" color="inkSecondary">
+          下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。
+        </Text>
+      </HeadingGroup>
     </CardShell>
   )
 }

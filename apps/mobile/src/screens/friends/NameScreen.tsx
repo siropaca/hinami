@@ -56,7 +56,7 @@ export function NameScreen({
         <Text
           variant="body"
           color="inkSecondary"
-          style={{ marginTop: s('space3') }}
+          style={{ marginTop: s('space2') }}
         >
           友だちに見える名前です。本名でなくてもかまいません。あとから設定で変えられます。
         </Text>

@@ -39,7 +39,11 @@ export function FriendListScreen({
         <Text variant="titleLarge" accessibilityRole="header">
           友だち
         </Text>
-        <Text variant="footnote" color="inkSecondary">
+        <Text
+          variant="footnote"
+          color="inkSecondary"
+          style={{ marginTop: s('space2') }}
+        >
           {n > 0 ? `${n}人` : 'まだいません'}
         </Text>
         <View style={{ height: s('space6') }} />

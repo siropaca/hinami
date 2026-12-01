@@ -10,7 +10,7 @@ import {
 import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
-import { Rule } from '../../components/Screen'
+import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { ChoiceRow } from '../settings/parts'
@@ -118,12 +118,14 @@ export function ConsentScreen({
         }}
       >
         <View style={{ flex: 1, gap: s('space2'), paddingTop: 6 }}>
-          <Text variant="title" accessibilityRole="header">
-            写真から、種類と名前を読み取れます
-          </Text>
-          <Text variant="footnote" color="inkSecondary">
-            いま残した写真は、種類を「あとで」にしたまま、この端末に残しています。
-          </Text>
+          <HeadingGroup>
+            <Text variant="title" accessibilityRole="header">
+              写真から、種類と名前を読み取れます
+            </Text>
+            <Text variant="footnote" color="inkSecondary">
+              いま残した写真は、種類を「あとで」にしたまま、この端末に残しています。
+            </Text>
+          </HeadingGroup>
         </View>
         {onClose ? (
           <GlassIconButton icon="close" label="閉じる" onPress={onClose} />

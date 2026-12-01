@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
-import { Rule } from '../../components/Screen'
+import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { DestructiveButton, FriendMark } from './parts'
@@ -51,10 +51,12 @@ export function UnfriendSheet({
       >
         <FriendMark initial={vm.initial} size={48} />
         <View style={{ flex: 1 }}>
-          <Text variant="title">{vm.name}</Text>
-          <Text variant="caption" color="inkSecondary">
-            {vm.since}
-          </Text>
+          <HeadingGroup>
+            <Text variant="title">{vm.name}</Text>
+            <Text variant="caption" color="inkSecondary">
+              {vm.since}
+            </Text>
+          </HeadingGroup>
         </View>
       </View>
 
@@ -89,16 +91,18 @@ export function UnfriendSheet({
         </FadeIn>
       ) : (
         <FadeIn key={step} style={{ gap: s('space4') }}>
-          <Text variant="heading" accessibilityRole="header">
-            {step === 'unfriend'
-              ? `${vm.name}さんと、友だちをやめますか`
-              : `${vm.name}さんを、ブロックしますか`}
-          </Text>
-          <Text variant="body" color="inkSecondary">
-            {step === 'unfriend'
-              ? `お互いのシェアした食事と、これまでのやりとりが見えなくなります。もう一度つながるときは、会って QR コードを読み取ります。${vm.name}さんには知らせません。`
-              : `友だちをやめたうえで、${vm.name}さんの QR コードでは、友だちになれなくなります。${vm.name}さんには知らせません。ブロックは、設定の「ブロックした人」から解除できます。`}
-          </Text>
+          <HeadingGroup>
+            <Text variant="heading" accessibilityRole="header">
+              {step === 'unfriend'
+                ? `${vm.name}さんと、友だちをやめますか`
+                : `${vm.name}さんを、ブロックしますか`}
+            </Text>
+            <Text variant="body" color="inkSecondary">
+              {step === 'unfriend'
+                ? `お互いのシェアした食事と、これまでのやりとりが見えなくなります。もう一度つながるときは、会って QR コードを読み取ります。${vm.name}さんには知らせません。`
+                : `友だちをやめたうえで、${vm.name}さんの QR コードでは、友だちになれなくなります。${vm.name}さんには知らせません。ブロックは、設定の「ブロックした人」から解除できます。`}
+            </Text>
+          </HeadingGroup>
           <View style={{ gap: s('space4'), marginTop: s('space2') }}>
             <DestructiveButton
               label={step === 'unfriend' ? '友だちをやめる' : 'ブロックする'}

@@ -9,7 +9,7 @@ import { Glass } from '../../components/Glass'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
 import { photoUri } from '../../components/Photo'
-import { useScreenWidth } from '../../components/Screen'
+import { HeadingGroup, useScreenWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
   ThemeProvider,
@@ -435,22 +435,26 @@ function LabelResult({
       ) : null}
       {vm.phase === 'none' ? (
         <FadeIn delay={after} style={{ gap: s('space2') }}>
-          <Text variant="heading" accessibilityRole="header">
-            この名前の記録は、まだありません
-          </Text>
-          <Text variant="body" color="inkSecondary">
-            はじめて出会う名前のようです。口にしたら、いつものように残してみてください。
-          </Text>
+          <HeadingGroup>
+            <Text variant="heading" accessibilityRole="header">
+              この名前の記録は、まだありません
+            </Text>
+            <Text variant="body" color="inkSecondary">
+              はじめて出会う名前のようです。口にしたら、いつものように残してみてください。
+            </Text>
+          </HeadingGroup>
         </FadeIn>
       ) : null}
       {vm.phase === 'unreadable' ? (
         <FadeIn style={{ gap: s('space2') }}>
-          <Text variant="heading" accessibilityRole="header">
-            文字を読み取れませんでした
-          </Text>
-          <Text variant="body" color="inkSecondary">
-            ラベルを正面から、明るいところで撮ってみてください。縦書きや筆の文字は、読めないことがあります。
-          </Text>
+          <HeadingGroup>
+            <Text variant="heading" accessibilityRole="header">
+              文字を読み取れませんでした
+            </Text>
+            <Text variant="body" color="inkSecondary">
+              ラベルを正面から、明るいところで撮ってみてください。縦書きや筆の文字は、読めないことがあります。
+            </Text>
+          </HeadingGroup>
         </FadeIn>
       ) : null}
       <FadeIn

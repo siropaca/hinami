@@ -19,6 +19,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { PressableScale } from '../../components/Motion'
 import { photoUri } from '../../components/Photo'
+import { HeadingGroup } from '../../components/Screen'
 import { DateStamp } from '../../components/Stamp'
 import { stripPrintSize } from '../../components/StripPrints'
 import {
@@ -359,13 +360,15 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
       showsVerticalScrollIndicator={false}
     >
       <Icon name="camera" size={34} color="inkSecondary" />
-      <Text variant="heading" align="center" accessibilityRole="header">
-        カメラを使えません
-      </Text>
-      <Text variant="subhead" color="inkSecondary" align="center">
-        設定で HINAMI
-        にカメラを許可すると、ここで撮れます。写真から選んだり、写真なしで残したりもできます。
-      </Text>
+      <HeadingGroup>
+        <Text variant="heading" align="center" accessibilityRole="header">
+          カメラを使えません
+        </Text>
+        <Text variant="subhead" color="inkSecondary" align="center">
+          設定で HINAMI
+          にカメラを許可すると、ここで撮れます。写真から選んだり、写真なしで残したりもできます。
+        </Text>
+      </HeadingGroup>
       <View style={{ marginTop: 6, alignSelf: 'stretch' }}>
         <PrimaryButton label="設定を開く" onPress={onSettings} />
       </View>

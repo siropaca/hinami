@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { ListRow, PrimaryButton, SecondaryButton } from '../components/Controls'
-import { Rule } from '../components/Screen'
+import { HeadingGroup, Rule } from '../components/Screen'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
 
@@ -25,10 +25,12 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
   if (confirming) {
     return (
       <View style={{ padding: s('space5'), gap: s('space4') }}>
-        <Text variant="heading">この食事を消しますか</Text>
-        <Text variant="body" color="inkSecondary">
-          写真と品の記録、付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading">この食事を消しますか</Text>
+          <Text variant="body" color="inkSecondary">
+            写真と品の記録、付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
+          </Text>
+        </HeadingGroup>
         <PrimaryButton label="消す" onPress={props.onDelete} />
         <SecondaryButton label="やめる" onPress={() => setConfirming(false)} />
       </View>

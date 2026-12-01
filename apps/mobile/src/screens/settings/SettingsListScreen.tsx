@@ -9,7 +9,7 @@ import {
 } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
-import { Rule } from '../../components/Screen'
+import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { EmptyLine, MapTile, PersonInitial, SettingsPage } from './parts'
@@ -229,12 +229,14 @@ export function AddPeriodSheet({
         gap: s('space4'),
       }}
     >
-      <Text variant="heading" accessibilityRole="header">
-        期間を足す
-      </Text>
-      <Text variant="footnote" color="inkSecondary">
-        この期間の記録を、好みに入れません。記録そのものは消えず、日々と検索に残ります。
-      </Text>
+      <HeadingGroup>
+        <Text variant="heading" accessibilityRole="header">
+          期間を足す
+        </Text>
+        <Text variant="footnote" color="inkSecondary">
+          この期間の記録を、好みに入れません。記録そのものは消えず、日々と検索に残ります。
+        </Text>
+      </HeadingGroup>
       <View>
         <Rule />
         <DateRow label="はじめ" value={from} onPress={onFrom} />

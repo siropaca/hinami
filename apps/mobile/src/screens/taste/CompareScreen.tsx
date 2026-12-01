@@ -10,7 +10,7 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
 import { Rank } from '../../components/Rank'
-import { Screen, useContentWidth } from '../../components/Screen'
+import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { SettlingRank } from './parts'
@@ -394,14 +394,16 @@ function Empty({
   return (
     <FadeIn style={{ flex: 1 }}>
       <View style={{ flex: 1, gap: s('space3'), marginRight: closeRoom }}>
-        <Text variant="heading" accessibilityRole="header">
-          {done ? '比べ終わりました' : 'いま比べられる品はありません'}
-        </Text>
-        <Text variant="body" color="inkSecondary">
-          {done
-            ? `${vm.kindName}の順位が整いました。気持ちを付けた品が増えたら、また比べられます。`
-            : `同じ気持ちの${vm.kindName}が2品以上あると、どちらが好きかを比べて、順番を決められます。`}
-        </Text>
+        <HeadingGroup>
+          <Text variant="heading" accessibilityRole="header">
+            {done ? '比べ終わりました' : 'いま比べられる品はありません'}
+          </Text>
+          <Text variant="body" color="inkSecondary">
+            {done
+              ? `${vm.kindName}の順位が整いました。気持ちを付けた品が増えたら、また比べられます。`
+              : `同じ気持ちの${vm.kindName}が2品以上あると、どちらが好きかを比べて、順番を決められます。`}
+          </Text>
+        </HeadingGroup>
       </View>
       <PrimaryButton label="閉じる" onPress={onClose} />
     </FadeIn>
