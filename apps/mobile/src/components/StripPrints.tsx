@@ -109,53 +109,57 @@ export function StripPrints({
   }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: stampGap }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          gap: printGap,
-          width: Math.max(0, shown.length * step - printGap),
-        }}
-      >
-        {shown.map((t, i) => (
-          <Animated.View
-            key={t.itemId}
-            ref={i === 0 && anchor ? setStripPrintView : undefined}
-            style={
-              !kept
-                ? undefined
-                : i === 0
-                  ? landed
-                  : { transform: [{ translateX: shifted }] }
-            }
-          >
-            <Print t={t} />
-          </Animated.View>
-        ))}
-        {leaving ? (
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: (shown.length - 1) * step,
-              opacity: shift.interpolate({
-                inputRange: [0, 0.45],
-                outputRange: [1, 0],
-                extrapolate: 'clamp',
-              }),
-              transform: [
-                {
-                  translateX: shift.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0, reduceMotion ? 0 : step / 2],
-                  }),
-                },
-              ],
-            }}
-          >
-            <Print t={leaving} />
-          </Animated.View>
-        ) : null}
-      </View>
+      {/* No prints (a meal photo, a batch): no empty box either, or the row gap would push
+          the date stamp away from the strip's left edge. */}
+      {shown.length > 0 ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: printGap,
+            width: Math.max(0, shown.length * step - printGap),
+          }}
+        >
+          {shown.map((t, i) => (
+            <Animated.View
+              key={t.itemId}
+              ref={i === 0 && anchor ? setStripPrintView : undefined}
+              style={
+                !kept
+                  ? undefined
+                  : i === 0
+                    ? landed
+                    : { transform: [{ translateX: shifted }] }
+              }
+            >
+              <Print t={t} />
+            </Animated.View>
+          ))}
+          {leaving ? (
+            <Animated.View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: (shown.length - 1) * step,
+                opacity: shift.interpolate({
+                  inputRange: [0, 0.45],
+                  outputRange: [1, 0],
+                  extrapolate: 'clamp',
+                }),
+                transform: [
+                  {
+                    translateX: shift.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, reduceMotion ? 0 : step / 2],
+                    }),
+                  },
+                ],
+              }}
+            >
+              <Print t={leaving} />
+            </Animated.View>
+          ) : null}
+        </View>
+      ) : null}
       {kept ? (
         <View style={{ width: stampSize.stampStrip }}>
           {stamped ? (
