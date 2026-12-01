@@ -225,7 +225,10 @@ export interface DateStampProps {
   readonly color?: string
 }
 
-/** The ink date stamp pressed into the strip when a record is kept: HINAMI / date / 日次. */
+/**
+ * The ink date stamp pressed into the strip when a record is kept: HINAMI / date / ひなみ. The
+ * name is never written in its kanji (most people misread it); the kana teaches its reading.
+ */
 export function DateStamp({ size, date, tilt = -4, color }: DateStampProps) {
   const { colors } = useTheme()
   const ink = color ?? colors.ink
@@ -244,7 +247,7 @@ export function DateStamp({ size, date, tilt = -4, color }: DateStampProps) {
           {date}
         </Line>
         <Line y={g.bottomY - 1} spec={dateStampText.bottom} color={ink}>
-          日次
+          ひなみ
         </Line>
       </G>
     </Svg>

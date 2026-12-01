@@ -700,7 +700,7 @@ export function Colophon({
   return (
     <View
       accessible
-      accessibilityLabel={`日次。はじまり、${since}${writer ? `。記した人、${writer}` : ''}`}
+      accessibilityLabel={`ひなみ。はじまり、${since}${writer ? `。記した人、${writer}` : ''}`}
       style={{
         alignSelf: 'center',
         width: 232,
@@ -711,7 +711,7 @@ export function Colophon({
       {ruled(true)}
       <View style={{ alignItems: 'center', gap: s('space1') }}>
         <SymbolMark size={26} />
-        <Text variant="heading">日次</Text>
+        <Wordmark height={13} />
       </View>
       <View style={{ gap: 2 }}>
         {rows.map(([k, v]) => (

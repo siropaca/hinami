@@ -95,7 +95,7 @@ export const achievementStampText = {
 /** Top labels longer than this many characters use the smaller size. */
 export const stampTopLongAfter = 4
 
-/** Text of the ink date stamp pressed when a record is kept: HINAMI / date / 日次. */
+/** Text of the ink date stamp pressed when a record is kept: HINAMI / date / ひなみ. */
 export const dateStampText = {
   top: { font: 'latinBold', size: 10.5, weight: '600', letterSpacing: 1.6 },
   date: { font: 'latinBold', size: 17, weight: '600', letterSpacing: 0.6 },

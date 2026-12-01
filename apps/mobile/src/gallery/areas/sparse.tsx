@@ -17,7 +17,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'days-first',
     area: 'days',
     title: '日々 (はじめての 1 日)',
-    note: '記録が1つでも、日の見出しと、終わりの「日次」の囲み (はじまりの日と記した人) で、アルバムの最初のページとして成り立つ',
+    note: '記録が1つでも、日の見出しと、終わりの囲み (ロゴ、はじまりの日、記した人) で、アルバムの最初のページとして成り立つ',
     tab: 'days',
     fresh: true,
     state: (s) => trimTo(s, ['m-1129-yuge'], { noAchievements: true }),

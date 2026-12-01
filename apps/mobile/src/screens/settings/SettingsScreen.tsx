@@ -56,7 +56,7 @@ export function Colophon({ version }: { readonly version: string }) {
   return (
     <View
       accessible
-      accessibilityLabel={`HINAMI、日次、バージョン ${version}`}
+      accessibilityLabel={`ひなみ、バージョン ${version}`}
       style={{ alignItems: 'center', gap: s('space3') }}
     >
       <Rule style={{ alignSelf: 'stretch' }} />
@@ -69,7 +69,7 @@ export function Colophon({ version }: { readonly version: string }) {
           color="inkSecondary"
           style={{ letterSpacing: 2 }}
         >
-          日次 · ひなみ
+          ひなみ
         </Text>
         <Text variant="caption" color="inkSecondary" selectable>
           {`バージョン ${version}`}

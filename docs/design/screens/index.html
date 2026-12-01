@@ -412,7 +412,7 @@ function stamp(el) {
   if (kind === 'on' || kind === 'ink') {
     const col = kind === 'on' ? 'var(--shu)' : 'var(--ink)';
     const inner = kind === 'ink'
-      ? txt(sh.ty, 'num', 10.5, 600, col, 'HINAMI', 1.6) + txt(sh.dy, 'num', 17, 600, col, date, .6) + txt(sh.by - 1, 'sans', 9, 500, col, '日次', 1)
+      ? txt(sh.ty, 'num', 10.5, 600, col, 'HINAMI', 1.6) + txt(sh.dy, 'num', 17, 600, col, date, .6) + txt(sh.by - 1, 'sans', 9, 500, col, 'ひなみ', 1)
       : txt(sh.ty, 'mincho', topSize, 600, col, top) + txt(sh.dy, 'num', 16, 600, col, date, .5) + txt(sh.by, 'sans', 9.5, 500, col, bot);
     el.innerHTML = '<g transform="rotate(' + rot + ')" filter="url(#inkgrain)">' +
       '<g fill="none" stroke="' + col + '" stroke-width="2.6">' + sh.outer + '</g>' +

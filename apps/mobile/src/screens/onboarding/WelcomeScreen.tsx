@@ -96,7 +96,7 @@ export function WelcomeScreen({
         <View
           accessible
           accessibilityRole="header"
-          accessibilityLabel="HINAMI、日次"
+          accessibilityLabel="ひなみ"
           style={{ alignItems: 'center', gap: s('space4') }}
         >
           <DrawnSymbol size={84} />
@@ -109,7 +109,7 @@ export function WelcomeScreen({
               color="inkSecondary"
               style={{ letterSpacing: 3, marginTop: -s('space2') }}
             >
-              日次 · ひなみ
+              ひなみ
             </Text>
           </FadeIn>
         </View>
