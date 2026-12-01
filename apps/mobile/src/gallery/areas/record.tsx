@@ -73,8 +73,24 @@ function noop(): void {}
 const kept = (s: MockState) => play(s, [keepFirst])
 /** One beat later: the パン achievement. */
 const unlocked = (s: MockState) => play(s, [keepFirst, nextBeat])
-/** Then the first-kind line. */
-const firstKind = (s: MockState) => play(s, [keepFirst, nextBeat, nextBeat])
+/**
+ * Then the first-kind line. The bread kept above is not the first パン in the mock data, so
+ * the store queues no first-kind beat; the specimen sets that beat on the same meal by hand.
+ */
+const firstKind = (s: MockState): MockState => {
+  const u = unlocked(s)
+  const strip = u.strip
+  if (strip.type !== 'unlock') return u
+  return {
+    ...u,
+    strip: {
+      type: 'firstKind',
+      mealId: strip.mealId,
+      kindName: 'パン',
+      seq: strip.seq,
+    },
+  }
+}
 /** The beats are over; the new meal is the current meal. */
 const settled = (s: MockState) =>
   play(s, [keepFirst, nextBeat, nextBeat, nextBeat])
@@ -326,7 +342,7 @@ function StripBoard({
 
 /**
  * 日々 with the strip playing its beats in a loop: 前の食事 → 残しました (ink stamp) →
- * 実績の印を押す (red stamp) → はじめての種類 → いまの食事. Drawn with motion on, unlike the other
+ * しるしの印を押す (red stamp) → はじめての種類 → いまの食事. Drawn with motion on, unlike the other
  * frames, so the pressing of the stamps can be seen.
  * @returns Live strip on 日々.
  */
@@ -466,13 +482,13 @@ const beatSpecimens = (s: MockState): Specimen[] => [
     vm: selectStrip(kept(s)),
   },
   {
-    title: '2. 実績の印を押す',
+    title: '2. しるしを獲得',
     note: '次の一拍。朱の印を同じ位置に押し替え、少し重く振動する。いくつもなら1つずつ',
     vm: selectStrip(unlocked(s)),
   },
   {
     title: '3. はじめての種類',
-    note: '同じ一拍で 1 行。行の頭は「実績」(見に行く先が実績の一覧のため)',
+    note: '同じ一拍で 1 行。行の頭は「はじめて」',
     vm: selectStrip(firstKind(s)),
   },
   {
@@ -578,7 +594,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kept-beats',
     area: 'record',
     title: '残したあとの帯 (一拍ずつ)',
-    note: '残しました → 実績の印を押す → はじめての種類。タップは増やさない。帯を押すと、いまの食事のシート',
+    note: '残しました → しるしを獲得 → はじめての種類。タップは増やさない。帯を押すと、いまの食事のシート',
     variants: ['light', 'dark', 'large'],
     render: (s) => (
       <StripBoard
@@ -615,7 +631,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kept-loop',
     area: 'record',
     title: '帯の一拍 (動き)',
-    note: 'この枠だけ動きを付けて繰り返す。前の食事 → 残しました → 実績の印を押す → はじめての種類 → いまの食事',
+    note: 'この枠だけ動きを付けて繰り返す。前の食事 → 残しました → しるしを獲得 → はじめての種類 → いまの食事',
     variants: ['light', 'dark'],
     render: (s) => (
       <StripBeatsLoop
@@ -638,7 +654,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal-sheet',
     area: 'record',
     title: 'いまの食事のシート (残した直後)',
-    note: '帯を押すと開く。直す (残すときの画面)、前にも、押した実績の印、品を足す。取り消すは、いまの食事の間だけここに出す',
+    note: '帯を押すと開く。直す (残すときの画面)、前にも、獲得したしるし、品を足す。取り消すは、いまの食事の間だけここに出す',
     state: unlocked,
     render: (s) => {
       const vm = selectMealSheet(s)
@@ -684,7 +700,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'record',
     fresh: true,
     title: 'いまの食事のシート (はじめての1品)',
-    note: '記録が1つだけのとき。実績も前にもまだないので、品と直す・品を足す・取り消すだけが静かに並ぶ',
+    note: '記録が1つだけのとき。しるしも前にもまだないので、品と直す・品を足す・取り消すだけが静かに並ぶ',
     variants: ['light', 'dark', 'large'],
     state: firstEver,
     render: (s) => {
@@ -1307,7 +1323,7 @@ export const entries: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'push',
     title: 'プッシュ通知',
-    note: 'アプリを閉じている間のことだけ送る (友だちの新しい食事、反応、友だちになった、運営からのお知らせ)。気持ちの1問と実績は送らない',
+    note: 'アプリを閉じている間のことだけ送る (友だちの新しい食事、反応、友だちになった、運営からのお知らせ)。気持ちの1問としるしは送らない',
     variants: ['light', 'large'],
     render: () => <NotificationsStandIn list={pushes} />,
   },

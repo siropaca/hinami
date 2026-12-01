@@ -1,5 +1,5 @@
 /**
- * View models of the screens behind 好み: 実績の一覧 and its sheets, 比べる, 気持ちがまだの品,
+ * View models of the screens behind 好み: しるしの一覧 and its sheets, 比べる, 気持ちがまだの品,
  * and the shelf order (並べ替え, 自分で並べる).
  */
 import type { Feeling, Rank } from '@hinami/domain'
@@ -11,7 +11,7 @@ export type AchievementOpens = 'tiers' | 'prefectures' | 'none'
 /** How an achievement stands. Every state is drawn in the same frame (同じ形で見せる). */
 export type AchievementTileState = 'pressed' | 'progress' | 'yet' | 'secret'
 
-/** One achievement on 実績の一覧. */
+/** One achievement on しるしの一覧. */
 export interface AchievementTileVM {
   readonly id: string
   readonly stamp: StampVM
@@ -28,7 +28,7 @@ export interface AchievementTileVM {
   readonly a11yLabel: string
 }
 
-/** One group of 実績の一覧 (味わう / めぐる / シークレット). */
+/** One group of しるしの一覧 (味わう / めぐる / シークレット). */
 export interface AchievementGroupVM {
   readonly key: 'eat' | 'roam' | 'secret'
   readonly title: string
@@ -37,7 +37,7 @@ export interface AchievementGroupVM {
   readonly tiles: readonly AchievementTileVM[]
 }
 
-/** 実績の一覧. */
+/** しるしの一覧. */
 export interface AchievementListVM {
   /** One sentence under the title: what the page is, or what will appear and when. */
   readonly lead: string

@@ -18,7 +18,7 @@ export const areaTitles: Readonly<Record<GalleryArea, string>> = {
   parts: '部品 (印・札・順位・記号・ロゴ)',
   days: '日々',
   record: '記録 (帯・カメラ・シート)',
-  taste: '好み・種類の頁・実績',
+  taste: '好み・種類の頁・しるし',
   search: '検索',
   friends: '友だち',
   settings: '設定・お知らせ',

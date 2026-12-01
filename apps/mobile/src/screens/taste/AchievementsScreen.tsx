@@ -99,7 +99,7 @@ export function AchievementTile({
           canOpen
             ? tile.opens === 'prefectures'
               ? '都道府県の枠を開きます'
-              : '段ごとの印を開きます'
+              : '段ごとのしるしを開きます'
             : undefined
         }
         style={
@@ -127,7 +127,7 @@ export interface AchievementsScreenProps {
 }
 
 /**
- * 実績の一覧: every achievement drawn the same way, so the empty frames show what is left to fill.
+ * しるしの一覧: every achievement drawn the same way, so the empty frames show what is left to fill.
  * 味わう / めぐる / シークレット; inside each, pressed newest first, then in progress, then the rest.
  * Stamps appear one after another and the red rings draw themselves.
  */
@@ -149,7 +149,7 @@ export function AchievementsScreen({
       <NavBar onBack={onBack} />
       <Screen topSpace={navBarHeight}>
         <Text variant="titleLarge" accessibilityRole="header">
-          実績
+          しるし
         </Text>
         <Text
           variant="footnote"

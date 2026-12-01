@@ -46,7 +46,7 @@ function SheetHeader({
     <View style={{ gap: s('space1') }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
         <Text variant="caption" color="inkSecondary" style={{ flex: 1 }}>
-          {`実績 · ${family}`}
+          {`しるし · ${family}`}
         </Text>
         {right ? (
           <Text
@@ -96,7 +96,7 @@ export function StageRow({
   const label = [
     stage.title,
     stage.condition,
-    pressed ? `${stage.status}に押しました` : stage.status,
+    pressed ? `${stage.status}に獲得しました` : stage.status,
   ]
     .filter(Boolean)
     .join('、')
@@ -235,7 +235,7 @@ export interface PrefectureSheetProps {
 
 /**
  * 都道府県の 47 の枠: every prefecture from the north, by region, as frames to fill.
- * Not a history but a map of the lands still ahead (achievements.md "実績の一覧").
+ * Not a history but a map of the lands still ahead (achievements.md "しるしの一覧").
  */
 export function PrefectureSheet({ vm }: PrefectureSheetProps) {
   const s = useSpace()

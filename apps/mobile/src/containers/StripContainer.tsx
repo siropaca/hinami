@@ -40,7 +40,7 @@ const beatMs = {
 
 /**
  * The strip connected to the mock store and the router. It runs the beats after a record is
- * kept: 残しました (ink stamp) → 実績 (red stamp pressed over it) → はじめての種類 → quiet.
+ * kept: 残しました (ink stamp) → しるし (red stamp pressed over it) → はじめての種類 → quiet.
  * Haptics fire when a stamp touches the strip, not when the beat changes.
  */
 export function StripContainer({

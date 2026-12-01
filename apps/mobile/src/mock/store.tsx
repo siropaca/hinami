@@ -43,7 +43,7 @@ export type StripPhase =
       readonly seq: number
       readonly queue?: readonly StripBeat[]
     }
-  /** One beat later: a first kind (実績 パン、お目見え). */
+  /** One beat later: a first kind (はじめて パン、お目見え). */
   | {
       readonly type: 'firstKind'
       readonly mealId: string
@@ -297,7 +297,7 @@ export function reducer(state: MockState, action: MockAction): MockState {
     case 'undoLast': {
       const last = state.keptThisSession[state.keptThisSession.length - 1]
       if (!last) return state
-      // 取り消すと、その品で押した実績の印も消える (achievements.md).
+      // 取り消すと、その品で押したしるしの印も消える (achievements.md).
       const taken = state.keptUnlocks[last] ?? []
       const achievements = state.achievements.map((a) => {
         const mine = taken.filter((t) => t.id === a.id)

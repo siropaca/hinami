@@ -3,7 +3,7 @@ import { useMockStore } from '../../mock/store'
 import { selectAchievementList } from '../../mock/taste'
 import { AchievementsScreen } from '../../screens/taste/AchievementsScreen'
 
-/** 実績の一覧, opened from the achievement card on 好み. */
+/** しるしの一覧, opened from the achievement card on 好み. */
 export default function AchievementsRoute() {
   const router = useRouter()
   const { state } = useMockStore()

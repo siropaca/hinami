@@ -443,7 +443,7 @@ export function selectTaste(state: MockState): TasteVM {
       latestTitle: latest?.title ?? '',
       note: latest
         ? `最近: ${latest.title}`
-        : '記録が重なると、ここに印が押されていきます',
+        : '記録が重なると、ここにしるしが並んでいきます',
     },
     kinds: pages,
     others: [...counts.values()].filter((c) => c.n < 2).length,
@@ -803,7 +803,7 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
     },
     title: a.secret ? 'シークレット' : (next?.title ?? ''),
     condition: a.secret
-      ? '条件は、印が押されると分かります'
+      ? '条件は、しるしを獲得すると分かります'
       : fill(a.condition, target),
     progressLabel: a.secret || a.breadth ? undefined : `${a.count}/${target}回`,
     stages: a.stages.length,

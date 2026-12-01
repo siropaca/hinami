@@ -112,7 +112,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'news',
     area: 'settings',
     title: 'お知らせ',
-    note: '運営からのお知らせ (日々のカードで一度出したもの) と、さかのぼって押された実績の印を新しい順に。未読は墨の点と「未読」の文字',
+    note: '運営からのお知らせ (日々のカードで一度出したもの) と、さかのぼって獲得したしるしを新しい順に。未読は墨の点と「未読」の文字',
     tab: 'days',
     render: (s) => (
       <NewsScreen onBack={noop} vm={selectNews(s, initialSettings)} />

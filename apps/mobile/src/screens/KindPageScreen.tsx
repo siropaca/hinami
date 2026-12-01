@@ -455,7 +455,10 @@ export function KindPageScreen(props: KindPageScreenProps) {
 
         {vm.stamps.length > 0 ? (
           <View style={{ marginTop: s('space8') }}>
-            <SectionHeading title="この頁の印" note="押した印 · 新しい順" />
+            <SectionHeading
+              title="この頁のしるし"
+              note="獲得したしるし · 新しい順"
+            />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}

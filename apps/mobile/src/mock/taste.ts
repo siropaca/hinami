@@ -1,5 +1,5 @@
 /**
- * View models behind 好み: 実績の一覧 and its sheets, 比べる (the binary insertion), 気持ちがまだの品,
+ * View models behind 好み: しるしの一覧 and its sheets, 比べる (the binary insertion), 気持ちがまだの品,
  * and the shelf order. Pure functions of MockState; the store and the screens stay untouched.
  */
 import { stampDate, stampTilt } from '@hinami/design'
@@ -92,7 +92,7 @@ function todayOf(state: MockState): DayKey {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 実績の一覧
+// しるしの一覧
 
 /**
  * Prefecture firsts (はじめての〇〇) are made one per prefecture. The list folds them into one
@@ -150,11 +150,11 @@ function conditionOf(a: Achievement, n: number, reached: boolean): string {
   return a.condition
     .replace(/「?\{shop\}」?\s?で/, '同じ店で')
     .replace('{n}', String(n))
-    .replace(/しました。?$/, 'したときに押されます')
+    .replace(/しました。?$/, 'したときに獲得できます')
 }
 
 /**
- * Builds one tile of 実績の一覧 from the shared entry and the achievement itself.
+ * Builds one tile of しるしの一覧 from the shared entry and the achievement itself.
  * @param state - Mock state.
  * @param a - Achievement.
  * @param stamp - The stamp the shared selector drew for it.
@@ -180,7 +180,7 @@ function tileOf(
       note,
       state: 'pressed',
       opens: isPrefectureFirst(a) ? 'prefectures' : 'tiers',
-      a11yLabel: `${latest.title}、${note}、印が押されています`,
+      a11yLabel: `${latest.title}、${note}、獲得済み`,
     }
   }
   if (a.secret) {
@@ -191,7 +191,7 @@ function tileOf(
       note: '',
       state: 'secret',
       opens: 'none',
-      a11yLabel: 'シークレット、条件は印が押されると分かります',
+      a11yLabel: 'シークレット、条件はしるしを獲得すると分かります',
     }
   }
   const target = next?.n ?? 1
@@ -204,7 +204,7 @@ function tileOf(
       id: a.id,
       stamp: { ...stamp, progress: 0, progressText: next?.bottom ?? '' },
       title: next?.title ?? '',
-      note: `${target}${unit}で押されます`,
+      note: `${target}${unit}で獲得できます`,
       state: 'yet',
       opens: 'tiers',
       a11yLabel: `${next?.title ?? ''}、${condition}`,
@@ -228,7 +228,7 @@ function tileOf(
 }
 
 /**
- * Builds 実績の一覧 on top of the shared order (食べる, めぐる, シークレット; inside each: pressed
+ * Builds しるしの一覧 on top of the shared order (食べる, めぐる, シークレット; inside each: pressed
  * newest first, then in progress by the last progress, then not yet). Prefecture firsts fold
  * into one frame that opens the 47 prefectures.
  * @param state - Mock state.
@@ -247,7 +247,7 @@ export function selectAchievementList(state: MockState): AchievementListVM {
   const moving = state.achievements.some((a) => a.count > 0)
   return {
     lead: moving
-      ? '記録が重なった節目に、印が押されます。'
+      ? '記録が重なった節目に、しるしを獲得できます。'
       : '最初の一品を残すと、ここの枠が少しずつ埋まりはじめます。',
     groups: shared.groups.map((g, i) => {
       const key = keys[i] ?? 'eat'
@@ -485,7 +485,7 @@ export function selectPrefectureSheet(state: MockState): PrefectureSheetVM {
 }
 
 /**
- * Finds the achievement a stamp of 「この頁の印」 belongs to (stamp ids are `${achievementId}-${n}`).
+ * Finds the achievement a stamp of 「この頁のしるし」 belongs to (stamp ids are `${achievementId}-${n}`).
  * @param state - Mock state.
  * @param stampId - Stamp id.
  * @returns Achievement id, or undefined.

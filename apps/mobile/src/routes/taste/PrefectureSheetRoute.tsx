@@ -4,7 +4,7 @@ import { useMockStore } from '../../mock/store'
 import { selectPrefectureSheet } from '../../mock/taste'
 import { PrefectureSheet } from '../../screens/taste/AchievementSheets'
 
-/** 都道府県の 47 の枠, opened from the prefecture frame of 実績の一覧. */
+/** 都道府県の 47 の枠, opened from the prefecture frame of しるしの一覧. */
 export default function PrefectureSheetRoute() {
   const router = useRouter()
   const { state } = useMockStore()

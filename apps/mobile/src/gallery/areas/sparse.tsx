@@ -27,7 +27,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'taste-one',
     area: 'taste',
     title: '好み (頁が1つ)',
-    note: '頁が1つなら大きな表紙を1枚、2つなら半分ずつ。実績のカードは、まだ押されていない印の輪郭で待つ',
+    note: '頁が1つなら大きな表紙を1枚、2つなら半分ずつ。しるしのカードは、まだ獲得していないしるしの輪郭で待つ',
     tab: 'taste',
     fresh: true,
     state: (s) =>

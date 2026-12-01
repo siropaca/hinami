@@ -308,7 +308,7 @@ export function TopCard({
   }
   if (card.type === 'lateAchievements') {
     return (
-      <CardShell head="実績" onOpen={() => onOpen?.(card)}>
+      <CardShell head="しるし" onOpen={() => onOpen?.(card)}>
         <CardRow
           lead={
             <View style={{ flexDirection: 'row' }}>
@@ -327,9 +327,9 @@ export function TopCard({
             </View>
           }
         >
-          <Text variant="heading">{`印を${card.count}つ押しました`}</Text>
+          <Text variant="heading">{`しるしを${card.count}つ獲得しました`}</Text>
           <Text variant="footnote" color="inkSecondary">
-            新しく加えた印の条件を、これまでの記録がもう満たしていました。
+            新しく加えたしるしの条件を、これまでの記録がもう満たしていました。
           </Text>
         </CardRow>
       </CardShell>

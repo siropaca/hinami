@@ -254,7 +254,7 @@ export function Strip({
     )
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`
-    a11y = `印を押しました、${vm.title}`
+    a11y = `しるしを獲得しました、${vm.title}`
     // The red stamp is pressed over the ink date stamp, a little off, as a shrine stamp over
     // the brushed date in a goshuin book: both stay for the beat.
     lead = (
@@ -290,7 +290,7 @@ export function Strip({
           color="shu"
           numberOfLines={1}
         >
-          印を押しました
+          しるしを獲得しました
         </Text>
         <Text maxScale={stripTextCap} variant="name" bold numberOfLines={1}>
           {vm.title}
@@ -299,11 +299,11 @@ export function Strip({
     )
   } else if (vm.type === 'firstKind') {
     key = `first-${vm.kindName}`
-    a11y = `実績、${vm.kindName}、お目見え`
+    a11y = `はじめて、${vm.kindName}、お目見え`
     body = (
       <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
         <Text maxScale={stripTextCap} variant="caption" color="shu">
-          {'実績  '}
+          {'はじめて  '}
         </Text>
         <Text maxScale={stripTextCap} variant="name" bold>
           {`${vm.kindName}、お目見え`}

@@ -70,7 +70,7 @@ function SheetOver({
 }
 
 /**
- * 実績の一覧 behind a sheet.
+ * しるしの一覧 behind a sheet.
  * @param s - Mock state.
  * @returns The list.
  */
@@ -96,7 +96,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'taste',
     area: 'taste',
     title: '好み',
-    note: '実績のカードと、種類ごとの頁。表紙は、いまの自分のいちばん。並びは好きが多い順',
+    note: 'しるしのカードと、種類ごとの頁。表紙は、いまの自分のいちばん。並びは好きが多い順',
     tab: 'taste',
     render: (s) => <TasteScreen vm={selectTaste(s)} />,
   },
@@ -104,7 +104,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kind-page',
     area: 'taste',
     title: '種類の頁 (コーヒー)',
-    note: '表紙 · 細かい種類 · 気持ちがまだの品 · まえがき · 次に試す · 自分の順位 · この頁の印 · すべての記録',
+    note: '表紙 · 細かい種類 · 気持ちがまだの品 · まえがき · 次に試す · 自分の順位 · この頁のしるし · すべての記録',
     tab: 'taste',
     render: (s) => {
       const vm = selectKindPage(s, 'coffee')
@@ -154,12 +154,12 @@ export const entries: readonly GalleryEntry[] = [
       return vm ? <ItemScreen vm={vm} /> : null
     },
   },
-  // ----- 実績の一覧 and its sheets -----
+  // ----- しるしの一覧 and its sheets -----
   {
     id: 'achievements',
     area: 'taste',
-    title: '実績の一覧',
-    note: '味わう · めぐる · シークレット。まとまりの中は、押した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる。酒 (日本酒・ワイン) は銘柄の数で数え、輪も分数も出さない',
+    title: 'しるしの一覧',
+    note: '味わう · めぐる · シークレット。まとまりの中は、獲得した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる。酒 (日本酒・ワイン) は銘柄の数で数え、輪も分数も出さない',
     tab: 'taste',
     render: (s) => (
       <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
@@ -168,8 +168,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'achievements-day-one',
     area: 'taste',
-    title: '実績の一覧 (はじめての日)',
-    note: '朝の喫茶 ゆげ の1食だけ。どの枠にも輪が描かれはじめ、朝の一皿のシークレットが1つ押される',
+    title: 'しるしの一覧 (はじめての日)',
+    note: '朝の喫茶 ゆげ の1食だけ。どの枠にも輪が描かれはじめ、朝の一皿のシークレットを1つ獲得する',
     tab: 'taste',
     fresh: true,
     state: dayOneState,
@@ -180,8 +180,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'achievements-empty',
     area: 'taste',
-    title: '実績の一覧 (記録の前)',
-    note: '始めからある枠だけが、空いたまま並ぶ。種類の実績は、その種類を初めて残したときに現れる',
+    title: 'しるしの一覧 (記録の前)',
+    note: '始めからある枠だけが、空いたまま並ぶ。種類のしるしは、その種類を初めて残したときに現れる',
     tab: 'taste',
     fresh: true,
     variants: ['light', 'dark', 'large'],
@@ -194,7 +194,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'tier-sheet',
     area: 'taste',
     title: '段ごとの枠 (ラーメン)',
-    note: '段の順 (低い段から)。押した段は日付、次の段は朱の輪と「いま9回」、その先は空いた枠。まだの段の条件は「〜記録したときに押されます」と節目で書く',
+    note: '段の順 (低い段から)。獲得した段は日付、次の段は朱の輪と「いま9回」、その先は空いた枠。まだの段の条件は「〜記録したときに獲得できます」と節目で書く',
     render: (s) => {
       const vm = selectTierSheet(s, 'kind-ramen')
       return (
@@ -208,7 +208,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'tier-sheet-shop',
     area: 'taste',
     title: '段ごとの枠 (同じ店、長い店名)',
-    note: '印には「同じ店」とだけ入れ、店の名前は印の下の文字に出す。長い店名も折り返して読める',
+    note: 'しるしには「同じ店」とだけ入れ、店の名前はしるしの下の文字に出す。長い店名も折り返して読める',
     state: longNamesState,
     render: (s) => {
       const vm = selectTierSheet(s, 'same-shop')
@@ -223,7 +223,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'tier-sheet-sake',
     area: 'taste',
     title: '段ごとの枠 (日本酒、銘柄で数える)',
-    note: '酒は回数ではなく、別々の銘柄の数で数える。輪も分数も出さず、枠と「〜銘柄記録したときに押されます」だけ',
+    note: '酒は回数ではなく、別々の銘柄の数で数える。輪も分数も出さず、枠と「〜銘柄記録したときに獲得できます」だけ',
     render: (s) => {
       const vm = selectTierSheet(s, 'kind-sake')
       return (
@@ -237,7 +237,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'tier-sheet-start',
     area: 'taste',
     title: '段ごとの枠 (はじめての日)',
-    note: 'まだどの段も押していない。最初の段に輪が描かれ、その先の名前が順に強くなるのが読める',
+    note: 'まだどの段も獲得していない。最初の段に輪が描かれ、その先の名前が順に強くなるのが読める',
     fresh: true,
     variants: ['light', 'dark', 'large'],
     state: dayOneState,
@@ -254,7 +254,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'pref-sheet',
     area: 'taste',
     title: '都道府県の 47 の枠',
-    note: '北から、地方ごとに。最初の土地 (東京都) は「はじまり」、京都府は「はじめて」で押してある',
+    note: '北から、地方ごとに。最初の土地 (東京都) は「はじまり」、京都府は「はじめて」で獲得してある',
     render: (s) => (
       <SheetOver behind={achievementsBehind(s)} detent={0.7}>
         <PrefectureSheet vm={selectPrefectureSheet(s)} />
@@ -265,7 +265,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'pref-sheet-day-one',
     area: 'taste',
     title: '都道府県の 47 の枠 (はじめての日)',
-    note: '最初の土地だけが押され、残りの 46 は地図のように空いて待つ',
+    note: '最初の土地だけを獲得し、残りの 46 は地図のように空いて待つ',
     fresh: true,
     variants: ['light', 'dark'],
     state: dayOneState,
@@ -323,7 +323,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kp-pending',
     area: 'taste',
     title: '気持ちがまだの品 (続けて付ける)',
-    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、⏎いかがでしたか」の2行に組み、4つの印は行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
+    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、⏎いかがでしたか」の2行に組み、4つの気持ちは行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
     render: (s) => {
       const first = pendingQueue(s, 'coffee')[0]
       return first ? (
@@ -351,7 +351,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kp-pending-done',
     area: 'taste',
     title: '気持ちがまだの品 (付け終えた)',
-    note: '付けた気持ちを押した印で並べ、比べられる品ができたら「続けて比べる」へ',
+    note: '付けた気持ちを並べ、比べられる品ができたら「続けて比べる」へ',
     state: () => coffeeDone.state,
     render: (s) => (
       <PendingScreen

@@ -25,7 +25,7 @@ import type { GalleryEntry } from '../types'
 const cardTitle: Readonly<Record<TopCardVM['type'], string>> = {
   feeling: 'カード: 気持ちの1問',
   notice: 'カード: 運営からのお知らせ',
-  lateAchievements: 'カード: あとから押された実績の印',
+  lateAchievements: 'カード: あとから獲得したしるし',
   best: 'カード: ランキングが替わりました',
   album: 'カード: 季節と年のアルバムができた',
   yearly: 'カード: 毎年の楽しみ',
@@ -403,7 +403,7 @@ export const entries: readonly GalleryEntry[] = [
       id: `card-${card.type}`,
       area: 'days',
       title: cardTitle[card.type],
-      note: 'いちばん上のカード。順は 気持ち → お知らせ → さかのぼった実績 → ランキングが替わった → アルバム → 毎年の楽しみ',
+      note: 'いちばん上のカード。順は 気持ち → お知らせ → さかのぼったしるし → ランキングが替わった → アルバム → 毎年の楽しみ',
       tab: 'days',
       variants: ['light', 'dark', 'large'],
       render: (s) => <DaysScreen vm={{ ...selectDays(s), card }} />,

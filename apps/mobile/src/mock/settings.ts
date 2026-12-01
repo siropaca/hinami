@@ -423,8 +423,8 @@ export function selectNews(mock: MockState, settings: SettingsState): NewsVM {
       type: 'lateAchievements' as const,
       id: 'late',
       date: listDate('2026-11-25', mock),
-      title: '印を2つ押しました',
-      note: '新しく加えた印の条件を、これまでの記録がもう満たしていました。',
+      title: 'しるしを2つ獲得しました',
+      note: '新しく加えたしるしの条件を、これまでの記録がもう満たしていました。',
       stamps: achievementStamps(mock)
         .filter((s) => s.date)
         .slice(0, 2),
@@ -733,7 +733,7 @@ export function selectDeleteAccount(
     },
     ...(photoCount > 0 ? [{ label: '写真', value: `${photoCount}枚` }] : []),
     ...(feelingLine ? [{ label: '気持ちと順位', value: feelingLine }] : []),
-    ...(stamps > 0 ? [{ label: '実績', value: `${stamps}個の印` }] : []),
+    ...(stamps > 0 ? [{ label: 'しるし', value: `${stamps}個` }] : []),
     ...(settings.name !== undefined
       ? [
           {

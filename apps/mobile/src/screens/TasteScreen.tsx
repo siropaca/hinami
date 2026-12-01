@@ -25,7 +25,7 @@ export function AchievementCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`実績、${vm.note}`}
+      accessibilityLabel={`しるし、${vm.note}`}
       style={({ pressed }) => ({
         backgroundColor: colors.surface,
         borderRadius: radius.radiusSlip,
@@ -49,13 +49,13 @@ export function AchievementCard({
         <AchievementStamp
           shape="circle"
           size={stampSize.stampCard}
-          top="実績"
+          top="しるし"
           bottom=""
           progress={0}
         />
       )}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="name">実績</Text>
+        <Text variant="name">しるし</Text>
         <Text variant="caption" color="inkSecondary" numberOfLines={2}>
           {vm.note}
         </Text>

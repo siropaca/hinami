@@ -88,11 +88,11 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'parts-stamps',
     area: 'parts',
-    title: '印 (実績の朱印と、残したときの日付印)',
-    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだの印は罫の色の輪郭に、朱の輪で進み具合を出す',
+    title: 'しるし (朱の印) と、残したときの日付印',
+    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだのしるしは罫の色の輪郭に、朱の輪で進み具合を出す',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
-        <Row label="押した印 (92pt)">
+        <Row label="獲得したしるし (92pt)">
           <AchievementStamp
             shape="circle"
             size={stampSize.stampAchievement}
@@ -118,7 +118,7 @@ export const entries: readonly GalleryEntry[] = [
             tilt={-7}
           />
         </Row>
-        <Row label="まだの印 · シークレット">
+        <Row label="まだのしるし · シークレット">
           <AchievementStamp
             shape="circle"
             size={stampSize.stampAchievement}
@@ -168,7 +168,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'parts-feeling-rank',
     area: 'parts',
-    title: '気持ちの印と順位',
+    title: '気持ちのボタンと順位',
     note: '気持ちは行の幅いっぱいに割り付ける。順位は「1位」。決まった順位は金、途中は薄い墨で同率、まだは番号なし',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
@@ -182,7 +182,7 @@ export const entries: readonly GalleryEntry[] = [
             <FeelingRow value="like" />
           </View>
         </Row>
-        <Row label="詳細に置く押した印">
+        <Row label="詳細に置く、選んだ気持ち">
           <FeelingStamp feeling="love" pressed static />
           <FeelingStamp feeling="notForMe" pressed static />
         </Row>
