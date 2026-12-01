@@ -128,6 +128,43 @@ export function TextLink({
   )
 }
 
+/**
+ * The word at the right of a running head (柱, the small first line of a card or a page) that
+ * puts the card or the item away: あとで, 閉じる, もう出さない (閉じる系は右). Caption size in
+ * gold, with a hit area of 44pt or more around the small word.
+ */
+export function HeadAction({
+  label,
+  a11yLabel,
+  onPress,
+  hitSlop = { top: 14, bottom: 14, left: 16, right: 16 },
+}: {
+  readonly label: string
+  /** A fuller label for VoiceOver (この楽しみを、もう出さない). */
+  readonly a11yLabel?: string
+  readonly onPress?: () => void
+  readonly hitSlop?: {
+    readonly top: number
+    readonly bottom: number
+    readonly left: number
+    readonly right: number
+  }
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel ?? label}
+      hitSlop={hitSlop}
+    >
+      <Text variant="caption" color="gold" style={{ fontWeight: '500' }}>
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
+
 /** A section heading: the label framed by an ink rule (節の見出し), with an optional action. */
 export function SectionHeading({
   title,

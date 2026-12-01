@@ -1,7 +1,7 @@
 import { phraseBreak, quietMotion, textStyles } from '@hinami/design'
 import { type Feeling, feelingLabel } from '@hinami/domain'
 import { View } from 'react-native'
-import { PrimaryButton, TextLink } from '../../components/Controls'
+import { HeadAction, PrimaryButton, TextLink } from '../../components/Controls'
 import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
@@ -29,11 +29,9 @@ export interface PendingScreenProps {
 function Question({
   vm,
   onFeeling,
-  onLater,
 }: {
   readonly vm: Extract<PendingVM, { type: 'question' }>
   readonly onFeeling?: (feeling: Feeling) => void
-  readonly onLater?: () => void
 }) {
   const s = useSpace()
   const width = useContentWidth()
@@ -59,14 +57,11 @@ function Question({
           </Text>
         </View>
       </View>
-      <View style={{ gap: s('space4'), paddingTop: s('space6') }}>
+      <View style={{ paddingTop: s('space6') }}>
         <FeelingRow
           value={vm.chosen}
           onChange={answered ? undefined : onFeeling}
         />
-        <View style={{ alignItems: 'flex-end' }}>
-          <TextLink onPress={answered ? undefined : onLater}>あとで</TextLink>
-        </View>
       </View>
     </FadeIn>
   )
@@ -193,23 +188,38 @@ export function PendingScreen({
       <NavBar onClose={onClose} />
       <Screen
         withChrome={false}
-        topSpace={navBarHeight + s('space2')}
+        // Keep the running head 16pt or more below the × so あとで and 閉じる never overlap.
+        topSpace={navBarHeight + s('space4')}
         contentStyle={{ flexGrow: 1 }}
       >
-        <Text
-          variant="caption"
-          color="inkSecondary"
-          style={{ marginBottom: s('space3') }}
+        {/* The running head (柱), as on the cards of 日々: あとで at its right, away from the
+            feeling stamps so it is not pressed while answering. */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: s('space3'),
+            marginBottom: s('space3'),
+          }}
         >
-          {`${vm.kindName} · 気持ちがまだの品`}
-        </Text>
+          <Text
+            variant="caption"
+            color="inkSecondary"
+            style={{ flexShrink: 1 }}
+          >
+            {`${vm.kindName} · 気持ちがまだの品`}
+          </Text>
+          {vm.type === 'question' ? (
+            <HeadAction
+              label="あとで"
+              onPress={vm.chosen === undefined ? onLater : undefined}
+              hitSlop={{ top: 8, bottom: 20, left: 16, right: 16 }}
+            />
+          ) : null}
+        </View>
         {vm.type === 'question' ? (
-          <Question
-            key={vm.key}
-            vm={vm}
-            onFeeling={onFeeling}
-            onLater={onLater}
-          />
+          <Question key={vm.key} vm={vm} onFeeling={onFeeling} />
         ) : (
           <Done vm={vm} onCompare={onCompare} onDone={onDone} />
         )}

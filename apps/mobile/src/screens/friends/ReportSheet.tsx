@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import { ListRow, PrimaryButton, TextLink } from '../../components/Controls'
+import {
+  GlassIconButton,
+  ListRow,
+  PrimaryButton,
+} from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
@@ -75,11 +79,28 @@ export function ReportSheet({
         gap: s('space4'),
       }}
     >
+      {/* The title and, as on every sheet, 閉じる at the top right. */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s('space3'),
+        }}
+      >
+        <FadeIn key={step === 'done' ? 'done' : 'report'} style={{ flex: 1 }}>
+          <Text variant="title" accessibilityRole="header">
+            {step === 'done' ? '通報しました' : '通報する'}
+          </Text>
+        </FadeIn>
+        <GlassIconButton
+          icon="close"
+          label="閉じる"
+          onPress={onClose}
+          size={38}
+        />
+      </View>
       {step === 'pick' ? (
         <FadeIn key="pick" style={{ gap: s('space4') }}>
-          <Text variant="title" accessibilityRole="header">
-            通報する
-          </Text>
           <Text variant="body" color="inkSecondary">
             {`${vm.name}さんから届いた、どのメッセージですか`}
           </Text>
@@ -107,9 +128,6 @@ export function ReportSheet({
 
       {step === 'reason' ? (
         <FadeIn key="reason" style={{ gap: s('space4') }}>
-          <Text variant="title" accessibilityRole="header">
-            通報する
-          </Text>
           <Subject vm={vm} text={pickedText} />
           <Text variant="footnote" color="inkSecondary">
             どれに当たりますか
@@ -148,9 +166,6 @@ export function ReportSheet({
 
       {step === 'done' ? (
         <FadeIn key="done" style={{ gap: s('space4') }}>
-          <Text variant="title" accessibilityRole="header">
-            通報しました
-          </Text>
           <Text variant="body" color="inkSecondary">
             {`知らせてくださって、ありがとうございます。この${noun}は、もう表示しません。HINAMI が中身を確かめて、必要な対応をします。`}
           </Text>
@@ -163,11 +178,6 @@ export function ReportSheet({
               onPress={onBlock}
             />
             <Rule />
-          </View>
-          <View style={{ marginTop: s('space2'), alignItems: 'center' }}>
-            <TextLink variant="subhead" onPress={onClose}>
-              閉じる
-            </TextLink>
           </View>
         </FadeIn>
       ) : null}

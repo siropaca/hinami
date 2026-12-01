@@ -11,6 +11,7 @@ import { Animated, Easing, Pressable, View } from 'react-native'
 import {
   GlassIconButton,
   GlassSegments,
+  HeadAction,
   TextLink,
 } from '../components/Controls'
 import { FeelingRow } from '../components/FeelingStamp'
@@ -66,6 +67,121 @@ export interface TopCardHandlers {
   readonly onClose?: (card: TopCardVM) => void
 }
 
+/** How long a card put away for good stays as a one-line undo (ms). */
+const undoMs = 4000
+
+/** The word that puts a card away, and what it does. */
+interface CardDismissSpec {
+  /** あとで, 閉じる or もう出さない. */
+  readonly label: string
+  /** A fuller label for VoiceOver (この楽しみを、もう出さない). */
+  readonly a11yLabel?: string
+  readonly onPress: () => void
+}
+
+/**
+ * The word that puts a card away, at the right of the card's first line (the running head,
+ * 柱). It is drawn after the card's content so VoiceOver reads it last, and its hit area reaches
+ * the card's top and right edges (44pt or more).
+ */
+function CardDismiss({
+  spec,
+  onWidth,
+}: {
+  readonly spec: CardDismissSpec
+  readonly onWidth: (w: number) => void
+}) {
+  const s = useSpace()
+  const pad = s('space4')
+  return (
+    <View
+      onLayout={(e) => onWidth(e.nativeEvent.layout.width)}
+      style={{ position: 'absolute', top: pad, right: pad }}
+    >
+      <HeadAction
+        label={spec.label}
+        a11yLabel={spec.a11yLabel}
+        onPress={spec.onPress}
+        hitSlop={{ top: pad, right: pad, bottom: s('space3'), left: pad }}
+      />
+    </View>
+  )
+}
+
+/**
+ * The shell every top card shares. The first line is the running head (柱), as at the top of a
+ * book's page: a small label on the left and, when the card can be put away, the word for it on
+ * the right (閉じる系は右). A card with somewhere to go opens when the whole card is pressed, so
+ * no card needs a separate 読む or 見る.
+ */
+function CardShell({
+  head,
+  dismiss,
+  onOpen,
+  children,
+}: {
+  readonly head: string
+  readonly dismiss?: CardDismissSpec
+  readonly onOpen?: () => void
+  readonly children: ReactNode
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const [reserve, setReserve] = useState(0)
+  const box = {
+    backgroundColor: colors.surface,
+    borderRadius: radius.radiusSlip,
+    padding: s('space4'),
+    gap: s('space3'),
+  }
+  const content = (
+    <>
+      <Text
+        variant="caption"
+        color="inkSecondary"
+        // Long heads and large text wrap under the word on the right, never beneath it.
+        style={{ paddingRight: dismiss ? reserve + s('space3') : 0 }}
+      >
+        {head}
+      </Text>
+      {children}
+    </>
+  )
+  return (
+    <View>
+      {onOpen ? (
+        <Pressable onPress={onOpen} accessibilityRole="button" style={box}>
+          {content}
+        </Pressable>
+      ) : (
+        <View style={box}>{content}</View>
+      )}
+      {/* Laid over the card, not inside it: a button never holds another button, and VoiceOver
+          reaches it after the card. */}
+      {dismiss ? <CardDismiss spec={dismiss} onWidth={setReserve} /> : null}
+    </View>
+  )
+}
+
+/** A thumbnail (or stamps) beside the card's words. */
+function CardRow({
+  lead,
+  children,
+}: {
+  readonly lead: ReactNode
+  readonly children: ReactNode
+}) {
+  const s = useSpace()
+  return (
+    <View
+      style={{ flexDirection: 'row', gap: s('space3'), alignItems: 'center' }}
+    >
+      {lead}
+      <View style={{ flex: 1, gap: 2 }}>{children}</View>
+    </View>
+  )
+}
+
 /** The single card at the top of 日々 (気持ちの1問, お知らせ, アルバム ...). */
 export function TopCard({
   card,
@@ -76,30 +192,23 @@ export function TopCard({
   const { colors } = useTheme()
   const s = useSpace()
   const [picked, setPicked] = useState<Feeling>()
-  const box = {
-    backgroundColor: colors.surface,
-    borderRadius: radius.radiusSlip,
-    padding: s('space4'),
-    gap: s('space3'),
-  }
+  // もう出さない cannot be taken back later, so the card first folds into one line with 取り消す.
+  const [leaving, setLeaving] = useState(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the timer only follows leaving
+  useEffect(() => {
+    if (!leaving) return
+    const t = setTimeout(() => onClose?.(card), undoMs)
+    return () => clearTimeout(t)
+  }, [leaving])
   if (card.type === 'feeling') {
     return (
-      <View style={box}>
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: s('space3'),
-            alignItems: 'center',
-          }}
-        >
-          <ItemThumb t={card.thumb} size={60} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading">{card.question}</Text>
-            <Text variant="caption" color="inkSecondary">
-              {card.note}
-            </Text>
-          </View>
-        </View>
+      <CardShell
+        head={card.note}
+        dismiss={{ label: 'あとで', onPress: () => onClose?.(card) }}
+      >
+        <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
+          <Text variant="heading">{card.question}</Text>
+        </CardRow>
         <FeelingRow
           value={picked}
           onChange={(f) => {
@@ -109,57 +218,33 @@ export function TopCard({
             setTimeout(() => onFeeling?.(card.itemId, f), 400)
           }}
         />
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <TextLink variant="caption" onPress={() => onClose?.(card)}>
-            あとで
-          </TextLink>
-        </View>
-      </View>
+      </CardShell>
     )
   }
   if (card.type === 'notice') {
     return (
-      <View style={box}>
-        <Text variant="caption" color="inkSecondary">
-          HINAMI からのお知らせ
-        </Text>
+      <CardShell
+        head="HINAMI からのお知らせ"
+        dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+        onOpen={() => onOpen?.(card)}
+      >
         <Text variant="heading">{card.title}</Text>
         <Text variant="footnote" color="inkSecondary">
           {card.body}
         </Text>
-        <View style={{ flexDirection: 'row', gap: s('space5') }}>
-          <TextLink onPress={() => onOpen?.(card)}>読む</TextLink>
-          <TextLink onPress={() => onClose?.(card)}>閉じる</TextLink>
-        </View>
-      </View>
+      </CardShell>
     )
   }
   if (card.type === 'best') {
     return (
-      <Pressable
-        onPress={() => onOpen?.(card)}
-        accessibilityRole="button"
-        style={box}
-      >
-        <Text variant="caption" color="inkSecondary">
-          {`${card.kindName}の頁`}
-        </Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: s('space3'),
-            alignItems: 'center',
-          }}
-        >
-          <ItemThumb t={card.thumb} size={60} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading">ランキングが替わりました</Text>
-            <Text variant="footnote" color="inkSecondary">
-              {`${card.itemName} · ${card.place}`}
-            </Text>
-          </View>
-        </View>
-      </Pressable>
+      <CardShell head={`${card.kindName}の頁`} onOpen={() => onOpen?.(card)}>
+        <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
+          <Text variant="heading">ランキングが替わりました</Text>
+          <Text variant="footnote" color="inkSecondary">
+            {`${card.itemName} · ${card.place}`}
+          </Text>
+        </CardRow>
+      </CardShell>
     )
   }
   if (card.type === 'album') {
@@ -177,82 +262,89 @@ export function TopCard({
     )
   }
   if (card.type === 'yearly') {
-    return (
-      <Pressable
-        onPress={() => onOpen?.(card)}
-        accessibilityRole="button"
-        style={box}
-      >
+    if (leaving) {
+      return (
         <View
           style={{
+            backgroundColor: colors.surface,
+            borderRadius: radius.radiusSlip,
+            paddingHorizontal: s('space4'),
+            paddingVertical: s('space3'),
             flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
             gap: s('space3'),
-            alignItems: 'center',
           }}
         >
-          <ItemThumb t={card.thumb} size={60} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="caption" color="inkSecondary">
-              毎年の楽しみ
-            </Text>
-            <Text variant="heading">{card.title}</Text>
-            <Text variant="footnote" color="inkSecondary">
-              {card.note}
-            </Text>
-          </View>
+          <Text
+            variant="footnote"
+            color="inkSecondary"
+            style={{ flexShrink: 1 }}
+          >
+            この楽しみは、もう出しません。
+          </Text>
+          <TextLink onPress={() => setLeaving(false)}>取り消す</TextLink>
         </View>
-        <TextLink variant="caption" onPress={() => onClose?.(card)}>
-          この楽しみは出さない
-        </TextLink>
-      </Pressable>
+      )
+    }
+    return (
+      <CardShell
+        head="毎年の楽しみ"
+        dismiss={{
+          label: 'もう出さない',
+          a11yLabel: 'この楽しみを、もう出さない',
+          onPress: () => setLeaving(true),
+        }}
+        onOpen={() => onOpen?.(card)}
+      >
+        <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
+          <Text variant="heading">{card.title}</Text>
+          <Text variant="footnote" color="inkSecondary">
+            {card.note}
+          </Text>
+        </CardRow>
+      </CardShell>
     )
   }
   if (card.type === 'lateAchievements') {
     return (
-      <Pressable
-        onPress={() => onOpen?.(card)}
-        accessibilityRole="button"
-        style={box}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: s('space3'),
-            alignItems: 'center',
-          }}
+      <CardShell head="実績" onOpen={() => onOpen?.(card)}>
+        <CardRow
+          lead={
+            <View style={{ flexDirection: 'row' }}>
+              {card.stamps.map((st, i) => (
+                <View key={st.id} style={{ marginLeft: i === 0 ? 0 : -10 }}>
+                  <AchievementStamp
+                    shape={st.shape}
+                    size={stampSize.stampCard}
+                    top={st.top}
+                    date={st.date}
+                    bottom={st.bottom}
+                    tilt={st.tilt}
+                  />
+                </View>
+              ))}
+            </View>
+          }
         >
-          <View style={{ flexDirection: 'row' }}>
-            {card.stamps.map((st, i) => (
-              <View key={st.id} style={{ marginLeft: i === 0 ? 0 : -10 }}>
-                <AchievementStamp
-                  shape={st.shape}
-                  size={stampSize.stampCard}
-                  top={st.top}
-                  date={st.date}
-                  bottom={st.bottom}
-                  tilt={st.tilt}
-                />
-              </View>
-            ))}
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading">{`印を${card.count}つ押しました`}</Text>
-            <Text variant="footnote" color="inkSecondary">
-              新しく加えた印の条件を、これまでの記録がもう満たしていました。
-            </Text>
-          </View>
-        </View>
-      </Pressable>
+          <Text variant="heading">{`印を${card.count}つ押しました`}</Text>
+          <Text variant="footnote" color="inkSecondary">
+            新しく加えた印の条件を、これまでの記録がもう満たしていました。
+          </Text>
+        </CardRow>
+      </CardShell>
     )
   }
   return (
-    <View style={box}>
+    <CardShell
+      head="はじめに"
+      dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+    >
       <Text variant="heading">撮るだけで残ります</Text>
       <Text variant="footnote" color="inkSecondary">
         下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。
       </Text>
-      <TextLink onPress={() => onClose?.(card)}>わかりました</TextLink>
-    </View>
+    </CardShell>
   )
 }
 
