@@ -103,7 +103,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '設定 (はじめたばかり)',
     note: '友だちの機能を使う前は、名前 · はじめの見せ方 · ブロックした人を出さない。0件の行は値を出さず、「なし」を並べない',
     tab: 'days',
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     render: (s) => (
       <SettingsScreen onBack={noop} vm={selectSettings(s, early, version)} />
     ),
@@ -291,7 +291,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '思い出に出さない (まだない)',
     note: '空の一行に、空の写真の枠と、何がいつ並ぶかの一文',
     tab: 'days',
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     render: (s) => (
       <SettingsListScreen onBack={noop} vm={selectNotInMemories(s, early)} />
     ),
@@ -342,7 +342,7 @@ export const entries: readonly GalleryEntry[] = [
     title: 'アカウント (サインインしていないとき)',
     note: 'サインインしていないとき。PHASE 1 は「Google で続ける」だけ (App Store に出す前に Sign in with Apple を足す)',
     tab: 'days',
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     render: () => <AccountScreen onBack={noop} />,
   },
   {

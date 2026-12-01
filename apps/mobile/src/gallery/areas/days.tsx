@@ -205,16 +205,6 @@ const viewEntries: readonly GalleryEntry[] = [
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
   },
   {
-    id: 'calendar-list',
-    area: 'days',
-    title: '暦 (いちばん大きい文字: 日ごとの一覧)',
-    note: 'いちばん大きい文字では、格子をやめて記録のある日を並べる。月の数字は上限で止まる',
-    tab: 'days',
-    variants: ['xlarge'],
-    state: rich,
-    render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
-  },
-  {
     id: 'calendar-empty',
     area: 'days',
     fresh: true,

@@ -233,7 +233,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '名前を決める (長い名前)',
     note: '長い名前 (12文字まで)。入力欄もプレビューも折り返して収まる',
     fresh: true,
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     render: () => (
       <NameScreen value={mockLongNamedFriend.name} onClose={noop} />
     ),
@@ -256,7 +256,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'friends',
     title: 'QR コードを見せる (読み取られた)',
     note: '相手が「友だちになる」を押すと、その場で知らせる。2つの印が寄り添う。シェアの既定が「自分だけ」なら、これから残す食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「閉じる」は出さない)',
-    variants: ['light', 'dark', 'large', 'xlarge'],
+    variants: ['light', 'dark', 'large'],
     render: () => (
       <QrShowScreen
         vm={selectQrShow(
@@ -306,7 +306,7 @@ export const entries: readonly GalleryEntry[] = [
     title: 'QR コードを読み取る (はるかさん)',
     note: '「はるかさんと友だちになりますか」。枠は金に変わって、コードに寄る',
     lightStatus: true,
-    variants: ['light', 'large', 'xlarge'],
+    variants: ['light', 'large'],
     render: () => (
       <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'found', false)} />
     ),
@@ -318,7 +318,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '友だちになった直後に、これから残す食事を「はるかさんにも見せますか」と1度だけ聞く。「見せる」「いまは自分だけ」はどちらも選んでいない状態で出し、答えるまで「閉じる」は出さない',
     lightStatus: true,
     fresh: true,
-    variants: ['light', 'large', 'xlarge'],
+    variants: ['light', 'large'],
     render: () => (
       <QrScanScreen vm={selectQrScan(firstUseFriendsLocal, 'done', true, {})} />
     ),
@@ -373,7 +373,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '友だちの食事 (長い名前、写真のない品)',
     note: '長い品名と、写真のない品の札',
     tab: 'friends',
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     render: (s) => meal(s, initialFriendsLocal, 'fm-7'),
   },
   {

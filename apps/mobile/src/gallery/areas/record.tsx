@@ -719,7 +719,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'record',
     title: 'いまの食事のシート (長い店名)',
     note: '帯で切れた店名は、ここで全文を読む',
-    variants: ['light', 'large', 'xlarge'],
+    variants: ['light', 'large'],
     state: (s) => withLongShop(second(s)),
     render: (s) => {
       const vm = selectMealSheet(s)
@@ -769,7 +769,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'os-settings',
     title: 'カメラ (許可がないとき)',
     note: '断ったあとに開いたとき。その場で OS の設定へ案内し、写真から・写真なしはそのまま使える',
-    variants: ['light', 'large', 'xlarge'],
+    variants: ['light', 'large'],
     render: (s) => (
       <CameraScreen
         vm={selectCamera(s, { permission: 'denied' })}
@@ -950,7 +950,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'record',
     title: '残すときの画面 (はじめての1品、写真を AI に送るかを決める前)',
     note: 'はじめのシャッターは何も聞かずに残す。写真を送るかを決めるまで、種類は「あとで」のまま。名前の候補も出さない',
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     fresh: true,
     state: firstShot,
     render: (s) => {
@@ -1000,7 +1000,7 @@ export const entries: readonly GalleryEntry[] = [
     fresh: true,
     title: '残すときの画面 (分からないことが多いとき)',
     note: '位置のない写真で、種類も判定できなかったとき。友だちもまだいない。空欄にせず、選べることと、選ばなくても残ることを書く',
-    variants: ['light', 'dark', 'xlarge'],
+    variants: ['light', 'dark'],
     state: freshStart,
     render: (s) => {
       const vm = selectPickedConfirm(s, 'steak', {}, false, {
@@ -1116,7 +1116,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'record',
     title: '写真なしで残す (長い名前)',
     note: '長い名前も札に収める (札の文字を小さくして 3 行まで)',
-    variants: ['light', 'large', 'xlarge'],
+    variants: ['light', 'large'],
     render: (s) => (
       <OverCard state={s}>
         <NoPhotoScreen

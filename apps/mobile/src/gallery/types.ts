@@ -26,7 +26,7 @@ export const areaTitles: Readonly<Record<GalleryArea, string>> = {
 }
 
 /** How a frame is drawn: paper and text size. */
-export type GalleryVariant = 'light' | 'dark' | 'large' | 'xlarge'
+export type GalleryVariant = 'light' | 'dark' | 'large'
 
 /** One screen (or one state of a screen) in the gallery. */
 export interface GalleryEntry {

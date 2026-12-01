@@ -28,15 +28,10 @@ const variantLabel: Readonly<Record<GalleryVariant, string>> = {
   light: '明るい紙面',
   dark: '暗い紙面',
   large: '文字を大きく (明)',
-  xlarge: 'いちばん大きく AX5 (暗)',
 }
 
-const allVariants: readonly GalleryVariant[] = [
-  'light',
-  'dark',
-  'large',
-  'xlarge',
-]
+// The largest accessibility size (AX5) is not guaranteed, so it is not drawn (作り手の判断).
+const allVariants: readonly GalleryVariant[] = ['light', 'dark', 'large']
 
 /**
  * The tab bar and the strip over a frame, placed as on the device.
@@ -96,9 +91,8 @@ function Frame({
   readonly zoom: number
 }) {
   const state = entry.state ? entry.state(initialState) : initialState
-  const appearance =
-    variant === 'dark' || variant === 'xlarge' ? 'dark' : 'light'
-  const textScale = variant === 'large' ? 1.35 : variant === 'xlarge' ? 3.12 : 1
+  const appearance = variant === 'dark' ? 'dark' : 'light'
+  const textScale = variant === 'large' ? 1.35 : 1
   return (
     <View style={{ gap: 8 }}>
       <Text variant="caption" color="inkSecondary">
@@ -225,7 +219,7 @@ export function GalleryPage() {
           ))}
           <View style={{ width: 16 }} />
           <Chip
-            label="4 通り"
+            label="3 通り"
             on={!only}
             onPress={() => go({ v: undefined })}
           />
