@@ -237,7 +237,11 @@ export function TopCard({
   }
   if (card.type === 'best') {
     return (
-      <CardShell head={`${card.kindName}の頁`} onOpen={() => onOpen?.(card)}>
+      <CardShell
+        head={`${card.kindName}の頁`}
+        dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+        onOpen={() => onOpen?.(card)}
+      >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
           <Text variant="heading">ランキングが替わりました</Text>
           <Text variant="footnote" color="inkSecondary">
@@ -249,16 +253,40 @@ export function TopCard({
   }
   if (card.type === 'album') {
     return (
-      // The same closed album that stands in the calendar at the turn of the season.
-      <AlbumEntrance
-        album={{
-          id: card.id,
-          title: card.title,
-          note: card.note,
-          thumbs: card.photos.map((p) => ({ itemId: p.id, photo: p })),
-        }}
-        onOpen={() => onOpen?.(card)}
-      />
+      // The same closed album that stands in the calendar at the turn of the season, under the
+      // same running head as the other cards (the album itself is the surface).
+      <View style={{ gap: s('space2') }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: s('space3'),
+          }}
+        >
+          <Text
+            variant="caption"
+            color="inkSecondary"
+            style={{ flexShrink: 1 }}
+          >
+            アルバム
+          </Text>
+          <HeadAction
+            label="閉じる"
+            a11yLabel="アルバムの知らせを閉じる"
+            onPress={() => onClose?.(card)}
+          />
+        </View>
+        <AlbumEntrance
+          album={{
+            id: card.id,
+            title: card.title,
+            note: card.note,
+            thumbs: card.photos.map((p) => ({ itemId: p.id, photo: p })),
+          }}
+          onOpen={() => onOpen?.(card)}
+        />
+      </View>
     )
   }
   if (card.type === 'yearly') {
@@ -308,7 +336,11 @@ export function TopCard({
   }
   if (card.type === 'lateAchievements') {
     return (
-      <CardShell head="しるし" onOpen={() => onOpen?.(card)}>
+      <CardShell
+        head="しるし"
+        dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+        onOpen={() => onOpen?.(card)}
+      >
         <CardRow
           lead={
             <View style={{ flexDirection: 'row' }}>

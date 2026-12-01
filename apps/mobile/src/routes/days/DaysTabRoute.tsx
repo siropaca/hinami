@@ -52,6 +52,8 @@ export default function DaysTabRoute() {
   const onOpenAlbum = (id: string) =>
     router.push({ pathname: '/album/[id]', params: { id } })
   const onOpen = (card: TopCardVM) => {
+    // Opening a card is seeing it: like 閉じる, it leaves the top of 日々 and the next one comes.
+    dispatch({ type: 'dismiss', cardId: card.id })
     if (card.type === 'best')
       router.push({ pathname: '/kind/[id]', params: { id: card.kindId } })
     if (card.type === 'album') {
