@@ -1,9 +1,4 @@
-import {
-  type CapsuleLead,
-  capsuleInset,
-  quietMotion,
-  stampSize,
-} from '@hinami/design'
+import { capsuleInset, quietMotion, stampSize } from '@hinami/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
@@ -188,8 +183,6 @@ export function Strip({
   onStampTouch,
 }: StripProps) {
   const inline = placement === 'inline'
-  // Only the stamps are round; prints, slips and text have corners (capsuleInset).
-  let leadShape: CapsuleLead = 'corner'
   let lead: React.ReactNode = null
   let body: React.ReactNode = null
   let key: string = vm.type
@@ -230,8 +223,6 @@ export function Strip({
     )
   } else if (vm.type === 'kept') {
     key = `kept-${vm.stampDate}-${vm.thumbs.length}-${vm.title}`
-    // Without prints (a meal photo), the date stamp comes first.
-    if (vm.thumbs.length === 0) leadShape = 'round'
     a11y = `残しました、${vm.title}`
     // The new print lands first, the earlier ones shift aside, and the ink date stamp is
     // pressed beside it.
@@ -263,7 +254,6 @@ export function Strip({
     )
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`
-    leadShape = 'round'
     a11y = `しるしを獲得しました、${vm.title}`
     // The red stamp is pressed over the ink date stamp, a little off, as a shrine stamp over
     // the brushed date in a goshuin book: both stay for the beat.
@@ -339,7 +329,7 @@ export function Strip({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        paddingLeft: capsuleInset[inline ? 'inline' : 'regular'][leadShape],
+        paddingLeft: capsuleInset[inline ? 'inline' : 'regular'],
         paddingRight: inline ? 4 : 6,
         height: '100%',
       }}

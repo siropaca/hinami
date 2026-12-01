@@ -46,15 +46,8 @@ export const photo = {
 export const screenMargin = space.space5
 
 /**
- * Left inset inside a capsule (いまの食事の帯) by what comes first. A round thing (a stamp)
- * follows the round end, so it sits close; a thing with corners (a print, a slip, or text)
- * looks cramped against the curve at the same inset, so it moves further in (作り手の指摘).
+ * Left inset inside a capsule (いまの食事の帯), the same whatever comes first: deep enough that
+ * prints, slips and text clear the round end, and stamps keep the same line (作り手の判断).
  * `regular` is the strip above the tab bar, `inline` the strip folded into the tab bar.
  */
-export const capsuleInset = {
-  regular: { round: 10, corner: 18 },
-  inline: { round: 6, corner: 12 },
-} as const
-
-/** What comes first in a capsule: a round thing, or a thing with corners (print, slip, text). */
-export type CapsuleLead = keyof (typeof capsuleInset)['regular']
+export const capsuleInset = { regular: 18, inline: 12 } as const
