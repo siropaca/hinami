@@ -5,7 +5,7 @@ import { selectTierSheet } from '../../mock/taste'
 import { TierSheet } from '../../screens/taste/AchievementSheets'
 import { NotFound } from '../NotFound'
 
-/** 段ごとの枠, opened from しるしの一覧 or from a stamp of 「この頁のしるし」. */
+/** 段ごとの枠, opened from しるしの一覧 or from a stamp of 「このページのしるし」. */
 export default function TierSheetRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()

@@ -116,7 +116,7 @@ export function ItemScreen({
             </View>
             <TextLink
               onPress={() => vm.kindId && onKind?.(vm.kindId)}
-            >{`${vm.kindName}の頁`}</TextLink>
+            >{`${vm.kindName}のページ`}</TextLink>
           </Pressable>
         ) : null}
 

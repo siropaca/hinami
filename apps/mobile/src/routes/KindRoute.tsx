@@ -4,7 +4,7 @@ import { useMockStore } from '../mock/store'
 import { achievementIdOfStamp, selectKindPageView } from '../mock/taste'
 import { KindPageScreen } from '../screens/KindPageScreen'
 
-/** 種類の頁, connected to the mock store. */
+/** 種類のページ, connected to the mock store. */
 export default function KindRoute() {
   const { id, sub: initialSub } = useLocalSearchParams<{
     id: string

@@ -427,7 +427,7 @@ function MonthGuide({
   const text = empty
     ? 'ここに、残した日の一枚が並びます。下の金の丸を押して、最初の一品を残してみてください。'
     : month.isCurrent && month.recordDays <= 3
-      ? '残した日には、その日の一枚が並んでいきます。月の終わりには、ひと月が一枚の頁になります。'
+      ? '残した日には、その日の一枚が並んでいきます。月の終わりには、ひと月が一枚のページになります。'
       : month.recordDays === 0
         ? 'この月に残した日は、ありません。'
         : undefined

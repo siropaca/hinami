@@ -771,8 +771,8 @@ export function selectWelcome(): WelcomeVM {
   })
   return {
     page: {
-      heading: 'ある日の頁',
-      note: '朝の一杯も、夜の一皿も、同じ頁に残ります。',
+      heading: 'ある日のページ',
+      note: '朝の一杯も、夜の一皿も、同じページに残ります。',
       prints,
     },
     lines: [

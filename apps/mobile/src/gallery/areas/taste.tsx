@@ -96,15 +96,15 @@ export const entries: readonly GalleryEntry[] = [
     id: 'taste',
     area: 'taste',
     title: '好み',
-    note: 'しるしのカードと、種類ごとの頁。表紙は、いまの自分のいちばん。並びは好きが多い順',
+    note: 'しるしのカードと、種類ごとのページ。表紙は、いまの自分のいちばん。並びは好きが多い順',
     tab: 'taste',
     render: (s) => <TasteScreen vm={selectTaste(s)} />,
   },
   {
     id: 'kind-page',
     area: 'taste',
-    title: '種類の頁 (コーヒー)',
-    note: '表紙 · 細かい種類 · 気持ちがまだの品 · まえがき · 次に試す · 自分の順位 · この頁のしるし · すべての記録',
+    title: '種類のページ (コーヒー)',
+    note: '表紙 · 細かい種類 · 気持ちがまだの品 · まえがき · 次に試す · 自分の順位 · このページのしるし · すべての記録',
     tab: 'taste',
     render: (s) => {
       const vm = selectKindPage(s, 'coffee')
@@ -114,7 +114,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'ranking',
     area: 'taste',
-    title: '種類の頁 (ラーメン) · 自分の順位',
+    title: '種類のページ (ラーメン) · 自分の順位',
     note: '決まった順位は金、途中まで比べた品は薄い色で同率、まだ比べていない品は番号なし',
     tab: 'taste',
     render: (s) => {
@@ -147,7 +147,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'item',
     area: 'taste',
     title: '品の画面',
-    note: '気持ち (付け直せる)、種類の頁での順位、前にも',
+    note: '気持ち (付け直せる)、種類のページでの順位、前にも',
     tab: 'days',
     render: (s) => {
       const vm = selectItem(s, 'm-1128-hikari-i1')
@@ -360,11 +360,11 @@ export const entries: readonly GalleryEntry[] = [
       />
     ),
   },
-  // ----- 種類の頁の状態 -----
+  // ----- 種類のページの状態 -----
   {
     id: 'kp-sub',
     area: 'taste',
-    title: '種類の頁 (ラーメン · 醤油)',
+    title: '種類のページ (ラーメン · 醤油)',
     note: '細かい種類に切り替えた。順番は種類の順位のまま、数字は醤油の中で詰めて数え直す (好きの段の 2位 → 1位)',
     tab: 'taste',
     render: (s) => (
@@ -374,7 +374,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'ranking-open',
     area: 'taste',
-    title: '種類の頁 (ラーメン) · 自分の順位を開いた',
+    title: '種類のページ (ラーメン) · 自分の順位を開いた',
     note: '大好き → 好き → ふつう → 合わなかった → まだ のすべての段',
     tab: 'taste',
     render: (s) => {

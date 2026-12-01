@@ -38,7 +38,7 @@ export function SortSheet({ vm, onChoose }: SortSheetProps) {
         color="inkSecondary"
         style={{ marginTop: s('space1'), marginBottom: s('space4') }}
       >
-        好みの頁を並べる順を選べます。
+        好みのページを並べる順を選べます。
       </Text>
       <View accessibilityRole="radiogroup">
         {vm.options.map((o) => {

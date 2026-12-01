@@ -18,7 +18,7 @@ export const areaTitles: Readonly<Record<GalleryArea, string>> = {
   parts: '部品 (印・札・順位・記号・ロゴ)',
   days: '日々',
   record: '記録 (帯・カメラ・シート)',
-  taste: '好み・種類の頁・しるし',
+  taste: '好み・種類のページ・しるし',
   search: '検索',
   friends: '友だち',
   settings: '設定・お知らせ',
@@ -33,7 +33,7 @@ export interface GalleryEntry {
   /** Unique id, also the anchor (#days-day). Matches the screen map ids where one exists. */
   readonly id: string
   readonly area: GalleryArea
-  /** Title as on the screen map (日々 (日), 種類の頁 ...). */
+  /** Title as on the screen map (日々 (日), 種類のページ ...). */
   readonly title: string
   /** One line on what this frame shows (state, rule). */
   readonly note?: string

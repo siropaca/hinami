@@ -143,7 +143,7 @@ export const entries: readonly GalleryEntry[] = [
             secret
           />
         </Row>
-        <Row label="大きさ: 72 (種類の頁) · 52 (好みのカード) · 34 (帯)">
+        <Row label="大きさ: 72 (種類のページ) · 52 (好みのカード) · 34 (帯)">
           {[
             stampSize.stampKindPage,
             stampSize.stampCard,

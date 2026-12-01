@@ -152,7 +152,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-results-typing',
     area: 'search',
     title: '検索の結果 (打っている途中「日本」)',
-    note: '打つたびに、節ごとに結果が落ち着いて出る。種類の名前に合えば、その頁が先頭',
+    note: '打つたびに、節ごとに結果が落ち着いて出る。種類の名前に合えば、そのページが先頭',
     render: (s) =>
       search(s, '日本', 'keyboard', { candidates: ['日本酒', '日本', '二本'] }),
   },
@@ -160,21 +160,21 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-results',
     area: 'search',
     title: '検索の結果 (「日本酒」)',
-    note: '「あの日本酒、なんだっけ」。タブ → 種類を押すか打つ、の2タップで名前が見える。合った所は太さを変えず、金の下線で示す。先頭の頁で順位とすべての記録へ。右上の地図で、この記録だけを地図に',
+    note: '「あの日本酒、なんだっけ」。タブ → 種類を押すか打つ、の2タップで名前が見える。合った所は太さを変えず、金の下線で示す。先頭のページで順位とすべての記録へ。右上の地図で、この記録だけを地図に',
     render: (s) => search(s, '日本酒', 'tabBar'),
   },
   {
     id: 'search-results-all',
     area: 'search',
     title: '検索の結果 (「ラーメン」 · 3つの節)',
-    note: '種類の頁 → 名前 (同じ名前は1行に回数) → 店と地域 (月の見出しとまとめ)。カタカナの「ラーメン」で、ひらがなの「らーめん 凪」にも合う',
+    note: '種類のページ → 名前 (同じ名前は1行に回数) → 店と地域 (月の見出しとまとめ)。カタカナの「ラーメン」で、ひらがなの「らーめん 凪」にも合う',
     render: (s) => search(s, 'ラーメン', 'tabBar'),
   },
   {
     id: 'search-results-sub',
     area: 'search',
     title: '検索の結果 (細かい種類「深煎り」)',
-    note: '細かい種類の名前なら、頁をその細かい種類に切り替えた形で先頭に出す (頁の名前の脇に、切り替えた種類)',
+    note: '細かい種類の名前なら、ページをその細かい種類に切り替えた形で先頭に出す (ページの名前の脇に、切り替えた種類)',
     render: (s) => search(s, '深煎り', 'tabBar'),
   },
   {
@@ -188,7 +188,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-results-one',
     area: 'search',
     title: '検索の結果 (1件だけ「モンブラン」)',
-    note: '合うのが1品だけのときは、頁のように大きく見せ、その種類で探し直せる',
+    note: '合うのが1品だけのときは、ページのように大きく見せ、その種類で探し直せる',
     render: (s) => search(s, 'モンブラン', 'tabBar'),
   },
   {

@@ -250,22 +250,22 @@ function Leaf({
           prompt={
             page.type === 'colophon'
               ? 'あとがきを書く'
-              : 'この頁にひとことを書く'
+              : 'このページにひとことを書く'
           }
           label={
-            page.type === 'colophon' ? 'あとがき' : 'この頁に書く、ひとこと'
+            page.type === 'colophon' ? 'あとがき' : 'このページに書く、ひとこと'
           }
         />
         {page.removable ? (
           <Pressable
             onPress={() => onHidePage?.(page.id)}
             accessibilityRole="button"
-            accessibilityHint="あとがきの頁から戻せます"
+            accessibilityHint="あとがきのページから戻せます"
             hitSlop={8}
             style={{ marginTop: s('space3'), alignSelf: 'flex-start' }}
           >
             <Text variant="footnote" color="inkSecondary">
-              この頁を外す
+              このページを外す
             </Text>
           </Pressable>
         ) : null}
@@ -668,7 +668,7 @@ function Colophon({
           }}
         >
           <Text variant="footnote" color="inkSecondary">
-            {`外した頁が${page.hidden}つあります`}
+            {`外したページが${page.hidden}つあります`}
           </Text>
           <TextLink onPress={onRestorePages}>すべて戻す</TextLink>
         </View>
@@ -748,8 +748,8 @@ function Words({
   words,
   onSave,
   onCloth,
-  prompt = 'この頁にひとことを書く',
-  label = 'この頁に書く、ひとこと',
+  prompt = 'このページにひとことを書く',
+  label = 'このページに書く、ひとこと',
 }: {
   readonly pageId: string
   readonly words?: string

@@ -149,7 +149,7 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'loved',
     '大好きと残した品',
-    'ほかの頁に出ていない大好きを、残した順に。写真のない品は札で並ぶ',
+    'ほかのページに出ていない大好きを、残した順に。写真のない品は札で並ぶ',
   ],
   ['places', '行った土地', '記録を残した都道府県。旅先を先に'],
   [
@@ -160,7 +160,7 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'colophon',
     'あとがき',
-    '最後の頁は「あとがき」。綴じた期間と、外した頁を戻す所。ひとことは「あとがきを書く」。頁番号はこの頁には付けない',
+    '最後のページは「あとがき」。綴じた期間と、外したページを戻す所。ひとことは「あとがきを書く」。ページ番号はこのページには付けない',
   ],
 ]
 
@@ -317,7 +317,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'album',
     area: 'days',
     title: '2026 秋のアルバム (表紙)',
-    note: '墨の布の表紙は明暗で替えない。四つ目綴じ、金の題簽 (書名の「2026」「秋」だけ)、その下に布へ書いた名前と月、表紙の一枚、自分の言葉。めくると綴じ目を軸に開き、下の頁の綴じ目の側に影が育ち、めくる頁は立つほど少し暗くなる',
+    note: '墨の布の表紙は明暗で替えない。四つ目綴じ、金の題簽 (書名の「2026」「秋」だけ)、その下に布へ書いた名前と月、表紙の一枚、自分の言葉。めくると綴じ目を軸に開き、下のページの綴じ目の側に影が育ち、めくるページは立つほど少し暗くなる',
     state: rich,
     render: (s) => albumAt(s, '2026-autumn', 'cover'),
   },
@@ -336,7 +336,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'album-summer',
     area: 'days',
     title: '2026 夏のアルバム (短い季節)',
-    note: '記録の少ない季節は頁も少なく綴じる。表紙のひとことは、まだ書いていない形',
+    note: '記録の少ない季節はページも少なく綴じる。表紙のひとことは、まだ書いていない形',
     variants: ['light', 'dark'],
     state: rich,
     render: (s) => albumAt(s, '2026-summer', 'cover'),

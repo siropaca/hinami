@@ -88,7 +88,7 @@ function Done({
   const body = any
     ? '付けた品は、自分の順位のその気持ちの段に入りました。'
     : vm.skipped
-      ? 'あとにした品は、残してから7日のあいだ、この頁から続けて付けられます。'
+      ? 'あとにした品は、残してから7日のあいだ、このページから続けて付けられます。'
       : 'この7日に残した品には、どれも気持ちが付いています。'
   return (
     <View style={{ flex: 1 }}>
@@ -105,7 +105,7 @@ function Done({
         </Text>
         {any && vm.skipped ? (
           <Text variant="footnote" color="inkSecondary">
-            あとにした品は、残してから7日のあいだ、この頁から続けて付けられます。
+            あとにした品は、残してから7日のあいだ、このページから続けて付けられます。
           </Text>
         ) : null}
       </FadeIn>
@@ -157,12 +157,12 @@ function Done({
           {vm.canCompare ? (
             <PrimaryButton label="続けて比べる" onPress={onCompare} />
           ) : (
-            <PrimaryButton label="頁に戻る" onPress={onDone} />
+            <PrimaryButton label="ページに戻る" onPress={onDone} />
           )}
         </View>
         {vm.canCompare ? (
           <TextLink variant="subhead" onPress={onDone}>
-            頁に戻る
+            ページに戻る
           </TextLink>
         ) : null}
       </FadeIn>

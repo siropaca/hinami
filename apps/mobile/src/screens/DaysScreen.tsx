@@ -238,7 +238,7 @@ export function TopCard({
   if (card.type === 'best') {
     return (
       <CardShell
-        head={`${card.kindName}の頁`}
+        head={`${card.kindName}のページ`}
         dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
         onOpen={() => onOpen?.(card)}
       >

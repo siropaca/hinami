@@ -181,7 +181,7 @@ export function AlbumScreen({
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
       <View
         {...pan.panHandlers}
-        accessibilityLabel={`${vm.title}、${n}頁のうち${page + 1}頁目`}
+        accessibilityLabel={`${vm.title}、${n}ページのうち${page + 1}ページ目`}
         onLayout={(e) =>
           setSize({
             w: Math.round(e.nativeEvent.layout.width),
@@ -289,7 +289,7 @@ export function AlbumScreen({
           <View style={{ opacity: page === 0 ? 0.35 : 1 }}>
             <GlassIconButton
               icon="back"
-              label="前の頁"
+              label="前のページ"
               size={40}
               onPress={page === 0 ? undefined : () => turnTo(page - 1)}
             />
@@ -310,7 +310,7 @@ export function AlbumScreen({
           <View style={{ opacity: page === n - 1 ? 0.35 : 1 }}>
             <GlassIconButton
               icon="forward"
-              label={page === 0 ? 'アルバムを開く' : '次の頁'}
+              label={page === 0 ? 'アルバムを開く' : '次のページ'}
               size={40}
               onPress={page === n - 1 ? undefined : () => turnTo(page + 1)}
             />

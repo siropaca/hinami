@@ -1001,7 +1001,7 @@ export function selectAlbum(
       lead:
         i === 0
           ? 'ほかに、大好きと残したものです。'
-          : '前の頁からの、つづきです。',
+          : '前のページからの、つづきです。',
       layout:
         chunk.length >= 3 ? 'grid' : chunk.length === 1 ? 'feature' : 'rows',
       prints: chunk,
@@ -1039,8 +1039,8 @@ export function selectAlbum(
     span: `${p.start.y}年${p.start.m}月${p.start.d}日〜${endText}`,
     boundOn: boundText,
     lines: [
-      '記録から、この季節の頁を綴じました。',
-      '頁を外したり、ひとことを書き添えたりできます。外した頁は、ここから戻せます。',
+      '記録から、この季節のページを綴じました。',
+      'ページを外したり、ひとことを書き添えたりできます。外したページは、ここから戻せます。',
     ],
     hidden: pages.length - shown.length,
     words: words.colophon,
@@ -1073,7 +1073,7 @@ export function albumCard(state: MockState, id: string): TopCardVM | undefined {
     type: 'album',
     id: `album-${p.kind}`,
     title: `${album.title}ができました`,
-    note: `${p.span}の記録を、頁に綴じました`,
+    note: `${p.span}の記録を、ページに綴じました`,
     photos: photosOf.slice(0, 4),
   }
 }

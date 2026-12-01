@@ -84,7 +84,7 @@ function ArrangeRow({
     <Animated.View
       onLayout={(e) => onLayout(e.nativeEvent.layout.height)}
       accessible
-      accessibilityLabel={`${row.name}の頁、${row.note}`}
+      accessibilityLabel={`${row.name}のページ、${row.note}`}
       accessibilityHint="上下にスワイプして、並びを動かせます"
       accessibilityActions={[
         { name: 'increment', label: '上へ' },
@@ -244,7 +244,7 @@ export function ArrangeScreen({
           color="inkSecondary"
           style={{ marginTop: s('space2'), marginBottom: s('space5') }}
         >
-          右端のつまみを押したまま動かすと、好みの頁の並びを変えられます。
+          右端のつまみを押したまま動かすと、好みのページの並びを変えられます。
         </Text>
         <View>
           {order.map((id, i) => {

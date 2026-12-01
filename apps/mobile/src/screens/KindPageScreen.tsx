@@ -233,7 +233,7 @@ export interface KindPageScreenProps {
 }
 
 /**
- * 種類の頁: one book of the user's taste for a kind. From the top: the cover (いまのいちばん),
+ * 種類のページ: one book of the user's taste for a kind. From the top: the cover (いまのいちばん),
  * fine kinds, items still waiting for a feeling, the preface, what to try next, the ranking,
  * this page's stamps, and every record (same names folded together).
  */
@@ -456,7 +456,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
         {vm.stamps.length > 0 ? (
           <View style={{ marginTop: s('space8') }}>
             <SectionHeading
-              title="この頁のしるし"
+              title="このページのしるし"
               note="獲得したしるし · 新しい順"
             />
             <ScrollView

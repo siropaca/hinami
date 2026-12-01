@@ -386,7 +386,7 @@ function KindHitCard({
     <PressableScale
       onPress={() => onPress?.(hit.kindId, hit.sub)}
       accessibilityRole="button"
-      accessibilityLabel={`${hit.kindName}の頁${hit.sub ? `、${hit.sub}で開きます` : ''}、${hit.note}`}
+      accessibilityLabel={`${hit.kindName}のページ${hit.sub ? `、${hit.sub}で開きます` : ''}、${hit.note}`}
       style={{
         backgroundColor: colors.surface,
         borderRadius: radius.radiusSlip,
@@ -406,7 +406,7 @@ function KindHitCard({
             columnGap: s('space2'),
           }}
         >
-          <Text variant="heading">{`${hit.kindName}の頁`}</Text>
+          <Text variant="heading">{`${hit.kindName}のページ`}</Text>
           {hit.sub ? (
             <Text variant="footnote" color="inkSecondary">
               {hit.sub}

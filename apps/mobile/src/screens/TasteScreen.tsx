@@ -101,7 +101,7 @@ export function KindTile({
     <PressableScale
       onPress={() => onPress?.(tile.kindId)}
       accessibilityRole="button"
-      accessibilityLabel={`${tile.name}の頁${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
+      accessibilityLabel={`${tile.name}のページ${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
       style={{ width: w, gap: s('space2') }}
     >
       <View
@@ -288,10 +288,10 @@ export function TasteEmpty() {
   const s = useSpace()
   return (
     <View style={{ gap: s('space3'), paddingVertical: s('space6') }}>
-      <Text variant="heading">種類ごとの頁は、まだありません</Text>
+      <Text variant="heading">種類ごとのページは、まだありません</Text>
       <Text variant="body" color="inkSecondary">
         同じ種類を 2
-        品残すと、ここに頁ができます。いちばん好きな一品が、頁の表紙になります。
+        品残すと、ここにページができます。いちばん好きな一品が、ページの表紙になります。
       </Text>
     </View>
   )

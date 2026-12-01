@@ -485,7 +485,7 @@ export function selectPrefectureSheet(state: MockState): PrefectureSheetVM {
 }
 
 /**
- * Finds the achievement a stamp of 「この頁のしるし」 belongs to (stamp ids are `${achievementId}-${n}`).
+ * Finds the achievement a stamp of 「このページのしるし」 belongs to (stamp ids are `${achievementId}-${n}`).
  * @param state - Mock state.
  * @param stampId - Stamp id.
  * @returns Achievement id, or undefined.
@@ -966,7 +966,7 @@ export function pendingDoneDemo(state: MockState): {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 種類の頁 with a fine kind
+// 種類のページ with a fine kind
 
 /**
  * Counts how many of the first `n` decided items belong to the fine kind.
