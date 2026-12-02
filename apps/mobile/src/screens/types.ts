@@ -4,6 +4,7 @@
  */
 import type { StampShape } from '@hinami/design'
 import type { Crop, Feeling, Photo, Rank } from '@hinami/domain'
+import type { AlbumEntranceVM } from './days/types'
 
 /** A square thumbnail: a photo (or its part), or a slip with the name. */
 export interface ThumbVM {
@@ -79,9 +80,8 @@ export type TopCardVM =
   | {
       readonly type: 'album'
       readonly id: string
-      readonly title: string
-      readonly note: string
-      readonly photos: readonly Photo[]
+      /** The same entrance as on 暦 (2026 秋のアルバム, 9月から11月を綴じました, its prints). */
+      readonly album: AlbumEntranceVM
     }
   | {
       readonly type: 'yearly'

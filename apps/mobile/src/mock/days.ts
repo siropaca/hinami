@@ -359,6 +359,15 @@ function dayPrint(
 }
 
 /**
+ * The album's name, read as a book's title: 2026 秋のアルバム, or 2026年のアルバム for a year.
+ * @param p - The period.
+ * @returns The name.
+ */
+function albumTitle(p: Period): string {
+  return p.kind === 'year' ? `${p.y}年のアルバム` : `${p.y} ${p.name}のアルバム`
+}
+
+/**
  * The entrance view model of an album.
  * @param state - Mock state.
  * @param p - The period.
@@ -374,7 +383,7 @@ function entranceOf(state: MockState, p: Period): AlbumEntranceVM {
     )
   return {
     id: p.id,
-    title: `${p.y} ${p.name}のアルバム`,
+    title: albumTitle(p),
     note: `${p.span}を綴じました`,
     thumbs: loved.slice(0, 3).map((r) => thumbOf(r.item)),
     year: String(p.y),
@@ -1045,7 +1054,7 @@ export function selectAlbum(
     hidden: pages.length - shown.length,
     words: words.colophon,
   })
-  return { id, title: `${p.y} ${p.name}のアルバム`, pages: shown }
+  return { id, title: albumTitle(p), pages: shown }
 }
 
 /**
@@ -1055,27 +1064,9 @@ export function selectAlbum(
  * @returns Card, or undefined.
  */
 export function albumCard(state: MockState, id: string): TopCardVM | undefined {
-  const album = selectAlbum(state, id)
   const p = parseAlbumId(id)
-  if (!album || !p) return undefined
-  const photosOf = album.pages
-    .flatMap((pg) =>
-      pg.type === 'cover'
-        ? pg.hero?.photo
-          ? [pg.hero.photo]
-          : []
-        : pg.type === 'prints'
-          ? pg.prints.flatMap((x) => (x.photo ? [x.photo] : []))
-          : [],
-    )
-    .filter((ph, i, arr) => arr.findIndex((x) => x.id === ph.id) === i)
-  return {
-    type: 'album',
-    id: `album-${p.kind}`,
-    title: `${album.title}ができました`,
-    note: `${p.span}の記録を、ページに綴じました`,
-    photos: photosOf.slice(0, 4),
-  }
+  if (!p || !selectAlbum(state, id)) return undefined
+  return { type: 'album', id: `album-${p.kind}`, album: entranceOf(state, p) }
 }
 
 /**

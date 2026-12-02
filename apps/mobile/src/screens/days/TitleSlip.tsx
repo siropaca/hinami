@@ -1,4 +1,3 @@
-import type { SpaceName } from '@hinami/design'
 import type { ReactNode } from 'react'
 import { View, type ViewStyle } from 'react-native'
 import { ThemeProvider, useSpace, useTheme } from '../../theme/theme'
@@ -22,12 +21,11 @@ export function Cloth({ children }: { readonly children: ReactNode }) {
   )
 }
 
-/** How much room the title slip has: small on the closed album in a card, roomy on the cover. */
-export type TitleSlipSize = 'small' | 'regular' | 'roomy'
+/** How much room the title slip has: roomy on the cover. */
+export type TitleSlipSize = 'regular' | 'roomy'
 
-/** Frames (points) and inner room (space steps, or points when small) of the slip at each size. */
+/** Frames (points) and inner room (space steps) of the slip at each size. */
 const slipRoom = {
-  small: { edge: 2, frame: 1, padV: 3, padH: 3, gap: 0 },
   regular: { edge: 3, frame: 2, padV: 'space2', padH: 'space3', gap: 0 },
   roomy: { edge: 3, frame: 2, padV: 'space5', padH: 'space4', gap: 'space2' },
 } as const
@@ -49,9 +47,6 @@ export function TitleSlip({
   const { colors } = useTheme()
   const s = useSpace()
   const room = slipRoom[size]
-  // The small slip sits on an object whose words do not grow, so its room does not grow either.
-  const fit = (v: SpaceName | number) =>
-    size === 'small' && typeof v === 'number' ? v : s(v)
   return (
     <View
       style={[
@@ -76,10 +71,10 @@ export function TitleSlip({
             borderWidth: 0.6,
             borderColor: colors.paper,
             borderRadius: 0.5,
-            paddingVertical: fit(room.padV),
-            paddingHorizontal: fit(room.padH),
+            paddingVertical: s(room.padV),
+            paddingHorizontal: s(room.padH),
             alignItems: 'center',
-            gap: fit(room.gap),
+            gap: s(room.gap),
           }}
         >
           {children}

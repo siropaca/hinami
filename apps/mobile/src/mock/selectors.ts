@@ -228,11 +228,17 @@ export function seasonalCards(state: MockState): TopCardVM[] {
     {
       type: 'album',
       id: 'album-autumn',
-      title: '2026 秋のアルバムができました',
-      note: '9月から11月の記録を綴じました',
-      photos: ['french', 'wagashi', 'sakeBottle', 'coffee3']
-        .map((k) => photos[k])
-        .filter((p) => p !== undefined),
+      album: {
+        id: '2026-autumn',
+        title: '2026 秋のアルバム',
+        note: '9月から11月を綴じました',
+        thumbs: ['french', 'wagashi', 'sakeBottle', 'coffee3'].flatMap((k) => {
+          const photo = photos[k]
+          return photo ? [{ itemId: `album-${k}`, photo }] : []
+        }),
+        year: '2026',
+        season: '秋',
+      },
     },
     ...(lastYear
       ? [

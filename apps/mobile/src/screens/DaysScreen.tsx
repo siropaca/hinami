@@ -7,11 +7,11 @@ import {
 } from '@hinami/design'
 import type { Feeling } from '@hinami/domain'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, View } from 'react-native'
+import { Animated, Easing, View } from 'react-native'
+import { CardRow, CardShell, CardWords } from '../components/Card'
 import {
   GlassIconButton,
   GlassSegments,
-  HeadAction,
   TextLink,
 } from '../components/Controls'
 import { FeelingRow } from '../components/FeelingStamp'
@@ -19,7 +19,7 @@ import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { PhotoCorners } from '../components/PhotoCorners'
-import { HeadingGroup, Screen, useContentWidth } from '../components/Screen'
+import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp, DateStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -70,129 +70,6 @@ export interface TopCardHandlers {
 /** How long a card put away for good stays as a one-line undo (ms). */
 const undoMs = 4000
 
-/** The word that puts a card away, and what it does. */
-interface CardDismissSpec {
-  /** あとで, 閉じる or もう出さない. */
-  readonly label: string
-  /** A fuller label for VoiceOver (この楽しみを、もう出さない). */
-  readonly a11yLabel?: string
-  readonly onPress: () => void
-}
-
-/**
- * The word that puts a card away, at the right of the card's first line (the running head,
- * 柱). It is drawn after the card's content so VoiceOver reads it last, and its hit area reaches
- * the card's top and right edges (44pt or more).
- */
-function CardDismiss({
-  spec,
-  onWidth,
-}: {
-  readonly spec: CardDismissSpec
-  readonly onWidth: (w: number) => void
-}) {
-  const s = useSpace()
-  const pad = s('space4')
-  return (
-    <View
-      onLayout={(e) => onWidth(e.nativeEvent.layout.width)}
-      style={{ position: 'absolute', top: pad, right: pad }}
-    >
-      <HeadAction
-        label={spec.label}
-        a11yLabel={spec.a11yLabel}
-        onPress={spec.onPress}
-        hitSlop={{ top: pad, right: pad, bottom: s('space3'), left: pad }}
-      />
-    </View>
-  )
-}
-
-/**
- * The shell every top card shares. The first line is the running head (柱), as at the top of a
- * book's page: a small label on the left and, when the card can be put away, the word for it on
- * the right (閉じる系は右). A card with somewhere to go opens when the whole card is pressed, so
- * no card needs a separate 読む or 見る.
- */
-function CardShell({
-  head,
-  dismiss,
-  onOpen,
-  a11yLabel,
-  a11yHint,
-  children,
-}: {
-  readonly head: string
-  readonly dismiss?: CardDismissSpec
-  readonly onOpen?: () => void
-  /** What VoiceOver reads for a card that opens, when its words alone do not say it. */
-  readonly a11yLabel?: string
-  readonly a11yHint?: string
-  readonly children: ReactNode
-}) {
-  const { colors } = useTheme()
-  const s = useSpace()
-  const [reserve, setReserve] = useState(0)
-  const box = {
-    backgroundColor: colors.surface,
-    borderRadius: radius.radiusSlip,
-    padding: s('space4'),
-    gap: s('space3'),
-  }
-  const content = (
-    <>
-      <Text
-        variant="caption"
-        color="inkSecondary"
-        // Long heads and large text wrap under the word on the right, never beneath it.
-        style={{ paddingRight: dismiss ? reserve + s('space3') : 0 }}
-      >
-        {head}
-      </Text>
-      {children}
-    </>
-  )
-  return (
-    <View>
-      {onOpen ? (
-        <Pressable
-          onPress={onOpen}
-          accessibilityRole="button"
-          accessibilityLabel={a11yLabel}
-          accessibilityHint={a11yHint}
-          style={box}
-        >
-          {content}
-        </Pressable>
-      ) : (
-        <View style={box}>{content}</View>
-      )}
-      {/* Laid over the card, not inside it: a button never holds another button, and VoiceOver
-          reaches it after the card. */}
-      {dismiss ? <CardDismiss spec={dismiss} onWidth={setReserve} /> : null}
-    </View>
-  )
-}
-
-/** A thumbnail (or stamps) beside the card's words. */
-function CardRow({
-  lead,
-  children,
-}: {
-  readonly lead: ReactNode
-  readonly children: ReactNode
-}) {
-  const s = useSpace()
-  return (
-    <View
-      style={{ flexDirection: 'row', gap: s('space3'), alignItems: 'center' }}
-    >
-      {lead}
-      <View style={{ flex: 1, gap: 2 }}>{children}</View>
-    </View>
-  )
-}
-
 /** The single card at the top of 日々 (気持ちの1問, お知らせ, アルバム ...). */
 export function TopCard({
   card,
@@ -218,7 +95,7 @@ export function TopCard({
         dismiss={{ label: 'あとで', onPress: () => onClose?.(card) }}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
-          <Text variant="heading">{card.question}</Text>
+          <CardWords title={card.question} />
         </CardRow>
         <FeelingRow
           value={picked}
@@ -239,12 +116,7 @@ export function TopCard({
         dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
         onOpen={() => onOpen?.(card)}
       >
-        <HeadingGroup>
-          <Text variant="heading">{card.title}</Text>
-          <Text variant="footnote" color="inkSecondary">
-            {card.body}
-          </Text>
-        </HeadingGroup>
+        <CardWords title={card.title} note={card.body} />
       </CardShell>
     )
   }
@@ -256,37 +128,30 @@ export function TopCard({
         onOpen={() => onOpen?.(card)}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
-          <Text variant="heading">ランキングが替わりました</Text>
-          <Text variant="footnote" color="inkSecondary">
-            {`${card.itemName} · ${card.place}`}
-          </Text>
+          <CardWords
+            title="ランキングが替わりました"
+            note={`${card.itemName} · ${card.place}`}
+          />
         </CardRow>
       </CardShell>
     )
   }
   if (card.type === 'album') {
     return (
-      // The same entrance as on 暦 (the small closed album and what it binds), under the card's
-      // running head like every other card.
+      // The same entrance as on 暦: the album's name in the running head, the small closed album
+      // and what it binds.
       <CardShell
-        head="アルバム"
+        head={card.album.title}
         dismiss={{
           label: '閉じる',
           a11yLabel: 'アルバムの知らせを閉じる',
           onPress: () => onClose?.(card),
         }}
         onOpen={() => onOpen?.(card)}
-        a11yLabel={`${card.title}、${card.note}`}
+        a11yLabel={`${card.album.title}、${card.album.note}`}
         a11yHint="アルバムを開きます"
       >
-        <AlbumNotice
-          album={{
-            id: card.id,
-            title: card.title,
-            note: card.note,
-            thumbs: card.photos.map((p) => ({ itemId: p.id, photo: p })),
-          }}
-        />
+        <AlbumNotice album={card.album} />
       </CardShell>
     )
   }
@@ -327,10 +192,7 @@ export function TopCard({
         onOpen={() => onOpen?.(card)}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
-          <Text variant="heading">{card.title}</Text>
-          <Text variant="footnote" color="inkSecondary">
-            {card.note}
-          </Text>
+          <CardWords title={card.title} note={card.note} />
         </CardRow>
       </CardShell>
     )
@@ -360,10 +222,10 @@ export function TopCard({
             </View>
           }
         >
-          <Text variant="heading">{`しるしを${card.count}つ獲得しました`}</Text>
-          <Text variant="footnote" color="inkSecondary">
-            新しく加えたしるしの条件を、これまでの記録がもう満たしていました。
-          </Text>
+          <CardWords
+            title={`しるしを${card.count}つ獲得しました`}
+            note="新しく加えたしるしの条件を、これまでの記録がもう満たしていました。"
+          />
         </CardRow>
       </CardShell>
     )
@@ -373,12 +235,10 @@ export function TopCard({
       head="はじめに"
       dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
     >
-      <HeadingGroup>
-        <Text variant="heading">撮るだけで残ります</Text>
-        <Text variant="footnote" color="inkSecondary">
-          下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。
-        </Text>
-      </HeadingGroup>
+      <CardWords
+        title="撮るだけで残ります"
+        note="下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。"
+      />
     </CardShell>
   )
 }
