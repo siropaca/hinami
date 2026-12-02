@@ -23,7 +23,7 @@ import { HeadingGroup, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp, DateStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
-import { AlbumEntrance } from './days/AlbumEntrance'
+import { AlbumNotice } from './days/AlbumEntrance'
 import type { DaysVM, DayVM, MealRowVM, TopCardVM } from './types'
 
 /** The three ways to look at 日々. */
@@ -118,11 +118,16 @@ function CardShell({
   head,
   dismiss,
   onOpen,
+  a11yLabel,
+  a11yHint,
   children,
 }: {
   readonly head: string
   readonly dismiss?: CardDismissSpec
   readonly onOpen?: () => void
+  /** What VoiceOver reads for a card that opens, when its words alone do not say it. */
+  readonly a11yLabel?: string
+  readonly a11yHint?: string
   readonly children: ReactNode
 }) {
   const { colors } = useTheme()
@@ -150,7 +155,13 @@ function CardShell({
   return (
     <View>
       {onOpen ? (
-        <Pressable onPress={onOpen} accessibilityRole="button" style={box}>
+        <Pressable
+          onPress={onOpen}
+          accessibilityRole="button"
+          accessibilityLabel={a11yLabel}
+          accessibilityHint={a11yHint}
+          style={box}
+        >
           {content}
         </Pressable>
       ) : (
@@ -255,40 +266,28 @@ export function TopCard({
   }
   if (card.type === 'album') {
     return (
-      // The same closed album that stands in the calendar at the turn of the season, under the
-      // same running head as the other cards (the album itself is the surface).
-      <View style={{ gap: s('space2') }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            gap: s('space3'),
-          }}
-        >
-          <Text
-            variant="caption"
-            color="inkSecondary"
-            style={{ flexShrink: 1 }}
-          >
-            アルバム
-          </Text>
-          <HeadAction
-            label="閉じる"
-            a11yLabel="アルバムの知らせを閉じる"
-            onPress={() => onClose?.(card)}
-          />
-        </View>
-        <AlbumEntrance
+      // The same entrance as on 暦 (the small closed album and what it binds), under the card's
+      // running head like every other card.
+      <CardShell
+        head="アルバム"
+        dismiss={{
+          label: '閉じる',
+          a11yLabel: 'アルバムの知らせを閉じる',
+          onPress: () => onClose?.(card),
+        }}
+        onOpen={() => onOpen?.(card)}
+        a11yLabel={`${card.title}、${card.note}`}
+        a11yHint="アルバムを開きます"
+      >
+        <AlbumNotice
           album={{
             id: card.id,
             title: card.title,
             note: card.note,
             thumbs: card.photos.map((p) => ({ itemId: p.id, photo: p })),
           }}
-          onOpen={() => onOpen?.(card)}
         />
-      </View>
+      </CardShell>
     )
   }
   if (card.type === 'yearly') {

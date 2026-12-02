@@ -179,7 +179,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'calendar-past',
     area: 'days',
     title: '暦 (9月 · 夏のアルバムの入口)',
-    note: '季節の変わり目の月の頭に、終わった季節のアルバムを置く。綴じた本そのものの形。墨の布は明暗で替えず、金の題簽には書名だけ。文は題簽の外に',
+    note: '季節の変わり目の月の頭に、終わった季節のアルバムの入口を置く。日々のカードと同じ紙のカードに、小さな閉じたアルバム (墨の布と金の題簽は明暗で替えない)、1 行の文、その下に写真',
     tab: 'days',
     state: rich,
     render: (s) => <CalendarScreen vm={selectCalendar(s)} monthId="2026-09" />,

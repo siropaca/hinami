@@ -114,7 +114,7 @@ function CoverBody({
         <FadeIn once={`cover-${page.year}-${page.season ?? ''}`}>
           <View style={{ alignSelf: 'flex-start', gap: s('space3') }}>
             <TitleSlip
-              roomy
+              size="roomy"
               style={{ alignSelf: 'flex-start', maxWidth: inner }}
             >
               <Text
