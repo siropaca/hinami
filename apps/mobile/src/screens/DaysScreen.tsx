@@ -204,22 +204,17 @@ export function TopCard({
         dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
         onOpen={() => onOpen?.(card)}
       >
+        {/* One lead per card: the stamp pressed last (as on 好み); the title says how many. */}
         <CardRow
           lead={
-            <View style={{ flexDirection: 'row' }}>
-              {card.stamps.map((st, i) => (
-                <View key={st.id} style={{ marginLeft: i === 0 ? 0 : -10 }}>
-                  <AchievementStamp
-                    shape={st.shape}
-                    size={stampSize.stampCard}
-                    top={st.top}
-                    date={st.date}
-                    bottom={st.bottom}
-                    tilt={st.tilt}
-                  />
-                </View>
-              ))}
-            </View>
+            <AchievementStamp
+              shape={card.stamp.shape}
+              size={stampSize.stampCard}
+              top={card.stamp.top}
+              date={card.stamp.date}
+              bottom={card.stamp.bottom}
+              tilt={card.stamp.tilt}
+            />
           }
         >
           <CardWords

@@ -158,6 +158,9 @@ export function topCard(state: MockState): TopCardVM | undefined {
  * @returns Cards.
  */
 export function allTopCards(state: MockState): TopCardVM[] {
+  // Before the first record, no card: the page itself shows what will come, and news from
+  // before the person joined is not theirs to catch up on.
+  if (state.meals.length === 0) return []
   const cards: TopCardVM[] = []
   const t = today(state)
   const asked = sortedMeals(state)
@@ -180,7 +183,7 @@ export function allTopCards(state: MockState): TopCardVM[] {
       type: 'feeling',
       id: `feeling-${asked.item.id}`,
       itemId: asked.item.id,
-      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、\nいかがでしたか`,
+      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか`,
       note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
       thumb: thumbOf(asked.item),
     })
@@ -215,16 +218,19 @@ export function allTopCards(state: MockState): TopCardVM[] {
  */
 export function seasonalCards(state: MockState): TopCardVM[] {
   const lastYear = state.items.find((i) => i.id === 'm-251130-hikari-i1')
+  const pressed = achievementStamps(state).find((s) => s.date)
   return [
     { type: 'hint', id: 'hint' },
-    {
-      type: 'lateAchievements',
-      id: 'late',
-      count: 2,
-      stamps: achievementStamps(state)
-        .filter((s) => s.date)
-        .slice(0, 2),
-    },
+    ...(pressed
+      ? [
+          {
+            type: 'lateAchievements' as const,
+            id: 'late',
+            count: 2,
+            stamp: pressed,
+          },
+        ]
+      : []),
     {
       type: 'album',
       id: 'album-autumn',

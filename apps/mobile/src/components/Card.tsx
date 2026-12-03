@@ -1,4 +1,4 @@
-import { radius, textStyles } from '@hinami/design'
+import { radius } from '@hinami/design'
 import { type ReactNode, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -164,21 +164,15 @@ export function CardWords({
 const stackScale = 1.6
 
 /**
- * How far below the top of the title's line its letters begin (half the leading, and the room
- * above the mincho's letters), so a thumbnail can start where the letters start.
- * @returns Points at the current text size.
+ * Width of the column on the left of a card. Every lead (a print, stamps, the small album) is
+ * drawn within it, so every card's words start at the same place and keep the room for a
+ * one-line title.
  */
-function useTitleInset(): number {
-  const scale = useTextScale()
-  const t = textStyles.heading
-  const k = Math.min(scale, t.maxScale ?? Number.POSITIVE_INFINITY)
-  return Math.round(((t.lineHeight - t.size) / 2 + t.size * 0.06) * k)
-}
+export const cardLeadWidth = 60
 
 /**
- * A thumbnail (a print, stamps, the small album) beside the card's words. The thumbnail's top
- * meets the top of the title's letters, as a print and its caption on an album page; at very
- * large text the lead goes above the words.
+ * A lead (a print, stamps, the small album) beside the card's words. The lead, the words and
+ * the arrow share one middle line; at very large text the lead goes above the words.
  */
 export function CardRow({
   lead,
@@ -189,7 +183,6 @@ export function CardRow({
 }) {
   const s = useSpace()
   const scale = useTextScale()
-  const inset = useTitleInset()
   if (scale >= stackScale) {
     return (
       <View style={{ gap: s('space3'), alignItems: 'flex-start' }}>
@@ -203,10 +196,10 @@ export function CardRow({
       style={{
         flexDirection: 'row',
         gap: s('space3'),
-        alignItems: 'flex-start',
+        alignItems: 'center',
       }}
     >
-      <View style={{ marginTop: inset }}>{lead}</View>
+      <View style={{ width: cardLeadWidth, alignItems: 'center' }}>{lead}</View>
       <View style={{ flex: 1 }}>{children}</View>
     </View>
   )

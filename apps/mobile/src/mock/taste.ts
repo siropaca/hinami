@@ -904,7 +904,7 @@ export function selectPendingQuestion(
     key: itemId,
     kindName: kindName(kindId),
     itemId,
-    question: `${side.name}は、\nいかがでしたか`,
+    question: `${side.name}は、いかがでしたか`,
     note: side.place ? `${side.place} · ${side.date}` : side.date,
     thumb: side.thumb,
     chosen,

@@ -22,11 +22,13 @@ export interface TextProps extends RNTextProps {
   readonly maxScale?: number
 }
 
-/** The browser's phrase-aware line breaking for Japanese (the web mock's stand-in for iOS). */
-// A phrase longer than the line (at the largest text) may still break inside, rather than overflow.
-const webPhraseBreak = {
-  wordBreak: 'auto-phrase',
-  overflowWrap: 'anywhere',
+/**
+ * The web mock's stand-in for the OS: strict kinsoku (no ー or small kana at a line's head) and
+ * push-out (no lone letter on the last line).
+ */
+const webLineRules = {
+  lineBreak: 'strict',
+  textWrap: 'pretty',
 } as unknown as TextStyle
 
 /**
@@ -55,8 +57,10 @@ export function Text({
   return (
     <RNText
       maxFontSizeMultiplier={Number.isFinite(cap) ? cap : undefined}
-      // Break Japanese between phrases, not in the middle of words (iOS 14+ standard rules).
-      lineBreakStrategyIOS="standard"
+      // Fill each line to its end and break between any two letters (with the OS's kinsoku), as
+      // Japanese is set in print: breaking at phrases leaves lines short and reads unnatural.
+      // Only a lone letter on the last line is avoided (push-out).
+      lineBreakStrategyIOS="push-out"
       {...rest}
       style={[
         {
@@ -73,7 +77,7 @@ export function Text({
               ? ['lining-nums']
               : undefined,
         },
-        theme.platform === 'web' ? webPhraseBreak : null,
+        theme.platform === 'web' ? webLineRules : null,
         style,
       ]}
     />

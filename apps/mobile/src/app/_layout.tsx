@@ -28,7 +28,7 @@ function RootStack() {
   )
 }
 
-// The app is Japanese: the browser needs this for phrase-aware line breaking (word-break: auto-phrase).
+// The app is Japanese: the browser needs this for Japanese line-breaking rules (kinsoku) and glyphs.
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.documentElement.lang = 'ja'
 }

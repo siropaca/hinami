@@ -60,7 +60,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal-sparse',
     area: 'taste',
     title: '食事の詳細 (写真のない1品、長い名前)',
-    note: '写真がなくても、札が紙面いっぱいに立つ。長い名前は句の切れ目で折り返す',
+    note: '写真がなくても、札が紙面いっぱいに立つ。長い名前は、札の組版の決まりで語の途中で切らずに折り返す',
     tab: 'days',
     state: (s) => {
       const t = trimTo(s, ['m-1117-tamaki'], { noFeelings: true })

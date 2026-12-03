@@ -66,7 +66,8 @@ export type TopCardVM =
       readonly type: 'lateAchievements'
       readonly id: string
       readonly count: number
-      readonly stamps: readonly StampVM[]
+      /** The stamp pressed last. */
+      readonly stamp: StampVM
     }
   | {
       readonly type: 'best'

@@ -323,7 +323,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kp-pending',
     area: 'taste',
     title: '気持ちがまだの品 (続けて付ける)',
-    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、⏎いかがでしたか」の2行に組み、4つの気持ちは行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
+    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、いかがでしたか」を行の終わりまで詰めて組み、4つの気持ちは行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
     render: (s) => {
       const first = pendingQueue(s, 'coffee')[0]
       return first ? (
