@@ -42,6 +42,12 @@ import type {
 } from '../screens/types'
 import { friendMeals, friends, kinds, notices, profile } from './data'
 import { photos } from './photos'
+import {
+  sampleDayLabel,
+  sampleMeals,
+  sampleShelf,
+  sampleShelfLabel,
+} from './sample'
 import { currentMeal, type MockState } from './store'
 
 const kindById = new Map(kinds.map((k) => [k.id, k]))
@@ -295,6 +301,14 @@ export function selectDays(state: MockState): DaysVM {
   return {
     card: topCard(state),
     days,
+    empty:
+      days.length === 0
+        ? {
+            todayNote: dayNote(t, t),
+            sample: sampleMeals,
+            sampleLabel: sampleDayLabel,
+          }
+        : undefined,
     writer: profile.name,
     since: firstDay
       ? `${firstDay.y}年${firstDay.m}月${firstDay.d}日`
@@ -458,6 +472,13 @@ export function selectTaste(state: MockState): TasteVM {
         : '記録が重なると、ここにしるしが並んでいきます',
     },
     kinds: pages,
+    sample:
+      state.meals.length === 0
+        ? {
+            shelf: sampleShelf.map((b) => ({ ...b, count: 0 })),
+            label: sampleShelfLabel,
+          }
+        : undefined,
     others: [...counts.values()].filter((c) => c.n < 2).length,
     loose: [...counts.entries()]
       .filter(([, c]) => c.n < 2)

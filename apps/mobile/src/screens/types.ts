@@ -101,6 +101,15 @@ export interface DaysVM {
   readonly since?: string
   /** Who keeps this album, for the colophon (記した人). */
   readonly writer?: string
+  /** No records: today's date, and (before the very first record only) the sample day. */
+  readonly empty?: {
+    /** 11月29日 日曜日. */
+    readonly todayNote: string
+    /** Not shown again once a record has been kept, even if every record is later deleted. */
+    readonly sample?: readonly MealRowVM[]
+    /** What VoiceOver reads for the sample, after 見本. */
+    readonly sampleLabel: string
+  }
 }
 
 /** A stamp to draw (unlocked or not). */
@@ -168,6 +177,12 @@ export interface TasteVM {
   }[]
   /** The shelf's heading, which follows the chosen order (よく好きと残す種類 by default). */
   readonly shelfTitle?: string
+  /** Before the very first record: sample books drawn faint where the shelf will be. */
+  readonly sample?: {
+    readonly shelf: readonly KindTileVM[]
+    /** What VoiceOver reads for the sample, after 見本. */
+    readonly label: string
+  }
 }
 
 /** A ranked entry. */

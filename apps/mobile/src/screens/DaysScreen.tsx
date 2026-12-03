@@ -18,9 +18,9 @@ import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
-import { PhotoCorners } from '../components/PhotoCorners'
+import { Sample } from '../components/Sample'
 import { Screen, useContentWidth } from '../components/Screen'
-import { AchievementStamp, DateStamp } from '../components/Stamp'
+import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import { AlbumNotice } from './days/AlbumEntrance'
@@ -310,6 +310,40 @@ export function MealRow({
   )
 }
 
+/** A day's heading: 今日 with its date, or a past date with its weekday. */
+function DayHeading({
+  heading,
+  note,
+  a11yLabel,
+}: {
+  readonly heading: string
+  readonly note?: string
+  readonly a11yLabel: string
+}) {
+  const s = useSpace()
+  const scale = useTextScale()
+  const stacked = scale >= 1.3
+  return (
+    <View
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={a11yLabel}
+      style={{
+        flexDirection: stacked ? 'column' : 'row',
+        alignItems: stacked ? 'flex-start' : 'baseline',
+        gap: stacked ? 0 : s('space2'),
+      }}
+    >
+      <Text variant="title">{heading}</Text>
+      {note ? (
+        <Text variant="footnote" color="inkSecondary">
+          {note}
+        </Text>
+      ) : null}
+    </View>
+  )
+}
+
 /** A day: the heading (今日 · 11月29日 日曜日) and its meals. */
 export function DaySection({
   day,
@@ -321,27 +355,13 @@ export function DaySection({
   readonly onChooseShop?: (id: string) => void
 }) {
   const s = useSpace()
-  const scale = useTextScale()
-  const stacked = scale >= 1.3
   return (
     <View style={{ gap: s('space3') }}>
-      <View
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={day.a11yLabel}
-        style={{
-          flexDirection: stacked ? 'column' : 'row',
-          alignItems: stacked ? 'flex-start' : 'baseline',
-          gap: stacked ? 0 : s('space2'),
-        }}
-      >
-        <Text variant="title">{day.heading}</Text>
-        {day.note ? (
-          <Text variant="footnote" color="inkSecondary">
-            {day.note}
-          </Text>
-        ) : null}
-      </View>
+      <DayHeading
+        heading={day.heading}
+        note={day.note}
+        a11yLabel={day.a11yLabel}
+      />
       <View style={{ gap: s('space6') }}>
         {day.meals.map((m) => (
           <MealRow
@@ -459,7 +479,7 @@ export function DaysScreen(props: DaysScreenProps) {
           </View>
         )}
       />
-      {vm.days.length === 0 ? <DaysEmpty /> : null}
+      {vm.empty ? <DaysEmpty empty={vm.empty} /> : null}
       <View style={{ gap: s('space10') }}>
         {vm.days.map((d, i) => {
           const month = d.id.slice(0, 7)
@@ -590,38 +610,37 @@ export function Colophon({
 }
 
 /**
- * 日々 with no records yet: the page waits like a new album, with photo corners where today's
- * prints will go and the date stamp not pressed yet.
+ * 日々 before the first record: today's heading and one quiet sentence, then the page as it
+ * will be (a sample day) drawn faint and melting into the paper, with no label. The first record
+ * takes its place.
  */
-export function DaysEmpty() {
+export function DaysEmpty({
+  empty,
+}: {
+  readonly empty: NonNullable<DaysVM['empty']>
+}) {
   const s = useSpace()
-  const { colors } = useTheme()
-  const width = useContentWidth()
-  const gap = s('space2')
-  const size = Math.floor((width - gap * 2) / 3)
   return (
-    <View style={{ gap: s('space4'), paddingTop: s('space6') }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text variant="title" style={{ flex: 1 }}>
-          今日
-        </Text>
-        <View style={{ opacity: 0.9 }}>
-          <DateStamp
-            size={stampSize.stampCard}
-            date=""
-            color={colors.rule}
-            tilt={0}
-          />
-        </View>
-      </View>
-      <View style={{ flexDirection: 'row', gap }}>
-        {[0, 1, 2].map((i) => (
-          <PhotoCorners key={i} size={size} />
-        ))}
-      </View>
+    <View style={{ gap: s('space3') }}>
+      <DayHeading
+        heading="今日"
+        note={empty.todayNote}
+        a11yLabel={`今日、${empty.todayNote}`}
+      />
       <Text variant="body" color="inkSecondary">
-        今日、口にしたものが、ここに並んでいきます。下の金の丸を押して、最初の一品を残してみてください。
+        口にしたものが、ここに並んでいきます。
       </Text>
+      {empty.sample ? (
+        <View style={{ marginTop: s('space3') }}>
+          <Sample label={empty.sampleLabel}>
+            <View style={{ gap: s('space6') }}>
+              {empty.sample.map((m) => (
+                <MealRow key={m.id} meal={m} />
+              ))}
+            </View>
+          </Sample>
+        </View>
+      ) : null}
     </View>
   )
 }

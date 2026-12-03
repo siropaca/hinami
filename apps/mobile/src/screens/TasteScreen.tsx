@@ -4,7 +4,8 @@ import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { FadeIn, PressableScale } from '../components/Motion'
-import { HeadingGroup, Screen, useContentWidth } from '../components/Screen'
+import { Sample } from '../components/Sample'
+import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -272,7 +273,7 @@ export function TasteScreen({
           </View>
         </>
       ) : (
-        <TasteEmpty />
+        <TasteEmpty sample={vm.sample} />
       )}
       {vm.loose.length > 0 ? (
         <View style={{ marginTop: s('space8') }}>
@@ -283,18 +284,37 @@ export function TasteScreen({
   )
 }
 
-/** 好み before any kind has two records. */
-export function TasteEmpty() {
+/**
+ * 好み before any kind has two records: the shelf's heading and one quiet sentence. Before the
+ * very first record, sample books stand faint where the shelf will be, melting into the paper
+ * along the row, with no label (as on 日々).
+ */
+export function TasteEmpty({
+  sample,
+}: {
+  readonly sample?: TasteVM['sample']
+}) {
   const s = useSpace()
+  const width = useContentWidth()
+  const gap = s('space3')
+  const size = Math.floor((width - gap * 2) / 3)
   return (
-    <View style={{ gap: s('space3'), paddingVertical: s('space6') }}>
-      <HeadingGroup>
-        <Text variant="heading">種類ごとのページは、まだありません</Text>
+    <View style={{ gap: s('space4') }}>
+      <View>
+        <SectionHeading title="「好き」の多い種類" />
         <Text variant="body" color="inkSecondary">
-          同じ種類を 2
-          品残すと、ここにページができます。いちばん好きな一品が、ページの表紙になります。
+          同じ種類を2品残すと、ここにページができます。
         </Text>
-      </HeadingGroup>
+      </View>
+      {sample ? (
+        <Sample label={sample.label} fade="across">
+          <View style={{ flexDirection: 'row', gap }}>
+            {sample.shelf.map((k) => (
+              <KindTile key={k.kindId} tile={k} size={size} />
+            ))}
+          </View>
+        </Sample>
+      ) : null}
     </View>
   )
 }
