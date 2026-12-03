@@ -4,7 +4,6 @@ import { useState } from 'react'
 import {
   albumIdOfCard,
   selectCalendar,
-  selectDayList,
   selectMap,
   withSeasonRecords,
 } from '../../mock/days'
@@ -12,21 +11,19 @@ import { selectDays } from '../../mock/selectors'
 import { useMockStore } from '../../mock/store'
 import { DaysScreen, type DaysView } from '../../screens/DaysScreen'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
-import { DayJumpScreen } from '../../screens/days/DayJumpScreen'
 import { MapScreen } from '../../screens/days/MapScreen'
 import type { MapCamera } from '../../screens/days/types'
 import type { TopCardVM } from '../../screens/types'
 
 /**
- * 日々 with its three views. The view (?view=calendar|map), the day opened from 暦 (?day=) and
- * the month shown on 暦 (?month=) live in the URL, so 暦 returns to the month it was on.
+ * 日々 with its three views. The view (?view=calendar|map) and the month shown on 暦 (?month=)
+ * live in the URL, so 暦 returns to the month it was on. A date on 暦 opens its sheet over it.
  */
 export default function DaysTabRoute() {
   const { state, dispatch } = useMockStore()
   const router = useRouter()
   const params = useLocalSearchParams<{
     view?: string
-    day?: string
     month?: string
   }>()
   const [camera, setCamera] = useState<MapCamera>()
@@ -36,10 +33,7 @@ export default function DaysTabRoute() {
   const onView = (v: DaysView) => {
     // The map opens around the current location every time (history.md "マップ").
     setCamera(undefined)
-    router.setParams({
-      view: v === 'day' ? undefined : v,
-      day: undefined,
-    })
+    router.setParams({ view: v === 'day' ? undefined : v })
   }
   const onSettings = () => router.push('/settings')
   const onOpenMeal = (id: string) =>
@@ -87,7 +81,9 @@ export default function DaysTabRoute() {
         vm={selectCalendar(s)}
         monthId={params.month}
         onMonth={(month) => router.setParams({ month })}
-        onOpenDay={(day) => router.setParams({ view: undefined, day })}
+        onOpenDay={(id) =>
+          router.push({ pathname: '/day/[id]', params: { id } })
+        }
         onOpenAlbum={onOpenAlbum}
         onView={onView}
         onSettings={onSettings}
@@ -108,20 +104,6 @@ export default function DaysTabRoute() {
         }
         onView={onView}
         onSettings={onSettings}
-      />
-    )
-  }
-  if (params.day) {
-    return (
-      <DayJumpScreen
-        vm={selectDayList(s)}
-        focusDayId={params.day}
-        view="day"
-        onView={onView}
-        onSettings={onSettings}
-        onOpenMeal={onOpenMeal}
-        onChooseShop={onChooseShop}
-        {...cardHandlers}
       />
     )
   }

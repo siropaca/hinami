@@ -4,7 +4,7 @@ import {
   albumCard,
   selectAlbum,
   selectCalendar,
-  selectDayList,
+  selectDaySheet,
   selectMap,
   selectPinSheet,
   withSeasonRecords,
@@ -15,7 +15,7 @@ import { initialState, type MockState } from '../../mock/store'
 import { DaysScreen } from '../../screens/DaysScreen'
 import { AlbumScreen } from '../../screens/days/AlbumScreen'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
-import { DayJumpScreen } from '../../screens/days/DayJumpScreen'
+import { DaySheet } from '../../screens/days/DaySheet'
 import { MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { AlbumVM } from '../../screens/days/types'
@@ -97,6 +97,30 @@ function albumAt(s: MockState, id: string, page: string) {
       onClose={() => undefined}
     />
   ) : null
+}
+
+/**
+ * A day's sheet over 暦, as when a date is pressed.
+ * @param s - Mock state.
+ * @param id - The day.
+ * @returns The calendar with the sheet over it.
+ */
+function daySheetOver(s: MockState, id: string) {
+  const vm = selectDaySheet(s, id)
+  return (
+    <View style={{ flex: 1 }}>
+      <CalendarScreen vm={selectCalendar(s)} />
+      {vm ? (
+        <View
+          style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+        >
+          <SheetFrame detent={0.6}>
+            <DaySheet vm={vm} />
+          </SheetFrame>
+        </View>
+      ) : null}
+    </View>
+  )
 }
 
 /**
@@ -199,7 +223,7 @@ const viewEntries: readonly GalleryEntry[] = [
     area: 'days',
     fresh: true,
     title: '暦 (記録が 2 日だけの月)',
-    note: '空いた日は日付だけ。はじめの日より前は空けておく。並んでいく様子を一文で添える',
+    note: '空いた日は日付だけ。はじめの日より前も、日付を同じように置く。並んでいく様子を一文で添える',
     tab: 'days',
     state: keep(['m-1129-yuge', 'm-1128-hikari']),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
@@ -209,22 +233,21 @@ const viewEntries: readonly GalleryEntry[] = [
     area: 'days',
     fresh: true,
     title: '暦 (0件)',
-    note: '日付だけの月。今日は細い金の輪。帯のカメラのボタンへ案内する',
+    note: '日付だけの月。今日は細い金の輪。並んでいく様子を一文で添える (暦は本物の日付の升なので、見本は置かない)',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: (s) => ({ ...s, meals: [], items: [] }),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
   },
   {
-    id: 'day',
+    id: 'day-sheet',
     area: 'days',
     title: 'その日の記録 (暦で 11月22日 を押したとき)',
-    note: '日の見方に切り替わり、その日の見出しへ移る。見出しの横に金の線が出て、静かに消える',
+    note: '暦の上にシートで開き、日々と同じ食事の行で見せる。右上の丸いボタンか左右のスワイプで、記録のある前後の日へ移る。下げると、暦の同じ月に戻る',
     tab: 'days',
+    variants: ['light', 'dark', 'large'],
     state: rich,
-    render: (s) => (
-      <DayJumpScreen vm={selectDayList(s)} focusDayId="2026-11-22" />
-    ),
+    render: (s) => daySheetOver(s, '2026-11-22'),
   },
   {
     id: 'map',

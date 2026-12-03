@@ -203,8 +203,11 @@ function MonthHeader({
   )
 }
 
-/** A round glass button that turns the month (kept in place, faded when there is no month that way). */
-function TurnButton({
+/**
+ * A round glass button that turns to the month or the day on one side (kept in place, faded when
+ * there is nothing that way). 暦 and the day sheet share it.
+ */
+export function TurnButton({
   dir,
   onPress,
   label,
@@ -288,8 +291,8 @@ function MonthGrid({
 
 /**
  * One day: its date numeral, then its print. A day without records draws no frame, only the
- * numeral in pale ink; days before the first record stay blank (the album had not begun).
- * Today carries a thin gold ring around its numeral. No counts.
+ * numeral in pale ink, before the first record too (a calendar shows every date). Today carries
+ * a thin gold ring around its numeral. No counts.
  */
 function DayCell({
   day,
@@ -303,14 +306,6 @@ function DayCell({
   const { colors } = useTheme()
   const scale = useTextScale()
   const lineH = Math.round(16 * Math.min(scale, 1.6))
-  if (day.beforeFirst)
-    return (
-      <View
-        style={{ width: size, height: lineH + 3 + size }}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
-    )
   const numeral = (
     <Text
       variant="caption2"
@@ -425,7 +420,7 @@ function MonthGuide({
 }) {
   const s = useSpace()
   const text = empty
-    ? 'ここに、残した日の一枚が並びます。下の金の丸を押して、最初の一品を残してみてください。'
+    ? '残した日には、その日の一枚が並んでいきます。'
     : month.isCurrent && month.recordDays <= 3
       ? '残した日には、その日の一枚が並んでいきます。月の終わりには、ひと月が一枚のページになります。'
       : month.recordDays === 0

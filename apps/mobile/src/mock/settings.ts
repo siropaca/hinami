@@ -17,7 +17,7 @@ import type {
 } from '../screens/settings/types'
 import { friendMeals, friends, mockNow, notices } from './data'
 import { photos } from './photos'
-import { achievementStamps, placeTitle, thumbOf } from './selectors'
+import { achievementStamps, lateNote, placeTitle, thumbOf } from './selectors'
 import type { MockState } from './store'
 
 /**
@@ -424,7 +424,7 @@ export function selectNews(mock: MockState, settings: SettingsState): NewsVM {
       id: 'late',
       date: listDate('2026-11-25', mock),
       title: 'しるしを2つ獲得しました',
-      note: '新しく加えたしるしの条件を、これまでの記録がもう満たしていました。',
+      note: lateNote('added'),
       stamps: achievementStamps(mock)
         .filter((s) => s.date)
         .slice(0, 2),

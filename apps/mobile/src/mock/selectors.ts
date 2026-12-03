@@ -217,6 +217,22 @@ export function allTopCards(state: MockState): TopCardVM[] {
   return cards
 }
 
+/** Why しるし were won outside the moment of keeping a record. */
+export type LateReason = 'added' | 'offline'
+
+/**
+ * The note under しるしを N つ獲得しました, saying why they came now rather than when the
+ * records were kept.
+ * @param reason - HINAMI added しるし (or kinds) that past records already meet, or records kept
+ *   without a signal were checked later.
+ * @returns The note.
+ */
+export function lateNote(reason: LateReason): string {
+  return reason === 'added'
+    ? 'HINAMI に新しいしるしが加わり、これまでの記録で獲得しました。'
+    : '電波のなかったときの記録を確かめて、獲得しました。'
+}
+
 /**
  * Cards shown only in the gallery (they appear on other dates).
  * @param state - Mock state.
@@ -233,6 +249,7 @@ export function seasonalCards(state: MockState): TopCardVM[] {
             type: 'lateAchievements' as const,
             id: 'late',
             count: 2,
+            note: lateNote('added'),
             stamp: pressed,
           },
         ]

@@ -21,6 +21,7 @@ import type {
   AlbumVM,
   CalendarDayVM,
   CalendarVM,
+  DaySheetVM,
   GeoPoint,
   MapPlaceVM,
   MapVM,
@@ -28,17 +29,11 @@ import type {
   PinMealVM,
   PinSheetVM,
 } from '../screens/days/types'
-import type {
-  DaysVM,
-  DayVM,
-  MealRowVM,
-  ThumbVM,
-  TopCardVM,
-} from '../screens/types'
+import type { MealRowVM, ThumbVM, TopCardVM } from '../screens/types'
 import { kinds } from './data'
 import { seasonItems, seasonMeals } from './days-records'
 import { photos } from './photos'
-import { kindName, placeTitle, thumbOf, topCard } from './selectors'
+import { kindName, placeTitle, thumbOf } from './selectors'
 import type { MockState } from './store'
 
 /* ------------------------------------------------------------------ records */
@@ -159,35 +154,44 @@ function mealRow(state: MockState, meal: Meal): MealRowVM {
 }
 
 /**
- * Builds the 日 view with every day, for opening it at a day chosen on the calendar.
+ * Builds the sheet of one day, opened from a date on 暦: the day's heading and its meals as on
+ * 日々, and the days with records on either side, to turn to without leaving 暦.
  * @param state - Mock state.
- * @returns Days (newest first) and the top card.
+ * @param id - The day ("2026-11-28").
+ * @returns The sheet, or undefined when the day has no records.
  */
-export function selectDayList(state: MockState): DaysVM {
+export function selectDaySheet(
+  state: MockState,
+  id: string,
+): DaySheetVM | undefined {
   const s = state
   const t = todayOf(s)
   const groups = new Map<string, { key: DayKey; meals: Meal[] }>()
   for (const m of [...s.meals].sort((a, b) => b.at.localeCompare(a.at))) {
     if (m.itemIds.length === 0) continue
     const key = dayOf(new Date(m.at))
-    const id = dayId(key)
-    const g = groups.get(id) ?? { key, meals: [] }
+    const g = groups.get(dayId(key)) ?? { key, meals: [] }
     g.meals.push(m)
-    groups.set(id, g)
+    groups.set(dayId(key), g)
   }
-  const days: DayVM[] = [...groups.entries()].map(([id, g]) => {
-    const heading = dayHeading(g.key, t)
-    const note = dayNote(g.key, t)
-    return {
-      id,
-      heading,
-      note: heading === note ? '' : note,
-      a11yLabel:
-        heading === '今日' || heading === '昨日' ? `${heading}、${note}` : note,
-      meals: g.meals.map((m) => mealRow(s, m)),
-    }
-  })
-  return { card: topCard(s), days }
+  // Oldest first, as the calendar reads.
+  const ids = [...groups.keys()].sort()
+  const i = ids.indexOf(id)
+  const g = groups.get(id)
+  if (i < 0 || !g) return undefined
+  const heading = dayHeading(g.key, t)
+  const note = dayNote(g.key, t)
+  const recent = heading === '今日' || heading === '昨日'
+  return {
+    id,
+    heading,
+    // 今日・昨日 get the date and weekday; a dated heading only adds the weekday (as on 日々).
+    note: recent ? note : weekdayOf(g.key),
+    a11yLabel: recent ? `${heading}、${note}` : note,
+    meals: g.meals.map((m) => mealRow(s, m)),
+    older: ids[i - 1],
+    newer: ids[i + 1],
+  }
 }
 
 /* ------------------------------------------------------------------ seasons */
@@ -423,7 +427,6 @@ export function selectCalendar(state: MockState): CalendarVM {
         id,
         d,
         kept: dayRecs.length > 0,
-        beforeFirst: daysBetween(key, first) > 0,
         thumb: dayMeals.length > 0 ? dayPrint(s, dayMeals) : undefined,
         today: diff === 0,
         future: diff < 0,

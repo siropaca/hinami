@@ -219,7 +219,7 @@ export function TopCard({
         >
           <CardWords
             title={`しるしを${card.count}つ獲得しました`}
-            note="新しく加えたしるしの条件を、これまでの記録がもう満たしていました。"
+            note={card.note}
           />
         </CardRow>
       </CardShell>

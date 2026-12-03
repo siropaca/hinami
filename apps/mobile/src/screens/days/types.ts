@@ -3,7 +3,24 @@
  * Screens only draw these; `mock/days.ts` builds them.
  */
 import type { Photo } from '@hinami/domain'
-import type { ThumbVM } from '../types'
+import type { MealRowVM, ThumbVM } from '../types'
+
+/** One day's sheet, opened from a date on 暦. */
+export interface DaySheetVM {
+  /** "2026-11-28". */
+  readonly id: string
+  /** 今日, 昨日, 11月25日. */
+  readonly heading: string
+  /** 11月28日 土曜日 (今日・昨日), or the weekday. */
+  readonly note: string
+  readonly a11yLabel: string
+  /** Newest first, as on 日々. */
+  readonly meals: readonly MealRowVM[]
+  /** The nearest earlier day with records. */
+  readonly older?: string
+  /** The nearest later day with records. */
+  readonly newer?: string
+}
 
 /** One date on the calendar. */
 export interface CalendarDayVM {
@@ -12,8 +29,6 @@ export interface CalendarDayVM {
   readonly d: number
   /** The day has records (counts are not shown: HINAMI does not total records). */
   readonly kept: boolean
-  /** Before the very first record: left blank, the album had not begun. */
-  readonly beforeFirst: boolean
   /** The day's one print: the last meal's first item photo (or a slip). */
   readonly thumb?: ThumbVM
   readonly today: boolean
