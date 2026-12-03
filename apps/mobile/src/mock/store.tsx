@@ -115,6 +115,7 @@ export type MockAction =
   | { readonly type: 'cannotCompare'; readonly a: string; readonly b: string }
   | { readonly type: 'seeFriendMeal'; readonly id: string }
   | { readonly type: 'deleteMeal'; readonly mealId: string }
+  | { readonly type: 'deleteItem'; readonly itemId: string }
 
 /** The initial mock state. */
 export const initialState: MockState = {
@@ -370,6 +371,24 @@ export function reducer(state: MockState, action: MockAction): MockState {
         ...state,
         meals: state.meals.filter((m) => m.id !== action.mealId),
         items: state.items.filter((i) => !gone.has(i.id)),
+        strip: { type: 'idle' },
+      }
+    }
+    case 'deleteItem': {
+      const item = state.items.find((i) => i.id === action.itemId)
+      if (!item) return state
+      // A meal left with no items goes too: a meal is the items kept together.
+      const meals = state.meals
+        .map((m) =>
+          m.id === item.mealId
+            ? { ...m, itemIds: m.itemIds.filter((id) => id !== item.id) }
+            : m,
+        )
+        .filter((m) => m.itemIds.length > 0 || m.mealPhotoIds.length > 0)
+      return {
+        ...state,
+        meals,
+        items: state.items.filter((i) => i.id !== item.id),
         strip: { type: 'idle' },
       }
     }

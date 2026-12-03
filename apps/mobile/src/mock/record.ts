@@ -8,8 +8,6 @@ import {
   clockTime,
   dayNote,
   dayOf,
-  type Feeling,
-  feelingLabel,
   type Item,
   type Meal,
   type Photo,
@@ -28,12 +26,11 @@ import type {
   PickerVM,
   PlaceRowVM,
   PlaceSheetVM,
-  PreviousVM,
   SplitSheetVM,
 } from '../screens/record/types'
 import { friends, kinds } from './data'
 import { photos } from './photos'
-import { kindName, placeTitle, thumbOf } from './selectors'
+import { kindName, placeTitle, previousOf, thumbOf } from './selectors'
 import { currentMeal, type MockAction, type MockState, reducer } from './store'
 
 /* ------------------------------------------------------------------ edits */
@@ -525,38 +522,6 @@ function itemsOf(state: MockState, meal: Meal | undefined): Item[] {
   return (meal?.itemIds ?? [])
     .map((id) => state.items.find((i) => i.id === id))
     .filter((i): i is Item => i !== undefined)
-}
-
-/**
- * 前にも: the newest earlier record with the same name, with how many times it has been kept.
- * @param state - Mock state.
- * @param name - The name.
- * @param before - Only records before this time count.
- * @param exceptId - The item itself.
- * @returns The line, or undefined.
- */
-function previousOf(
-  state: MockState,
-  name: string | undefined,
-  before: string,
-  exceptId?: string,
-): PreviousVM | undefined {
-  const n = name?.trim()
-  if (!n) return undefined
-  const t = dayOf(new Date(state.now))
-  const mealAt = new Map(state.meals.map((m) => [m.id, m.at]))
-  const same = state.items
-    .filter((i) => i.id !== exceptId && i.name === n)
-    .map((i) => ({ i, at: mealAt.get(i.mealId) ?? '' }))
-    .filter((x) => x.at && x.at < before)
-    .sort((a, b) => b.at.localeCompare(a.at))
-  const last = same[0]
-  if (!last) return undefined
-  const feeling: Feeling | undefined = last.i.feeling
-  return {
-    itemId: last.i.id,
-    text: `前にも · ${shortDay(dayOf(new Date(last.at)), t)}${feeling ? ` · ${feelingLabel[feeling]}` : ''} · ${same.length + 1}度目`,
-  }
 }
 
 /**

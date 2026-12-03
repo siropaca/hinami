@@ -1,35 +1,16 @@
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import { selectItem } from '../mock/selectors'
+import { useLocalSearchParams } from 'expo-router'
 import { useMockStore } from '../mock/store'
-import { ItemScreen } from '../screens/ItemScreen'
+import { MealAt } from './MealRoute'
 import { NotFound } from './NotFound'
 
-/** 品の画面, connected to the mock store. */
+/**
+ * An item opened from outside its meal (a kind's page, a ranking, 前にも, search): there is no
+ * page of its own, so its meal opens at it.
+ */
 export default function ItemRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const router = useRouter()
-  const { state, dispatch } = useMockStore()
-  const vm = selectItem(state, id)
-  if (!vm) return <NotFound />
-  return (
-    <ItemScreen
-      vm={vm}
-      onBack={() => router.back()}
-      onEdit={() =>
-        router.push({ pathname: '/confirm/[id]', params: { id: vm.id } })
-      }
-      onFeeling={(feeling) =>
-        dispatch({ type: 'setFeeling', itemId: vm.id, feeling })
-      }
-      onKind={(kindId) =>
-        router.push({ pathname: '/kind/[id]', params: { id: kindId } })
-      }
-      onMeal={(mealId) =>
-        router.push({ pathname: '/meal/[id]', params: { id: mealId } })
-      }
-      onItem={(itemId) =>
-        router.push({ pathname: '/item/[id]', params: { id: itemId } })
-      }
-    />
-  )
+  const { state } = useMockStore()
+  const item = state.items.find((i) => i.id === id)
+  if (!item) return <NotFound />
+  return <MealAt mealId={item.mealId} focusItemId={item.id} />
 }

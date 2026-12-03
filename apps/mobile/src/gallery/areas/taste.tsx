@@ -1,12 +1,8 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SheetFrame } from '../../components/Sheet'
-import {
-  selectItem,
-  selectKindPage,
-  selectMeal,
-  selectTaste,
-} from '../../mock/selectors'
+import { photos } from '../../mock/photos'
+import { selectKindPage, selectMeal, selectTaste } from '../../mock/selectors'
 import { initialState, type MockState } from '../../mock/store'
 import {
   compareDemoState,
@@ -28,9 +24,10 @@ import {
   selectTasteSorted,
   selectTierSheet,
 } from '../../mock/taste'
-import { ItemScreen } from '../../screens/ItemScreen'
+import { ItemActionsSheet } from '../../screens/ItemActionsSheet'
 import { KindPageScreen } from '../../screens/KindPageScreen'
 import { MealScreen } from '../../screens/MealScreen'
+import { PhotoViewer } from '../../screens/PhotoViewer'
 import { TasteScreen } from '../../screens/TasteScreen'
 import {
   PrefectureSheet,
@@ -136,7 +133,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal',
     area: 'taste',
     title: '食事の詳細',
-    note: '1 行目に「いつ」、題名に店、その下に地域。品は撮ったままの比率で切らずに見せる',
+    note: '記録を見返すページはここ 1 つ。1 行目に「いつ」、題名に店、その下に地域。品は撮ったままの比率で切らずに見せ、名前の右に品の「…」、気持ち (押すと付け直せる)、前にも。写真を押すと大きく見る。順位は出さない',
     tab: 'days',
     render: (s) => {
       const vm = selectMeal(s, 'm-1128-kuraya')
@@ -144,14 +141,54 @@ export const entries: readonly GalleryEntry[] = [
     },
   },
   {
-    id: 'item',
+    id: 'meal-at-item',
     area: 'taste',
-    title: '品の画面',
-    note: '気持ち (付け直せる)、種類のページでの順位、前にも',
+    title: '食事の詳細 (外から品を開いたとき)',
+    note: '種類のページ、順位、前にも、検索から品を押すと、品だけのページではなく、その食事の詳細をその品の位置で開く。左の余白に金の線が出て、静かに消える',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => {
+      const item = s.items.find((i) => i.id === 'm-1128-hikari-i1')
+      const vm = item ? selectMeal(s, item.mealId) : undefined
+      return vm ? <MealScreen vm={vm} focusItemId={item?.id} /> : null
+    },
+  },
+  {
+    id: 'photo-viewer',
+    area: 'taste',
+    title: '写真を大きく見る',
+    note: '食事の詳細で写真を押したとき (品の写真も、お品書きのような食事の写真も)。黒地に写真だけ。左上の × か、下へ引くと閉じる',
+    tab: 'days',
+    variants: ['light'],
+    render: () => {
+      const photo = photos.ramen
+      return photo ? (
+        <PhotoViewer photo={photo} label="特製醤油らーめんの写真" />
+      ) : null
+    },
+  },
+  {
+    id: 'item-actions',
+    area: 'taste',
+    title: '品の「…」',
+    note: '食事の詳細で、品の名前の右の「…」から。直す、前の品にまとめる (2 品目から)、1 品にまとめる (2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
     tab: 'days',
     render: (s) => {
-      const vm = selectItem(s, 'm-1128-hikari-i1')
-      return vm ? <ItemScreen vm={vm} /> : null
+      const vm = selectMeal(s, 'm-1128-kuraya')
+      return (
+        <View style={{ flex: 1 }}>
+          {vm ? <MealScreen vm={vm} /> : null}
+          <View style={StyleSheet.absoluteFill}>
+            <SheetFrame detent={0.5}>
+              <ItemActionsSheet
+                title={vm?.items[1]?.name ?? '品'}
+                onMerge={() => {}}
+                onMergeAll={() => {}}
+              />
+            </SheetFrame>
+          </View>
+        </View>
+      )
     },
   },
   // ----- しるしの一覧 and its sheets -----

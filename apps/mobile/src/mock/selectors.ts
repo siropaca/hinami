@@ -19,13 +19,13 @@ import {
   shortDay,
   weekdayOf,
 } from '@hinami/domain'
+import type { PreviousVM } from '../screens/record/types'
 import type {
   AchievementEntryVM,
   AchievementsVM,
   DaysVM,
   DayVM,
   FriendsVM,
-  ItemVM,
   KindPageVM,
   KindTileVM,
   MealRowVM,
@@ -215,6 +215,38 @@ export function allTopCards(state: MockState): TopCardVM[] {
     })
   }
   return cards
+}
+
+/**
+ * 前にも: the newest earlier record with the same name, with how many times it has been kept.
+ * @param state - Mock state.
+ * @param name - The name.
+ * @param before - Only records before this time count.
+ * @param exceptId - The item itself.
+ * @returns The line, or undefined.
+ */
+export function previousOf(
+  state: MockState,
+  name: string | undefined,
+  before: string,
+  exceptId?: string,
+): PreviousVM | undefined {
+  const n = name?.trim()
+  if (!n) return undefined
+  const t = dayOf(new Date(state.now))
+  const mealAt = new Map(state.meals.map((m) => [m.id, m.at]))
+  const same = state.items
+    .filter((i) => i.id !== exceptId && i.name === n)
+    .map((i) => ({ i, at: mealAt.get(i.mealId) ?? '' }))
+    .filter((x) => x.at && x.at < before)
+    .sort((a, b) => b.at.localeCompare(a.at))
+  const last = same[0]
+  if (!last) return undefined
+  const feeling: Feeling | undefined = last.i.feeling
+  return {
+    itemId: last.i.id,
+    text: `前にも · ${shortDay(dayOf(new Date(last.at)), t)}${feeling ? ` · ${feelingLabel[feeling]}` : ''} · ${same.length + 1}度目`,
+  }
 }
 
 /** Why しるし were won outside the moment of keeping a record. */
@@ -749,63 +781,12 @@ export function selectMeal(
         kindName: kindName(i.kindId),
         feeling: i.feeling,
         memo: i.memo,
+        previous: previousOf(state, i.name, meal.at, i.id),
       })),
     mealPhotos: meal.mealPhotoIds
       .map((k) => photos[k])
       .filter((p) => p !== undefined),
     memo: meal.memo,
-  }
-}
-
-/**
- * Builds the item screen.
- * @param state - Mock state.
- * @param itemId - Item.
- * @returns The item, or undefined.
- */
-export function selectItem(
-  state: MockState,
-  itemId: string,
-): ItemVM | undefined {
-  const item = state.items.find((i) => i.id === itemId)
-  if (!item) return undefined
-  const meal = state.meals.find((m) => m.id === item.mealId)
-  const t = today(state)
-  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
-  const previous = state.items
-    .filter((i) => i.id !== item.id && i.name && i.name === item.name)
-    .map((i) => ({ i, m: mealOf.get(i.mealId) }))
-    .filter(
-      (x) =>
-        x.m !== undefined && meal !== undefined && (x.m?.at ?? '') < meal.at,
-    )
-    .sort((a, b) => (b.m?.at ?? '').localeCompare(a.m?.at ?? ''))
-    .map(({ i, m }) => ({
-      itemId: i.id,
-      date: m ? dayNote(dayOf(new Date(m.at)), t) : '',
-      place: m ? placeTitle(m) : '',
-      feeling: i.feeling,
-      thumb: thumbOf(i),
-    }))
-  const tier =
-    item.kindId && item.feeling
-      ? state.rankings[item.kindId]?.[item.feeling]
-      : undefined
-  return {
-    id: item.id,
-    mealId: item.mealId,
-    photo: item.photoId ? photos[item.photoId] : undefined,
-    crop: item.crop,
-    name: item.name,
-    kindId: item.kindId,
-    kindName: kindName(item.kindId),
-    subKind: item.subKind,
-    feeling: item.feeling,
-    memo: item.memo,
-    place: meal ? placeTitle(meal) : '',
-    when: meal ? whenLine(state, meal.at) : '',
-    rank: tier ? rankOf(tier, item.id) : undefined,
-    previous,
   }
 }
 

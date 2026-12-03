@@ -1,16 +1,11 @@
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native'
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { OriginalPhoto, Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
+import { PreviousLine } from '../../components/PreviousLine'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
@@ -214,24 +209,12 @@ export function ConfirmScreen({
           </View>
 
           {vm.previous ? (
-            <Pressable
-              onPress={() => vm.previous && onPrevious?.(vm.previous.itemId)}
-              accessibilityRole="link"
-              style={({ pressed }) => ({
-                minHeight: 44,
-                marginTop: s('space2'),
-                paddingVertical: s('space2'),
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: s('space3'),
-                backgroundColor: pressed ? colors.surface : 'transparent',
-              })}
-            >
-              <Icon name="previous" size={18} color="gold" />
-              <Text variant="subhead" color="gold" style={{ flex: 1 }}>
-                {vm.previous.text}
-              </Text>
-            </Pressable>
+            <View style={{ marginTop: s('space2') }}>
+              <PreviousLine
+                text={vm.previous.text}
+                onPress={() => vm.previous && onPrevious?.(vm.previous.itemId)}
+              />
+            </View>
           ) : null}
 
           {vm.alsoIn.length > 0 ? (

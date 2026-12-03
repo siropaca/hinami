@@ -567,17 +567,17 @@
                 </div>
 
                 <div>
-                  <p class="group-label">確認カード・品の画面・写真なしで残すから開くもの</p>
+                  <p class="group-label">確認カード・品の「…」の直す・写真なしで残すから開くもの</p>
                   <div class="node" id="place-sheet">
                     <div class="nh">
                       <span class="kt kt-sheet">シート</span><b>場所を選ぶ</b
                       ><span class="taps">1 〜</span>
                     </div>
                     <p>
-                      「ここで食べた」と「買ってきたもの」に分ける。近くの候補・検索・家・店ではない。品の画面からは、買った店を選ぶ。
+                      「ここで食べた」と「買ってきたもの」に分ける。近くの候補・検索・家・店ではない。品の「…」の直すからは、買った店を選ぶ。
                     </p>
                     <p class="to">
-                      開く所: <a href="#days">日々の「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、<a href="#item">品の画面</a>、写真なしで残す、確認 (複数枚)
+                      開く所: <a href="#days">日々の「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、<a href="#item">品の「…」の直す</a>、写真なしで残す、確認 (複数枚)
                     </p>
                   </div>
                   <div class="node" id="kind-sheet">
@@ -587,7 +587,7 @@
                     </div>
                     <p>運営が持つ 3 段の一覧から探して選ぶ。一覧になければ「その他」。</p>
                     <p class="to">
-                      開く所: 写真なしで残す (2)、確認カード (3)、<a href="#item">品の画面</a> (3)
+                      開く所: 写真なしで残す (2)、確認カード (3)、<a href="#item">品の「…」の直す</a> (4)
                     </p>
                   </div>
                   <div class="node" id="split-sheet">
@@ -832,6 +832,13 @@
                         </p>
                       </div>
                       <div class="kids">
+                        <div class="node" id="photo">
+                          <div class="nh">
+                            <span class="kt">開く</span><b>写真を大きく見る</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>品の写真や、お品書きのような食事の写真を押したとき。黒地に写真だけ。× か、下へ引くと閉じる。</p>
+                        </div>
                         <div class="node" id="meal-delete">
                           <div class="nh">
                             <span class="kt kt-confirm">確認</span><b>食事を消す</b
@@ -841,11 +848,11 @@
                         </div>
                         <div class="node" id="item">
                           <div class="nh">
-                            <span class="kt">開く</span><b>品の画面</b
+                            <span class="kt">開く</span><b>品の「…」と直す</b
                             ><span class="taps">2</span>
                           </div>
                           <p>
-                            確認カードと同じ形。写真 (写真のない品は写真を足す)、名前を読む写真、一緒に写っているもの、種類、買った店、メモと名前の候補、前にも、気持ち、まとめる、品にしない、… (好みに入れない)、品を消す。
+                            品の名前の右の「…」から。直す (確認カードと同じ形。写真 (写真のない品は写真を足す)、名前を読む写真、一緒に写っているもの、種類、買った店、メモと名前の候補)、前の品にまとめる、1 品にまとめる、好みに入れない、品を消す。品だけを見るページは置かない (2026-12-04)。
                           </p>
                           <p class="to">
                             → <a href="#kind-sheet">種類を選ぶ</a> /
@@ -860,9 +867,9 @@
                               <span class="kt">開く</span><b>前の記録</b
                               ><span class="taps">2 〜</span>
                             </div>
-                            <p>「前にも · 2025/3 · 大好き (3 度目)」をタップ。前の食事の詳細。</p>
+                            <p>「前にも · 2025/3 · 大好き (3 度目)」をタップ。前の食事の詳細を、その品の位置で開く。</p>
                             <p class="to">
-                              開く所: <a href="#meal-sheet">シート</a> (2)、品の画面 (3)、<a href="#confirm">確認カード</a>、<a href="#no-photo">写真なしで残す</a>
+                              開く所: <a href="#meal-sheet">シート</a> (2)、<a href="#meal">食事の詳細</a> (2)、<a href="#confirm">確認カード</a>、<a href="#no-photo">写真なしで残す</a>
                             </p>
                           </div>
                           <div class="node" id="item-delete">
@@ -1016,7 +1023,7 @@
                       </div>
                       <p>その種類の品を新しい順に、正方形のサムネで。同じ名前の品は 1 つにまとめ、回数を添える。</p>
                       <p class="to">
-                        → <a href="#item">品の画面</a> (同じ名前でまとめた品は、その名前の品の一覧から)
+                        → <a href="#meal">食事の詳細</a>、その品の位置 (同じ名前でまとめた品は、その名前の品の一覧から)
                       </p>
                     </div>
                   </div>
@@ -1145,7 +1152,7 @@
                     </p>
                     <p class="to">
                       → <a href="#kind-page">種類のページ</a> (先頭) /
-                      <a href="#item">品の画面</a> (名前) /
+                      <a href="#meal">食事の詳細</a>、その品の位置 (名前) /
                       <a href="#meal">食事の詳細</a> (店と地域) /
                       <a href="#map">地図</a> (地図の記号)
                     </p>

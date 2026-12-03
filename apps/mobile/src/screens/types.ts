@@ -269,33 +269,11 @@ export interface MealVM {
     readonly kindName?: string
     readonly feeling?: Feeling
     readonly memo?: string
+    /** 前にも: the newest earlier record of the same item, as one line. */
+    readonly previous?: { readonly itemId: string; readonly text: string }
   }[]
   readonly mealPhotos: readonly Photo[]
   readonly memo?: string
-}
-
-/** The item screen. */
-export interface ItemVM {
-  readonly id: string
-  readonly mealId: string
-  readonly photo?: Photo
-  readonly crop?: Crop
-  readonly name?: string
-  readonly kindId?: string
-  readonly kindName?: string
-  readonly subKind?: string
-  readonly feeling?: Feeling
-  readonly memo?: string
-  readonly place: string
-  readonly when: string
-  readonly rank?: Rank
-  readonly previous: readonly {
-    readonly itemId: string
-    readonly date: string
-    readonly place: string
-    readonly feeling?: Feeling
-    readonly thumb: ThumbVM
-  }[]
 }
 
 /** One achievement in the list. */

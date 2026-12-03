@@ -1,7 +1,8 @@
 import { screenMargin } from '@hinami/design'
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, type Ref, useId } from 'react'
 import {
   ScrollView,
+  type ScrollViewInstance,
   type ScrollViewProps,
   View,
   type ViewStyle,
@@ -40,6 +41,8 @@ export interface ScreenProps extends ScrollViewProps {
   readonly contentStyle?: ViewStyle
   /** Fixed parts that do not scroll (a header). */
   readonly header?: ReactNode
+  /** The page's scroll, to bring a part into view (an item opened from elsewhere). */
+  readonly ref?: Ref<ScrollViewInstance>
 }
 
 /**
@@ -52,6 +55,7 @@ export function Screen({
   topSpace = 0,
   contentStyle,
   header,
+  ref,
   ...rest
 }: ScreenProps) {
   const { colors } = useTheme()
@@ -61,6 +65,7 @@ export function Screen({
       {header}
       <ScrollView
         {...rest}
+        ref={ref}
         style={{ flex: 1 }}
         contentContainerStyle={[
           {

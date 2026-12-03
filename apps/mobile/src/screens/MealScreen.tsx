@@ -1,11 +1,19 @@
 import type { Feeling } from '@hinami/domain'
-import { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import {
+  Animated,
+  Pressable,
+  type ScrollViewInstance,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TextLink } from '../components/Controls'
 import { FeelingRow, FeelingStamp } from '../components/FeelingStamp'
+import { Icon } from '../components/Icon'
 import { FadeIn } from '../components/Motion'
 import { NavBar, navBarHeight } from '../components/NavBar'
 import { OriginalPhoto, Thumb } from '../components/Photo'
+import { PreviousLine } from '../components/PreviousLine'
 import {
   Rule,
   Screen,
@@ -14,22 +22,29 @@ import {
 } from '../components/Screen'
 import { Slip } from '../components/Slip'
 import { Text } from '../components/Text'
-import { useSpace } from '../theme/theme'
+import { useSpace, useTheme } from '../theme/theme'
 import type { MealVM } from './types'
 
 /**
- * A feeling not given yet: one quiet line that opens the four stamps, so a meal of many items
- * is not a wall of frames.
+ * An item's feeling on 食事の詳細: the pressed stamp, which opens the four again to change it,
+ * or, when not given yet, one quiet line that opens them, so a meal of many items is not a wall
+ * of frames. Choosing one closes the row.
  */
-export function FeelingAsk({
+export function FeelingPick({
+  value,
   onChange,
 }: {
+  readonly value?: Feeling
   readonly onChange?: (f: Feeling) => void
 }) {
   const s = useSpace()
   const [open, setOpen] = useState(false)
   if (!open) {
-    return (
+    return value ? (
+      <View style={{ flexDirection: 'row' }}>
+        <FeelingStamp feeling={value} pressed onPress={() => setOpen(true)} />
+      </View>
+    ) : (
       <TextLink variant="footnote" onPress={() => setOpen(true)}>
         気持ちを付ける
       </TextLink>
@@ -40,42 +55,118 @@ export function FeelingAsk({
       <Text variant="footnote" color="inkSecondary">
         いかがでしたか
       </Text>
-      <FeelingRow onChange={onChange} />
+      <FeelingRow
+        value={value}
+        onChange={(f) => {
+          onChange?.(f)
+          setOpen(false)
+        }}
+      />
     </FadeIn>
+  )
+}
+
+/**
+ * A short gold line in the margin beside the item a record was opened at (from a kind's page,
+ * a ranking, 前にも or search). Gold is the color of what was chosen; it fades after a moment
+ * so the page returns to plain paper.
+ */
+function FocusMark() {
+  const { colors, reduceMotion } = useTheme()
+  const s = useSpace()
+  const v = useRef(new Animated.Value(1)).current
+  useEffect(() => {
+    Animated.timing(v, {
+      toValue: 0,
+      delay: 1800,
+      duration: reduceMotion ? 0 : 700,
+      useNativeDriver: true,
+    }).start()
+  }, [v, reduceMotion])
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: -11,
+        top: s(6),
+        width: 2,
+        height: s('space5'),
+        borderRadius: 1,
+        backgroundColor: colors.gold,
+        opacity: v,
+      }}
+    />
   )
 }
 
 /** Props of MealScreen. */
 export interface MealScreenProps {
   readonly vm: MealVM
+  /** Opened at this item (from outside the meal): scrolled to it, with a gold mark. */
+  readonly focusItemId?: string
   readonly onBack?: () => void
   readonly onMore?: () => void
-  readonly onItem?: (itemId: string) => void
+  /** The 「…」 of one item (直す, まとめる, 好みに入れない, 消す). */
+  readonly onItemMore?: (itemId: string) => void
   readonly onFeeling?: (itemId: string, f: Feeling) => void
+  /** 前にも: opens the earlier record of the same item. */
+  readonly onPrevious?: (itemId: string) => void
   readonly onChooseShop?: () => void
+  /** Shows a photo large (an item's, or a meal photo). */
   readonly onPhoto?: (photoId: string) => void
 }
 
 /**
- * The meal: when, where, and each item in the ratio it was taken, uncut. Items carry their
- * feeling as a pressed stamp, or the four stamps to answer.
+ * 食事の詳細: the one page where a record is looked back on. When and where, then each item in
+ * the ratio it was taken, uncut: its name, its feeling, and 前にも when it was kept before.
+ * Pressing a photo shows it large; what is done to an item (直す and the rest) is under the
+ * 「…」 beside its name, as the meal's own is at the top. There is no separate page per item:
+ * an item opened from elsewhere opens here, at its place.
  */
 export function MealScreen({
   vm,
+  focusItemId,
   onBack,
   onMore,
-  onItem,
+  onItemMore,
   onFeeling,
+  onPrevious,
   onChooseShop,
   onPhoto,
 }: MealScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
   const screen = useScreenWidth()
+  const insets = useSafeAreaInsets()
+  const scroll = useRef<ScrollViewInstance>(null)
+  const listY = useRef<number | undefined>(undefined)
+  const itemY = useRef<number | undefined>(undefined)
+  const done = useRef(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new item means a new jump
+  useEffect(() => {
+    done.current = false
+    jump()
+  }, [focusItemId])
+  /** Scrolls to the focused item once both positions are known. */
+  function jump() {
+    // The first item already shows under the meal's heading: only later items need the scroll.
+    if (!focusItemId || done.current || vm.items[0]?.id === focusItemId) return
+    if (listY.current === undefined || itemY.current === undefined) return
+    done.current = true
+    scroll.current?.scrollTo({
+      // Below the status bar and the navigation bar, which lie over the page.
+      y: Math.max(
+        0,
+        listY.current + itemY.current - insets.top - navBarHeight - s('space4'),
+      ),
+      animated: false,
+    })
+  }
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onMore={onMore} />
-      <Screen topSpace={navBarHeight + s('space2')}>
+      <Screen ref={scroll} topSpace={navBarHeight + s('space2')}>
         <Text variant="footnote" color="inkSecondary">
           {vm.when}
         </Text>
@@ -102,46 +193,81 @@ export function MealScreen({
           </Text>
         ) : null}
 
-        <View style={{ marginTop: s('space6'), gap: s('space8') }}>
-          {vm.items.map((it) => (
-            <View key={it.id} style={{ gap: s('space3') }}>
-              <Pressable
-                onPress={() => onItem?.(it.id)}
-                accessibilityRole="button"
-                accessibilityLabel={`${it.name ?? it.kindName ?? ''}を開く`}
+        <View
+          style={{ marginTop: s('space6'), gap: s('space8') }}
+          onLayout={(e) => {
+            listY.current = e.nativeEvent.layout.y
+            jump()
+          }}
+        >
+          {vm.items.map((it) => {
+            const name = it.name ?? it.kindName ?? ''
+            return (
+              <View
+                key={it.id}
+                style={{ gap: s('space3') }}
+                onLayout={
+                  it.id === focusItemId
+                    ? (e) => {
+                        itemY.current = e.nativeEvent.layout.y
+                        jump()
+                      }
+                    : undefined
+                }
               >
+                {it.id === focusItemId ? <FocusMark /> : null}
                 {it.photo ? (
-                  <OriginalPhoto
-                    photo={it.photo}
-                    width={width}
-                    maxHeight={screen * 1.25}
-                  />
+                  <Pressable
+                    onPress={() => it.photo && onPhoto?.(it.photo.id)}
+                    accessibilityRole="imagebutton"
+                    accessibilityLabel={`${name}の写真`}
+                    accessibilityHint="写真を大きく見ます"
+                  >
+                    <OriginalPhoto
+                      photo={it.photo}
+                      width={width}
+                      maxHeight={screen * 1.25}
+                    />
+                  </Pressable>
                 ) : (
-                  <Slip
-                    name={it.name ?? it.kindName ?? ''}
-                    size={width}
-                    kind={it.kindName}
-                  />
+                  <Slip name={name} size={width} kind={it.kindName} />
                 )}
-              </Pressable>
-              <View style={{ gap: 2 }}>
-                <Text variant="heading">{it.name ?? it.kindName}</Text>
-                {it.name && it.kindName ? (
-                  <Text variant="caption" color="inkSecondary">
-                    {it.kindName}
-                  </Text>
-                ) : null}
-              </View>
-              {it.feeling ? (
-                <View style={{ flexDirection: 'row' }}>
-                  <FeelingStamp feeling={it.feeling} pressed static />
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'flex-start',
+                    gap: s('space3'),
+                  }}
+                >
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text variant="heading">{name}</Text>
+                    {it.name && it.kindName ? (
+                      <Text variant="caption" color="inkSecondary">
+                        {it.kindName}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <ItemMore
+                    label={`${name}の操作`}
+                    onPress={() => onItemMore?.(it.id)}
+                  />
                 </View>
-              ) : (
-                <FeelingAsk onChange={(f) => onFeeling?.(it.id, f)} />
-              )}
-              {it.memo ? <Text variant="subhead">{it.memo}</Text> : null}
-            </View>
-          ))}
+                <FeelingPick
+                  value={it.feeling}
+                  onChange={(f) => onFeeling?.(it.id, f)}
+                />
+                {it.previous ? (
+                  <PreviousLine
+                    text={it.previous.text}
+                    onPress={() =>
+                      it.previous && onPrevious?.(it.previous.itemId)
+                    }
+                  />
+                ) : null}
+                {it.memo ? <Text variant="subhead">{it.memo}</Text> : null}
+              </View>
+            )
+          })}
         </View>
 
         {vm.mealPhotos.length > 0 ? (
@@ -156,6 +282,8 @@ export function MealScreen({
                   key={p.id}
                   onPress={() => onPhoto?.(p.id)}
                   accessibilityRole="imagebutton"
+                  accessibilityLabel="食事の写真"
+                  accessibilityHint="写真を大きく見ます"
                 >
                   <Thumb photo={p} size={76} />
                 </Pressable>
@@ -165,5 +293,35 @@ export function MealScreen({
         ) : null}
       </Screen>
     </View>
+  )
+}
+
+/**
+ * The 「…」 beside an item's name: a quiet mark in the ink of the notes, its hit area reaching
+ * 44pt.
+ */
+function ItemMore({
+  label,
+  onPress,
+}: {
+  readonly label: string
+  readonly onPress?: () => void
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={12}
+      style={({ pressed }) => ({
+        width: 32,
+        height: 32,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 0.5 : 1,
+      })}
+    >
+      <Icon name="more" size={20} color="inkSecondary" />
+    </Pressable>
   )
 }
