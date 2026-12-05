@@ -2,8 +2,9 @@ import { ScrollView, View } from 'react-native'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
+import { SheetHeading } from '../../components/SheetParts'
 import { useSpace } from '../../theme/theme'
-import { ChoiceRow, SheetHeading } from './parts'
+import { ChoiceRow } from './parts'
 import type { SplitSheetVM } from './types'
 
 /** Props of SplitSheet. */

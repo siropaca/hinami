@@ -5,6 +5,8 @@ import {
   friendsReducer,
   initialFriendsLocal,
 } from '../../mock/friends'
+import type { ReactionStamp } from '../../screens/friends/reactions'
+import type { FriendMealVM } from '../../screens/friends/types'
 
 /*
  * The state of 友だち while the mock runs. It sits beside the shared mock store (which does not
@@ -50,4 +52,24 @@ export function friendsDispatch(action: FriendsAction): void {
  */
 export function useFriendsLocal(): FriendsLocal {
   return useSyncExternalStore(subscribe, snapshot, snapshot)
+}
+
+/**
+ * Sends a stamp to a friend's meal (from the row under the meal, or from the sheet).
+ * @param meal - The friend's meal.
+ * @param at - When.
+ * @param stamp - The emoji.
+ */
+export function sendStamp(
+  meal: Pick<FriendMealVM, 'id' | 'friendId'>,
+  at: string,
+  stamp: ReactionStamp,
+): void {
+  friendsDispatch({
+    type: 'send',
+    friendId: meal.friendId,
+    at,
+    stamp,
+    ref: { type: 'friendMeal', id: meal.id },
+  })
 }

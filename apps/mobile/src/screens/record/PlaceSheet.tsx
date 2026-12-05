@@ -2,9 +2,14 @@ import { ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
+import {
+  GroupLabel,
+  SheetHeading,
+  SheetSearchField,
+} from '../../components/SheetParts'
 import { Text } from '../../components/Text'
 import { useSpace } from '../../theme/theme'
-import { ChoiceRow, GroupLabel, SearchField, SheetHeading } from './parts'
+import { ChoiceRow } from './parts'
 import type { PlaceSheetVM } from './types'
 
 /** Props of PlaceSheet. */
@@ -44,7 +49,7 @@ export function PlaceSheet({
     >
       <SheetHeading title="場所を選ぶ" onClose={onClose} />
       <View style={{ marginTop: s('space4') }}>
-        <SearchField
+        <SheetSearchField
           value={vm.query}
           onChangeText={onQuery}
           placeholder={vm.boughtSearch ? '買った店を検索' : '店名で検索'}

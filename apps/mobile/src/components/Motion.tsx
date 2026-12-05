@@ -134,6 +134,8 @@ export interface PressProps {
   readonly weight?: PressWeight
   /** Called at the moment the stamp touches the paper: fire the haptic here. */
   readonly onTouch?: () => void
+  /** Wait in ms before pressing (while a sheet goes down over it). */
+  readonly delay?: number
   readonly style?: StyleProp<ViewStyle>
 }
 
@@ -146,6 +148,7 @@ export function Press({
   trigger,
   weight = 'ink',
   onTouch,
+  delay = 0,
   style,
 }: PressProps) {
   const { reduceMotion } = useTheme()
@@ -165,6 +168,7 @@ export function Press({
     Animated.timing(v, {
       toValue: 1,
       duration: press.descendMs,
+      delay,
       easing: Easing.in(Easing.quad),
       useNativeDriver: true,
     }).start(({ finished }) => {

@@ -1,5 +1,5 @@
 import type { IconName } from '@hinami/design'
-import { radius, textStyles } from '@hinami/design'
+import { quietMotion, radius, textStyles } from '@hinami/design'
 import { useState } from 'react'
 import {
   Pressable,
@@ -130,12 +130,13 @@ export interface ReactionSealProps {
   readonly tilt?: number
   /** Press it with the shared stamp press when `pressed` turns on while shown (being sent). */
   readonly animate?: boolean
+  /**
+   * Press it once it appears, though it comes already pressed: a stamp chosen in the sheet,
+   * pressed as the sheet goes down.
+   */
+  readonly pressOnArrival?: boolean
   /** The moment the seal touches the paper (the route plays a light haptic). */
   readonly onTouch?: () => void
-  /** Write the word under the seal (off by default: the emoji speaks for itself). */
-  readonly labeled?: boolean
-  /** Width the word under the seal may use (defaults to a little more than the seal). */
-  readonly labelWidth?: number
 }
 
 /**
@@ -150,19 +151,18 @@ export function ReactionSeal({
   pressed = false,
   tilt = -6,
   animate = false,
+  pressOnArrival = false,
   onTouch,
-  labeled = false,
-  labelWidth,
 }: ReactionSealProps) {
   const { colors } = useTheme()
-  const s = useSpace()
   const scale = useTextScale()
   const d = Math.round(Math.max(44, size) * Math.min(Math.max(scale, 1), 1.3))
   const def = reactionOf(stamp)
   const fontSize = Math.round(d * 0.46)
-  // A seal already pressed when it appears is drawn still; one pressed while shown is pressed.
-  const [wasPressed] = useState(pressed)
-  const [touched, setTouched] = useState(pressed)
+  // A seal already pressed when it appears is drawn still; one pressed while shown is pressed,
+  // and so is one that arrives from the sheet (after the sheet has gone down).
+  const [wasPressed] = useState(pressed && !pressOnArrival)
+  const [touched, setTouched] = useState(pressed && !pressOnArrival)
   const mark = (
     <RNText
       allowFontScaling={false}
@@ -209,7 +209,7 @@ export function ReactionSeal({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ alignItems: 'center', gap: s('space1') }}
+      style={{ alignItems: 'center' }}
     >
       <View style={{ width: d, height: d }}>
         {pressed && touched ? null : (
@@ -222,6 +222,7 @@ export function ReactionSeal({
           <Press
             trigger={stamp}
             weight="ink"
+            delay={pressOnArrival ? quietMotion.sheetLeaveMs : 0}
             onTouch={() => {
               setTouched(true)
               onTouch?.()
@@ -234,16 +235,6 @@ export function ReactionSeal({
           inked
         ) : null}
       </View>
-      {labeled ? (
-        <Text
-          variant="nameSmall"
-          align="center"
-          color={pressed ? 'ink' : 'inkSecondary'}
-          style={{ width: labelWidth ?? Math.max(d + 16, 72) }}
-        >
-          {def.label}
-        </Text>
-      ) : null}
     </View>
   )
 }

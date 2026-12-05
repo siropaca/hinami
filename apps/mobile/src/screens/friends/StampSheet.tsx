@@ -1,0 +1,231 @@
+import { useRef, useState } from 'react'
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Pressable,
+  Text as RNText,
+  ScrollView,
+  type ScrollViewInstance,
+  View,
+} from 'react-native'
+import { Rule } from '../../components/Screen'
+import {
+  GroupLabel,
+  SheetHeading,
+  SheetSearchField,
+} from '../../components/SheetParts'
+import { Text } from '../../components/Text'
+import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import {
+  type ReactionDef,
+  type ReactionStamp,
+  reactionGroups,
+  searchReactions,
+} from './reactions'
+
+/** Props of StampSheet. */
+export interface StampSheetProps {
+  /** Sends the stamp chosen (one tap sends it, as the four in the row do). */
+  readonly onPick?: (stamp: ReactionStamp) => void
+  readonly onClose?: () => void
+  /** Start with words in the search field (the gallery). */
+  readonly initialQuery?: string
+}
+
+/** Side padding of the sheet. */
+const pad = 20
+
+/** While a tab scrolls the list, the list does not move the tab (ms). */
+const tabJumpMs = 450
+
+/**
+ * ほかのスタンプ: every basic emoji, as the OS keyboard and other social apps offer them. A
+ * search by name, a tab per group that jumps to it (and follows the scroll), and the groups in a
+ * grid. One tap sends, then the sheet goes down and the stamp is pressed on the meal.
+ */
+export function StampSheet({ onPick, onClose, initialQuery }: StampSheetProps) {
+  const s = useSpace()
+  const scale = useTextScale()
+  const { colors, reduceMotion } = useTheme()
+  const [query, setQuery] = useState(initialQuery ?? '')
+  const [width, setWidth] = useState(0)
+  const [active, setActive] = useState(reactionGroups[0]?.key ?? '')
+  const scroll = useRef<ScrollViewInstance>(null)
+  const tops = useRef(new Map<string, number>())
+  const jumpedAt = useRef(0)
+  const searching = query.trim().length > 0
+  const found = searching ? searchReactions(query) : []
+  // Eight across, as the OS keyboard; six with large text.
+  const columns = scale >= 1.3 ? 6 : 8
+  const cell = Math.floor((width - pad * 2) / columns)
+  const glyph = Math.round(cell * 0.6)
+
+  /**
+   * Jumps to a group.
+   * @param key - The group.
+   */
+  function jump(key: string) {
+    setActive(key)
+    jumpedAt.current = Date.now()
+    scroll.current?.scrollTo({
+      y: tops.current.get(key) ?? 0,
+      animated: !reduceMotion,
+    })
+  }
+
+  /**
+   * Follows the scroll with the tabs: the group whose label has passed the top is the one shown.
+   * @param e - The scroll event.
+   */
+  function follow(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (searching || Date.now() - jumpedAt.current < tabJumpMs) return
+    const y = e.nativeEvent.contentOffset.y + 4
+    let current = reactionGroups[0]?.key ?? ''
+    for (const g of reactionGroups) {
+      if ((tops.current.get(g.key) ?? 0) <= y) current = g.key
+    }
+    if (current !== active) setActive(current)
+  }
+
+  /**
+   * The stamps of a group or of the search, in a grid.
+   * @param stamps - What to lay out.
+   * @returns The grid.
+   */
+  function grid(stamps: readonly ReactionDef[]) {
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {stamps.map((d) => (
+          <Pressable
+            key={d.key}
+            onPress={() => onPick?.(d.key)}
+            accessibilityRole="button"
+            accessibilityLabel={`スタンプ「${d.label}」を送る`}
+            style={({ pressed }) => ({
+              width: cell,
+              height: cell,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 12,
+              backgroundColor: pressed ? colors.surface : 'transparent',
+            })}
+          >
+            <RNText
+              allowFontScaling={false}
+              style={{
+                fontSize: glyph,
+                lineHeight: Math.round(glyph * 1.2),
+                textAlign: 'center',
+              }}
+            >
+              {d.key}
+            </RNText>
+          </Pressable>
+        ))}
+      </View>
+    )
+  }
+
+  return (
+    <View
+      style={{ flex: 1 }}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      <View style={{ paddingHorizontal: pad }}>
+        <SheetHeading
+          title="スタンプを選ぶ"
+          note="選ぶと、そのまま送られます。"
+          onClose={onClose}
+        />
+        <View style={{ marginTop: s('space4') }}>
+          <SheetSearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder="名前で探す（ラーメン、拍手）"
+          />
+        </View>
+        {searching ? null : (
+          <View
+            accessibilityRole="tablist"
+            style={{ flexDirection: 'row', marginTop: s('space3') }}
+          >
+            {reactionGroups.map((g) => {
+              const on = g.key === active
+              return (
+                <Pressable
+                  key={g.key}
+                  onPress={() => jump(g.key)}
+                  accessibilityRole="tab"
+                  accessibilityLabel={g.title}
+                  accessibilityState={{ selected: on }}
+                  style={{ flex: 1, height: 44, alignItems: 'center' }}
+                >
+                  <RNText
+                    allowFontScaling={false}
+                    style={{
+                      fontSize: 20,
+                      lineHeight: 34,
+                      opacity: on ? 1 : 0.4,
+                    }}
+                  >
+                    {g.icon}
+                  </RNText>
+                  <View
+                    style={{
+                      width: 18,
+                      height: 2,
+                      borderRadius: 1,
+                      marginTop: 4,
+                      backgroundColor: on ? colors.ink : 'transparent',
+                    }}
+                  />
+                </Pressable>
+              )
+            })}
+          </View>
+        )}
+      </View>
+      <Rule style={{ marginTop: searching ? s('space4') : 0 }} />
+      {width > 0 ? (
+        <ScrollView
+          ref={scroll}
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: pad,
+            paddingBottom: s('space10'),
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScroll={follow}
+          scrollEventThrottle={32}
+        >
+          {searching ? (
+            found.length > 0 ? (
+              <View style={{ paddingTop: s('space3') }}>{grid(found)}</View>
+            ) : (
+              <Text
+                variant="subhead"
+                color="inkSecondary"
+                style={{ marginTop: s('space5') }}
+              >
+                {`「${query.trim()}」に合う絵文字は、見つかりませんでした。`}
+              </Text>
+            )
+          ) : (
+            reactionGroups.map((g) => (
+              <View
+                key={g.key}
+                onLayout={(e) =>
+                  tops.current.set(g.key, e.nativeEvent.layout.y)
+                }
+              >
+                <GroupLabel title={g.title} />
+                {grid(g.stamps)}
+              </View>
+            ))
+          )}
+        </ScrollView>
+      ) : null}
+    </View>
+  )
+}

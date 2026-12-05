@@ -449,53 +449,6 @@ export function NameChip({
   )
 }
 
-/** The search field of a sheet (surface, field radius). */
-export function SearchField({
-  value,
-  onChangeText,
-  placeholder,
-  autoFocus,
-}: {
-  readonly value: string
-  readonly onChangeText?: (t: string) => void
-  readonly placeholder: string
-  readonly autoFocus?: boolean
-}) {
-  const { colors, platform } = useTheme()
-  const scale = useTextScale()
-  return (
-    <View
-      style={{
-        minHeight: 44,
-        borderRadius: radius.radiusField,
-        backgroundColor: colors.surface,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 12,
-        gap: 8,
-      }}
-    >
-      <Icon name="search" size={17} color="inkSecondary" />
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={colors.inkSecondary}
-        autoFocus={autoFocus}
-        accessibilityLabel={placeholder}
-        returnKeyType="search"
-        style={{
-          flex: 1,
-          ...fontOf('sans', platform),
-          fontSize: 15 * scale,
-          color: colors.ink,
-          paddingVertical: 10,
-        }}
-      />
-    </View>
-  )
-}
-
 /** A text field for a memo (surface, field radius, sans 15). */
 export function MemoField({
   style: _style,
@@ -609,75 +562,6 @@ export function NameMemoField({
 }
 
 /* --------------------------------------------------------------- sheets */
-
-/** The heading row of a sheet: a mincho title, a note under it, and × at the right. */
-export function SheetHeading({
-  title,
-  note,
-  onClose,
-}: {
-  readonly title: string
-  readonly note?: string
-  readonly onClose?: () => void
-}) {
-  const s = useSpace()
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: s('space3'),
-        paddingTop: s('space3'),
-      }}
-    >
-      <View style={{ flex: 1, gap: s(2), paddingTop: 6 }}>
-        <Text variant="title" accessibilityRole="header">
-          {title}
-        </Text>
-        {note ? (
-          <Text variant="footnote" color="inkSecondary">
-            {note}
-          </Text>
-        ) : null}
-      </View>
-      {onClose ? (
-        <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
-      ) : null}
-    </View>
-  )
-}
-
-/** A small label above a group of rows inside a sheet (ここで食べた). */
-export function GroupLabel({
-  title,
-  note,
-}: {
-  readonly title: string
-  readonly note?: string
-}) {
-  const s = useSpace()
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        alignItems: 'baseline',
-        columnGap: s('space2'),
-        paddingTop: s('space6'),
-        paddingBottom: s('space2'),
-      }}
-    >
-      <Text variant="name" accessibilityRole="header">
-        {title}
-      </Text>
-      {note ? (
-        <Text variant="caption" color="inkSecondary">
-          {note}
-        </Text>
-      ) : null}
-    </View>
-  )
-}
 
 /** A row to choose in a sheet: an icon, a mincho name, a note, and a gold check when chosen. */
 export function ChoiceRow({

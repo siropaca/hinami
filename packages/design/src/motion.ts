@@ -72,6 +72,8 @@ export const quietMotion = {
   longPressDelayMs: 150,
   /** A card leaving after it was answered. */
   exitMs: 220,
+  /** A sheet going down: what was chosen in it (a stamp) is pressed after this, in plain view. */
+  sheetLeaveMs: 320,
 } as const
 
 /** How heavy a press is. The same gesture, three colors of the paper: ink, shu, gold. */

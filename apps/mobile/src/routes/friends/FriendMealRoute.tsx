@@ -5,7 +5,7 @@ import { useMockStore } from '../../mock/store'
 import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
 import { Gone } from './Gone'
 import { sealTouchHaptic } from './haptics'
-import { friendsDispatch, useFriendsLocal } from './store'
+import { friendsDispatch, sendStamp, useFriendsLocal } from './store'
 
 /** 友だちの食事, connected to the mock. Opening it counts as seen (the tab badge goes down). */
 export default function FriendMealRoute() {
@@ -37,14 +37,9 @@ export default function FriendMealRoute() {
           params: { type: 'meal', id },
         })
       }
-      onStamp={(stamp) =>
-        friendsDispatch({
-          type: 'send',
-          friendId: vm.friendId,
-          at: state.now,
-          stamp,
-          ref,
-        })
+      onStamp={(stamp) => sendStamp(vm, state.now, stamp)}
+      onMoreStamps={() =>
+        router.push({ pathname: '/stamps/[id]', params: { id: vm.id } })
       }
       onStampTouch={sealTouchHaptic}
       onMessage={(text) =>

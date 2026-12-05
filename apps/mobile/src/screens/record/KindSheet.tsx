@@ -1,9 +1,13 @@
 import { ScrollView, View } from 'react-native'
 import { Icon } from '../../components/Icon'
 import { FadeIn, PressableScale } from '../../components/Motion'
+import {
+  GroupLabel,
+  SheetHeading,
+  SheetSearchField,
+} from '../../components/SheetParts'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { GroupLabel, SearchField, SheetHeading } from './parts'
 import type { KindRowVM, KindSheetVM } from './types'
 
 /** Props of KindSheet. */
@@ -81,7 +85,7 @@ export function KindSheet({ vm, onQuery, onChoose, onClose }: KindSheetProps) {
     >
       <SheetHeading title="種類を選ぶ" onClose={onClose} />
       <View style={{ marginTop: s('space4') }}>
-        <SearchField
+        <SheetSearchField
           value={vm.query}
           onChangeText={onQuery}
           placeholder="種類を探す（純米、浅煎りでも）"

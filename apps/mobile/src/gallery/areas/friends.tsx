@@ -29,6 +29,7 @@ import { NameScreen } from '../../screens/friends/NameScreen'
 import { QrScanScreen } from '../../screens/friends/QrScanScreen'
 import { QrShowScreen } from '../../screens/friends/QrShowScreen'
 import { ReportSheet } from '../../screens/friends/ReportSheet'
+import { StampSheet } from '../../screens/friends/StampSheet'
 import { ThreadScreen } from '../../screens/friends/ThreadScreen'
 import { ThreadsScreen } from '../../screens/friends/ThreadsScreen'
 import {
@@ -95,6 +96,17 @@ const reacted = after(initialFriendsLocal, [
     at: '2026-11-29T13:05',
     text: '焼き加減がきれいですね',
     ref: { type: 'friendMeal', id: 'fm-2' },
+  },
+])
+
+/** 母's meal after sending a stamp chosen in the sheet. */
+const fromSheet = after(initialFriendsLocal, [
+  {
+    type: 'send',
+    friendId: 'f-mother',
+    at: '2026-11-29T13:05',
+    stamp: '🥹',
+    ref: { type: 'friendMeal', id: 'fm-3' },
   },
 ])
 
@@ -353,7 +365,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal',
     area: 'friends',
     title: '友だちの食事',
-    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母へ」。スタンプはふつうの絵文字。代表の4つを並べ、残りは「ほかのスタンプ」で開く。メッセージ',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に、ふたりにだけ見えることを添えて、スタンプとメッセージ。スタンプはふつうの絵文字。代表の4つを並べ、右の「ほかのスタンプ」でシートを開く',
     tab: 'friends',
     render: (s) => meal(s, initialFriendsLocal, 'fm-3'),
   },
@@ -361,10 +373,43 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal-sent',
     area: 'friends',
     title: '友だちの食事 (送ったあと)',
-    note: '押したスタンプは、ほかの印と同じ押す動き (墨の重さ) で押され、触れた瞬間に軽く振動する。ほかは退く。メッセージは食事の写真を添えてスレッドへ',
+    note: '押したスタンプは、ほかの印と同じ押す動き (墨の重さ) で押され、触れた瞬間に軽く振動する。ほかは退く。送ったことは印で分かるので、文では言わない。右に「やりとりを見る」',
     tab: 'friends',
     variants: ['light', 'dark', 'large'],
     render: (s) => meal(s, reacted, 'fm-2'),
+  },
+  {
+    id: 'friend-meal-stamps',
+    area: 'friends',
+    title: 'ほかのスタンプ',
+    note: 'ほかの SNS と同じく、基本の絵文字をすべて選べる (アプリは絵文字のライブラリから。モックは一部)。名前で探せ、上のタブで群へ飛ぶ。選ぶと、そのまま送る',
+    variants: ['light', 'dark', 'large'],
+    render: (s) => (
+      <WithSheet behind={meal(s, initialFriendsLocal, 'fm-3')} detent={0.7}>
+        <StampSheet onClose={noop} />
+      </WithSheet>
+    ),
+  },
+  {
+    id: 'friend-meal-stamps-search',
+    area: 'friends',
+    title: 'ほかのスタンプ (名前で探す)',
+    note: 'カタカナとひらがなは、どちらで打っても見つかる',
+    variants: ['light'],
+    render: (s) => (
+      <WithSheet behind={meal(s, initialFriendsLocal, 'fm-3')} detent={0.7}>
+        <StampSheet initialQuery="はーと" onClose={noop} />
+      </WithSheet>
+    ),
+  },
+  {
+    id: 'friend-meal-sent-more',
+    area: 'friends',
+    title: '友だちの食事 (ほかのスタンプから送ったあと)',
+    note: 'シートで選んだスタンプは、並びの先頭に入って押される。送ったものがいつも見えるように',
+    tab: 'friends',
+    variants: ['light'],
+    render: (s) => meal(s, fromSheet, 'fm-3'),
   },
   {
     id: 'friend-meal-long',
