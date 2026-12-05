@@ -51,7 +51,7 @@ export function DrawnStamp({ stamp, size, delay = 0 }: DrawnStampProps) {
     <AchievementStamp
       shape={stamp.shape}
       size={size}
-      top={stamp.top}
+      subject={stamp.subject}
       date={stamp.date}
       bottom={stamp.bottom}
       progress={progress}

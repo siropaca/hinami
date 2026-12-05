@@ -105,7 +105,7 @@ function isPrefectureFirst(a: Achievement): boolean {
 }
 
 /** Units of the counts, by what the stamp counts (production: a field of the definition). */
-const unitByTop: Readonly<Record<string, string>> = {
+const unitBySubject: Readonly<Record<string, string>> = {
   店: '軒',
   種類: '種類',
   都道府県: '都道府県',
@@ -129,7 +129,7 @@ export function isBreadth(a: Achievement): boolean {
  */
 function unitOf(a: Achievement): string {
   if (isBreadth(a)) return '銘柄'
-  return unitByTop[a.top] ?? '回'
+  return unitBySubject[a.subject] ?? '回'
 }
 
 /**
@@ -170,7 +170,7 @@ function tileOf(
   if (latest?.unlockedAt) {
     const when = shortDay(dayFromIso(latest.unlockedAt), todayOf(state))
     const note =
-      a.top === '同じ店' && a.shopName
+      a.subject === '同じ店' && a.shopName
         ? `${a.shopName} · ${latest.bottom}`
         : `${latest.bottom} · ${when}`
     return {
@@ -334,7 +334,7 @@ export function selectTierSheet(
         stamp: {
           id: seed,
           shape: a.shape,
-          top: a.top,
+          subject: a.subject,
           date: stampDateOf(s.unlockedAt),
           bottom: s.bottom,
           tilt: stampTilt(seed),
@@ -353,7 +353,7 @@ export function selectTierSheet(
       stamp: {
         id: seed,
         shape: a.shape,
-        top: a.top,
+        subject: a.subject,
         bottom: '',
         tilt: 0,
         progress: counted ? a.count / s.n : 0,
@@ -368,7 +368,7 @@ export function selectTierSheet(
   const how = howById.find(([test]) => test(a))
   return {
     id: a.id,
-    family: (how?.[1] || a.top) + (a.secret ? ' · シークレット' : ''),
+    family: (how?.[1] || a.subject) + (a.secret ? ' · シークレット' : ''),
     title: latest?.title ?? next?.title ?? '',
     how: how?.[2],
     stages,
@@ -437,7 +437,7 @@ export function selectPrefectureSheet(state: MockState): PrefectureSheetVM {
   for (const a of state.achievements) {
     const stage = latestStage(a)
     if (isPrefectureFirst(a) && stage?.unlockedAt) {
-      visited.set(a.top, { at: stage.unlockedAt, base: false })
+      visited.set(a.subject, { at: stage.unlockedAt, base: false })
     }
   }
   const frame = (name: string): PrefectureFrameVM => {
@@ -449,7 +449,7 @@ export function selectPrefectureSheet(state: MockState): PrefectureSheetVM {
         stamp: {
           id: name,
           shape: 'oval',
-          top: name,
+          subject: name,
           bottom: '',
           tilt: 0,
           progress: 0,
@@ -464,7 +464,7 @@ export function selectPrefectureSheet(state: MockState): PrefectureSheetVM {
       stamp: {
         id: name,
         shape: 'oval',
-        top: name,
+        subject: name,
         date: stampDateOf(v.at),
         bottom: v.base ? 'はじまり' : 'はじめて',
         tilt: stampTilt(`pref-${name}`),

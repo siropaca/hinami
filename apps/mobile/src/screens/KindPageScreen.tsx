@@ -479,7 +479,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
                   <AchievementStamp
                     shape={st.shape}
                     size={stampSize.stampKindPage}
-                    top={st.top}
+                    subject={st.subject}
                     date={st.date}
                     bottom={st.bottom}
                     tilt={st.tilt}

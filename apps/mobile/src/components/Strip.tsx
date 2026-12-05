@@ -274,7 +274,7 @@ export function Strip({
           <AchievementStamp
             shape={vm.stamp.shape}
             size={stampSize.stampStrip}
-            top={vm.stamp.top}
+            subject={vm.stamp.subject}
             date={vm.stamp.date}
             bottom={vm.stamp.bottom}
             tilt={vm.stamp.tilt + 8}

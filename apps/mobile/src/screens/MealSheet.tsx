@@ -169,7 +169,7 @@ export function MealSheet({
               <AchievementStamp
                 shape={a.stamp.shape}
                 size={stampSize.stampStrip + 6}
-                top={a.stamp.top}
+                subject={a.stamp.subject}
                 date={a.stamp.date}
                 bottom={a.stamp.bottom}
                 tilt={a.stamp.tilt}

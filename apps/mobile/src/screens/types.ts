@@ -118,7 +118,8 @@ export interface DaysVM {
 export interface StampVM {
   readonly id: string
   readonly shape: StampShape
-  readonly top: string
+  /** What was counted (パン, 同じ店, 京都府). */
+  readonly subject: string
   /** Stamp date (26.11.29) when unlocked. */
   readonly date?: string
   readonly bottom: string

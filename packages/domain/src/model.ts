@@ -115,8 +115,8 @@ export interface Achievement {
   readonly group: AchievementGroup
   /** Circle = kinds, square = shops, oval = places and scenes. */
   readonly shape: 'circle' | 'square' | 'oval'
-  /** The top band of the stamp: what was counted (種類の名前、同じ店、都道府県). */
-  readonly top: string
+  /** What was counted, in the stamp's middle band (種類の名前、同じ店、都道府県). */
+  readonly subject: string
   /** The condition with {n} for the stage count, in friendly words (条件は淡々と). */
   readonly condition: string
   readonly stages: readonly AchievementStage[]

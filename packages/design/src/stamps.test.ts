@@ -2,30 +2,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   achievementStampText,
-  achievementTopSpec,
   fitStampLine,
-  type StampShape,
+  fitStampSubject,
   stampDate,
   stampGeometry,
   stampMinSqueeze,
+  stampSubjectSize,
   stampTilt,
   stampTiltRange,
 } from './stamps.ts'
 
-/**
- * Fits the top line of an achievement stamp.
- * @param top - The word.
- * @param shape - The stamp's shape.
- * @returns How it sits.
- */
-function fitTop(top: string, shape: StampShape = 'circle') {
-  return fitStampLine(
-    top,
-    shape,
-    stampGeometry[shape].topY,
-    achievementTopSpec(top).size,
-  )
-}
+const shapes = ['circle', 'square', 'oval'] as const
 
 test('stampTilt stays in range and is stable', () => {
   for (const seed of ['a', 'ach-coffee-10', 'record-2026-11-29', '']) {
@@ -43,29 +30,42 @@ test('stampDate prints yy.mm.dd', () => {
   assert.equal(stampDate(new Date(2027, 0, 3)), '27.01.03')
 })
 
-test('short names and prefectures fit the top line as set', () => {
-  for (const top of ['パン', '焼き鳥', 'ラーメン', 'ウイスキー', '家ごはん'])
-    assert.equal(fitTop(top).squeeze, 1, top)
-  for (const top of ['京都府', '鹿児島県', '都道府県'])
-    assert.equal(fitTop(top, 'oval').squeeze, 1, top)
+test('short subjects are set at the largest size in every shape', () => {
+  for (const shape of shapes)
+    for (const subject of [
+      'パン',
+      '焼き鳥',
+      'ラーメン',
+      '同じ店',
+      '鹿児島県',
+    ]) {
+      const f = fitStampSubject(subject, shape)
+      assert.equal(f.size, stampSubjectSize.max, `${shape} ${subject}`)
+      assert.equal(f.squeeze, 1, `${shape} ${subject}`)
+    }
 })
 
-test('long kind names are squeezed sideways, not past the limit', () => {
-  for (const top of [
-    'ハンバーガー',
-    'チョコレート',
-    'クラフトビール',
-    'アイスクリーム',
-  ]) {
-    const f = fitTop(top)
-    assert.ok(f.squeeze < 1 && f.fits, `${top}: ${f.squeeze}`)
+test('the subject stays between the band lines', () => {
+  for (const shape of shapes) {
+    const { band } = stampGeometry[shape]
+    const f = fitStampSubject('ラーメン', shape)
+    assert.ok(f.y - f.size * 0.88 > -band && f.y + f.size * 0.12 < band, shape)
   }
-  const tooLong = fitTop('スパークリングワイン')
-  assert.ok(!tooLong.fits && tooLong.squeeze < stampMinSqueeze)
+})
+
+test('longer subjects are set smaller, then squeezed, up to a limit', () => {
+  for (const subject of ['ウイスキー', 'ハンバーガー', 'クラフトビール']) {
+    const f = fitStampSubject(subject, 'circle')
+    assert.ok(f.size < stampSubjectSize.max && f.squeeze === 1, subject)
+  }
+  const ten = fitStampSubject('ノンアルコールビール', 'circle')
+  assert.ok(ten.size === stampSubjectSize.min && ten.squeeze < 1 && ten.fits)
+  const eleven = fitStampSubject('ノンアルコールカクテル', 'circle')
+  assert.ok(!eleven.fits && eleven.squeeze < stampMinSqueeze)
 })
 
 test('counts fit the bottom line as set', () => {
-  for (const shape of ['circle', 'square', 'oval'] as const)
+  for (const shape of shapes)
     for (const bottom of ['2回', '100回', '50種類', '100軒', 'はじめて'])
       assert.equal(
         fitStampLine(

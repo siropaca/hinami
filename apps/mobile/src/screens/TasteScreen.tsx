@@ -41,7 +41,7 @@ export function AchievementCard({
         <AchievementStamp
           shape={latest.shape}
           size={stampSize.stampCard}
-          top={latest.top}
+          subject={latest.subject}
           date={latest.date}
           bottom={latest.bottom}
           tilt={latest.tilt}
@@ -50,7 +50,7 @@ export function AchievementCard({
         <AchievementStamp
           shape="circle"
           size={stampSize.stampCard}
-          top="しるし"
+          subject="しるし"
           bottom=""
           progress={0}
         />

@@ -407,7 +407,7 @@ export function selectStrip(state: MockState): StripVM {
         stamp: {
           id: a.id,
           shape: a.shape,
-          top: a.top,
+          subject: a.subject,
           date: stampDate(new Date(state.now)),
           bottom: stage.bottom,
           tilt: stampTilt(a.id),
@@ -463,7 +463,7 @@ export function achievementStamps(
         .map((s) => ({
           id: `${a.id}-${s.n}`,
           shape: a.shape,
-          top: a.top,
+          subject: a.subject,
           date: stampDate(new Date(s.unlockedAt ?? '')),
           bottom: s.bottom,
           tilt: stampTilt(`${a.id}-${s.n}`),
@@ -815,7 +815,7 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
       stamp: {
         id: a.id,
         shape: a.shape,
-        top: a.top,
+        subject: a.subject,
         date: stampDate(new Date(latest.unlockedAt)),
         bottom: latest.bottom,
         tilt: stampTilt(a.id),
@@ -833,7 +833,7 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
     stamp: {
       id: a.id,
       shape: a.shape,
-      top: a.top,
+      subject: a.subject,
       bottom: '',
       tilt: 0,
       // Alcohol (breadth) shows no ring and no fraction: nothing should read as one more glass.
@@ -1012,7 +1012,7 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
                   stamp: {
                     id: a.id,
                     shape: a.shape,
-                    top: a.top,
+                    subject: a.subject,
                     date: stampDate(new Date(stage.unlockedAt ?? state.now)),
                     bottom: stage.bottom,
                     tilt: stampTilt(a.id),

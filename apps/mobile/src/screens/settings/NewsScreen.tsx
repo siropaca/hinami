@@ -67,7 +67,7 @@ export function NewsRow({
                 key={st.id}
                 shape={st.shape}
                 size={stampSize.stampCard}
-                top={st.top}
+                subject={st.subject}
                 date={st.date}
                 bottom={st.bottom}
                 tilt={st.tilt}

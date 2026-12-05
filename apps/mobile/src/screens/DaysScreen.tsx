@@ -210,7 +210,7 @@ export function TopCard({
             <AchievementStamp
               shape={card.stamp.shape}
               size={stampSize.stampCard}
-              top={card.stamp.top}
+              subject={card.stamp.subject}
               date={card.stamp.date}
               bottom={card.stamp.bottom}
               tilt={card.stamp.tilt}

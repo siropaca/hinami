@@ -1,8 +1,8 @@
 import {
   achievementStampText,
-  achievementTopSpec,
   dateStampText,
   fitStampLine,
+  fitStampSubject,
   lockedDatePlaceholder,
   type OutlineSpec,
   type StampShape,
@@ -82,6 +82,7 @@ function Line({
   spec,
   color,
   shape,
+  squeezeTo,
   children,
 }: {
   readonly y: number
@@ -89,13 +90,15 @@ function Line({
   readonly color: string
   /** Fit the line into this shape's frame (words that change: names and counts). */
   readonly shape?: StampShape
+  /** A squeeze worked out already (what was counted, fitted with its size). */
+  readonly squeezeTo?: number
   readonly children: string
 }) {
   const { platform } = useTheme()
   const font = fontOf(spec.font, platform)
-  const squeeze = shape
-    ? fitStampLine(children, shape, y, spec.size).squeeze
-    : 1
+  const squeeze =
+    squeezeTo ??
+    (shape ? fitStampLine(children, shape, y, spec.size).squeeze : 1)
   const text = (
     <SvgText
       x={0}
@@ -114,12 +117,38 @@ function Line({
   return squeeze < 1 ? <G transform={[{ scaleX: squeeze }]}>{text}</G> : text
 }
 
+/**
+ * What was counted, centered in the band of an achievement stamp, as large as the band allows.
+ * @returns SVG text.
+ */
+function Subject({
+  shape,
+  color,
+  children,
+}: {
+  readonly shape: StampShape
+  readonly color: string
+  readonly children: string
+}) {
+  const fit = fitStampSubject(children, shape)
+  return (
+    <Line
+      y={fit.y}
+      spec={{ ...achievementStampText.subject, size: fit.size }}
+      color={color}
+      squeezeTo={fit.squeeze}
+    >
+      {children}
+    </Line>
+  )
+}
+
 /** Props of AchievementStamp. */
 export interface AchievementStampProps {
   readonly shape: StampShape
   readonly size: number
-  /** What was counted (種類の名前、都道府県). */
-  readonly top: string
+  /** What was counted (種類の名前、同じ店、都道府県), set large in the band. */
+  readonly subject: string
   /** Unlocked date in stamp form (26.11.29). Undefined = not unlocked. */
   readonly date?: string
   readonly bottom: string
@@ -133,15 +162,17 @@ export interface AchievementStampProps {
 }
 
 /**
- * The red achievement stamp. Unlocked stamps are pressed in shu and tilted a little;
- * stamps not unlocked yet show the outline in the rule color and progress as a red ring.
+ * The red achievement stamp: the date in the top field, what was counted large in the band, the
+ * count in the bottom field. What was counted takes the band, the widest part, because it is what
+ * tells one stamp from another (the dates of a row of stamps look alike); the ink date stamp,
+ * whose subject is the date, keeps the date there. Unlocked stamps are pressed in shu and tilted
+ * a little; stamps not unlocked yet show the outline in the rule color and progress as a red ring.
  * The stamp is decoration: put its name and condition in text next to it.
  */
 export function AchievementStamp(props: AchievementStampProps) {
   const { colors } = useTheme()
   const g = stampGeometry[props.shape]
   const band = `M${-g.bandHalf} ${-g.band}H${g.bandHalf}M${-g.bandHalf} ${g.band}H${g.bandHalf}`
-  const topSpec = achievementTopSpec(props.top)
   if (props.date) {
     const ink = colors.shu
     return (
@@ -155,12 +186,12 @@ export function AchievementStamp(props: AchievementStampProps) {
           <Outline spec={g.outer} stroke={ink} width={stampStroke.outer} />
           <Outline spec={g.inner} stroke={ink} width={stampStroke.inner} />
           <Path d={band} stroke={ink} strokeWidth={stampStroke.inner} />
-          <Line y={g.topY} spec={topSpec} color={ink} shape={props.shape}>
-            {props.top}
-          </Line>
-          <Line y={g.dateY} spec={achievementStampText.date} color={ink}>
+          <Line y={g.topY} spec={achievementStampText.date} color={ink}>
             {props.date}
           </Line>
+          <Subject shape={props.shape} color={ink}>
+            {props.subject}
+          </Subject>
           <Line
             y={g.bottomY}
             spec={achievementStampText.bottom}
@@ -208,19 +239,14 @@ export function AchievementStamp(props: AchievementStampProps) {
       <Path d={band} stroke={colors.rule} strokeWidth={stampStroke.inner} />
       <Line
         y={g.topY}
-        spec={topSpec}
-        color={colors.inkSecondary}
-        shape={props.shape}
-      >
-        {props.secret ? '？' : props.top}
-      </Line>
-      <Line
-        y={g.dateY}
         spec={{ ...achievementStampText.date, weight: '400' }}
         color={colors.rule}
       >
         {lockedDatePlaceholder}
       </Line>
+      <Subject shape={props.shape} color={colors.inkSecondary}>
+        {props.secret ? '？' : props.subject}
+      </Subject>
       <Line
         y={g.bottomY}
         spec={achievementStampText.progress}

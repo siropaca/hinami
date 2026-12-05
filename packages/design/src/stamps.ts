@@ -27,7 +27,11 @@ export type OutlineSpec =
   | { readonly type: 'rect'; readonly half: number; readonly rx: number }
   | { readonly type: 'ellipse'; readonly rx: number; readonly ry: number }
 
-/** Full geometry of a data stamp (outer and inner frame, the date band, text baselines). */
+/**
+ * Full geometry of a data stamp: outer and inner frame, the middle band, text baselines. The ink
+ * date stamp sets the date in the band (dateY); an achievement stamp sets what was counted there,
+ * centered and as large as the band allows (fitStampSubject), and the date in the top field.
+ */
 export interface StampGeometry {
   readonly outer: OutlineSpec
   readonly inner: OutlineSpec
@@ -82,18 +86,23 @@ export interface StampTextSpec {
   readonly letterSpacing?: number
 }
 
-/** Text of an achievement stamp: what was counted / the date / the count. */
+/**
+ * Text of an achievement stamp: the date in the top field, what was counted in the band (its size
+ * is the largest that fits, stampSubjectSize.max at most), the count in the bottom field.
+ */
 export const achievementStampText = {
-  top: { font: 'minchoBold', size: 11.5, weight: '600' },
-  topLong: { font: 'minchoBold', size: 9.5, weight: '600' },
-  date: { font: 'latinBold', size: 16, weight: '600', letterSpacing: 0.5 },
+  date: { font: 'latinBold', size: 13, weight: '600', letterSpacing: 0.5 },
+  subject: { font: 'minchoBold', size: 15, weight: '600' },
   bottom: { font: 'sans', size: 9.5, weight: '500' },
   /** "1/2" under a stamp that is not unlocked yet. */
   progress: { font: 'latinBold', size: 13, weight: '600' },
 } as const satisfies Record<string, StampTextSpec>
 
-/** Top labels longer than this many characters use the smaller size. */
-export const stampTopLongAfter = 4
+/**
+ * Sizes of what was counted, in the band: as large as the band allows between these. A longer
+ * word is set smaller first, then squeezed sideways.
+ */
+export const stampSubjectSize = { max: 15, min: 10 } as const
 
 /** Room kept between a line of stamp text and the inner frame, in the 100 box. */
 export const stampTextInset = 4
@@ -180,15 +189,49 @@ export function fitStampLine(
   return { room, squeeze, fits: squeeze >= stampMinSqueeze }
 }
 
+/** How what was counted sits in the band of an achievement stamp. */
+export interface StampSubjectFit extends StampLineFit {
+  /** Font size in the 100 box. */
+  readonly size: number
+  /** Baseline that centers the letters in the band. */
+  readonly y: number
+}
+
 /**
- * The size of an achievement stamp's top line: the smaller size for long words.
- * @param top - What was counted (種類の名前、都道府県).
- * @returns Its text spec.
+ * Fits what was counted into the band, the widest part of a stamp: centered, as large as fits
+ * (between stampSubjectSize.min and max, in half steps), and squeezed sideways past the smallest.
+ * The band lines end short of the frame, so the room is the shorter of the two.
+ * @param subject - What was counted (パン, 同じ店, 京都府).
+ * @param shape - The stamp's shape.
+ * @returns Its size, baseline, room, squeeze and whether it fits.
  */
-export function achievementTopSpec(top: string): StampTextSpec {
-  return [...top].length > stampTopLongAfter
-    ? achievementStampText.topLong
-    : achievementStampText.top
+export function fitStampSubject(
+  subject: string,
+  shape: StampShape,
+): StampSubjectFit {
+  const g = stampGeometry[shape]
+  const roomAt = (size: number) =>
+    Math.max(
+      0,
+      Math.min(halfWidthAt(g.inner, size / 2), g.bandHalf) * 2 -
+        stampTextInset * 2,
+    )
+  const ems = Math.max(textEms(subject), 1)
+  const { max, min } = stampSubjectSize
+  const size = Math.max(
+    min,
+    Math.min(max, Math.floor((roomAt(max) / ems) * 2) / 2),
+  )
+  const room = roomAt(size)
+  const width = ems * size
+  const squeeze = width > room ? room / width : 1
+  return {
+    size,
+    y: size * (ascent - 0.5),
+    room,
+    squeeze,
+    fits: squeeze >= stampMinSqueeze,
+  }
 }
 
 /** Text of the ink date stamp pressed when a record is kept: HINAMI / date / ひなみ. */

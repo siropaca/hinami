@@ -89,14 +89,14 @@ export const entries: readonly GalleryEntry[] = [
     id: 'parts-stamps',
     area: 'parts',
     title: 'しるし (朱の印) と、残したときの日付印',
-    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだのしるしは罫の色の輪郭に、朱の輪で進み具合を出す。上の欄は4字まで大きく、5字からひと回り小さく組む。枠に入らない長い名前は、日付印の名前のように横に詰める (長体、7割まで)',
+    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだのしるしは罫の色の輪郭に、朱の輪で進み具合を出す。上に日付、真ん中の帯に何を数えたか、下に回数。名前はいちばん広い帯に、入るかぎり大きく組む。小さくしても入らない長い名前は、横に詰める (長体、7割まで)',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="獲得したしるし (92pt)">
           <AchievementStamp
             shape="circle"
             size={stampSize.stampAchievement}
-            top="コーヒー"
+            subject="コーヒー"
             date="26.11.25"
             bottom="5回"
             tilt={-4}
@@ -104,7 +104,7 @@ export const entries: readonly GalleryEntry[] = [
           <AchievementStamp
             shape="square"
             size={stampSize.stampAchievement}
-            top="同じ店"
+            subject="同じ店"
             date="26.11.25"
             bottom="3回"
             tilt={3}
@@ -112,7 +112,7 @@ export const entries: readonly GalleryEntry[] = [
           <AchievementStamp
             shape="oval"
             size={stampSize.stampAchievement}
-            top="京都府"
+            subject="京都府"
             date="26.11.22"
             bottom="はじめて"
             tilt={-7}
@@ -122,7 +122,7 @@ export const entries: readonly GalleryEntry[] = [
           <AchievementStamp
             shape="circle"
             size={stampSize.stampAchievement}
-            top="日本酒"
+            subject="日本酒"
             bottom=""
             progress={0.5}
             progressText="1/2"
@@ -130,7 +130,7 @@ export const entries: readonly GalleryEntry[] = [
           <AchievementStamp
             shape="square"
             size={stampSize.stampAchievement}
-            top="店"
+            subject="店"
             bottom=""
             progress={0.7}
             progressText="17/20"
@@ -138,23 +138,23 @@ export const entries: readonly GalleryEntry[] = [
           <AchievementStamp
             shape="oval"
             size={stampSize.stampAchievement}
-            top="夜更け"
+            subject="夜更け"
             bottom=""
             secret
           />
         </Row>
-        <Row label="上の欄の名前の長さ: 4字 · 5字 · 6字 · 7字 (6字から横に詰める)">
+        <Row label="名前の長さ: 4字 · 5字 · 6字 · 7字 (長いほど小さく組む)">
           {[
-            { top: 'ラーメン', tilt: -4 },
-            { top: 'ウイスキー', tilt: 2 },
-            { top: 'ハンバーガー', tilt: -6 },
-            { top: 'クラフトビール', tilt: 3 },
+            { subject: 'ラーメン', tilt: -4 },
+            { subject: 'ウイスキー', tilt: 2 },
+            { subject: 'ハンバーガー', tilt: -6 },
+            { subject: 'クラフトビール', tilt: 3 },
           ].map((st) => (
             <AchievementStamp
-              key={st.top}
+              key={st.subject}
               shape="circle"
               size={stampSize.stampAchievement}
-              top={st.top}
+              subject={st.subject}
               date="26.12.05"
               bottom="10回"
               tilt={st.tilt}
@@ -171,7 +171,7 @@ export const entries: readonly GalleryEntry[] = [
               key={sz}
               shape="circle"
               size={sz}
-              top="パン"
+              subject="パン"
               date="26.11.29"
               bottom="2回"
               tilt={-3}

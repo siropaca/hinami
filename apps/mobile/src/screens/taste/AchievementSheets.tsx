@@ -200,7 +200,7 @@ function PrefectureFrame({
         <AchievementStamp
           shape={frame.stamp.shape}
           size={stamp}
-          top={frame.stamp.top}
+          subject={frame.stamp.subject}
           date={frame.stamp.date}
           bottom={frame.stamp.bottom}
           tilt={frame.stamp.tilt}
