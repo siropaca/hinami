@@ -1,3 +1,4 @@
+import { printGap } from '@hinami/design'
 import { Pressable, ScrollView, View } from 'react-native'
 import {
   GlassIconButton,
@@ -135,7 +136,7 @@ export function MealSheet({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8 }}
+        contentContainerStyle={{ gap: s(printGap) }}
       >
         {vm.thumbs.map((t) => (
           <PressableScale

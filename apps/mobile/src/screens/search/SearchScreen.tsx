@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { printGap, radius } from '@hinami/design'
 import { type ReactNode, useState } from 'react'
 import { Pressable, type TextStyle, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -546,7 +546,7 @@ export function MealHitRow({
   const s = useSpace()
   const width = useContentWidth()
   const stacked = useTextScale() >= 1.3
-  const gap = 4
+  const gap = s(printGap)
   const print = size ?? Math.floor((width - gap * 3) / 4)
   return (
     <PressableScale

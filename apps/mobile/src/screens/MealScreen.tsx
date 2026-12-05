@@ -1,3 +1,4 @@
+import { printGap } from '@hinami/design'
 import type { Feeling } from '@hinami/domain'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -276,7 +277,7 @@ export function MealScreen({
             <Text variant="footnote" color="inkSecondary">
               食事の写真 · お品書き、店の外観など
             </Text>
-            <View style={{ flexDirection: 'row', gap: s('space1') + 2 }}>
+            <View style={{ flexDirection: 'row', gap: s(printGap) }}>
               {vm.mealPhotos.map((p) => (
                 <Pressable
                   key={p.id}

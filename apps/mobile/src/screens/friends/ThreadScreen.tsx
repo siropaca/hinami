@@ -1,4 +1,4 @@
-import { radius, stampTilt } from '@hinami/design'
+import { printGap, radius, stampTilt } from '@hinami/design'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import {
   Keyboard,
@@ -241,7 +241,7 @@ function RefPrints({
       <Text variant="caption" color="inkSecondary">
         {r.label}
       </Text>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
+      <View style={{ flexDirection: 'row', gap: s(printGap) }}>
         {r.thumbs.slice(0, 3).map((t) => (
           <ItemThumb key={t.itemId} t={t} size={56} />
         ))}

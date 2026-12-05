@@ -1,3 +1,4 @@
+import { printGap } from '@hinami/design'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import {
@@ -202,7 +203,7 @@ function Subject({
         {vm.subject?.label ?? `${vm.name}さんのメッセージ`}
       </Text>
       {vm.subject?.thumbs ? (
-        <View style={{ flexDirection: 'row', gap: 4 }}>
+        <View style={{ flexDirection: 'row', gap: s(printGap) }}>
           {vm.subject.thumbs.slice(0, 4).map((t) => (
             <ItemThumb key={t.itemId} t={t} size={56} />
           ))}

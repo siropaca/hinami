@@ -1,4 +1,4 @@
-import { quietMotion } from '@hinami/design'
+import { printGap, quietMotion } from '@hinami/design'
 import { Pressable, View } from 'react-native'
 import {
   GlassIconButton,
@@ -187,7 +187,7 @@ export function FeedEntry({
   const page = useContentWidth()
   const width = within ?? page
   const columns = scale >= 1.6 ? 2 : 3
-  const gap = s('space1') + 2
+  const gap = s(printGap)
   const size = Math.floor((width - gap * (columns - 1)) / columns)
   const ring = useAnimatedTo(entry.unseen ? 1 : 0, quietMotion.exitMs)
   const mark = Math.round(28 * Math.min(scale, 1.4))

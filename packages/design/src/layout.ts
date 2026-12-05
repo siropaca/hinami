@@ -42,6 +42,12 @@ export const photo = {
   photoCapture: 3 / 4,
 } as const
 
+/**
+ * Between prints lined up in a list (the day's prints, a friend's meal, search results): one
+ * step everywhere, so a page of prints reads as one album (作り手の判断).
+ */
+export const printGap: SpaceName = 'space2'
+
 /** Screen side margin (space5). */
 export const screenMargin = space.space5
 

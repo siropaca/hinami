@@ -1,4 +1,4 @@
-import { screenMargin } from '@hinami/design'
+import { printGap, screenMargin } from '@hinami/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -80,7 +80,7 @@ export function WelcomeScreen({
   const s = useSpace()
   const insets = useSafeAreaInsets()
   const width = useContentWidth()
-  const gap = s('space1') + 2
+  const gap = s(printGap)
   const size = Math.floor((width - gap * 2) / 3)
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>

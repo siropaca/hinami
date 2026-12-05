@@ -1,3 +1,4 @@
+import { printGap } from '@hinami/design'
 import { useState } from 'react'
 import { Pressable, ScrollView, View, type ViewStyle } from 'react-native'
 import { TextLink } from '../../components/Controls'
@@ -146,7 +147,7 @@ function PinMeal({
 }) {
   const s = useSpace()
   const scale = useTextScale()
-  const gap = s('space1') + 2
+  const gap = s(printGap)
   const size = Math.floor((width - gap * 2) / 3)
   const stacked = scale >= 1.3
   return (

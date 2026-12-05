@@ -1,4 +1,5 @@
 import {
+  printGap,
   quietMotion,
   radius,
   stampSize,
@@ -251,7 +252,7 @@ export function MealRow({
   const s = useSpace()
   const scale = useTextScale()
   const width = useContentWidth()
-  const gap = s('space2')
+  const gap = s(printGap)
   const size = Math.floor((width - gap * 2) / 3)
   const stacked = scale >= 1.3
   const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more}品`
