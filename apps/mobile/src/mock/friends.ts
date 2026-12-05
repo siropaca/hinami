@@ -21,6 +21,7 @@ import type {
   FriendsTabVM,
   MealReactionVM,
   MealRefVM,
+  MessageSheetVM,
   QrScanVM,
   QrShowVM,
   ReportTarget,
@@ -934,44 +935,37 @@ export function selectReport(
         label: mealOfDay(`${f.name}さん`, shortDay(dayOf(new Date(m.at)), t)),
         thumbs: printsOf(m).map((p) => p.thumb),
       },
-      candidates: [],
     }
   }
-  if (target.type === 'message') {
-    const msg = all.find((x) => x.id === target.id)
-    const f = msg && friendOf(local, msg.friendId)
-    if (!msg || !f) return undefined
-    return {
-      ...markOf(f),
-      target,
-      subject: {
-        label: `${f.name}さんのメッセージ`,
-        text: previewOf(msg),
-      },
-      candidates: [],
-    }
-  }
-  const f = friendOf(local, target.friendId)
-  if (!f) return undefined
-  const reported = new Set(local.reported)
+  const msg = all.find((x) => x.id === target.id)
+  const f = msg && friendOf(local, msg.friendId)
+  if (!msg || !f) return undefined
   return {
     ...markOf(f),
     target,
-    candidates: all
-      .filter(
-        (msg) =>
-          msg.friendId === f.id &&
-          msg.from === 'friend' &&
-          !reported.has(msg.id),
-      )
-      .reverse()
-      .slice(0, 6)
-      .map((msg) => ({
-        id: msg.id,
-        text: previewOf(msg),
-        note: `${shortDay(dayOf(new Date(msg.at)), t)} ${clockTime(new Date(msg.at))}`,
-      })),
+    subject: {
+      label: `${f.name}さんのメッセージ`,
+      text: previewOf(msg),
+    },
   }
+}
+
+/**
+ * Builds the … sheet of one of the friend's messages.
+ * @param state - Mock state.
+ * @param local - Area state.
+ * @param id - The message.
+ * @returns Sheet view model, or undefined when the message is gone.
+ */
+export function selectMessageSheet(
+  state: MockState,
+  local: FriendsLocal,
+  id: string,
+): MessageSheetVM | undefined {
+  const report = selectReport(state, local, { type: 'message', id })
+  if (!report) return undefined
+  const msg = allMessages(local).find((x) => x.id === id)
+  return { report, text: msg?.stamp ? undefined : msg?.text }
 }
 
 /**

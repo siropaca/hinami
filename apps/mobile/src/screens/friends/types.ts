@@ -146,15 +146,6 @@ export interface FriendListVM {
 export type ReportTarget =
   | { readonly type: 'meal'; readonly id: string }
   | { readonly type: 'message'; readonly id: string }
-  /** From the thread's … : the user picks the message first. */
-  | { readonly type: 'thread'; readonly friendId: string }
-
-/** A message that can be picked for a report. */
-export interface ReportCandidateVM {
-  readonly id: string
-  readonly text: string
-  readonly note: string
-}
 
 /** 通報 (the sheet). */
 export interface ReportVM extends FriendMarkVM {
@@ -165,8 +156,13 @@ export interface ReportVM extends FriendMarkVM {
     readonly thumbs?: readonly ThumbVM[]
     readonly text?: string
   }
-  /** For a thread: the friend's messages, newest first. */
-  readonly candidates: readonly ReportCandidateVM[]
+}
+
+/** The … of one of the friend's messages in the thread: コピー, then 通報する. */
+export interface MessageSheetVM {
+  readonly report: ReportVM
+  /** The words of the message, to copy (a stamp has none). */
+  readonly text?: string
 }
 
 /** 友だちをやめる・ブロック (the sheet). */

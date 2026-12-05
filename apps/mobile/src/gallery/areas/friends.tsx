@@ -13,6 +13,7 @@ import {
   selectFriendList,
   selectFriendMeal,
   selectFriendsTab,
+  selectMessageSheet,
   selectNamePreview,
   selectQrScan,
   selectQrShow,
@@ -25,6 +26,7 @@ import type { MockState } from '../../mock/store'
 import { FriendListScreen } from '../../screens/friends/FriendListScreen'
 import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
 import { FriendsScreen } from '../../screens/friends/FriendsScreen'
+import { MessageSheet } from '../../screens/friends/MessageSheet'
 import { NameScreen } from '../../screens/friends/NameScreen'
 import { QrScanScreen } from '../../screens/friends/QrScanScreen'
 import { QrShowScreen } from '../../screens/friends/QrShowScreen'
@@ -138,7 +140,7 @@ function WithSheet({
  */
 function thread(s: MockState, local: FriendsLocal, friendId: string) {
   const vm = selectThread(s, local, friendId)
-  return vm ? <ThreadScreen vm={vm} onBack={noop} onMore={noop} /> : null
+  return vm ? <ThreadScreen vm={vm} onBack={noop} onMessageMenu={noop} /> : null
 }
 
 /**
@@ -439,22 +441,39 @@ export const entries: readonly GalleryEntry[] = [
     },
   },
   {
-    id: 'report-thread',
+    id: 'message-menu',
     area: 'friends',
-    title: '通報 (スレッドの … から)',
-    note: 'どのメッセージかを先に選ぶ。メッセージを長く押すと、理由から始まる',
+    title: 'メッセージの … (コピー・通報する)',
+    note: '相手のメッセージの時刻の横の … から (長く押しても同じ)。そのメッセージを引いて、コピーと通報する。読んでいるその場で通報でき、選び直さない',
     variants: ['light', 'dark'],
     render: (s) => {
-      const vm = selectReport(s, initialFriendsLocal, {
-        type: 'thread',
-        friendId: 'f-chinatsu',
-      })
+      const vm = selectMessageSheet(s, initialFriendsLocal, 'msg-c5')
+      return (
+        <WithSheet
+          behind={thread(s, initialFriendsLocal, 'f-chinatsu')}
+          detent={0.4}
+        >
+          {vm ? <MessageSheet vm={vm} onClose={noop} /> : null}
+        </WithSheet>
+      )
+    },
+  },
+  {
+    id: 'report-message',
+    area: 'friends',
+    title: '通報 (メッセージの … から)',
+    note: '「通報する」を押すと、同じシートで理由へ進む',
+    variants: ['light', 'dark'],
+    render: (s) => {
+      const vm = selectMessageSheet(s, initialFriendsLocal, 'msg-c5')
       return (
         <WithSheet
           behind={thread(s, initialFriendsLocal, 'f-chinatsu')}
           detent={0.78}
         >
-          {vm ? <ReportSheet vm={vm} /> : null}
+          {vm ? (
+            <MessageSheet vm={vm} initialReport="reason" onClose={noop} />
+          ) : null}
         </WithSheet>
       )
     },

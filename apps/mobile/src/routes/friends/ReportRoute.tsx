@@ -8,17 +8,16 @@ import { friendsDispatch, useFriendsLocal } from './store'
 
 /**
  * Reads the report target from the route.
- * @param type - meal | message | thread.
- * @param id - Meal, message or friend id.
+ * @param type - meal | message.
+ * @param id - Meal or message id.
  * @returns The target.
  */
 function targetOf(type: string | undefined, id: string): ReportTarget {
-  if (type === 'thread') return { type: 'thread', friendId: id }
   if (type === 'message') return { type: 'message', id }
   return { type: 'meal', id }
 }
 
-/** 通報 (a sheet over a friend's meal or the thread). */
+/** 通報 (a sheet over a friend's meal; a message is reported from its own … sheet). */
 export default function ReportRoute() {
   const { type, id } = useLocalSearchParams<{ type?: string; id: string }>()
   const router = useRouter()
@@ -33,11 +32,8 @@ export default function ReportRoute() {
         {vm ? (
           <ReportSheet
             vm={vm}
-            onReport={(_reason, messageId) => {
-              // Production sends the reason and the content to HINAMI's review queue.
-              const reported = target.type === 'thread' ? messageId : target.id
-              if (reported) friendsDispatch({ type: 'report', id: reported })
-            }}
+            // Production sends the reason and the content to HINAMI's review queue.
+            onReport={() => friendsDispatch({ type: 'report', id: target.id })}
             onBlock={() =>
               router.replace({
                 pathname: '/friend-unfriend/[id]',

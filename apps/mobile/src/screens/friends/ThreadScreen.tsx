@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
+import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
@@ -25,13 +26,11 @@ import type { MealRefVM, ThreadMessageVM, ThreadVM } from './types'
 export interface ThreadScreenProps {
   readonly vm: ThreadVM
   readonly onBack?: () => void
-  /** … : 通報 (pick the message in the sheet). */
-  readonly onMore?: () => void
   readonly onSend?: (text: string) => void
   /** Opens the meal a message answers (the friend's, or the user's own). */
   readonly onRef?: (ref: MealRefVM) => void
-  /** Long press on a friend's message: report it. */
-  readonly onReport?: (messageId: string) => void
+  /** The … beside one of the friend's messages (or a long press on it): コピー, 通報する. */
+  readonly onMessageMenu?: (messageId: string) => void
   /** Leave room for the strip and the tab bar under the field (inside the tab). */
   readonly withChrome?: boolean
 }
@@ -44,10 +43,9 @@ export interface ThreadScreenProps {
 export function ThreadScreen({
   vm,
   onBack,
-  onMore,
   onSend,
   onRef,
-  onReport,
+  onMessageMenu,
   withChrome = true,
 }: ThreadScreenProps) {
   const { colors } = useTheme()
@@ -81,7 +79,7 @@ export function ThreadScreen({
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <EdgeFade height={insets.top + navBarHeight + s('space2')} />
-      <NavBar onBack={onBack} onMore={onMore} title={vm.name} />
+      <NavBar onBack={onBack} title={vm.name} />
       <ScrollView
         ref={scroll}
         style={{ flex: 1 }}
@@ -125,7 +123,7 @@ export function ThreadScreen({
             <DayLine key={e.key} label={e.label} />
           ) : (
             <FadeIn key={e.key} index={Math.max(0, i - vm.entries.length + 4)}>
-              <MessageBlock m={e} onRef={onRef} onReport={onReport} />
+              <MessageBlock m={e} onRef={onRef} onMenu={onMessageMenu} />
             </FadeIn>
           ),
         )}
@@ -250,15 +248,19 @@ function RefPrints({
   )
 }
 
-/** One message or stamp, on the side of the one who sent it, with the time beside it. */
+/**
+ * One message or stamp, on the side of the one who sent it, with the time beside it. The
+ * friend's have a … after the time (コピー, 通報する), so a message is reported where it is
+ * read; a long press opens the same, as in other messaging apps.
+ */
 function MessageBlock({
   m,
   onRef,
-  onReport,
+  onMenu,
 }: {
   readonly m: ThreadMessageVM
   readonly onRef?: (ref: MealRefVM) => void
-  readonly onReport?: (messageId: string) => void
+  readonly onMenu?: (messageId: string) => void
 }) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -274,14 +276,32 @@ function MessageBlock({
       {m.time}
     </Text>
   )
-  const report =
-    !mine && onReport
-      ? {
-          onLongPress: () => onReport(m.id),
-          accessibilityActions: [{ name: 'report', label: '通報する' }],
-          onAccessibilityAction: () => onReport(m.id),
-        }
-      : {}
+  const withMenu = !mine && !m.reported
+  const menu = withMenu
+    ? {
+        onLongPress: () => onMenu?.(m.id),
+        accessibilityActions: [{ name: 'menu', label: 'メニュー' }],
+        onAccessibilityAction: () => onMenu?.(m.id),
+      }
+    : {}
+  const more = withMenu ? (
+    <Pressable
+      onPress={() => onMenu?.(m.id)}
+      accessibilityRole="button"
+      accessibilityLabel="このメッセージのメニュー"
+      hitSlop={8}
+      style={({ pressed }) => ({
+        width: 28,
+        height: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 14,
+        backgroundColor: pressed ? colors.surface : 'transparent',
+      })}
+    >
+      <Icon name="more" size={18} color="inkSecondary" />
+    </Pressable>
+  ) : null
   let body: ReactNode
   if (m.reported) {
     body = (
@@ -292,7 +312,7 @@ function MessageBlock({
   } else if (m.stamp) {
     body = (
       <Pressable
-        {...report}
+        {...menu}
         accessible
         accessibilityLabel={m.a11yLabel}
         style={{ padding: 4 }}
@@ -308,7 +328,7 @@ function MessageBlock({
   } else {
     body = (
       <Pressable
-        {...report}
+        {...menu}
         accessible
         accessibilityLabel={m.a11yLabel}
         style={{
@@ -347,7 +367,12 @@ function MessageBlock({
         }
       >
         {body}
-        {m.reported ? null : time}
+        {m.reported ? null : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            {time}
+            {more}
+          </View>
+        )}
       </View>
     </View>
   )

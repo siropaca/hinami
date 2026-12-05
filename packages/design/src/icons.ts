@@ -297,6 +297,14 @@ export const icons = {
       p('M5 4.5l14 15'),
     ],
   },
+  /** コピー (a message). */
+  copy: {
+    sf: 'doc.on.doc',
+    elements: [
+      r(8.5, 8.5, 11, 12, 2),
+      p('M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2'),
+    ],
+  },
   report: {
     sf: 'flag',
     elements: [p('M5.5 21V4'), p('M5.5 4.5h11l-2 4 2 4h-11')],

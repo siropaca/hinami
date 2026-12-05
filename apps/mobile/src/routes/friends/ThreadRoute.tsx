@@ -30,16 +30,10 @@ export default function ThreadRoute() {
     <ThreadScreen
       vm={vm}
       onBack={() => router.back()}
-      onMore={() =>
+      onMessageMenu={(messageId) =>
         router.push({
-          pathname: '/friend-report',
-          params: { type: 'thread', id },
-        })
-      }
-      onReport={(messageId) =>
-        router.push({
-          pathname: '/friend-report',
-          params: { type: 'message', id: messageId },
+          pathname: '/friend-message/[id]',
+          params: { id: messageId },
         })
       }
       onSend={(text) =>

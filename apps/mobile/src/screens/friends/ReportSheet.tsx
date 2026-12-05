@@ -34,13 +34,13 @@ export const reportReasons = [
 export type ReportReason = (typeof reportReasons)[number]['key']
 
 /** Steps of the report sheet. */
-export type ReportStep = 'pick' | 'reason' | 'done'
+export type ReportStep = 'reason' | 'done'
 
 /** Props of ReportSheet. */
 export interface ReportSheetProps {
   readonly vm: ReportVM
-  /** Sends the report (the message id when it was picked in the sheet). */
-  readonly onReport?: (reason: ReportReason, messageId?: string) => void
+  /** Sends the report. */
+  readonly onReport?: (reason: ReportReason) => void
   /** After reporting: go on to block the friend. */
   readonly onBlock?: () => void
   readonly onClose?: () => void
@@ -50,9 +50,10 @@ export interface ReportSheetProps {
 }
 
 /**
- * 通報: from a friend's meal or the thread. What is reported disappears from the user's screens
- * and reaches HINAMI, who checks it and acts (removes it, stops the account). The friend is not
- * told who reported it. App Store Review Guideline 1.2.
+ * 通報: from a friend's meal (its …) or one of the friend's messages (the … beside it). What is
+ * reported disappears from the user's screens and reaches HINAMI, who checks it and acts
+ * (removes it, stops the account). The friend is not told who reported it. App Store Review
+ * Guideline 1.2.
  */
 export function ReportSheet({
   vm,
@@ -64,12 +65,8 @@ export function ReportSheet({
 }: ReportSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
-  const [step, setStep] = useState<ReportStep>(
-    initialStep ?? (vm.target.type === 'thread' ? 'pick' : 'reason'),
-  )
-  const [picked, setPicked] = useState<string | undefined>(vm.candidates[0]?.id)
+  const [step, setStep] = useState<ReportStep>(initialStep ?? 'reason')
   const [reason, setReason] = useState<ReportReason | undefined>(initialReason)
-  const pickedText = vm.candidates.find((c) => c.id === picked)?.text
   const noun = vm.target.type === 'meal' ? '食事' : 'メッセージ'
   return (
     <ScrollView
@@ -100,36 +97,9 @@ export function ReportSheet({
           size={38}
         />
       </View>
-      {step === 'pick' ? (
-        <FadeIn key="pick" style={{ gap: s('space4') }}>
-          <Text variant="body" color="inkSecondary">
-            {`${vm.name}さんから届いた、どのメッセージですか`}
-          </Text>
-          <View>
-            <Rule />
-            {vm.candidates.map((c) => (
-              <View key={c.id}>
-                <ChoiceRow
-                  label={c.text}
-                  note={c.note}
-                  selected={picked === c.id}
-                  onPress={() => setPicked(c.id)}
-                />
-                <Rule />
-              </View>
-            ))}
-          </View>
-          <PrimaryButton
-            label="次へ"
-            disabled={!picked}
-            onPress={() => setStep('reason')}
-          />
-        </FadeIn>
-      ) : null}
-
       {step === 'reason' ? (
         <FadeIn key="reason" style={{ gap: s('space4') }}>
-          <Subject vm={vm} text={pickedText} />
+          <ReportSubject vm={vm} />
           <Text variant="footnote" color="inkSecondary">
             どれに当たりますか
           </Text>
@@ -155,10 +125,7 @@ export function ReportSheet({
             disabled={!reason}
             onPress={() => {
               if (!reason) return
-              onReport?.(
-                reason,
-                vm.target.type === 'thread' ? picked : undefined,
-              )
+              onReport?.(reason)
               setStep('done')
             }}
           />
@@ -186,17 +153,11 @@ export function ReportSheet({
   )
 }
 
-/** What is being reported: the meal's prints, or the message quoted. */
-function Subject({
-  vm,
-  text,
-}: {
-  readonly vm: ReportVM
-  readonly text?: string
-}) {
+/** What is being reported (or acted on): the meal's prints, or the message quoted. */
+export function ReportSubject({ vm }: { readonly vm: ReportVM }) {
   const { colors } = useTheme()
   const s = useSpace()
-  const quote = text ?? vm.subject?.text
+  const quote = vm.subject?.text
   return (
     <View style={{ gap: s('space2') }}>
       <Text variant="caption" color="inkSecondary">

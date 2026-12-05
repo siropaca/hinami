@@ -31,7 +31,8 @@ export function StampBurst({ burst, still }: StampBurstProps) {
   const off = reduceMotion && still === undefined
   useEffect(() => {
     if (!burst || off) return
-    setFlights((f) => [...f, burst])
+    // Once per signal (effects can run twice while developing).
+    setFlights((f) => (f.some((x) => x.n === burst.n) ? f : [...f, burst]))
   }, [burst, off])
   return (
     <View
