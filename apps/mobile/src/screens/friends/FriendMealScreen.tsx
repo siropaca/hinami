@@ -67,7 +67,6 @@ export function FriendMealScreen({
     sent !== undefined && fromSheet
       ? [reactionOf(sent), ...quickReactions.slice(0, -1)]
       : quickReactions
-  const privacy = `スタンプとメッセージは、あなたと${vm.name}さんにだけ見えます。`
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onMore={onMore} />
@@ -120,10 +119,12 @@ export function FriendMealScreen({
           ))}
         </View>
 
-        <View style={{ marginTop: s('space10') }}>
-          <Rule style={{ marginBottom: s('space4') }} />
+        {/* The rule opens the part for the friend: above it, the same space as between the
+            prints; below it, the space of a section's rule (space5). */}
+        <View style={{ marginTop: s('space8') }}>
+          <Rule style={{ marginBottom: s('space5') }} />
           <Text variant="footnote" color="inkSecondary">
-            {sent ? privacy : `スタンプを1つ送れます。${privacy}`}
+            スタンプとメッセージは、あなたと友だちにだけ見えます。
           </Text>
           <View
             style={{
