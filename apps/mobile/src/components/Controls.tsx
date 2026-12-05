@@ -102,16 +102,18 @@ export function GlassSegments<K extends string>({
   )
 }
 
-/** A text link in gold (店を選ぶ, すべて見る). */
+/** A text link in gold (店を選ぶ, すべて見る); in shu when it removes something (消す). */
 export function TextLink({
   children,
   onPress,
   variant = 'footnote',
+  destructive,
   style,
 }: {
   readonly children: string
   readonly onPress?: () => void
   readonly variant?: 'footnote' | 'subhead' | 'body' | 'caption'
+  readonly destructive?: boolean
   readonly style?: ViewStyle
 }) {
   return (
@@ -121,7 +123,11 @@ export function TextLink({
       hitSlop={8}
       style={style}
     >
-      <Text variant={variant} color="gold" style={{ fontWeight: '500' }}>
+      <Text
+        variant={variant}
+        color={destructive ? 'shu' : 'gold'}
+        style={{ fontWeight: '500' }}
+      >
         {children}
       </Text>
     </Pressable>
@@ -222,7 +228,7 @@ function ButtonLabel({
 }: {
   readonly label: string
   readonly icon?: IconName
-  readonly color: 'paper' | 'ink'
+  readonly color: 'paper' | 'ink' | 'shu'
   readonly weight: '500' | '600'
 }) {
   // The mark grows with the words, so it stays their partner at large text.
@@ -270,6 +276,47 @@ export function PrimaryButton({
       })}
     >
       <ButtonLabel label={label} icon={icon} color="paper" weight="600" />
+    </Pressable>
+  )
+}
+
+/**
+ * A button for an action that cannot be undone or that cuts something off (消す, 通報する,
+ * ブロックする, 友だちをやめる, アカウントを削除する): shu words on a shu hairline, as the OS draws
+ * destructive actions in red. Shu is also the red of caution in writing (朱書き).
+ */
+export function DestructiveButton({
+  label,
+  icon,
+  onPress,
+  disabled,
+}: {
+  readonly label: string
+  readonly icon?: IconName
+  readonly onPress?: () => void
+  readonly disabled?: boolean
+}) {
+  const { colors } = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => ({
+        minHeight: 52,
+        paddingVertical: 12,
+        borderRadius: 26,
+        borderWidth: 1,
+        borderColor: colors.shu,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: pressed ? colors.surface : 'transparent',
+        opacity: disabled ? 0.4 : 1,
+        paddingHorizontal: 24,
+      })}
+    >
+      <ButtonLabel label={label} icon={icon} color="shu" weight="600" />
     </Pressable>
   )
 }
@@ -343,13 +390,13 @@ export function ListRow({
         <Icon
           name={icon}
           size={21}
-          color={destructive ? 'ink' : 'inkSecondary'}
+          color={destructive ? 'shu' : 'inkSecondary'}
         />
       ) : null}
       <Text
         variant="body"
-        color="ink"
-        style={[{ flex: 1 }, destructive ? { fontWeight: '600' } : null]}
+        color={destructive ? 'shu' : 'ink'}
+        style={{ flex: 1 }}
       >
         {label}
       </Text>

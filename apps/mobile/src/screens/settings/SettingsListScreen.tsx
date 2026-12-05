@@ -61,7 +61,11 @@ export function ListLine({
   const s = useSpace()
   const stacked = useTextScale() >= 1.3
   const action = (
-    <TextLink variant="subhead" onPress={() => onAction?.(entry.id)}>
+    <TextLink
+      variant="subhead"
+      destructive={entry.destructive}
+      onPress={() => onAction?.(entry.id)}
+    >
       {entry.action}
     </TextLink>
   )

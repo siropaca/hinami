@@ -2,9 +2,9 @@ import { printGap } from '@hinami/design'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import {
+  DestructiveButton,
   GlassIconButton,
   ListRow,
-  PrimaryButton,
 } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
@@ -120,7 +120,7 @@ export function ReportSheet({
           <Text variant="footnote" color="inkSecondary">
             {`通報した${noun}は、あなたから見えなくなり、HINAMI に届きます。HINAMI が中身を確かめて対応します。${vm.name}さんに、あなたが通報したことは知らせません。`}
           </Text>
-          <PrimaryButton
+          <DestructiveButton
             label="通報する"
             disabled={!reason}
             onPress={() => {

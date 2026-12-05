@@ -1,18 +1,16 @@
 import { View } from 'react-native'
-import { PrimaryButton, TextLink } from '../../components/Controls'
+import {
+  DestructiveButton,
+  PrimaryButton,
+  TextLink,
+} from '../../components/Controls'
 import { SymbolMark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { HeadingGroup } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { GoogleButton, GoogleMark } from '../onboarding/GoogleButton'
-import {
-  GraveButton,
-  OsAlert,
-  SettingRow,
-  SettingsGroup,
-  SettingsPage,
-} from './parts'
+import { OsAlert, SettingRow, SettingsGroup, SettingsPage } from './parts'
 import type { AccountVM, DeleteAccountVM } from './types'
 
 /** Props of AccountScreen. */
@@ -124,6 +122,7 @@ export function AccountScreen({
         <SettingRow
           label="アカウントを削除"
           note="記録と写真を、すべて消します。"
+          destructive
           onPress={onDelete}
         />
       </SettingsGroup>
@@ -191,7 +190,7 @@ export function DeleteAccountScreen({
         </SettingsGroup>
       ) : null}
       <View style={{ gap: s('space5'), alignItems: 'stretch' }}>
-        <GraveButton label="アカウントを削除する" onPress={onDelete} />
+        <DestructiveButton label="アカウントを削除する" onPress={onDelete} />
         <View style={{ alignItems: 'center' }}>
           <TextLink variant="subhead" onPress={onBack}>
             やめる

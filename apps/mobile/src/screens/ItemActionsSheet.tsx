@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import { ListRow, PrimaryButton, SecondaryButton } from '../components/Controls'
+import {
+  DestructiveButton,
+  ListRow,
+  SecondaryButton,
+} from '../components/Controls'
 import { HeadingGroup, Rule } from '../components/Screen'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
@@ -35,7 +39,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
             写真と付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
           </Text>
         </HeadingGroup>
-        <PrimaryButton label="消す" onPress={props.onDelete} />
+        <DestructiveButton label="消す" onPress={props.onDelete} />
         <SecondaryButton label="やめる" onPress={() => setConfirming(false)} />
       </View>
     )

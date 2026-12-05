@@ -136,6 +136,8 @@ export interface SettingRowProps {
   readonly right?: ReactNode
   /** Read aloud instead of label + value. */
   readonly a11yLabel?: string
+  /** Leads to something that cannot be undone (アカウントを削除): the label in shu. */
+  readonly destructive?: boolean
 }
 
 /**
@@ -150,6 +152,7 @@ export function SettingRow({
   unread,
   right,
   a11yLabel,
+  destructive,
 }: SettingRowProps) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -189,7 +192,9 @@ export function SettingRow({
       })}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="body">{label}</Text>
+        <Text variant="body" color={destructive ? 'shu' : 'ink'}>
+          {label}
+        </Text>
         {note ? (
           <Text variant="footnote" color="inkSecondary">
             {note}
@@ -282,7 +287,7 @@ export interface AlertAction {
   readonly onPress?: () => void
   /** The action the alert expects (filled with the app's tint). */
   readonly preferred?: boolean
-  /** A destructive action (bold ink here; the OS draws it in its own red). */
+  /** A destructive action (in shu here; the OS draws it in its own red). */
   readonly destructive?: boolean
 }
 
@@ -371,11 +376,9 @@ export function OsAlert({ title, message, actions }: OsAlertProps) {
             >
               <Text
                 variant="body"
-                color={a.preferred ? 'onGold' : 'ink'}
+                color={a.preferred ? 'onGold' : a.destructive ? 'shu' : 'ink'}
                 align="center"
-                style={{
-                  fontWeight: a.preferred || a.destructive ? '600' : '500',
-                }}
+                style={{ fontWeight: a.preferred ? '600' : '500' }}
               >
                 {a.label}
               </Text>
@@ -454,38 +457,6 @@ export function MapTile({
         <Circle cx={50} cy={50} r={3.2} fill={colors.ink} />
       </Svg>
     </View>
-  )
-}
-
-/** A quiet button for an action that cannot be undone: an ink outline, never gold. */
-export function GraveButton({
-  label,
-  onPress,
-}: {
-  readonly label: string
-  readonly onPress?: () => void
-}) {
-  const { colors } = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => ({
-        minHeight: 52,
-        borderRadius: 26,
-        borderWidth: 1,
-        borderColor: colors.ink,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 24,
-        paddingVertical: 12,
-        backgroundColor: pressed ? colors.surface : 'transparent',
-      })}
-    >
-      <Text variant="body" align="center" style={{ fontWeight: '600' }}>
-        {label}
-      </Text>
-    </Pressable>
   )
 }
 

@@ -216,7 +216,7 @@ export interface ReactionSealProps {
  * A reaction stamp: an ordinary emoji in a round seal. Waiting, the seal is a thin ring; sent,
  * it is pressed in ink with a double ring and a slight tilt (the shared Press, weight ink), so
  * sending still feels like pressing a stamp. On a meal the ink lifts again after a moment, ready
- * to be pressed again; in the thread it stays. Ink only: shu belongs to achievements, the
+ * to be pressed again; in the thread it stays. Ink only: shu belongs to achievements and danger, the
  * rectangle to feelings.
  */
 export function ReactionSeal({
@@ -317,38 +317,6 @@ export function ReactionSeal({
         </>
       )}
     </View>
-  )
-}
-
-/** A quiet button for actions that cannot be undone (友だちをやめる, ブロックする). */
-export function DestructiveButton({
-  label,
-  onPress,
-}: {
-  readonly label: string
-  readonly onPress?: () => void
-}) {
-  const { colors } = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => ({
-        minHeight: 52,
-        borderRadius: 26,
-        borderWidth: 1,
-        borderColor: colors.ink,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 24,
-        paddingVertical: 8,
-        opacity: pressed ? 0.7 : 1,
-      })}
-    >
-      <Text variant="body" color="ink" style={{ fontWeight: '600' }}>
-        {label}
-      </Text>
-    </Pressable>
   )
 }
 

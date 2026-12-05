@@ -95,6 +95,8 @@ export interface ListEntryVM {
   readonly visual: ListVisualVM
   /** The undo action on the line: 戻す, 消す, 解除. */
   readonly action: string
+  /** The action removes something for good (消す): drawn in shu. */
+  readonly destructive?: boolean
   /** Read as one: 西荻北のあたり、家として14回. */
   readonly a11yLabel: string
 }

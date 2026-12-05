@@ -501,6 +501,7 @@ export function selectHomes(
             note: `${since}から · 家として${h.meals}回`,
             visual: { type: 'map', seed: h.seed },
             action: '消す',
+            destructive: true,
             a11yLabel: `${h.area}、${since}から、家として${h.meals}回`,
           }
         }),

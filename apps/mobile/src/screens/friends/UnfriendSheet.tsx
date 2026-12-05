@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
-import { TextLink } from '../../components/Controls'
+import { DestructiveButton, TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { DestructiveButton } from './parts'
 import type { UnfriendVM } from './types'
 
 /** Steps of the sheet. */
@@ -68,6 +67,7 @@ export function UnfriendSheet({
             <Choice
               icon="person"
               label="友だちをやめる"
+              destructive
               note="お互いのシェアした食事と、やりとりが見えなくなります。"
               onPress={() => setStep('unfriend')}
             />
@@ -158,15 +158,11 @@ function Choice({
         <Icon
           name={icon}
           size={21}
-          color={destructive ? 'ink' : 'inkSecondary'}
+          color={destructive ? 'shu' : 'inkSecondary'}
         />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text
-          variant="body"
-          color="ink"
-          style={destructive ? { fontWeight: '600' } : undefined}
-        >
+        <Text variant="body" color={destructive ? 'shu' : 'ink'}>
           {label}
         </Text>
         <Text variant="footnote" color="inkSecondary">
