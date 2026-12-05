@@ -1,8 +1,8 @@
 import { View } from 'react-native'
 import {
+  ButtonWithLink,
   DestructiveButton,
   PrimaryButton,
-  TextLink,
 } from '../../components/Controls'
 import { SymbolMark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
@@ -151,7 +151,6 @@ export function DeleteAccountScreen({
   confirming,
   onConfirm,
 }: DeleteAccountScreenProps) {
-  const s = useSpace()
   return (
     <SettingsPage
       title="アカウントを削除"
@@ -189,14 +188,9 @@ export function DeleteAccountScreen({
           ))}
         </SettingsGroup>
       ) : null}
-      <View style={{ gap: s('space5'), alignItems: 'stretch' }}>
+      <ButtonWithLink link="やめる" onLink={onBack}>
         <DestructiveButton label="アカウントを削除する" onPress={onDelete} />
-        <View style={{ alignItems: 'center' }}>
-          <TextLink variant="subhead" onPress={onBack}>
-            やめる
-          </TextLink>
-        </View>
-      </View>
+      </ButtonWithLink>
     </SettingsPage>
   )
 }

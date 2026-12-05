@@ -5,7 +5,11 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
-import { PrimaryButton, TextLink } from '../../components/Controls'
+import {
+  ButtonWithLink,
+  PrimaryButton,
+  TextLink,
+} from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
@@ -360,20 +364,16 @@ function Settled({
           />
         ))}
       </View>
-      <View style={{ gap: s('space4'), alignItems: 'center' }}>
-        <View style={{ alignSelf: 'stretch' }}>
-          {vm.hasNext ? (
-            <PrimaryButton label="続けて比べる" onPress={onNext} />
-          ) : (
-            <PrimaryButton label="終える" onPress={onClose} />
-          )}
-        </View>
+      <ButtonWithLink
+        link={vm.hasNext ? 'ここでやめる' : undefined}
+        onLink={onClose}
+      >
         {vm.hasNext ? (
-          <TextLink variant="subhead" onPress={onClose}>
-            ここでやめる
-          </TextLink>
-        ) : null}
-      </View>
+          <PrimaryButton label="続けて比べる" onPress={onNext} />
+        ) : (
+          <PrimaryButton label="終える" onPress={onClose} />
+        )}
+      </ButtonWithLink>
     </View>
   )
 }

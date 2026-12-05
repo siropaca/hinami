@@ -1,4 +1,4 @@
-import type { IconName } from '@hinami/design'
+import { buttonLinkGap, type IconName } from '@hinami/design'
 import type { ReactNode } from 'react'
 import { Animated, Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -131,6 +131,37 @@ export function TextLink({
         {children}
       </Text>
     </Pressable>
+  )
+}
+
+/**
+ * A full-width button with a quieter way out under it, centered (閉じる / 続けて QR コードを表示,
+ * 続けて比べる / ここでやめる). The two sit apart (buttonLinkGap), so the link reads as another
+ * path and a tap meant for one does not land on the other.
+ */
+export function ButtonWithLink({
+  children,
+  link,
+  onLink,
+}: {
+  /** The button (PrimaryButton, DestructiveButton ...). */
+  readonly children: ReactNode
+  /** The words of the link; leave out for the button alone. */
+  readonly link?: string
+  readonly onLink?: () => void
+}) {
+  const s = useSpace()
+  return (
+    <View style={{ alignSelf: 'stretch', gap: s(buttonLinkGap) }}>
+      {children}
+      {link ? (
+        <View style={{ alignItems: 'center' }}>
+          <TextLink variant="subhead" onPress={onLink}>
+            {link}
+          </TextLink>
+        </View>
+      ) : null}
+    </View>
   )
 }
 

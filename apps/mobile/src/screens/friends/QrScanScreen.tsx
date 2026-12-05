@@ -7,9 +7,9 @@ import {
 } from 'react-native-safe-area-context'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 import {
+  ButtonWithLink,
   GlassIconButton,
   PrimaryButton,
-  TextLink,
 } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
@@ -411,9 +411,10 @@ function PhaseCard({
         </Text>
       </HeadingGroup>
       <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
-        <PrimaryButton label="友だちになる" onPress={onBefriend} />
+        <ButtonWithLink link="やめる" onLink={onClose}>
+          <PrimaryButton label="友だちになる" onPress={onBefriend} />
+        </ButtonWithLink>
       </View>
-      <TextLink onPress={onClose}>やめる</TextLink>
     </View>
   )
 }

@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
-import { DestructiveButton, TextLink } from '../../components/Controls'
+import {
+  ButtonWithLink,
+  DestructiveButton,
+  TextLink,
+} from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { PersonMark } from '../../components/PersonMark'
@@ -104,21 +108,18 @@ export function UnfriendSheet({
                 : `友だちをやめたうえで、${vm.name}さんの QR コードでは、友だちになれなくなります。${vm.name}さんには知らせません。ブロックは、設定の「ブロックした人」から解除できます。`}
             </Text>
           </HeadingGroup>
-          <View style={{ gap: s('space4'), marginTop: s('space2') }}>
-            <DestructiveButton
-              label={step === 'unfriend' ? '友だちをやめる' : 'ブロックする'}
-              onPress={step === 'unfriend' ? onUnfriend : onBlock}
-            />
-            <View style={{ alignItems: 'center' }}>
-              <TextLink
-                variant="subhead"
-                onPress={() =>
-                  initialStep === 'choose' ? setStep('choose') : onClose?.()
-                }
-              >
-                やめておく
-              </TextLink>
-            </View>
+          <View style={{ marginTop: s('space2') }}>
+            <ButtonWithLink
+              link="やめておく"
+              onLink={() =>
+                initialStep === 'choose' ? setStep('choose') : onClose?.()
+              }
+            >
+              <DestructiveButton
+                label={step === 'unfriend' ? '友だちをやめる' : 'ブロックする'}
+                onPress={step === 'unfriend' ? onUnfriend : onBlock}
+              />
+            </ButtonWithLink>
           </View>
         </FadeIn>
       )}

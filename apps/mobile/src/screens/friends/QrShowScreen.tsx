@@ -2,9 +2,9 @@ import { paletteFor, quietMotion, radius } from '@hinami/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import {
+  ButtonWithLink,
   PrimaryButton,
   SecondaryButton,
-  TextLink,
 } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
@@ -244,16 +244,6 @@ function Connected({
       }}
     >
       <MarksMeet />
-      <FadeIn index={2}>
-        <Text
-          variant="caption"
-          color="inkSecondary"
-          align="center"
-          style={{ marginTop: s('space3') }}
-        >
-          今日から友だち
-        </Text>
-      </FadeIn>
       <FadeIn
         index={3}
         style={{ alignSelf: 'stretch', alignItems: 'center', gap: s('space3') }}
@@ -289,17 +279,11 @@ function Connected({
       {waiting ? null : (
         <FadeIn
           index={5}
-          style={{
-            marginTop: s('space8'),
-            alignSelf: 'stretch',
-            gap: s('space4'),
-            alignItems: 'center',
-          }}
+          style={{ marginTop: s('space8'), alignSelf: 'stretch' }}
         >
-          <View style={{ alignSelf: 'stretch' }}>
+          <ButtonWithLink link="続けて QR コードを表示" onLink={onShowAgain}>
             <PrimaryButton label="閉じる" onPress={onClose} />
-          </View>
-          <TextLink onPress={onShowAgain}>ほかの人にも見せる</TextLink>
+          </ButtonWithLink>
         </FadeIn>
       )}
     </View>

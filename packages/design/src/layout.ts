@@ -48,6 +48,12 @@ export const photo = {
  */
 export const printGap: SpaceName = 'space2'
 
+/**
+ * Between a full-width button and the quieter way out under it (閉じる / 続けて QR コードを表示):
+ * far enough that the link reads as another path, not part of the button.
+ */
+export const buttonLinkGap: SpaceName = 'space8'
+
 /** Screen side margin (space5). */
 export const screenMargin = space.space5
 
