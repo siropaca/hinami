@@ -1,10 +1,11 @@
 import { View } from 'react-native'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup, Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
-import { FriendMark, NewDot } from './parts'
+import { NewDot } from './parts'
 import type { ThreadRowVM, ThreadsVM } from './types'
 
 /** Props of ThreadsScreen. */
@@ -83,10 +84,7 @@ function ThreadRow({
         paddingVertical: s('space4'),
       }}
     >
-      <FriendMark
-        initial={row.initial}
-        size={Math.round(44 * Math.min(scale, 1.3))}
-      />
+      <PersonMark size={Math.round(44 * Math.min(scale, 1.3))} />
       <View style={{ flex: 1, gap: 2 }}>
         <View
           style={{

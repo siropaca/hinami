@@ -3,10 +3,10 @@ import { ListRow, SectionHeading } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PersonMark } from '../../components/PersonMark'
 import { Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { FriendMark } from './parts'
 import type { FriendListVM, FriendRowVM } from './types'
 
 /** Props of FriendListScreen. */
@@ -117,10 +117,7 @@ function FriendRow({
         paddingVertical: s('space3'),
       }}
     >
-      <FriendMark
-        initial={f.initial}
-        size={Math.round(40 * Math.min(scale, 1.3))}
-      />
+      <PersonMark size={Math.round(40 * Math.min(scale, 1.3))} />
       <View
         style={{ flex: 1 }}
         accessible

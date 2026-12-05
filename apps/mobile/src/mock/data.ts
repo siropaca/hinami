@@ -955,10 +955,10 @@ export const achievements: readonly Achievement[] = [
 
 /** Friends (family and acquaintances, as in PHASE 1). */
 export const friends: readonly Friend[] = [
-  { id: 'f-chinatsu', name: '千夏', initial: '千' },
-  { id: 'f-mother', name: '母', initial: '母' },
-  { id: 'f-kenji', name: 'けんじ', initial: 'け' },
-  { id: 'f-ryoko', name: '涼子', initial: '涼' },
+  { id: 'f-chinatsu', name: '千夏' },
+  { id: 'f-mother', name: '母' },
+  { id: 'f-kenji', name: 'けんじ' },
+  { id: 'f-ryoko', name: '涼子' },
 ]
 
 /** Friends' shared meals. */

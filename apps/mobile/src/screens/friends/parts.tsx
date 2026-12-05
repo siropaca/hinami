@@ -20,63 +20,9 @@ import { type ReactionStamp, reactionOf } from './reactions'
  * area needs one (the reaction seal on the own meal detail, for example), move it to components/.
  */
 
-/** Props of FriendMark. */
-export interface FriendMarkProps {
-  readonly initial: string
-  readonly size?: number
-  /** An empty seat: a thin ring with nothing in it (no friend yet). */
-  readonly empty?: boolean
-  /** A paper ring around the disc, for marks that overlap. */
-  readonly ring?: boolean
-}
-
 /**
- * A friend's monogram: the first character of the name in mincho on a paper-toned disc.
- * Not a stamp (stamps are pressed things); just a quiet way to tell people apart in lists.
- * Decorative: the name is always written next to it.
- */
-export function FriendMark({
-  initial,
-  size = 32,
-  empty,
-  ring,
-}: FriendMarkProps) {
-  const { colors, platform } = useTheme()
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: empty ? 'transparent' : colors.surface,
-        borderWidth: empty ? 1 : ring ? 3 : 0,
-        borderColor: empty ? colors.rule : colors.paper,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {empty ? null : (
-        <RNText
-          allowFontScaling={false}
-          style={{
-            ...fontOf('mincho', platform),
-            fontSize: Math.round(size * 0.44),
-            lineHeight: Math.round(size * 0.56),
-            color: colors.ink,
-          }}
-        >
-          {initial}
-        </RNText>
-      )}
-    </View>
-  )
-}
-
-/**
- * The small ink dot of something new (a meal not opened, a thread not read). Ink, not gold:
- * gold stays with selection, links and decided ranks.
+ * The small gold dot of a thread not read, at the end of its row as messaging apps place it.
+ * Gold, as the ring around a friend with a meal not opened: what is new and waits to be opened.
  */
 export function NewDot({ style }: { readonly style?: ViewStyle }) {
   const { colors } = useTheme()
@@ -89,7 +35,7 @@ export function NewDot({ style }: { readonly style?: ViewStyle }) {
           width: 7,
           height: 7,
           borderRadius: 3.5,
-          backgroundColor: colors.ink,
+          backgroundColor: colors.gold,
         },
         style,
       ]}

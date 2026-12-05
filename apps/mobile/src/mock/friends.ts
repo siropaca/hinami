@@ -290,14 +290,12 @@ const messages: readonly MockMessage[] = [
 export const mockNewFriend: Friend = {
   id: 'f-haruka',
   name: 'はるか',
-  initial: 'は',
 }
 
 /** A friend with a long name (11 characters; a name can be up to 12). */
 export const mockLongNamedFriend: Friend = {
   id: 'f-matsumoto',
   name: 'ひだまり食堂のまつもと',
-  initial: 'ひ',
 }
 
 /** How long one QR code stays valid, in seconds (docs: it changes every time and expires soon). */
@@ -496,16 +494,7 @@ function friendOf(local: FriendsLocal, friendId: string): Friend | undefined {
  * @returns Mark view model.
  */
 function markOf(f: Friend): FriendMarkVM {
-  return { friendId: f.id, name: f.name, initial: f.initial }
-}
-
-/**
- * The first character of a name, for the monogram.
- * @param name - A name.
- * @returns Its first character.
- */
-export function initialOf(name: string): string {
-  return [...name.trim()][0] ?? ''
+  return { friendId: f.id, name: f.name }
 }
 
 /**
@@ -1013,7 +1002,6 @@ export function selectQrShow(
   const myName = local.myName ?? ''
   return {
     myName,
-    myInitial: initialOf(myName),
     seed,
     remainingSec,
     totalSec: qrLifetimeSec,
@@ -1027,20 +1015,18 @@ export function selectQrShow(
 
 /**
  * Builds QR コードを読み取る.
- * @param local - Area state.
  * @param phase - Step of the scan.
  * @param firstFriend - Whether this friend is the first one.
+ * @param shareAsk - The question asked after becoming friends, when it is asked.
  * @returns View model.
  */
 export function selectQrScan(
-  local: FriendsLocal,
   phase: QrScanVM['phase'],
   firstFriend: boolean,
   shareAsk?: { readonly answer?: ShareChoice },
 ): QrScanVM {
   return {
     phase,
-    myInitial: initialOf(local.myName ?? ''),
     found: markOf(mockNewFriend),
     seed: `${mockNewFriend.id}-qr`,
     firstFriend,

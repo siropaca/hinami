@@ -13,11 +13,12 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PersonMark } from '../../components/PersonMark'
 import { Rule, useContentWidth } from '../../components/Screen'
 import { chromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { FriendMark, MessageField, ReactionSeal } from './parts'
+import { MessageField, ReactionSeal } from './parts'
 import type { MealRefVM, ThreadMessageVM, ThreadVM } from './types'
 
 /** Props of ThreadScreen. */
@@ -103,7 +104,7 @@ export function ThreadScreen({
             paddingBottom: s('space4'),
           }}
         >
-          <FriendMark initial={vm.initial} size={64} />
+          <PersonMark size={64} />
           <Text variant="title" align="center">
             {vm.name}
           </Text>

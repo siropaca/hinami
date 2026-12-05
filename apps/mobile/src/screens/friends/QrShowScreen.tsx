@@ -8,10 +8,10 @@ import {
 } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PersonMark } from '../../components/PersonMark'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { FriendMark } from './parts'
 import { QrCode } from './QrCode'
 import { ShareAsk } from './ShareAsk'
 import type { QrShowVM, ShareChoice } from './types'
@@ -87,7 +87,7 @@ export function QrShowScreen({
                 gap: s('space3'),
               }}
             >
-              <FriendMark initial={vm.myInitial} size={40} />
+              <PersonMark size={40} />
               <Text
                 variant="title"
                 align="center"
@@ -202,7 +202,7 @@ function Connected({
         paddingBottom: navBarHeight,
       }}
     >
-      <MarksMeet mine={vm.myInitial} theirs={friend.initial} />
+      <MarksMeet />
       <FadeIn index={2}>
         <Text
           variant="caption"
@@ -270,15 +270,7 @@ function Connected({
  * a little, like two prints set side by side on a page (quiet motion).
  * @returns The pair of marks.
  */
-export function MarksMeet({
-  mine,
-  theirs,
-  size = 72,
-}: {
-  readonly mine: string
-  readonly theirs: string
-  readonly size?: number
-}) {
+export function MarksMeet({ size = 72 }: { readonly size?: number }) {
   const { reduceMotion } = useTheme()
   const v = useRef(new Animated.Value(0)).current
   useEffect(() => {
@@ -299,7 +291,7 @@ export function MarksMeet({
       style={{ flexDirection: 'row' }}
     >
       <Animated.View style={{ opacity: v, transform: [{ translateX: left }] }}>
-        <FriendMark initial={mine} size={size} />
+        <PersonMark size={size} />
       </Animated.View>
       <Animated.View
         style={{
@@ -308,7 +300,7 @@ export function MarksMeet({
           transform: [{ translateX: right }],
         }}
       >
-        <FriendMark initial={theirs} size={size} ring />
+        <PersonMark size={size} ring />
       </Animated.View>
     </View>
   )

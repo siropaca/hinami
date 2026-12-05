@@ -1,5 +1,5 @@
-import { quietMotion, screenMargin } from '@hinami/design'
-import { Animated, Pressable, View } from 'react-native'
+import { quietMotion } from '@hinami/design'
+import { Pressable, View } from 'react-native'
 import {
   GlassIconButton,
   PrimaryButton,
@@ -7,6 +7,7 @@ import {
 } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
+import { FreshRing, PersonMark } from '../../components/PersonMark'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import {
   HeadingGroup,
@@ -16,7 +17,7 @@ import {
 } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
-import { FriendMark, GlassPill, NewDot } from './parts'
+import { GlassPill } from './parts'
 import { reactionOf } from './reactions'
 import type { FriendFeedDayVM, FriendFeedEntryVM, FriendsTabVM } from './types'
 
@@ -178,7 +179,7 @@ function FeedDay({
 
 /**
  * One friend's meal: who and when, then the prints with the memo under each, like captions
- * written under photos in an album. A new meal carries a small ink dot in the margin.
+ * written under photos in an album. A meal not opened yet rings the friend's mark in gold.
  */
 export function FeedEntry({
   entry,
@@ -193,7 +194,8 @@ export function FeedEntry({
   const columns = scale >= 1.6 ? 2 : 3
   const gap = s('space1') + 2
   const size = Math.floor((width - gap * (columns - 1)) / columns)
-  const dot = useAnimatedTo(entry.unseen ? 1 : 0, quietMotion.exitMs)
+  const ring = useAnimatedTo(entry.unseen ? 1 : 0, quietMotion.exitMs)
+  const mark = Math.round(28 * Math.min(scale, 1.4))
   return (
     <PressableScale
       onPress={() => onOpen?.(entry.id)}
@@ -208,23 +210,11 @@ export function FeedEntry({
           gap: s('space2'),
         }}
       >
-        <View
-          style={{
-            position: 'absolute',
-            left: -Math.round(screenMargin * 0.62),
-            top: 0,
-            bottom: 0,
-            justifyContent: 'center',
-          }}
-        >
-          <Animated.View style={{ opacity: dot }}>
-            <NewDot />
-          </Animated.View>
+        {/* A meal not opened yet rings the friend's mark in gold, as a new story does. */}
+        <View style={{ margin: 4 }}>
+          <FreshRing size={mark} opacity={ring} />
+          <PersonMark size={mark} />
         </View>
-        <FriendMark
-          initial={entry.initial}
-          size={Math.round(26 * Math.min(scale, 1.4))}
-        />
         <View
           style={{
             flex: 1,
@@ -338,9 +328,9 @@ export function FriendsEmpty({
   return (
     <View style={{ paddingTop: s('space8'), gap: s('space6') }}>
       <FadeIn style={{ flexDirection: 'row' }}>
-        <FriendMark initial="" size={56} empty />
+        <PersonMark size={56} empty />
         <View style={{ marginLeft: -14 }}>
-          <FriendMark initial="" size={56} empty />
+          <PersonMark size={56} empty />
         </View>
       </FadeIn>
       <FadeIn index={1} style={{ gap: s('space3') }}>

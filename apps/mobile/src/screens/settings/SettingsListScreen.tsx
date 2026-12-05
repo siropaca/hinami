@@ -9,10 +9,11 @@ import {
 } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
+import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { EmptyLine, MapTile, PersonInitial, SettingsPage } from './parts'
+import { EmptyLine, MapTile, SettingsPage } from './parts'
 import type { ListEntryVM, ListVisualVM, SettingsListVM } from './types'
 
 /** Size of the picture at the left of a line. */
@@ -25,8 +26,7 @@ export function ListVisual({ visual }: { readonly visual: ListVisualVM }) {
     return <ItemThumb t={visual.thumb} size={visualSize} />
   if (visual.type === 'map')
     return <MapTile seed={visual.seed} size={visualSize} />
-  if (visual.type === 'person')
-    return <PersonInitial initial={visual.initial} size={visualSize} />
+  if (visual.type === 'person') return <PersonMark size={visualSize} />
   const tile = {
     width: visualSize,
     height: visualSize,

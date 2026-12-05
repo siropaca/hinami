@@ -44,7 +44,7 @@ export default function QrScanRoute() {
       />
       <StatusBar style="light" />
       <QrScanScreen
-        vm={selectQrScan(local, phase, first, share)}
+        vm={selectQrScan(phase, first, share)}
         onClose={() => router.back()}
         onBefriend={() => {
           if (shouldAskShare(local, settings.shareDefault)) {

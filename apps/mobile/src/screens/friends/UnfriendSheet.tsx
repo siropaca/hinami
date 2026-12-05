@@ -3,10 +3,11 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
+import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { DestructiveButton, FriendMark } from './parts'
+import { DestructiveButton } from './parts'
 import type { UnfriendVM } from './types'
 
 /** Steps of the sheet. */
@@ -49,7 +50,7 @@ export function UnfriendSheet({
       <View
         style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
       >
-        <FriendMark initial={vm.initial} size={48} />
+        <PersonMark size={48} />
         <View style={{ flex: 1 }}>
           <HeadingGroup>
             <Text variant="title">{vm.name}</Text>

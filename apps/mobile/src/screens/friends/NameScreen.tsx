@@ -3,11 +3,11 @@ import { TextInput, View } from 'react-native'
 import { PrimaryButton } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PersonMark } from '../../components/PersonMark'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { FriendMark } from './parts'
 
 /** The longest name, in characters. */
 export const nameMax = 12
@@ -38,7 +38,6 @@ export function NameScreen({
   const scale = useTextScale()
   const width = useContentWidth()
   const name = value.trim()
-  const initial = [...name][0] ?? ''
   const token = textStyles.heading
   const print = Math.floor((width - s('space4') * 2 - 12) / 3)
   return (
@@ -122,7 +121,7 @@ export function NameScreen({
                 gap: s('space2'),
               }}
             >
-              <FriendMark initial={initial} size={26} empty={!initial} />
+              <PersonMark size={26} />
               <Text
                 variant="name"
                 color={name ? 'ink' : 'inkSecondary'}

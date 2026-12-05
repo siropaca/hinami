@@ -1,5 +1,6 @@
 import {
   achievementStampText,
+  dateStampNameY,
   dateStampText,
   fitStampLine,
   fitStampSubject,
@@ -269,8 +270,9 @@ export interface DateStampProps {
 }
 
 /**
- * The ink date stamp pressed into the strip when a record is kept: HINAMI / date / ひなみ. The
- * name is never written in its kanji (most people misread it); the kana teaches its reading.
+ * The ink date stamp pressed into the strip when a record is kept: the date in the top field,
+ * HINAMI in the band and ひなみ below, as an achievement stamp sets what it counted in the band.
+ * The name is never written in its kanji (most people misread it); the kana teaches its reading.
  */
 export function DateStamp({ size, date, tilt = -4, color }: DateStampProps) {
   const { colors } = useTheme()
@@ -283,11 +285,11 @@ export function DateStamp({ size, date, tilt = -4, color }: DateStampProps) {
         <Outline spec={g.outer} stroke={ink} width={stampStroke.outer} />
         <Outline spec={g.inner} stroke={ink} width={stampStroke.inner} />
         <Path d={band} stroke={ink} strokeWidth={stampStroke.inner} />
-        <Line y={g.topY} spec={dateStampText.top} color={ink}>
-          HINAMI
-        </Line>
-        <Line y={g.dateY} spec={dateStampText.date} color={ink}>
+        <Line y={g.topY} spec={dateStampText.date} color={ink}>
           {date}
+        </Line>
+        <Line y={dateStampNameY} spec={dateStampText.name} color={ink}>
+          HINAMI
         </Line>
         <Line y={g.bottomY - 1} spec={dateStampText.bottom} color={ink}>
           ひなみ

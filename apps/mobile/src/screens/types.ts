@@ -318,7 +318,6 @@ export interface SearchVM {
 export interface FriendMealVM {
   readonly id: string
   readonly friendName: string
-  readonly initial: string
   readonly when: string
   readonly photos: readonly Photo[]
   readonly itemNames: readonly string[]

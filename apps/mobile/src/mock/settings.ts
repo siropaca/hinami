@@ -67,7 +67,6 @@ export type MemoryExclusion =
 export interface BlockedPerson {
   readonly id: string
   readonly name: string
-  readonly initial: string
   /** When they were blocked (ISO date). */
   readonly at: string
 }
@@ -145,7 +144,7 @@ export const initialSettings: SettingsState = {
     { type: 'period', id: 'nm-spring', from: '2025-03-01', to: '2025-03-31' },
     { type: 'shop', id: 'nm-vin', name: 'ビストロ ヴァン', area: '恵比寿' },
   ],
-  blocked: [{ id: 'b-yuto', name: 'ゆうと', initial: 'ゆ', at: '2026-10-02' }],
+  blocked: [{ id: 'b-yuto', name: 'ゆうと', at: '2026-10-02' }],
   readNotices: [],
   name: 'みさき',
   shareDefault: 'self',
@@ -671,7 +670,7 @@ export function selectBlocked(
             id: b.id,
             title: b.name,
             note: `${at}にブロックしました`,
-            visual: { type: 'person', initial: b.initial },
+            visual: { type: 'person' },
             action: '解除',
             a11yLabel: `${b.name}、${at}にブロック`,
           }

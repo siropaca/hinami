@@ -85,7 +85,7 @@ export type ListVisualVM =
   | { readonly type: 'map'; readonly seed: number }
   | { readonly type: 'period'; readonly month: string }
   | { readonly type: 'shop' }
-  | { readonly type: 'person'; readonly initial: string }
+  | { readonly type: 'person' }
 
 /** One line of a list that is seen and undone in settings (覚えた家, 好みに入れない ...). */
 export interface ListEntryVM {

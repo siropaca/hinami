@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native'
 import { SectionHeading, TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
+import { PersonMark } from '../../components/PersonMark'
 import { OriginalPhoto } from '../../components/Photo'
 import {
   Screen,
@@ -11,7 +12,7 @@ import {
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
-import { FriendMark, MessageField, ReactionSeal } from './parts'
+import { MessageField, ReactionSeal } from './parts'
 import { type ReactionStamp, reactionOf, reactionStamps } from './reactions'
 import type { FriendMealVM } from './types'
 
@@ -67,10 +68,7 @@ export function FriendMealScreen({
             gap: s('space3'),
           }}
         >
-          <FriendMark
-            initial={vm.initial}
-            size={Math.round(40 * Math.min(scale, 1.4))}
-          />
+          <PersonMark size={Math.round(40 * Math.min(scale, 1.4))} />
           <View style={{ flex: 1 }}>
             <Text variant="footnote" color="inkSecondary">
               {vm.when}

@@ -457,34 +457,6 @@ export function MapTile({
   )
 }
 
-/** A person's initial in a quiet ring (blocked people, friends). */
-export function PersonInitial({
-  initial,
-  size,
-}: {
-  readonly initial: string
-  readonly size: number
-}) {
-  const { colors } = useTheme()
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        borderWidth: 1,
-        borderColor: colors.rule,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text variant="name" allowFontScaling={false}>
-        {initial}
-      </Text>
-    </View>
-  )
-}
-
 /** A quiet button for an action that cannot be undone: an ink outline, never gold. */
 export function GraveButton({
   label,

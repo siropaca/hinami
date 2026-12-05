@@ -180,7 +180,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends',
     area: 'friends',
     title: '友だち',
-    note: '友だちがシェアした食事を、日ごとに新しい順に。新しい食事は余白に墨の小さな点。見えるのは品の写真とメモ、誰と、いつだけ',
+    note: '友だちがシェアした食事を、日ごとに新しい順に。開いていない食事のある友だちは、顔の周りに金の輪 (ほかの SNS の新しいストーリーと同じ形)。顔の画像がない人は、頭文字でなく人の影。見えるのは品の写真とメモ、誰と、いつだけ',
     tab: 'friends',
     render: (s) => (
       <FriendsScreen vm={selectFriendsTab(s, initialFriendsLocal)} />
@@ -296,9 +296,7 @@ export const entries: readonly GalleryEntry[] = [
     note: 'カメラはいつも暗い。閉じるは右上。読み取る側からも、自分のコードを見せる側に移れる',
     lightStatus: true,
     variants: ['light', 'large'],
-    render: () => (
-      <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'scanning', false)} />
-    ),
+    render: () => <QrScanScreen vm={selectQrScan('scanning', false)} />,
   },
   {
     id: 'qr-scan-found',
@@ -307,9 +305,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '「はるかさんと友だちになりますか」。枠は金に変わって、コードに寄る',
     lightStatus: true,
     variants: ['light', 'large'],
-    render: () => (
-      <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'found', false)} />
-    ),
+    render: () => <QrScanScreen vm={selectQrScan('found', false)} />,
   },
   {
     id: 'qr-scan-done',
@@ -319,9 +315,7 @@ export const entries: readonly GalleryEntry[] = [
     lightStatus: true,
     fresh: true,
     variants: ['light', 'large'],
-    render: () => (
-      <QrScanScreen vm={selectQrScan(firstUseFriendsLocal, 'done', true, {})} />
-    ),
+    render: () => <QrScanScreen vm={selectQrScan('done', true, {})} />,
   },
   {
     id: 'qr-scan-done-self',
@@ -333,7 +327,7 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light'],
     render: () => (
       <QrScanScreen
-        vm={selectQrScan(firstUseFriendsLocal, 'done', true, {
+        vm={selectQrScan('done', true, {
           answer: 'self',
         })}
       />
@@ -346,9 +340,7 @@ export const entries: readonly GalleryEntry[] = [
     note: 'スクリーンショットが回ってきたときなど',
     lightStatus: true,
     variants: ['light'],
-    render: () => (
-      <QrScanScreen vm={selectQrScan(initialFriendsLocal, 'expired', false)} />
-    ),
+    render: () => <QrScanScreen vm={selectQrScan('expired', false)} />,
   },
   {
     id: 'friend-meal',

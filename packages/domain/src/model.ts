@@ -158,7 +158,6 @@ export function nextStage(a: Achievement): AchievementStage | undefined {
 export interface Friend {
   readonly id: string
   readonly name: string
-  readonly initial: string
 }
 
 /** A friend's shared meal. */

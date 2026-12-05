@@ -7,11 +7,10 @@ import type { ReactionStamp } from './reactions'
  * who and when: never the feeling, the rank, the kind or the place.
  */
 
-/** A friend as drawn in lists: the name and the one-character monogram. */
+/** A friend as drawn in lists: the name beside their mark. */
 export interface FriendMarkVM {
   readonly friendId: string
   readonly name: string
-  readonly initial: string
 }
 
 /** One item of a friend's meal: the photo (or none) and the memo. */
@@ -188,7 +187,6 @@ export interface ShareAskVM {
 /** QR コードを見せる. */
 export interface QrShowVM {
   readonly myName: string
-  readonly myInitial: string
   /** Changes every time the code is shown or renewed. */
   readonly seed: string
   readonly remainingSec: number
@@ -205,7 +203,6 @@ export type QrScanPhase = 'scanning' | 'found' | 'done' | 'already' | 'expired'
 /** QR コードを読み取る. */
 export interface QrScanVM {
   readonly phase: QrScanPhase
-  readonly myInitial: string
   /** The person whose code was read. */
   readonly found?: FriendMarkVM
   /** The pattern drawn on the friend's phone in the viewfinder (stand-in). */

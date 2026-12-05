@@ -14,6 +14,7 @@ import {
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
+import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
@@ -22,7 +23,6 @@ import {
   useTextScale,
   useTheme,
 } from '../../theme/theme'
-import { FriendMark } from './parts'
 import { QrCode } from './QrCode'
 import { MarksMeet } from './QrShowScreen'
 import { ShareAsk } from './ShareAsk'
@@ -344,7 +344,7 @@ function PhaseCard({
   if (vm.phase === 'already') {
     return (
       <View style={{ gap: s('space3'), alignItems: 'center' }}>
-        <FriendMark initial={f.initial} size={56} />
+        <PersonMark size={56} />
         <Text variant="heading" align="center">
           {`${f.name}さんとは、もう友だちです`}
         </Text>
@@ -358,7 +358,7 @@ function PhaseCard({
     const ask = vm.shareAsk
     return (
       <View style={{ gap: s('space3'), alignItems: 'center' }}>
-        <MarksMeet mine={vm.myInitial} theirs={f.initial} size={56} />
+        <MarksMeet size={56} />
         <Text
           variant="heading"
           align="center"
@@ -396,7 +396,7 @@ function PhaseCard({
   }
   return (
     <View style={{ gap: s('space3'), alignItems: 'center' }}>
-      <FriendMark initial={f.initial} size={56} />
+      <PersonMark size={56} />
       <HeadingGroup>
         <Text variant="heading" align="center">
           {`${f.name}さんと友だちになりますか`}

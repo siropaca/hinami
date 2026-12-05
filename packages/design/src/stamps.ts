@@ -234,12 +234,19 @@ export function fitStampSubject(
   }
 }
 
-/** Text of the ink date stamp pressed when a record is kept: HINAMI / date / ひなみ. */
+/**
+ * Text of the ink date stamp pressed when a record is kept, set as an achievement stamp is: the
+ * date in the top field, HINAMI in the band, ひなみ (its reading) in the bottom field.
+ */
 export const dateStampText = {
-  top: { font: 'latinBold', size: 10.5, weight: '600', letterSpacing: 1.6 },
-  date: { font: 'latinBold', size: 17, weight: '600', letterSpacing: 0.6 },
+  date: achievementStampText.date,
+  name: { font: 'latinBold', size: 15, weight: '600', letterSpacing: 1.6 },
   bottom: { font: 'sans', size: 9, weight: '500', letterSpacing: 1 },
 } as const satisfies Record<string, StampTextSpec>
+
+/** Baseline of HINAMI in the band: its capitals (about 0.63 of the size) centered on the middle. */
+export const dateStampNameY =
+  Math.round(dateStampText.name.size * 0.63 * 5) / 10
 
 /** Placeholder drawn in the date band of a stamp that is not unlocked yet. */
 export const lockedDatePlaceholder = '– . – . –'

@@ -953,7 +953,6 @@ export function selectFriends(state: MockState): FriendsVM {
     return {
       id: fm.id,
       friendName: f?.name ?? '',
-      initial: f?.initial ?? '',
       when: `${shortDay(d, t)} ${clockTime(new Date(fm.at))}`,
       photos: fm.photoIds.map((k) => photos[k]).filter((p) => p !== undefined),
       itemNames: fm.itemNames,
