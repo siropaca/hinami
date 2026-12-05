@@ -497,9 +497,7 @@ export function DaysScreen(props: DaysScreenProps) {
           )
         })}
       </View>
-      {vm.since && vm.days.length > 0 ? (
-        <Colophon since={vm.since} writer={vm.writer} />
-      ) : null}
+      {vm.since && vm.days.length > 0 ? <Colophon since={vm.since} /> : null}
     </Screen>
   )
 }
@@ -540,23 +538,13 @@ export function MonthDoor({ id }: { readonly id: string }) {
 
 /**
  * The closing box at the very end of 日々, set as the last page of a printed book between double
- * rules (子持ち罫): the symbol, the title, the day it began and who keeps it (no 綴じ手 or 奥付:
- * words most people do not know; the symbol already says who made the book). With only a few records, it still
- * closes the page as the first page of a book.
+ * rules (子持ち罫): the symbol, the title and the day it began, centered (no 記した人: the album
+ * is the owner's own, and the owner needs no byline; no 綴じ手 or 奥付: words most people do not
+ * know). With only a few records, it still closes the page as the first page of a book.
  */
-export function Colophon({
-  since,
-  writer,
-}: {
-  readonly since: string
-  readonly writer?: string
-}) {
+export function Colophon({ since }: { readonly since: string }) {
   const { colors } = useTheme()
   const s = useSpace()
-  const rows: [string, string][] = [
-    ['はじまり', since],
-    ...(writer ? ([['記した人', writer]] as [string, string][]) : []),
-  ]
   const ruled = (top: boolean) => (
     <View style={{ gap: 2 }}>
       <View
@@ -578,7 +566,7 @@ export function Colophon({
   return (
     <View
       accessible
-      accessibilityLabel={`ひなみ。はじまり、${since}${writer ? `。記した人、${writer}` : ''}`}
+      accessibilityLabel={`ひなみ。はじまり、${since}`}
       style={{
         alignSelf: 'center',
         width: 232,
@@ -591,18 +579,19 @@ export function Colophon({
         <SymbolMark size={26} />
         <Wordmark height={13} />
       </View>
-      <View style={{ gap: 2 }}>
-        {rows.map(([k, v]) => (
-          <View
-            key={k}
-            style={{ flexDirection: 'row', alignItems: 'baseline' }}
-          >
-            <Text variant="caption" color="inkSecondary" style={{ width: 72 }}>
-              {k}
-            </Text>
-            <Text variant="nameSmall">{v}</Text>
-          </View>
-        ))}
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          alignItems: 'baseline',
+          columnGap: s('space2'),
+        }}
+      >
+        <Text variant="caption" color="inkSecondary">
+          はじまり
+        </Text>
+        <Text variant="nameSmall">{since}</Text>
       </View>
       {ruled(false)}
     </View>

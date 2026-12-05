@@ -210,13 +210,41 @@ export function SectionHeading({
   )
 }
 
+/**
+ * The words of a button, with the mark of what it does before them when it has one (撮る,
+ * 直す). The mark is drawn in the words' color.
+ */
+function ButtonLabel({
+  label,
+  icon,
+  color,
+  weight,
+}: {
+  readonly label: string
+  readonly icon?: IconName
+  readonly color: 'paper' | 'ink'
+  readonly weight: '500' | '600'
+}) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {icon ? <Icon name={icon} size={18} color={color} /> : null}
+      <Text variant="body" color={color} style={{ fontWeight: weight }}>
+        {label}
+      </Text>
+    </View>
+  )
+}
+
 /** The filled primary button: ink with paper-colored words (金は帯のカメラと選んだものだけ). */
 export function PrimaryButton({
   label,
+  icon,
   onPress,
   disabled,
 }: {
   readonly label: string
+  /** The mark of what it does (camera for 品を足す), before the words. */
+  readonly icon?: IconName
   readonly onPress?: () => void
   readonly disabled?: boolean
 }) {
@@ -239,9 +267,7 @@ export function PrimaryButton({
         paddingHorizontal: 24,
       })}
     >
-      <Text variant="body" color="paper" style={{ fontWeight: '600' }}>
-        {label}
-      </Text>
+      <ButtonLabel label={label} icon={icon} color="paper" weight="600" />
     </Pressable>
   )
 }
@@ -249,9 +275,12 @@ export function PrimaryButton({
 /** A quiet button with a hairline (次へ, あとで). */
 export function SecondaryButton({
   label,
+  icon,
   onPress,
 }: {
   readonly label: string
+  /** The mark of what it does (pencil for 直す), before the words. */
+  readonly icon?: IconName
   readonly onPress?: () => void
 }) {
   const { colors } = useTheme()
@@ -271,9 +300,7 @@ export function SecondaryButton({
         paddingHorizontal: 24,
       })}
     >
-      <Text variant="body" style={{ fontWeight: '500' }}>
-        {label}
-      </Text>
+      <ButtonLabel label={label} icon={icon} color="ink" weight="500" />
     </Pressable>
   )
 }

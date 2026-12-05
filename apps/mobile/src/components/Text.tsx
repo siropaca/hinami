@@ -28,7 +28,9 @@ export interface TextProps extends RNTextProps {
  */
 const webLineRules = {
   lineBreak: 'strict',
-  textWrap: 'pretty',
+  // The longhand: the text-wrap shorthand also sets the wrap mode, and would undo the nowrap
+  // of numberOfLines={1} (one-line names would wrap).
+  textWrapStyle: 'pretty',
 } as unknown as TextStyle
 
 /**

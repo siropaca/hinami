@@ -6,7 +6,7 @@ import type { StripVM } from '../screens/types'
 import { useTheme } from '../theme/theme'
 import { Icon } from './Icon'
 import { Press } from './Motion'
-import { AchievementStamp, DateStamp } from './Stamp'
+import { AchievementStamp } from './Stamp'
 import { StripPrints } from './StripPrints'
 import { Text } from './Text'
 
@@ -211,14 +211,27 @@ export function Strip({
         >
           {vm.label}
         </Text>
-        <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
-          <Text maxScale={stripTextCap} variant="name" bold>
+        {/* Only the place is cut: the time stays whole beside it. */}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+          <Text
+            maxScale={stripTextCap}
+            variant="name"
+            bold
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
+          >
             {vm.title}
           </Text>
-          <Text maxScale={stripTextCap} variant="caption" color="inkSecondary">
-            {`  ${vm.when}`}
+          <Text
+            maxScale={stripTextCap}
+            variant="caption"
+            color="inkSecondary"
+            numberOfLines={1}
+            style={{ marginLeft: 6, flexShrink: 0 }}
+          >
+            {vm.when}
           </Text>
-        </Text>
+        </View>
       </>
     )
   } else if (vm.type === 'kept') {
@@ -255,32 +268,20 @@ export function Strip({
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`
     a11y = `しるしを獲得しました、${vm.title}`
-    // The red stamp is pressed over the ink date stamp, a little off, as a shrine stamp over
-    // the brushed date in a goshuin book: both stay for the beat.
+    // The red stamp alone takes the place of the ink date stamp of 残しました. Pressed over it
+    // (as a shrine stamp over the date in a goshuin book), the two tangled at this size and read
+    // as neither.
     lead = (
-      <View
-        style={{
-          width: stampSize.stampStrip + 12,
-          height: stampSize.stampStrip,
-        }}
-      >
-        <DateStamp size={stampSize.stampStrip} date={vm.stamp.date ?? ''} />
-        <Press
-          trigger={key}
-          weight="shu"
-          onTouch={() => onStampTouch?.('shu')}
-          style={{ position: 'absolute', left: 12, top: -3 }}
-        >
-          <AchievementStamp
-            shape={vm.stamp.shape}
-            size={stampSize.stampStrip}
-            subject={vm.stamp.subject}
-            date={vm.stamp.date}
-            bottom={vm.stamp.bottom}
-            tilt={vm.stamp.tilt + 8}
-          />
-        </Press>
-      </View>
+      <Press trigger={key} weight="shu" onTouch={() => onStampTouch?.('shu')}>
+        <AchievementStamp
+          shape={vm.stamp.shape}
+          size={stampSize.stampStrip}
+          subject={vm.stamp.subject}
+          date={vm.stamp.date}
+          bottom={vm.stamp.bottom}
+          tilt={vm.stamp.tilt}
+        />
+      </Press>
     )
     body = (
       <>

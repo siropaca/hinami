@@ -187,10 +187,10 @@ export function MealSheet({
       </View>
       <View style={{ flexDirection: 'row', gap: s('space3') }}>
         <View style={{ flex: 1 }}>
-          <PrimaryButton label="品を足す" onPress={onAddItem} />
+          <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />
         </View>
         <View style={{ flex: 1 }}>
-          <SecondaryButton label="直す" onPress={onEdit} />
+          <SecondaryButton label="直す" icon="edit" onPress={onEdit} />
         </View>
       </View>
     </ScrollView>

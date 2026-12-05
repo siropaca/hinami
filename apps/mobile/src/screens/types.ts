@@ -101,8 +101,6 @@ export interface DaysVM {
   readonly days: readonly DayVM[]
   /** The day of the very first record, for the colophon at the end (2025年11月30日). */
   readonly since?: string
-  /** Who keeps this album, for the colophon (記した人). */
-  readonly writer?: string
   /** No records: today's date, and (before the very first record only) the sample day. */
   readonly empty?: {
     /** 11月29日 日曜日. */

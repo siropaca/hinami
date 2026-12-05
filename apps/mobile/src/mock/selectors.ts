@@ -41,7 +41,7 @@ import type {
   ThumbVM,
   TopCardVM,
 } from '../screens/types'
-import { friendMeals, friends, kinds, notices, profile } from './data'
+import { friendMeals, friends, kinds, notices } from './data'
 import { photos } from './photos'
 import {
   sampleDayLabel,
@@ -367,7 +367,6 @@ export function selectDays(state: MockState): DaysVM {
             sampleLabel: sampleDayLabel,
           }
         : undefined,
-    writer: profile.name,
     since: firstDay
       ? `${firstDay.y}年${firstDay.m}月${firstDay.d}日`
       : undefined,
