@@ -2,7 +2,7 @@ import { printGap, screenMargin } from '@hinami/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Wordmark } from '../../components/Logo'
+import { Tagline, tagline, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
 import { Rule, useContentWidth } from '../../components/Screen'
@@ -96,21 +96,15 @@ export function WelcomeScreen({
         <View
           accessible
           accessibilityRole="header"
-          accessibilityLabel="ひなみ"
+          accessibilityLabel={`ひなみ、${tagline}`}
           style={{ alignItems: 'center', gap: s('space4') }}
         >
           <DrawnSymbol size={84} />
           <FadeIn delay={beat.wordmark}>
             <Wordmark height={30} />
           </FadeIn>
-          <FadeIn delay={beat.name}>
-            <Text
-              variant="caption"
-              color="inkSecondary"
-              style={{ letterSpacing: 3, marginTop: -s('space2') }}
-            >
-              ひなみ
-            </Text>
+          <FadeIn delay={beat.name} style={{ marginTop: -s('space2') }}>
+            <Tagline spacing={3} />
           </FadeIn>
         </View>
         <View style={{ marginTop: s('space10'), gap: s('space3') }}>

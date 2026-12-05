@@ -7,6 +7,7 @@ import {
 import { useId } from 'react'
 import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
+import { Text } from './Text'
 
 /** Props of LogoSymbol. */
 export interface SymbolProps {
@@ -100,5 +101,25 @@ export function Wordmark({ height, color }: WordmarkProps) {
         transform={`translate(${logoWordmark.translateX} ${logoWordmark.translateY}) scale(${logoWordmark.scale})`}
       />
     </Svg>
+  )
+}
+
+/** The words set under the logo: what HINAMI is, in one phrase (味 holds food and drink alike). */
+export const tagline = '味の記録帳'
+
+/**
+ * The tagline under the vertical logo set (ようこそ, the foot of 設定), letter-spaced like a
+ * subtitle. The spacing also follows the last letter, so the same space is put before the
+ * first one to keep the line centred under the wordmark.
+ */
+export function Tagline({ spacing }: { readonly spacing: number }) {
+  return (
+    <Text
+      variant="caption"
+      color="inkSecondary"
+      style={{ letterSpacing: spacing, paddingLeft: spacing }}
+    >
+      {tagline}
+    </Text>
   )
 }

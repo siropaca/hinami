@@ -70,6 +70,7 @@
 
 - [ ] 商標: J-PlatPat で称呼検索。区分 9 / 42 / 45、必要なら 43
 - [ ] ロゴの図形 (円と箸) の商標: J-PlatPat で図形を調べる。出願は HINAMI の文字と組み合わせた形を基本にする ([`design/logo/README.md`](design/logo/README.md))
+- [ ] ロゴに添える言葉「味の記録帳」の商標: J-PlatPat で称呼検索。区分 9 / 42 ([`design/logo/README.md`](design/logo/README.md) の「添える言葉」)
 - [ ] App Store / Google Play の同名アプリ
 - [ ] ドメイン
 - [ ] SNS ハンドル
