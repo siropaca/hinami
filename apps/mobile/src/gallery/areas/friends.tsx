@@ -13,6 +13,7 @@ import {
   selectFriendList,
   selectFriendMeal,
   selectFriendsTab,
+  selectNamePreview,
   selectQrScan,
   selectQrShow,
   selectReport,
@@ -190,7 +191,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends-one',
     area: 'friends',
     title: '友だち (1人、1食)',
-    note: '少ないとき。長い名前 (名前は12文字まで)。フォトコーナーだけの空いた場所と「シェアするたびに綴じられていきます」で、待っているページにする',
+    note: '少ないとき。長い名前 (名前は12文字まで)。並んだ食事のあとは、いつもの終わりの一文 (見えるもの、見えないもの) だけ。これから増えることは予告しない',
     tab: 'friends',
     fresh: true,
     state: allSeen,
@@ -200,7 +201,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends-waiting',
     area: 'friends',
     title: '友だち (1人、シェアはまだ)',
-    note: '友だちになったばかり。フォトコーナーの空いた場所と、シェアが両方向でどう届くかを書く',
+    note: '友だちになったばかり。シェアが両方向でどう届くかを書き、その下に友だちの食事の見本を薄く並べて紙に溶かす (日々の見本と同じ作り。名前はその友だち)',
     tab: 'friends',
     fresh: true,
     state: allSeen,
@@ -223,9 +224,11 @@ export const entries: readonly GalleryEntry[] = [
     id: 'name',
     area: 'friends',
     title: '名前を決める',
-    note: '友だちの機能をはじめて使うときだけ、QR の手前で。友だちの画面での見え方を、その場で見せる',
+    note: '友だちの機能をはじめて使うときだけ、QR の手前で。友だちの画面での見え方を、自分の最後の食事を一覧の本物の行に入れて、その場で見せる',
     fresh: true,
-    render: () => <NameScreen value="" onClose={noop} />,
+    render: (s) => (
+      <NameScreen value="" onClose={noop} preview={selectNamePreview(s)} />
+    ),
   },
   {
     id: 'name-long',
@@ -234,8 +237,12 @@ export const entries: readonly GalleryEntry[] = [
     note: '長い名前 (12文字まで)。入力欄もプレビューも折り返して収まる',
     fresh: true,
     variants: ['light', 'dark'],
-    render: () => (
-      <NameScreen value={mockLongNamedFriend.name} onClose={noop} />
+    render: (s) => (
+      <NameScreen
+        value={mockLongNamedFriend.name}
+        onClose={noop}
+        preview={selectNamePreview(s)}
+      />
     ),
   },
   {

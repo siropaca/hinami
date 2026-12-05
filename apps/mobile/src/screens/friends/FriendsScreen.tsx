@@ -8,7 +8,7 @@ import {
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { FreshRing, PersonMark } from '../../components/PersonMark'
-import { PhotoCorners } from '../../components/PhotoCorners'
+import { Sample } from '../../components/Sample'
 import {
   HeadingGroup,
   Rule,
@@ -48,7 +48,6 @@ export function FriendsScreen({
   const s = useSpace()
   const scale = useTextScale()
   const none = vm.friendsCount === 0
-  const sparse = vm.days.flatMap((d) => d.entries).length < 3
   return (
     <Screen>
       <View
@@ -103,7 +102,7 @@ export function FriendsScreen({
         <>
           <View style={{ height: s('space6') }} />
           {vm.days.length === 0 ? (
-            <FeedWaiting who={vm.onlyFriendName} />
+            <FeedWaiting who={vm.onlyFriendName} sample={vm.sample} />
           ) : (
             <View style={{ gap: s('space10') }}>
               {vm.days.map((d, i) => (
@@ -111,18 +110,7 @@ export function FriendsScreen({
               ))}
             </View>
           )}
-          {sparse && vm.days.length > 0 ? (
-            <FadeIn
-              index={vm.days.length}
-              style={{ marginTop: s('space10'), gap: s('space3') }}
-            >
-              <EmptyPrints />
-              <Text variant="footnote" color="inkSecondary">
-                友だちがシェアするたびに、ここに新しい順に綴じられていきます。気持ちや順位、場所は、お互いに見えません。
-              </Text>
-            </FadeIn>
-          ) : null}
-          {sparse ? null : (
+          {vm.days.length === 0 ? null : (
             <View style={{ marginTop: s('space10'), gap: s('space3') }}>
               <Rule />
               <Text variant="footnote" color="inkSecondary">
@@ -184,13 +172,20 @@ function FeedDay({
 export function FeedEntry({
   entry,
   onOpen,
+  width: within,
+  pendingName,
 }: {
   readonly entry: FriendFeedEntryVM
   readonly onOpen?: (id: string) => void
+  /** Width to lay the prints in, when narrower than the page (a preview in a frame). */
+  readonly width?: number
+  /** The name is a placeholder still to be written (the preview on 名前を決める). */
+  readonly pendingName?: boolean
 }) {
   const s = useSpace()
   const scale = useTextScale()
-  const width = useContentWidth()
+  const page = useContentWidth()
+  const width = within ?? page
   const columns = scale >= 1.6 ? 2 : 3
   const gap = s('space1') + 2
   const size = Math.floor((width - gap * (columns - 1)) / columns)
@@ -223,7 +218,11 @@ export function FeedEntry({
             gap: scale >= 1.3 ? 0 : s('space2'),
           }}
         >
-          <Text variant="name" numberOfLines={scale >= 1.3 ? 2 : 1}>
+          <Text
+            variant="name"
+            color={pendingName ? 'inkSecondary' : 'ink'}
+            numberOfLines={scale >= 1.3 ? 2 : 1}
+          >
             {entry.name}
           </Text>
           <Text variant="caption" color="inkSecondary">
@@ -269,41 +268,37 @@ export function FeedEntry({
   )
 }
 
-/** Three empty places held by photo corners, the album page waiting for what friends share. */
-function EmptyPrints() {
-  const s = useSpace()
-  const scale = useTextScale()
-  const width = useContentWidth()
-  const columns = scale >= 1.6 ? 2 : 3
-  const gap = s('space1') + 2
-  const size = Math.floor((width - gap * (columns - 1)) / columns)
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{ flexDirection: 'row', gap }}
-    >
-      {['a', 'b', 'c'].slice(0, columns).map((k) => (
-        <PhotoCorners key={k} size={size} />
-      ))}
-    </View>
-  )
-}
-
 /**
- * Friends, but nothing shared yet: an album page waiting for its first print, and how sharing
- * works in both directions.
+ * Friends, but nothing shared yet: how sharing works in both directions, then the page as it
+ * will be (a friend's sample day) drawn faint and melting into the paper, as 日々 is before its
+ * first record.
  */
-function FeedWaiting({ who }: { readonly who?: string }) {
+function FeedWaiting({
+  who,
+  sample,
+}: {
+  readonly who?: string
+  readonly sample?: FriendsTabVM['sample']
+}) {
   const s = useSpace()
   const name = who ? `${who}さん` : '友だち'
   return (
     <FadeIn style={{ gap: s('space3') }}>
       <Text variant="title">今日</Text>
-      <EmptyPrints />
       <Text variant="body" color="inkSecondary">
         {`${name}が食事をシェアすると、ここに日ごとに並びます。あなたの食事は、確認カードや食事の詳細で「友だち」を選ぶと、${name}に見えます。`}
       </Text>
+      {sample ? (
+        <View style={{ marginTop: s('space3') }}>
+          <Sample label={sample.label}>
+            <View style={{ gap: s('space6') }}>
+              {sample.entries.map((e) => (
+                <FeedEntry key={e.id} entry={e} />
+              ))}
+            </View>
+          </Sample>
+        </View>
+      ) : null}
     </FadeIn>
   )
 }

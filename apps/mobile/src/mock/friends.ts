@@ -35,6 +35,7 @@ import type {
 import type { ThumbVM } from '../screens/types'
 import { friendMeals, friends } from './data'
 import { photos } from './photos'
+import { sampleFriendLabel, sampleFriendMeals } from './sample'
 import { thumbOf } from './selectors'
 import type { MockState } from './store'
 
@@ -709,13 +710,30 @@ export function selectFriendsTab(
   })
   const all = days.flatMap((d) => d.entries)
   const people = currentFriends(local)
+  const onlyFriendName = people.length === 1 ? people[0]?.name : undefined
   return {
     friendsCount: people.length,
-    onlyFriendName: people.length === 1 ? people[0]?.name : undefined,
+    onlyFriendName,
     unreadThreads: selectThreads(state, local).rows.filter((r) => r.unread)
       .length,
     newMeals: all.filter((e) => e.unseen).length,
     days,
+    sample:
+      people.length > 0 && days.length === 0
+        ? {
+            entries: sampleFriendMeals.map((m) => ({
+              friendId: 'sample',
+              name: onlyFriendName ?? '友だち',
+              id: m.id,
+              time: m.time,
+              prints: m.prints,
+              more: 0,
+              unseen: false,
+              a11yLabel: '',
+            })),
+            label: sampleFriendLabel,
+          }
+        : undefined,
   }
 }
 
@@ -1094,4 +1112,38 @@ export function selectMealReactions(
         },
       ]
     })
+}
+
+/**
+ * The preview on 名前を決める: the user's latest meal as friends would see it in their feed
+ * (its time and up to three prints, with the names written under them). Before any record, the
+ * friend's sample meal stands in.
+ * @param state - Mock state.
+ * @returns The time and prints.
+ */
+export function selectNamePreview(state: MockState): {
+  readonly time: string
+  readonly prints: readonly FriendPrintVM[]
+} {
+  const latest = [...state.meals]
+    .filter((m) => m.itemIds.length > 0)
+    .sort((a, b) => b.at.localeCompare(a.at))[0]
+  if (!latest) {
+    const s = sampleFriendMeals[0]
+    return { time: s?.time ?? '', prints: s?.prints ?? [] }
+  }
+  const prints = latest.itemIds
+    .map((id) => state.items.find((i) => i.id === id))
+    .filter((i) => i !== undefined)
+    .slice(0, 3)
+    .map((i) => {
+      const thumb = thumbOf(i)
+      return {
+        key: i.id,
+        thumb,
+        photo: thumb.photo,
+        name: i.name ?? thumb.name,
+      }
+    })
+  return { time: clockTime(new Date(latest.at)), prints }
 }

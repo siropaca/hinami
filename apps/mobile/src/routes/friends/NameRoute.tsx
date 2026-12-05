@@ -1,5 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
+import { selectNamePreview } from '../../mock/friends'
+import { useMockStore } from '../../mock/store'
 import { NameScreen } from '../../screens/friends/NameScreen'
 import type { QrSide } from './qr'
 import { friendsDispatch, useFriendsLocal } from './store'
@@ -12,6 +14,7 @@ export default function NameRoute() {
   const { next } = useLocalSearchParams<{ next?: QrSide }>()
   const router = useRouter()
   const local = useFriendsLocal()
+  const { state } = useMockStore()
   const [draft, setDraft] = useState(local.myName ?? '')
   const changing = local.myName !== undefined
   return (
@@ -21,6 +24,7 @@ export default function NameRoute() {
         value={draft}
         onChange={setDraft}
         changing={changing}
+        preview={selectNamePreview(state)}
         onClose={() => router.back()}
         onDone={() => {
           const name = draft.trim()

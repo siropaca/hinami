@@ -1,3 +1,4 @@
+import type { FriendPrintVM } from '../screens/friends/types'
 import type { MealRowVM, ThumbVM } from '../screens/types'
 import { photo } from './photos'
 
@@ -81,3 +82,47 @@ export const sampleShelf: readonly {
 
 /** What VoiceOver reads for the sample shelf, after 見本. */
 export const sampleShelfLabel = 'コーヒー、うどん、日本酒のページ'
+
+/**
+ * Prints of a friend's sample meal: each item's photo and the name the friend wrote under it.
+ * @param key - The photo.
+ * @param name - The name written under it.
+ * @returns The print.
+ */
+function friendPrint(key: string, name: string): FriendPrintVM {
+  const p = photo(key)
+  return {
+    key: `sample-${key}`,
+    thumb: { itemId: `sample-${key}`, photo: p },
+    photo: p,
+    name,
+  }
+}
+
+/**
+ * A sample of what a friend shares, on 友だち before anything is shared: another person's day
+ * than the sample on 日々 (lunch out, a slow morning), with different numbers of prints.
+ */
+export const sampleFriendMeals: readonly {
+  readonly id: string
+  readonly time: string
+  readonly prints: readonly FriendPrintVM[]
+}[] = [
+  {
+    id: 'sample-friend-lunch',
+    time: '12:30',
+    prints: [friendPrint('curry', 'カレー'), friendPrint('tea', '紅茶')],
+  },
+  {
+    id: 'sample-friend-morning',
+    time: '8:10',
+    prints: [
+      friendPrint('donut', 'ドーナツ'),
+      friendPrint('coffee', 'コーヒー'),
+      friendPrint('bread', 'パン'),
+    ],
+  },
+]
+
+/** What VoiceOver reads for the friend's sample, after 見本. */
+export const sampleFriendLabel = 'カレーと紅茶、ドーナツとコーヒーとパン'

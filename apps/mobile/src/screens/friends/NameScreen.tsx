@@ -3,11 +3,11 @@ import { TextInput, View } from 'react-native'
 import { PrimaryButton } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
-import { PersonMark } from '../../components/PersonMark'
-import { PhotoCorners } from '../../components/PhotoCorners'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { FeedEntry } from './FriendsScreen'
+import type { FriendPrintVM } from './types'
 
 /** The longest name, in characters. */
 export const nameMax = 12
@@ -20,6 +20,11 @@ export interface NameScreenProps {
   readonly onClose?: () => void
   /** Opened from settings (changing the name) rather than before the first QR code. */
   readonly changing?: boolean
+  /** The user's latest meal, shown in the preview as friends will see it. */
+  readonly preview: {
+    readonly time: string
+    readonly prints: readonly FriendPrintVM[]
+  }
 }
 
 /**
@@ -32,6 +37,7 @@ export function NameScreen({
   onDone,
   onClose,
   changing,
+  preview,
 }: NameScreenProps) {
   const { colors, platform } = useTheme()
   const s = useSpace()
@@ -39,7 +45,6 @@ export function NameScreen({
   const width = useContentWidth()
   const name = value.trim()
   const token = textStyles.heading
-  const print = Math.floor((width - s('space4') * 2 - 12) / 3)
   return (
     <View style={{ flex: 1 }}>
       <NavBar onClose={onClose} />
@@ -104,40 +109,29 @@ export function NameScreen({
           <Text variant="footnote" color="inkSecondary">
             友だちの画面では、こう見えます
           </Text>
+          {/* The feed's own row, with the latest meal: exactly what friends will see. */}
           <FadeIn
             style={{
               borderRadius: radius.radiusSlip,
               borderWidth: 1,
               borderColor: colors.rule,
               padding: s('space4'),
-              gap: s('space2'),
             }}
           >
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: s('space2'),
+            <FeedEntry
+              width={width - s('space4') * 2 - 2}
+              pendingName={!name}
+              entry={{
+                friendId: 'me',
+                name: name || '名前',
+                id: 'name-preview',
+                time: preview.time,
+                prints: preview.prints,
+                more: 0,
+                unseen: false,
+                a11yLabel: `${name || '名前'}、${preview.time}`,
               }}
-            >
-              <PersonMark size={26} />
-              <Text
-                variant="name"
-                color={name ? 'ink' : 'inkSecondary'}
-                style={{ flexShrink: 1 }}
-              >
-                {name || '名前'}
-              </Text>
-              <Text variant="caption" color="inkSecondary">
-                12:30
-              </Text>
-            </View>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              {[0, 1, 2].map((i) => (
-                <PhotoCorners key={i} size={print} />
-              ))}
-            </View>
+            />
           </FadeIn>
         </View>
         <View style={{ marginTop: s('space8') }}>

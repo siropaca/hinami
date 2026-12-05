@@ -58,6 +58,15 @@ export interface FriendsTabVM {
   /** Friends' meals not opened yet. */
   readonly newMeals: number
   readonly days: readonly FriendFeedDayVM[]
+  /**
+   * Friends, but nothing shared yet: how their meals will stand here, drawn faint (the same
+   * sample as on 日々 and 好み; not data).
+   */
+  readonly sample?: {
+    readonly entries: readonly FriendFeedEntryVM[]
+    /** What VoiceOver reads after 見本. */
+    readonly label: string
+  }
 }
 
 /** 友だちの食事. */
