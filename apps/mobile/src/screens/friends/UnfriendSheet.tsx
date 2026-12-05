@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import {
-  ButtonWithLink,
+  ButtonStack,
   DestructiveButton,
   TextLink,
 } from '../../components/Controls'
@@ -109,9 +109,9 @@ export function UnfriendSheet({
             </Text>
           </HeadingGroup>
           <View style={{ marginTop: s('space2') }}>
-            <ButtonWithLink
-              link="やめておく"
-              onLink={() =>
+            <ButtonStack
+              secondary="やめておく"
+              onSecondary={() =>
                 initialStep === 'choose' ? setStep('choose') : onClose?.()
               }
             >
@@ -119,7 +119,7 @@ export function UnfriendSheet({
                 label={step === 'unfriend' ? '友だちをやめる' : 'ブロックする'}
                 onPress={step === 'unfriend' ? onUnfriend : onBlock}
               />
-            </ButtonWithLink>
+            </ButtonStack>
           </View>
         </FadeIn>
       )}

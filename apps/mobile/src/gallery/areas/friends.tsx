@@ -284,7 +284,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-show-connected-answered',
     area: 'friends',
     title: 'QR コードを見せる (読み取られた · 見せると答えた)',
-    note: '答えは1文で返し、「閉じる」と、その下に離して「続けて QR コードを表示」を出す。既定は設定の「友だち」になる',
+    note: '答えは1文で返し、「閉じる」と、その下に控えめなボタンで「続けて QR コードを表示」を出す。既定は設定の「友だち」になる',
     variants: ['light', 'dark'],
     render: () => (
       <QrShowScreen

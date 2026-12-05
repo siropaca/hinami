@@ -2,7 +2,7 @@ import { paletteFor, quietMotion, radius } from '@hinami/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import {
-  ButtonWithLink,
+  ButtonStack,
   PrimaryButton,
   SecondaryButton,
 } from '../../components/Controls'
@@ -281,9 +281,12 @@ function Connected({
           index={5}
           style={{ marginTop: s('space8'), alignSelf: 'stretch' }}
         >
-          <ButtonWithLink link="続けて QR コードを表示" onLink={onShowAgain}>
+          <ButtonStack
+            secondary="続けて QR コードを表示"
+            onSecondary={onShowAgain}
+          >
             <PrimaryButton label="閉じる" onPress={onClose} />
-          </ButtonWithLink>
+          </ButtonStack>
         </FadeIn>
       )}
     </View>

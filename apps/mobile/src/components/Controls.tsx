@@ -1,4 +1,4 @@
-import { buttonLinkGap, type IconName } from '@hinami/design'
+import { buttonStackGap, type IconName } from '@hinami/design'
 import type { ReactNode } from 'react'
 import { Animated, Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -135,31 +135,27 @@ export function TextLink({
 }
 
 /**
- * A full-width button with a quieter way out under it, centered (閉じる / 続けて QR コードを表示,
- * 続けて比べる / ここでやめる). The two sit apart (buttonLinkGap), so the link reads as another
- * path and a tap meant for one does not land on the other.
+ * A full-width button with the other way under it as a quiet button (閉じる / 続けて QR コードを
+ * 表示, 消す / やめる, 受け取る / あとで). A quiet button rather than a text link, so the other way
+ * does not look far less important than the button above it.
  */
-export function ButtonWithLink({
+export function ButtonStack({
   children,
-  link,
-  onLink,
+  secondary,
+  onSecondary,
 }: {
-  /** The button (PrimaryButton, DestructiveButton ...). */
+  /** The main button (PrimaryButton, DestructiveButton ...). */
   readonly children: ReactNode
-  /** The words of the link; leave out for the button alone. */
-  readonly link?: string
-  readonly onLink?: () => void
+  /** The words of the other way; leave out for the main button alone. */
+  readonly secondary?: string
+  readonly onSecondary?: () => void
 }) {
   const s = useSpace()
   return (
-    <View style={{ alignSelf: 'stretch', gap: s(buttonLinkGap) }}>
+    <View style={{ alignSelf: 'stretch', gap: s(buttonStackGap) }}>
       {children}
-      {link ? (
-        <View style={{ alignItems: 'center' }}>
-          <TextLink variant="subhead" onPress={onLink}>
-            {link}
-          </TextLink>
-        </View>
+      {secondary ? (
+        <SecondaryButton label={secondary} onPress={onSecondary} />
       ) : null}
     </View>
   )

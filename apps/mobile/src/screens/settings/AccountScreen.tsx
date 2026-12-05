@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import {
-  ButtonWithLink,
+  ButtonStack,
   DestructiveButton,
   PrimaryButton,
 } from '../../components/Controls'
@@ -188,9 +188,9 @@ export function DeleteAccountScreen({
           ))}
         </SettingsGroup>
       ) : null}
-      <ButtonWithLink link="やめる" onLink={onBack}>
+      <ButtonStack secondary="やめる" onSecondary={onBack}>
         <DestructiveButton label="アカウントを削除する" onPress={onDelete} />
-      </ButtonWithLink>
+      </ButtonStack>
     </SettingsPage>
   )
 }

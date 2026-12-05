@@ -2,7 +2,7 @@ import { phraseBreak, quietMotion, textStyles } from '@hinami/design'
 import { type Feeling, feelingLabel } from '@hinami/domain'
 import { View } from 'react-native'
 import {
-  ButtonWithLink,
+  ButtonStack,
   HeadAction,
   PrimaryButton,
 } from '../../components/Controls'
@@ -153,16 +153,16 @@ function Done({
       ) : null}
       <View style={{ flex: 1, minHeight: s('space8') }} />
       <FadeIn index={vm.answered.length + 1} delay={quietMotion.staggerMs}>
-        <ButtonWithLink
-          link={vm.canCompare ? 'ページに戻る' : undefined}
-          onLink={onDone}
+        <ButtonStack
+          secondary={vm.canCompare ? 'ページに戻る' : undefined}
+          onSecondary={onDone}
         >
           {vm.canCompare ? (
             <PrimaryButton label="続けて比べる" onPress={onCompare} />
           ) : (
             <PrimaryButton label="ページに戻る" onPress={onDone} />
           )}
-        </ButtonWithLink>
+        </ButtonStack>
       </FadeIn>
     </View>
   )

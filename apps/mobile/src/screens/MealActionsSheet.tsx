@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import {
-  DestructiveButton,
-  ListRow,
-  SecondaryButton,
-} from '../components/Controls'
+import { ButtonStack, DestructiveButton, ListRow } from '../components/Controls'
 import { HeadingGroup, Rule } from '../components/Screen'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
@@ -35,8 +31,12 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
             写真と品の記録、付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
           </Text>
         </HeadingGroup>
-        <DestructiveButton label="消す" onPress={props.onDelete} />
-        <SecondaryButton label="やめる" onPress={() => setConfirming(false)} />
+        <ButtonStack
+          secondary="やめる"
+          onSecondary={() => setConfirming(false)}
+        >
+          <DestructiveButton label="消す" onPress={props.onDelete} />
+        </ButtonStack>
       </View>
     )
   }
