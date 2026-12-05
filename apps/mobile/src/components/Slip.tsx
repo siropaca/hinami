@@ -33,12 +33,14 @@ function initialOf(name: string): string {
 /**
  * The square slip for an item without a photo, set like a printed menu slip: the name in
  * mincho, always horizontal (short names too, so every slip reads the same way), broken by
- * Japanese rules (fitName) and shrunk so the whole name fits (2 lines on small slips, 3 on
- * middle ones, 4 on large ones) before it is cut. Slips of 60pt or less (in lists, next to
- * the name in text) carry the kind's one-character seal (一字印) in a thin ink square instead.
+ * Japanese rules (fitName) and shrunk so the whole name fits (3 lines on middle slips, 4 on
+ * large ones) before it is cut. Slips of 60pt or less (in lists, next to the name in text) are
+ * the kind's one-character seal (一字印) instead (SealSlip).
  */
 export function Slip({ name, size, kind, seal }: SlipProps) {
   const { colors, platform } = useTheme()
+  if (size <= monogramMax)
+    return <SealSlip name={name} size={size} seal={seal} />
   const showKind = kind !== undefined && size >= 80
   const pad = Math.round(size * 0.1)
   const box = {
@@ -53,61 +55,29 @@ export function Slip({ name, size, kind, seal }: SlipProps) {
     paddingBottom: showKind ? Math.round(size * 0.12) : 0,
   }
   const mincho = fontOf('mincho', platform)
-  let body: React.ReactNode
-  if (size <= monogramMax) {
-    // A small seal: the kind's character in a thin ink square, like a name seal (一字印).
-    const box = Math.round(size * 0.62)
-    const f = Math.round(box * 0.62)
-    body = (
-      <View
-        style={{
-          width: box,
-          height: box,
-          borderWidth: Math.max(1, size / 40),
-          borderColor: colors.ink,
-          borderRadius: 2,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <RNText
-          allowFontScaling={false}
-          style={{
-            ...fontOf('minchoBold', platform),
-            fontSize: f,
-            lineHeight: f * 1.08,
-            color: colors.ink,
-          }}
-        >
-          {seal ?? initialOf(name)}
-        </RNText>
-      </View>
-    )
-  } else {
-    const maxLines = size >= 100 ? 4 : size >= 54 ? 3 : 2
-    const min = Math.max(9, size * 0.082)
-    const fit = fitName(
-      name,
-      size - pad * 2,
-      Math.max(min, Math.round(size * (size < 80 ? 0.2 : 0.15))),
-      min,
-      maxLines,
-    )
-    body = (
-      <RNText
-        allowFontScaling={false}
-        style={{
-          ...mincho,
-          fontSize: fit.fontSize,
-          lineHeight: fit.fontSize * 1.42,
-          color: colors.ink,
-          textAlign: 'center',
-        }}
-      >
-        {fit.lines.join('\n')}
-      </RNText>
-    )
-  }
+  const maxLines = size >= 100 ? 4 : 3
+  const min = Math.max(9, size * 0.082)
+  const fit = fitName(
+    name,
+    size - pad * 2,
+    Math.max(min, Math.round(size * (size < 80 ? 0.2 : 0.15))),
+    min,
+    maxLines,
+  )
+  const body = (
+    <RNText
+      allowFontScaling={false}
+      style={{
+        ...mincho,
+        fontSize: fit.fontSize,
+        lineHeight: fit.fontSize * 1.42,
+        color: colors.ink,
+        textAlign: 'center',
+      }}
+    >
+      {fit.lines.join('\n')}
+    </RNText>
+  )
   return (
     <View accessible accessibilityLabel={`${name}、写真なし`} style={box}>
       {body}
@@ -129,6 +99,51 @@ export function Slip({ name, size, kind, seal }: SlipProps) {
           {kind}
         </RNText>
       ) : null}
+    </View>
+  )
+}
+
+/**
+ * A small slip (in lists, next to the name in text): the kind's one character in a thin ink
+ * square the size of a photo, like a name seal (一字印). Only the frame and the character, on the
+ * paper or the glass behind it: a tinted face around a smaller frame read as a second square.
+ */
+function SealSlip({
+  name,
+  size,
+  seal,
+}: {
+  readonly name: string
+  readonly size: number
+  readonly seal?: string
+}) {
+  const { colors, platform } = useTheme()
+  const f = Math.round(size * 0.5)
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${name}、写真なし`}
+      style={{
+        width: size,
+        height: size,
+        borderWidth: Math.max(1, size / 40),
+        borderColor: colors.ink,
+        borderRadius: radius.radiusPhoto,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <RNText
+        allowFontScaling={false}
+        style={{
+          ...fontOf('minchoBold', platform),
+          fontSize: f,
+          lineHeight: f * 1.08,
+          color: colors.ink,
+        }}
+      >
+        {seal ?? initialOf(name)}
+      </RNText>
     </View>
   )
 }
