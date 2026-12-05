@@ -301,15 +301,23 @@ export function Strip({
   } else if (vm.type === 'firstKind') {
     key = `first-${vm.kindName}`
     a11y = `はじめて、${vm.kindName}、お目見え`
+    // The word in shu and the line apart by a clear gap, not by spaces (which shrink with the
+    // small word's size).
     body = (
-      <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
         <Text maxScale={stripTextCap} variant="caption" color="shu">
-          {'はじめて  '}
+          はじめて
         </Text>
-        <Text maxScale={stripTextCap} variant="name" bold>
+        <Text
+          maxScale={stripTextCap}
+          variant="name"
+          bold
+          numberOfLines={1}
+          style={{ flexShrink: 1 }}
+        >
           {`${vm.kindName}、お目見え`}
         </Text>
-      </Text>
+      </View>
     )
   } else {
     a11y = 'まだ記録はありません'
