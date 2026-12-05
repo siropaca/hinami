@@ -102,7 +102,7 @@ export function FriendsScreen({
         <>
           <View style={{ height: s('space6') }} />
           {vm.days.length === 0 ? (
-            <FeedWaiting who={vm.onlyFriendName} sample={vm.sample} />
+            <FeedWaiting sample={vm.sample} />
           ) : (
             <View style={{ gap: s('space10') }}>
               {vm.days.map((d, i) => (
@@ -257,7 +257,7 @@ export function FeedEntry({
           {[
             entry.more > 0 ? `ほか${entry.more}品` : undefined,
             entry.sentStamp
-              ? `「${reactionOf(entry.sentStamp).label}」を送りました`
+              ? `${reactionOf(entry.sentStamp).key} を送りました`
               : undefined,
           ]
             .filter(Boolean)
@@ -273,20 +273,13 @@ export function FeedEntry({
  * will be (a friend's sample day) drawn faint and melting into the paper, as 日々 is before its
  * first record.
  */
-function FeedWaiting({
-  who,
-  sample,
-}: {
-  readonly who?: string
-  readonly sample?: FriendsTabVM['sample']
-}) {
+function FeedWaiting({ sample }: { readonly sample?: FriendsTabVM['sample'] }) {
   const s = useSpace()
-  const name = who ? `${who}さん` : '友だち'
   return (
     <FadeIn style={{ gap: s('space3') }}>
       <Text variant="title">今日</Text>
       <Text variant="body" color="inkSecondary">
-        {`${name}が食事をシェアすると、ここに日ごとに並びます。あなたの食事は、確認カードや食事の詳細で「友だち」を選ぶと、${name}に見えます。`}
+        友だちが食事をシェアすると、ここに日ごとに並びます。あなたの食事は、確認カードや食事の詳細で「友だち」を選ぶと、友だちに見えます。
       </Text>
       {sample ? (
         <View style={{ marginTop: s('space3') }}>
@@ -322,10 +315,11 @@ export function FriendsEmpty({
   ]
   return (
     <View style={{ paddingTop: s('space8'), gap: s('space6') }}>
+      {/* You and a friend: two people, a little overlapped, as on the QR screens. */}
       <FadeIn style={{ flexDirection: 'row' }}>
-        <PersonMark size={56} empty />
-        <View style={{ marginLeft: -14 }}>
-          <PersonMark size={56} empty />
+        <PersonMark size={56} />
+        <View style={{ marginLeft: -12 }}>
+          <PersonMark size={56} ring />
         </View>
       </FadeIn>
       <FadeIn index={1} style={{ gap: s('space3') }}>

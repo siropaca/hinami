@@ -100,27 +100,28 @@ function friendPrint(key: string, name: string): FriendPrintVM {
 }
 
 /**
- * The made-up friend of the sample on 友だち. Not the user's real friend: a sample meal under a
- * real person's name would put words in their mouth.
- */
-export const sampleFriendName = 'そら'
-
-/**
  * A sample of what a friend shares, on 友だち before anything is shared: another person's day
  * than the sample on 日々 (lunch out, a slow morning), with different numbers of prints.
  */
 export const sampleFriendMeals: readonly {
   readonly id: string
+  /**
+   * A made-up friend, two of them so the page reads as friends': never the user's real friend,
+   * as a sample meal under a real person's name would put words in their mouth.
+   */
+  readonly name: string
   readonly time: string
   readonly prints: readonly FriendPrintVM[]
 }[] = [
   {
     id: 'sample-friend-lunch',
+    name: 'そら',
     time: '12:30',
     prints: [friendPrint('curry', 'カレー'), friendPrint('tea', '紅茶')],
   },
   {
     id: 'sample-friend-morning',
+    name: 'なお',
     time: '8:10',
     prints: [
       friendPrint('donut', 'ドーナツ'),
@@ -131,4 +132,5 @@ export const sampleFriendMeals: readonly {
 ]
 
 /** What VoiceOver reads for the friend's sample, after 見本. */
-export const sampleFriendLabel = 'カレーと紅茶、ドーナツとコーヒーとパン'
+export const sampleFriendLabel =
+  'そらのカレーと紅茶、なおのドーナツとコーヒーとパン'

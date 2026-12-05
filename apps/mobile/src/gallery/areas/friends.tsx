@@ -75,7 +75,7 @@ const oneStamp = after(oneFriendOneMeal, [
     type: 'send',
     friendId: mockLongNamedFriend.id,
     at: '2026-11-29T08:40',
-    stamp: 'yummy',
+    stamp: '😋',
     ref: { type: 'friendMeal', id: 'fm-9' },
   },
 ])
@@ -86,7 +86,7 @@ const reacted = after(initialFriendsLocal, [
     type: 'send',
     friendId: 'f-kenji',
     at: '2026-11-29T13:05',
-    stamp: 'yummy',
+    stamp: '😋',
     ref: { type: 'friendMeal', id: 'fm-2' },
   },
   {
@@ -353,7 +353,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal',
     area: 'friends',
     title: '友だちの食事',
-    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母へ」。スタンプは、印の中に言葉の頭の1字、下に言葉を横書きで (まだ墨の入っていない輪)。メッセージ',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母へ」。スタンプはふつうの絵文字。代表の4つを並べ、残りは「ほかのスタンプ」で開く',
     tab: 'friends',
     render: (s) => meal(s, initialFriendsLocal, 'fm-3'),
   },

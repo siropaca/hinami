@@ -1,46 +1,63 @@
 /**
- * The reaction stamps a friend's meal can receive (docs/ux/connect.md "反応": one of a few).
- * The set is decided by the design side; the words are the current draft.
+ * The reaction stamps a friend's meal can receive (docs/ux/connect.md "反応": one of them).
+ * Ordinary emoji, as in other social apps, so they are read at a glance (作り手の判断): four are
+ * offered first, the rest open under ほかのスタンプ. The set is the current draft.
  *
- * - Words, never feelings: 大好き / 好き are the owner's own answers and are never shown to
- *   friends, so reactions use other words.
+ * - Never the owner's feeling words: 大好き / 好き are the owner's own answers and are never shown
+ *   to friends, so ❤️ is read as ハート, not 好き.
  * - They read the same for a coffee, a bowl of ramen or a glass of wine.
- * - Ink, round seals: shu stays with achievements, the rectangle with feelings.
- * - Inside the seal only the first character, like the face of a hand seal; the word itself is
- *   written under the seal, across (design review 2026-11-29).
+ * - The word of each is for VoiceOver and the lists; on screen the emoji speaks for itself.
  */
 
-/** Keys of the reaction stamps. */
-export type ReactionStamp = 'yummy' | 'envy' | 'metoo' | 'together'
+/** A reaction stamp: the emoji itself. */
+export type ReactionStamp = string
 
-/** One reaction stamp: its word and the one character cut into the seal. */
+/** One reaction stamp: its emoji and the word VoiceOver reads. */
 export interface ReactionDef {
   readonly key: ReactionStamp
   readonly label: string
-  /** The character inside the seal: the first of the word. */
-  readonly mark: string
 }
 
-const defs: Readonly<Record<ReactionStamp, ReactionDef>> = {
-  yummy: { key: 'yummy', label: 'おいしそう', mark: 'お' },
-  envy: { key: 'envy', label: 'いいな', mark: 'い' },
-  metoo: { key: 'metoo', label: 'わたしも', mark: 'わ' },
-  together: { key: 'together', label: '今度一緒に', mark: '今' },
-}
-
-/** The reaction stamps, in the order they are offered. */
-export const reactionStamps: readonly ReactionDef[] = [
-  defs.yummy,
-  defs.envy,
-  defs.metoo,
-  defs.together,
+/** Every reaction stamp, the four offered first leading. */
+const all: readonly ReactionDef[] = [
+  { key: '😋', label: 'おいしそう' },
+  { key: '😍', label: 'いいな' },
+  { key: '🤤', label: '食べたい' },
+  { key: '👍', label: 'いいね' },
+  { key: '❤️', label: 'ハート' },
+  { key: '👏', label: '拍手' },
+  { key: '🙌', label: 'ばんざい' },
+  { key: '😂', label: '笑う' },
+  { key: '😮', label: 'びっくり' },
+  { key: '🥹', label: 'うるうる' },
+  { key: '🔥', label: 'すごい' },
+  { key: '✨', label: 'きらきら' },
+  { key: '💯', label: '満点' },
+  { key: '🎉', label: 'お祝い' },
+  { key: '🥰', label: 'しあわせ' },
+  { key: '👀', label: '気になる' },
+  { key: '🙋', label: 'わたしも' },
+  { key: '🤝', label: '今度一緒に' },
+  { key: '🙏', label: 'ありがとう' },
+  { key: '🍽️', label: 'いただきます' },
 ]
+
+/** How many are offered first, in a row. */
+const quick = 4
+
+/** The four offered first. */
+export const quickReactions: readonly ReactionDef[] = all.slice(0, quick)
+
+/** The rest, under ほかのスタンプ. */
+export const moreReactions: readonly ReactionDef[] = all.slice(quick)
+
+const byKey = new Map(all.map((d) => [d.key, d]))
 
 /**
  * Finds a reaction stamp.
- * @param key - Stamp key.
- * @returns Its definition.
+ * @param key - The emoji.
+ * @returns Its definition (an unknown emoji reads as itself).
  */
 export function reactionOf(key: ReactionStamp): ReactionDef {
-  return defs[key]
+  return byKey.get(key) ?? { key, label: key }
 }

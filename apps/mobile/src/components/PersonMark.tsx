@@ -5,8 +5,6 @@ import { useTheme } from '../theme/theme'
 /** Props of PersonMark. */
 export interface PersonMarkProps {
   readonly size?: number
-  /** An empty seat: a thin ring with nothing in it (no friend yet). */
-  readonly empty?: boolean
   /** A paper ring around the disc, for marks that overlap. */
   readonly ring?: boolean
 }
@@ -16,22 +14,8 @@ export interface PersonMarkProps {
  * and most social apps draw one. Not the first letter of the name (it read as a stamp, and
  * told nothing the name beside it did not). Decorative: the name is always written next to it.
  */
-export function PersonMark({ size = 32, empty, ring }: PersonMarkProps) {
+export function PersonMark({ size = 32, ring }: PersonMarkProps) {
   const { colors } = useTheme()
-  if (empty)
-    return (
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: 1,
-          borderColor: colors.rule,
-        }}
-      />
-    )
   return (
     <View
       accessibilityElementsHidden

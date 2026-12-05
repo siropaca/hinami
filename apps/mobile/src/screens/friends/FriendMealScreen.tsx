@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { SectionHeading, TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
@@ -13,7 +14,13 @@ import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import { MessageField, ReactionSeal } from './parts'
-import { type ReactionStamp, reactionOf, reactionStamps } from './reactions'
+import {
+  moreReactions,
+  quickReactions,
+  type ReactionDef,
+  type ReactionStamp,
+  reactionOf,
+} from './reactions'
 import type { FriendMealVM } from './types'
 
 /** Props of FriendMealScreen. */
@@ -49,10 +56,48 @@ export function FriendMealScreen({
   const screen = useScreenWidth()
   const scale = useTextScale()
   const sent = vm.sentStamp
-  // Four seals across; two at the largest sizes, where the words under them grow.
+  // The four offered first fill a row (two at the largest text); the rest are smaller, six across.
   const columns = scale >= 1.6 ? 2 : 4
   const columnGap = s('space2')
   const cell = Math.floor((width - columnGap * (columns - 1)) / columns)
+  const moreColumns = scale >= 1.6 ? 4 : 6
+  const moreCell = Math.floor(
+    (width - columnGap * (moreColumns - 1)) / moreColumns,
+  )
+  // Open already when the stamp sent is one of the rest, so it shows where it was chosen.
+  const [showMore, setShowMore] = useState(
+    sent !== undefined && !quickReactions.some((r) => r.key === sent),
+  )
+  /** One stamp to send: the seal, pressed once it is the one sent. */
+  const stampButton = (r: ReactionDef, w: number, size: number) => {
+    const chosen = sent === r.key
+    return (
+      <Pressable
+        key={r.key}
+        disabled={sent !== undefined}
+        onPress={() => onStamp?.(r.key)}
+        accessibilityRole="button"
+        accessibilityLabel={`スタンプ「${r.label}」を送る`}
+        accessibilityState={{
+          disabled: sent !== undefined,
+          selected: chosen,
+        }}
+        style={({ pressed }) => ({
+          width: w,
+          alignItems: 'center',
+          opacity: sent && !chosen ? 0.32 : pressed ? 0.7 : 1,
+        })}
+      >
+        <ReactionSeal
+          stamp={r.key}
+          size={size}
+          pressed={chosen}
+          animate
+          onTouch={onStampTouch}
+        />
+      </Pressable>
+    )
+  }
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onMore={onMore} />
@@ -109,7 +154,7 @@ export function FriendMealScreen({
           <SectionHeading title={`${vm.name}へ`} />
           <Text variant="footnote" color="inkSecondary">
             {sent
-              ? `「${reactionOf(sent).label}」を送りました。${vm.name}さんとのやりとりに届いています。`
+              ? `${reactionOf(sent).key} を送りました。${vm.name}さんとのやりとりに届いています。`
               : 'スタンプを1つ送れます。'}
           </Text>
           <View
@@ -121,36 +166,28 @@ export function FriendMealScreen({
               rowGap: s('space5'),
             }}
           >
-            {reactionStamps.map((r) => {
-              const chosen = sent === r.key
-              return (
-                <Pressable
-                  key={r.key}
-                  disabled={sent !== undefined}
-                  onPress={() => onStamp?.(r.key)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`スタンプ「${r.label}」を送る`}
-                  accessibilityState={{
-                    disabled: sent !== undefined,
-                    selected: chosen,
-                  }}
-                  style={({ pressed }) => ({
-                    width: cell,
-                    alignItems: 'center',
-                    opacity: sent && !chosen ? 0.32 : pressed ? 0.7 : 1,
-                  })}
-                >
-                  <ReactionSeal
-                    stamp={r.key}
-                    pressed={chosen}
-                    animate
-                    onTouch={onStampTouch}
-                    labelWidth={cell}
-                  />
-                </Pressable>
-              )
-            })}
+            {quickReactions.map((r) => stampButton(r, cell, 60))}
           </View>
+          {showMore ? (
+            <FadeIn
+              style={{
+                marginTop: s('space5'),
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                columnGap,
+                rowGap: s('space3'),
+              }}
+            >
+              {moreReactions.map((r) => stampButton(r, moreCell, 44))}
+            </FadeIn>
+          ) : sent ? null : (
+            <TextLink
+              onPress={() => setShowMore(true)}
+              style={{ marginTop: s('space4') }}
+            >
+              ほかのスタンプ
+            </TextLink>
+          )}
           <View style={{ marginTop: s('space6'), gap: s('space3') }}>
             <MessageField placeholder="メッセージを送る" onSend={onMessage} />
             {vm.sentMessage || sent ? (

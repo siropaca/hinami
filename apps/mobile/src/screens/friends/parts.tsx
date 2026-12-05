@@ -132,18 +132,17 @@ export interface ReactionSealProps {
   readonly animate?: boolean
   /** The moment the seal touches the paper (the route plays a light haptic). */
   readonly onTouch?: () => void
-  /** Write the word under the seal (off where the word is said beside it). */
+  /** Write the word under the seal (off by default: the emoji speaks for itself). */
   readonly labeled?: boolean
   /** Width the word under the seal may use (defaults to a little more than the seal). */
   readonly labelWidth?: number
 }
 
 /**
- * A reaction stamp: a round seal with only the first character of its word cut in mincho, like
- * the face of a hand seal, and the word written under it, across, in small mincho. Before it is
- * pressed the seal is a thin ring waiting for ink; once sent it is pressed in ink with a double
- * ring and a slight tilt (the shared Press, weight ink). Ink only: shu belongs to achievements,
- * the rectangle to feelings.
+ * A reaction stamp: an ordinary emoji in a round seal. Before it is pressed the seal is a thin
+ * ring waiting for ink; once sent it is pressed in ink with a double ring and a slight tilt (the
+ * shared Press, weight ink), so sending still feels like pressing a stamp. Ink only: shu belongs
+ * to achievements, the rectangle to feelings.
  */
 export function ReactionSeal({
   stamp,
@@ -152,15 +151,15 @@ export function ReactionSeal({
   tilt = -6,
   animate = false,
   onTouch,
-  labeled = true,
+  labeled = false,
   labelWidth,
 }: ReactionSealProps) {
-  const { colors, platform } = useTheme()
+  const { colors } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
-  const d = Math.round(Math.max(56, size) * Math.min(Math.max(scale, 1), 1.3))
+  const d = Math.round(Math.max(44, size) * Math.min(Math.max(scale, 1), 1.3))
   const def = reactionOf(stamp)
-  const fontSize = Math.round(d * 0.42)
+  const fontSize = Math.round(d * 0.46)
   // A seal already pressed when it appears is drawn still; one pressed while shown is pressed.
   const [wasPressed] = useState(pressed)
   const [touched, setTouched] = useState(pressed)
@@ -168,14 +167,12 @@ export function ReactionSeal({
     <RNText
       allowFontScaling={false}
       style={{
-        ...fontOf('minchoBold', platform),
         fontSize,
-        lineHeight: Math.round(fontSize * 1.18),
-        color: colors.ink,
+        lineHeight: Math.round(fontSize * 1.2),
         textAlign: 'center',
       }}
     >
-      {def.mark}
+      {def.key}
     </RNText>
   )
   const ring = (w: number, inset: number, color: string) => (

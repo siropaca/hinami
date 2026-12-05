@@ -35,11 +35,7 @@ import type {
 import type { ThumbVM } from '../screens/types'
 import { friendMeals, friends } from './data'
 import { photos } from './photos'
-import {
-  sampleFriendLabel,
-  sampleFriendMeals,
-  sampleFriendName,
-} from './sample'
+import { sampleFriendLabel, sampleFriendMeals } from './sample'
 import { thumbOf } from './selectors'
 import type { MockState } from './store'
 
@@ -168,7 +164,7 @@ const messages: readonly MockMessage[] = [
     friendId: 'f-chinatsu',
     from: 'me',
     at: '2026-11-26T13:00',
-    stamp: 'envy',
+    stamp: '😍',
     ref: { type: 'friendMeal', id: 'fm-5' },
   },
   {
@@ -176,7 +172,7 @@ const messages: readonly MockMessage[] = [
     friendId: 'f-chinatsu',
     from: 'friend',
     at: '2026-11-27T20:40',
-    stamp: 'yummy',
+    stamp: '😋',
     ref: { type: 'myMeal', id: 'm-1127-vin' },
   },
   {
@@ -208,7 +204,7 @@ const messages: readonly MockMessage[] = [
     friendId: 'f-mother',
     from: 'me',
     at: '2026-11-25T15:20',
-    stamp: 'yummy',
+    stamp: '😋',
     ref: { type: 'friendMeal', id: 'fm-6' },
   },
   {
@@ -262,7 +258,7 @@ const messages: readonly MockMessage[] = [
     friendId: 'f-kenji',
     from: 'friend',
     at: '2026-11-29T09:30',
-    stamp: 'envy',
+    stamp: '😍',
     ref: { type: 'myMeal', id: 'm-1128-kuraya' },
   },
   // 涼子
@@ -271,7 +267,7 @@ const messages: readonly MockMessage[] = [
     friendId: 'f-ryoko',
     from: 'me',
     at: '2026-11-27T21:30',
-    stamp: 'metoo',
+    stamp: '🙋',
     ref: { type: 'friendMeal', id: 'fm-4' },
   },
   {
@@ -627,10 +623,8 @@ function mealOfDay(who: string, day: string): string {
  */
 function previewOf(msg: MockMessage): string {
   if (msg.stamp) {
-    const word = reactionOf(msg.stamp).label
-    return msg.from === 'me'
-      ? `「${word}」のスタンプを送りました`
-      : `「${word}」のスタンプが届きました`
+    const emoji = reactionOf(msg.stamp).key
+    return msg.from === 'me' ? `${emoji} を送りました` : `${emoji} が届きました`
   }
   return msg.text ?? ''
 }
@@ -714,10 +708,8 @@ export function selectFriendsTab(
   })
   const all = days.flatMap((d) => d.entries)
   const people = currentFriends(local)
-  const onlyFriendName = people.length === 1 ? people[0]?.name : undefined
   return {
     friendsCount: people.length,
-    onlyFriendName,
     unreadThreads: selectThreads(state, local).rows.filter((r) => r.unread)
       .length,
     newMeals: all.filter((e) => e.unseen).length,
@@ -727,7 +719,7 @@ export function selectFriendsTab(
         ? {
             entries: sampleFriendMeals.map((m) => ({
               friendId: 'sample',
-              name: sampleFriendName,
+              name: m.name,
               id: m.id,
               time: m.time,
               prints: m.prints,

@@ -51,8 +51,6 @@ export interface FriendFeedDayVM {
 /** 友だち (the tab). */
 export interface FriendsTabVM {
   readonly friendsCount: number
-  /** The friend's name when there is exactly one (for the sentences of sparse pages). */
-  readonly onlyFriendName?: string
   /** Threads with something unread (stamps or messages). */
   readonly unreadThreads: number
   /** Friends' meals not opened yet. */
