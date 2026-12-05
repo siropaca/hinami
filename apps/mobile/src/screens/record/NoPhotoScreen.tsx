@@ -36,7 +36,8 @@ const slipSize = 104
 
 /**
  * The slip as it will stand in 日々, written while the name is typed. Before anything is typed
- * its place waits the way an album keeps an empty place: four photo corners.
+ * its place waits the way an album keeps an empty place: four photo corners and nothing in
+ * them. The slip is never named on screen: the name filling the frame says what it is.
  * @returns Slip or slot.
  */
 function SlipPreview({ name }: { readonly name: string }) {
@@ -48,11 +49,7 @@ function SlipPreview({ name }: { readonly name: string }) {
     )
   return (
     <View importantForAccessibility="no-hide-descendants">
-      <PhotoCorners size={slipSize}>
-        <Text variant="nameSmall" color="inkSecondary">
-          札
-        </Text>
-      </PhotoCorners>
+      <PhotoCorners size={slipSize} />
     </View>
   )
 }
@@ -110,7 +107,7 @@ export function NoPhotoScreen({
             color="inkSecondary"
             style={{ marginTop: s(2) }}
           >
-            名前か種類のどちらかで残せます。写真の代わりに、名前の札で並びます。
+            名前か種類のどちらかで残せます。写真の代わりに、名前が並びます。
           </Text>
 
           <FadeIn

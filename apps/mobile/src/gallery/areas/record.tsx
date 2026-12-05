@@ -562,7 +562,7 @@ const pushes = [
   {
     id: 'notice',
     title: 'HINAMI からのお知らせ',
-    body: '写真のない品の札が見やすくなりました',
+    body: '写真のない品が見やすくなりました',
     time: '11月27日',
   },
 ] as const
@@ -1099,7 +1099,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'no-photo',
     area: 'record',
     title: '写真なしで残す',
-    note: 'カメラのボタンの長押しから (カメラは開かない)。札の空き枠が、名前を入れると札になる。名前か種類のどちらかで残せる',
+    note: 'カメラのボタンの長押しから (カメラは開かない)。空いた写真の枠に、名前を入れるとその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで残せる',
     render: (s) => (
       <OverCard state={s}>
         <NoPhotoScreen
