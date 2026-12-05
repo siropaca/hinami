@@ -164,7 +164,8 @@ function Chip({
 
 /**
  * The gallery of every screen: each screen in light and dark paper, with larger text and the
- * largest text, drawn from the same components as the app. ?area= picks an area, ?zoom= the size.
+ * largest text, drawn from the same components as the app. ?area= picks an area, ?zoom= the size
+ * (80% unless given), ?v= the papers (light and dark unless given; all for the larger text too).
  */
 export function GalleryPage() {
   const params = useLocalSearchParams<{
@@ -180,8 +181,11 @@ export function GalleryPage() {
   const area = (
     areas.includes(params.area as GalleryArea) ? params.area : areas[0]
   ) as GalleryArea
-  const zoom = Math.min(1, Math.max(0.3, Number(params.zoom ?? '0.62')))
-  const only = params.v ? (params.v.split(',') as GalleryVariant[]) : undefined
+  // Opens at 80%, light and dark only; ?v=all adds the larger text.
+  const zoom = Math.min(1, Math.max(0.3, Number(params.zoom ?? '0.8')))
+  const shown = params.v ?? 'light,dark'
+  const only =
+    shown === 'all' ? undefined : (shown.split(',') as GalleryVariant[])
   const entries = galleryEntries.filter((e) => e.area === area)
   const go = (next: { area?: string; zoom?: string; v?: string }) =>
     router.setParams({ area, zoom: String(zoom), v: params.v, ...next })
@@ -220,17 +224,17 @@ export function GalleryPage() {
           <View style={{ width: 16 }} />
           <Chip
             label="3 通り"
-            on={!only}
-            onPress={() => go({ v: undefined })}
+            on={shown === 'all'}
+            onPress={() => go({ v: 'all' })}
           />
           <Chip
             label="明暗だけ"
-            on={params.v === 'light,dark'}
+            on={shown === 'light,dark'}
             onPress={() => go({ v: 'light,dark' })}
           />
           <Chip
             label="明るいだけ"
-            on={params.v === 'light'}
+            on={shown === 'light'}
             onPress={() => go({ v: 'light' })}
           />
         </View>
