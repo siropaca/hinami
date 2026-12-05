@@ -201,7 +201,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends-waiting',
     area: 'friends',
     title: '友だち (1人、シェアはまだ)',
-    note: '友だちになったばかり。シェアが両方向でどう届くかを書き、その下に友だちの食事の見本を薄く並べて紙に溶かす (日々の見本と同じ作り。名前はその友だち)',
+    note: '友だちになったばかり。シェアが両方向でどう届くかを書き、その下に友だちの食事の見本を薄く並べて紙に溶かす (日々の見本と同じ作り。名前は架空の友だち)',
     tab: 'friends',
     fresh: true,
     state: allSeen,

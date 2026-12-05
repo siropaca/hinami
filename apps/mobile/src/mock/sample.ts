@@ -100,6 +100,12 @@ function friendPrint(key: string, name: string): FriendPrintVM {
 }
 
 /**
+ * The made-up friend of the sample on 友だち. Not the user's real friend: a sample meal under a
+ * real person's name would put words in their mouth.
+ */
+export const sampleFriendName = 'そら'
+
+/**
  * A sample of what a friend shares, on 友だち before anything is shared: another person's day
  * than the sample on 日々 (lunch out, a slow morning), with different numbers of prints.
  */

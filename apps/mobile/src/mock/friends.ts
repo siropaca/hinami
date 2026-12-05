@@ -35,7 +35,11 @@ import type {
 import type { ThumbVM } from '../screens/types'
 import { friendMeals, friends } from './data'
 import { photos } from './photos'
-import { sampleFriendLabel, sampleFriendMeals } from './sample'
+import {
+  sampleFriendLabel,
+  sampleFriendMeals,
+  sampleFriendName,
+} from './sample'
 import { thumbOf } from './selectors'
 import type { MockState } from './store'
 
@@ -723,7 +727,7 @@ export function selectFriendsTab(
         ? {
             entries: sampleFriendMeals.map((m) => ({
               friendId: 'sample',
-              name: onlyFriendName ?? '友だち',
+              name: sampleFriendName,
               id: m.id,
               time: m.time,
               prints: m.prints,
