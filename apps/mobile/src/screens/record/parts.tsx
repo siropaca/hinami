@@ -296,8 +296,9 @@ export function JoinPill({
 
 /**
  * One field of the page (種類, 場所, シェア), written like an annotation on the ruled line of an
- * album page: a small label in the margin and the value in mincho sitting on the rule below.
- * There is no ⌄: the whole row is pressed to change it. With large text the label sits above.
+ * album page: a small label in the margin, in the middle of the row's height, and the value in
+ * mincho. There is no ⌄: the whole row is pressed to change it. With large text the label sits
+ * above.
  */
 export function FieldRow({
   label,
@@ -331,20 +332,17 @@ export function FieldRow({
       style={({ pressed }) => ({
         minHeight: 44,
         flexDirection: stack ? 'column' : 'row',
-        alignItems: stack ? 'stretch' : 'flex-end',
+        // The label sits in the middle of the row, between its hairlines.
+        alignItems: stack ? 'stretch' : 'center',
         gap: stack ? s(2) : s('space4'),
-        paddingTop: s('space4'),
-        paddingBottom: s('space2'),
+        paddingVertical: s('space3'),
         backgroundColor: pressed ? colors.surface : 'transparent',
       })}
     >
       <Text
         variant="caption"
         color="inkSecondary"
-        style={{
-          width: stack ? undefined : 48,
-          paddingBottom: stack ? 0 : large ? 4 : 2,
-        }}
+        style={{ width: stack ? undefined : 48 }}
       >
         {label}
       </Text>

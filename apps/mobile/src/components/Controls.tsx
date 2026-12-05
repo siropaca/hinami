@@ -1,7 +1,7 @@
 import type { IconName } from '@hinami/design'
 import type { ReactNode } from 'react'
 import { Animated, Pressable, View, type ViewStyle } from 'react-native'
-import { useSpace, useTheme } from '../theme/theme'
+import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import { Glass } from './Glass'
 import { Icon } from './Icon'
 import { useAnimatedTo } from './Motion'
@@ -225,9 +225,11 @@ function ButtonLabel({
   readonly color: 'paper' | 'ink'
   readonly weight: '500' | '600'
 }) {
+  // The mark grows with the words, so it stays their partner at large text.
+  const size = Math.round(20 * Math.min(useTextScale(), 2))
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {icon ? <Icon name={icon} size={18} color={color} /> : null}
+      {icon ? <Icon name={icon} size={size} color={color} /> : null}
       <Text variant="body" color={color} style={{ fontWeight: weight }}>
         {label}
       </Text>

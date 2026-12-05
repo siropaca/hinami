@@ -153,6 +153,8 @@ export function NoPhotoScreen({
                   paddingVertical: 6,
                   borderBottomWidth: 1,
                   borderBottomColor: colors.ink,
+                  // The field is sized to its lines and never scrolls: no scroll bar on the web.
+                  overflow: 'hidden',
                 }}
               />
               <Text variant="caption" color="inkSecondary">

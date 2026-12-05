@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { View } from 'react-native'
+import { type ReactNode, useEffect } from 'react'
+import { Platform, View } from 'react-native'
 import {
   SafeAreaFrameContext,
   SafeAreaInsetsContext,
@@ -125,6 +125,26 @@ export interface PhoneFrameProps {
   readonly height?: number
 }
 
+/** Marks the device's frame in the page, so the page's style can reach what is inside it. */
+const frameData = { dataSet: { phone: 'frame' } } as object
+
+/**
+ * Hides the browser's scroll bars inside the stand-in device, as iOS draws none until a list is
+ * scrolled (the web would show a bar beside every scrolling list and field). Lists still scroll.
+ * Added to the page once.
+ */
+function useNoScrollBars() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || document.getElementById('phone-scrollbars'))
+      return
+    const style = document.createElement('style')
+    style.id = 'phone-scrollbars'
+    style.textContent =
+      '[data-phone="frame"] * { scrollbar-width: none; } [data-phone="frame"] *::-webkit-scrollbar { display: none; }'
+    document.head.appendChild(style)
+  }, [])
+}
+
 /**
  * A stand-in iPhone for web: the screen size, the safe areas, the status bar and the home
  * indicator. Children see the device's safe area insets as if they ran on the phone.
@@ -137,8 +157,10 @@ export function PhoneFrame({
 }: PhoneFrameProps) {
   const { colors, appearance } = useTheme()
   const insets = { top: device.top, bottom: device.bottom, left: 0, right: 0 }
+  useNoScrollBars()
   return (
     <View
+      {...frameData}
       style={{
         width: device.width,
         height,
