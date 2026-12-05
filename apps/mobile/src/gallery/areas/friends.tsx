@@ -353,7 +353,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal',
     area: 'friends',
     title: '友だちの食事',
-    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母へ」。スタンプはふつうの絵文字。代表の4つを並べ、残りは「ほかのスタンプ」で開く',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に「母へ」。スタンプはふつうの絵文字。代表の4つを並べ、残りは「ほかのスタンプ」で開く。メッセージ',
     tab: 'friends',
     render: (s) => meal(s, initialFriendsLocal, 'fm-3'),
   },
