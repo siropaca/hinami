@@ -16,6 +16,7 @@ import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import { MessageField, ReactionSeal } from './parts'
 import { quickReactions, type ReactionStamp } from './reactions'
+import { StampBurst, type StampBurstSignal } from './StampBurst'
 import type { FriendMealVM } from './types'
 
 /** Props of FriendMealScreen. */
@@ -32,6 +33,10 @@ export interface FriendMealScreenProps {
   readonly onMessage?: (text: string) => void
   /** Opens the thread with this friend. */
   readonly onThread?: () => void
+  /** The stamp just sent: many of it rise up the screen. */
+  readonly burst?: StampBurstSignal
+  /** Draw the burst still at this moment (the gallery). */
+  readonly burstStill?: number
 }
 
 /**
@@ -48,6 +53,8 @@ export function FriendMealScreen({
   onStampTouch,
   onMessage,
   onThread,
+  burst,
+  burstStill,
 }: FriendMealScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
@@ -114,10 +121,9 @@ export function FriendMealScreen({
           ))}
         </View>
 
-        {/* The rule opens the part for the friend: above it, the same space as between the
-            prints; below it, the space of a section's rule (space5). */}
-        <View style={{ marginTop: s('space8') }}>
-          <Rule style={{ marginBottom: s('space5') }} />
+        {/* A rule between sections has the same space above and below (space6 on a page). */}
+        <View style={{ marginTop: s('space6') }}>
+          <Rule style={{ marginBottom: s('space6') }} />
           <Text variant="footnote" color="inkSecondary">
             スタンプとメッセージは、あなたと友だちにだけ見えます。
           </Text>
@@ -177,6 +183,7 @@ export function FriendMealScreen({
           </View>
         </View>
       </Screen>
+      <StampBurst burst={burst} still={burstStill} />
     </View>
   )
 }

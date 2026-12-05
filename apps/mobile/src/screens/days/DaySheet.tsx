@@ -54,7 +54,7 @@ export function DaySheet({
     >
       <View {...swipe.panHandlers}>
         <DaySheetHead vm={vm} onDay={onDay} />
-        <Rule style={{ marginTop: s('space4'), marginBottom: s('space5') }} />
+        <Rule style={{ marginTop: s('space5'), marginBottom: s('space5') }} />
         {/* Keyed by the day, so each turn fades the new day in. */}
         <View key={vm.id} style={{ gap: s('space6') }}>
           {vm.meals.map((m, i) => (

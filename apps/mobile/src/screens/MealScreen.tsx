@@ -272,23 +272,25 @@ export function MealScreen({
         </View>
 
         {vm.mealPhotos.length > 0 ? (
-          <View style={{ marginTop: s('space8'), gap: s('space3') }}>
-            <Rule />
-            <Text variant="footnote" color="inkSecondary">
-              食事の写真 · お品書き、店の外観など
-            </Text>
-            <View style={{ flexDirection: 'row', gap: s(printGap) }}>
-              {vm.mealPhotos.map((p) => (
-                <Pressable
-                  key={p.id}
-                  onPress={() => onPhoto?.(p.id)}
-                  accessibilityRole="imagebutton"
-                  accessibilityLabel="食事の写真"
-                  accessibilityHint="写真を大きく見ます"
-                >
-                  <Thumb photo={p} size={76} />
-                </Pressable>
-              ))}
+          <View style={{ marginTop: s('space6') }}>
+            <Rule style={{ marginBottom: s('space6') }} />
+            <View style={{ gap: s('space3') }}>
+              <Text variant="footnote" color="inkSecondary">
+                食事の写真 · お品書き、店の外観など
+              </Text>
+              <View style={{ flexDirection: 'row', gap: s(printGap) }}>
+                {vm.mealPhotos.map((p) => (
+                  <Pressable
+                    key={p.id}
+                    onPress={() => onPhoto?.(p.id)}
+                    accessibilityRole="imagebutton"
+                    accessibilityLabel="食事の写真"
+                    accessibilityHint="写真を大きく見ます"
+                  >
+                    <Thumb photo={p} size={76} />
+                  </Pressable>
+                ))}
+              </View>
             </View>
           </View>
         ) : null}

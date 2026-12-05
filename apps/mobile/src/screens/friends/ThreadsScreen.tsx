@@ -54,7 +54,7 @@ export function ThreadsScreen({ vm, onBack, onOpen }: ThreadsScreenProps) {
           color="inkSecondary"
           style={{ marginTop: s('space6') }}
         >
-          やりとりは、お二人のあいだだけで見えます。ほかの友だちには、件数も中身も見えません。
+          やりとりは、あなたとその友だちにだけ見えます。ほかの友だちには、やりとりがあることも見えません。
         </Text>
       </Screen>
     </View>

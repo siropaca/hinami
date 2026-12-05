@@ -97,6 +97,24 @@ export const press = {
   sheetHoldMs: 220,
 } as const
 
+/**
+ * A stamp sent to a friend: many of the same emoji rise from the bottom of the screen to the
+ * top, as reactions do in other social apps. The maker asked for it: the one motion that is not
+ * of the paper (docs/design/direction.md "静かな動き").
+ */
+export const stampBurst = {
+  /** How many rise. */
+  count: 14,
+  /** Each rises in a time between these. */
+  riseMs: { min: 1700, max: 2500 },
+  /** Their starts are spread over this. */
+  spreadMs: 600,
+  /** Size of each emoji. */
+  size: { min: 26, max: 46 },
+  /** How far each sways left and right while rising. */
+  sway: { min: 6, max: 16 },
+} as const
+
 /** The quiet "place" motion: paper is laid down from just above, not slid up from below. */
 export const place = {
   fromScale: 1.015,

@@ -110,8 +110,8 @@ export function FriendsScreen({
             </View>
           )}
           {vm.days.length === 0 ? null : (
-            <View style={{ marginTop: s('space10'), gap: s('space3') }}>
-              <Rule />
+            <View style={{ marginTop: s('space6') }}>
+              <Rule style={{ marginBottom: s('space6') }} />
               <Text variant="footnote" color="inkSecondary">
                 ここには、友だちがシェアした食事だけが並びます。気持ちや順位、場所は、お互いに見えません。
               </Text>
@@ -269,7 +269,6 @@ function FeedWaiting({ sample }: { readonly sample?: FriendsTabVM['sample'] }) {
   const s = useSpace()
   return (
     <FadeIn style={{ gap: s('space3') }}>
-      <Text variant="title">今日</Text>
       <Text variant="body" color="inkSecondary">
         友だちが食事をシェアすると、ここに日ごとに並びます。あなたの食事は、確認カードや食事の詳細で「友だち」を選ぶと、友だちに見えます。
       </Text>

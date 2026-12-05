@@ -74,11 +74,7 @@ export function NameScreen({
         >
           <TextInput
             value={value}
-            onChangeText={(t) =>
-              onChange?.([...t.replace(/\n/g, '')].slice(0, nameMax).join(''))
-            }
-            multiline
-            submitBehavior="blurAndSubmit"
+            onChangeText={(t) => onChange?.([...t].slice(0, nameMax).join(''))}
             placeholder="名前"
             placeholderTextColor={colors.inkSecondary}
             accessibilityLabel="名前"
@@ -89,9 +85,9 @@ export function NameScreen({
               ...fontOf('mincho', platform),
               fontSize: token.size * scale,
               lineHeight: token.lineHeight * scale,
-              paddingTop: 14,
-              paddingBottom: 14,
-              minHeight: Math.max(52, token.lineHeight * scale + 28),
+              // One line: a name is short (12 letters at most), so the field never grows.
+              height: Math.max(52, token.lineHeight * scale + 28),
+              paddingVertical: 0,
               color: colors.ink,
               outlineWidth: 0,
             }}

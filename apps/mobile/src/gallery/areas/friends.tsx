@@ -202,7 +202,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends-waiting',
     area: 'friends',
     title: '友だち (1人、シェアはまだ)',
-    note: '友だちになったばかり。シェアが両方向でどう届くかを書き、その下に友だちの食事の見本を薄く並べて紙に溶かす (日々の見本と同じ作り。名前は架空の友だち)',
+    note: '友だちになったばかり。日の見出しは置かず、シェアが両方向でどう届くかを書き、その下に友だちの食事の見本を薄く並べて紙に溶かす (日々の見本と同じ作り。名前は架空の友だち)',
     tab: 'friends',
     fresh: true,
     state: allSeen,
@@ -235,7 +235,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'name-long',
     area: 'friends',
     title: '名前を決める (長い名前)',
-    note: '長い名前 (12文字まで)。入力欄もプレビューも折り返して収まる',
+    note: '長い名前 (12文字まで)。入力欄は1行のまま (名前は短いので広げない)。プレビューは折り返して収まる',
     fresh: true,
     variants: ['light', 'dark'],
     render: (s) => (
@@ -368,6 +368,26 @@ export const entries: readonly GalleryEntry[] = [
     render: (s) => meal(s, reacted, 'fm-2'),
   },
   {
+    id: 'friend-meal-burst',
+    area: 'friends',
+    title: '友だちの食事 (スタンプを送った瞬間)',
+    note: '送った絵文字がたくさん、画面の下から上へ揺れながら流れて消える (止めた一瞬)。並びの印からもシートからも同じ。動きを減らす設定では流さない',
+    tab: 'friends',
+    variants: ['light', 'dark'],
+    render: (s) => {
+      const vm = selectFriendMeal(s, reacted, 'fm-2')
+      return vm ? (
+        <FriendMealScreen
+          vm={vm}
+          onBack={noop}
+          onMore={noop}
+          burst={{ stamp: '😋', n: 7 }}
+          burstStill={0.42}
+        />
+      ) : null
+    },
+  },
+  {
     id: 'friend-meal-stamps',
     area: 'friends',
     title: 'ほかのスタンプ',
@@ -461,7 +481,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'threads',
     area: 'friends',
     title: 'メッセージ (スレッドの一覧)',
-    note: '友だちごとに1つ。未読は金の点。ほかの友だちには件数も中身も見えない',
+    note: '友だちごとに1つ。未読は金の点。ほかの友だちには、やりとりがあることも中身も見えない',
     tab: 'friends',
     render: (s) => (
       <ThreadsScreen vm={selectThreads(s, initialFriendsLocal)} onBack={noop} />

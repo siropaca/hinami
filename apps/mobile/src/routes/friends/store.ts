@@ -54,6 +54,24 @@ export function useFriendsLocal(): FriendsLocal {
   return useSyncExternalStore(subscribe, snapshot, snapshot)
 }
 
+/** Hears each stamp sent: the meal it went to and the emoji. */
+type StampListener = (mealId: string, stamp: ReactionStamp) => void
+
+const stampListeners = new Set<StampListener>()
+
+/**
+ * Listens for stamps sent, so the meal can play its burst whether the stamp came from the row
+ * or from the sheet over it.
+ * @param listener - Called after each stamp is sent.
+ * @returns Stop listening.
+ */
+export function onStampSent(listener: StampListener): () => void {
+  stampListeners.add(listener)
+  return () => {
+    stampListeners.delete(listener)
+  }
+}
+
 /**
  * Sends a stamp to a friend's meal (from the row under the meal, or from the sheet).
  * @param meal - The friend's meal.
@@ -72,4 +90,5 @@ export function sendStamp(
     stamp,
     ref: { type: 'friendMeal', id: meal.id },
   })
+  for (const l of stampListeners) l(meal.id, stamp)
 }

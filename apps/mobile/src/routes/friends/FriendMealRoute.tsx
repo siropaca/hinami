@@ -1,11 +1,17 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { selectFriendMeal } from '../../mock/friends'
 import { useMockStore } from '../../mock/store'
 import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
+import type { StampBurstSignal } from '../../screens/friends/StampBurst'
 import { Gone } from './Gone'
 import { sealTouchHaptic } from './haptics'
-import { friendsDispatch, sendStamp, useFriendsLocal } from './store'
+import {
+  friendsDispatch,
+  onStampSent,
+  sendStamp,
+  useFriendsLocal,
+} from './store'
 
 /** 友だちの食事, connected to the mock. Opening it counts as seen (the tab badge goes down). */
 export default function FriendMealRoute() {
@@ -15,6 +21,15 @@ export default function FriendMealRoute() {
   const local = useFriendsLocal()
   const vm = selectFriendMeal(state, local, id)
   const seen = state.seenFriendMeals.includes(id)
+  // Every stamp sent to this meal (from the row or the sheet) plays a burst.
+  const [burst, setBurst] = useState<StampBurstSignal | undefined>(undefined)
+  useEffect(
+    () =>
+      onStampSent((mealId, stamp) => {
+        if (mealId === id) setBurst((b) => ({ stamp, n: (b?.n ?? 0) + 1 }))
+      }),
+    [id],
+  )
   useEffect(() => {
     if (!seen) dispatch({ type: 'seeFriendMeal', id })
   }, [seen, id, dispatch])
@@ -30,6 +45,7 @@ export default function FriendMealRoute() {
   return (
     <FriendMealScreen
       vm={vm}
+      burst={burst}
       onBack={() => router.back()}
       onMore={() =>
         router.push({
