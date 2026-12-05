@@ -557,25 +557,6 @@ function isUnseen(state: MockState, m: FriendMeal): boolean {
 }
 
 /**
- * The stamp the user sent to a shared meal, if any.
- * @param local - Area state.
- * @param mealId - Shared meal.
- * @returns The stamp.
- */
-function sentStampOf(
-  local: FriendsLocal,
-  mealId: string,
-): ReactionStamp | undefined {
-  return allMessages(local).find(
-    (msg) =>
-      msg.from === 'me' &&
-      msg.stamp &&
-      msg.ref?.type === 'friendMeal' &&
-      msg.ref.id === mealId,
-  )?.stamp
-}
-
-/**
  * "When" of a moment, as on the meal detail: 今日 · 11月29日 日曜日 · 11:40.
  * @param state - Mock state.
  * @param at - ISO time.
@@ -657,7 +638,6 @@ function feedEntry(
     prints: prints.slice(0, 3),
     more: Math.max(0, prints.length - 3),
     unseen,
-    sentStamp: sentStampOf(local, m.id),
     a11yLabel: [
       unseen ? '新しい食事' : undefined,
       f.name,
@@ -754,12 +734,8 @@ export function selectFriendMeal(
     id: m.id,
     when: whenOf(state, m.at),
     prints: printsOf(m),
-    sentStamp: sentStampOf(local, m.id),
-    sentMessage: local.sent.some(
-      (msg) =>
-        msg.text !== undefined &&
-        msg.ref?.type === 'friendMeal' &&
-        msg.ref.id === m.id,
+    sent: local.sent.some(
+      (msg) => msg.ref?.type === 'friendMeal' && msg.ref.id === m.id,
     ),
   }
 }

@@ -99,17 +99,6 @@ const reacted = after(initialFriendsLocal, [
   },
 ])
 
-/** 母's meal after sending a stamp chosen in the sheet. */
-const fromSheet = after(initialFriendsLocal, [
-  {
-    type: 'send',
-    friendId: 'f-mother',
-    at: '2026-11-29T13:05',
-    stamp: '🥹',
-    ref: { type: 'friendMeal', id: 'fm-3' },
-  },
-])
-
 /** Marks every friend meal of the data as seen (so the tab badge matches sparse frames). */
 function allSeen(s: MockState): MockState {
   return { ...s, seenFriendMeals: ['fm-1', 'fm-2', 'fm-3', 'fm-4'] }
@@ -365,7 +354,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal',
     area: 'friends',
     title: '友だちの食事',
-    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に、ふたりにだけ見えることを添えて、スタンプとメッセージ。スタンプはふつうの絵文字。代表の4つを並べ、右の「ほかのスタンプ」でシートを開く',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に、ふたりにだけ見えることを添えて、スタンプとメッセージ。スタンプはふつうの絵文字。いつも同じ代表の4つを並べ、右の「ほかのスタンプ」でシートを開く。何度でも送れる',
     tab: 'friends',
     render: (s) => meal(s, initialFriendsLocal, 'fm-3'),
   },
@@ -373,7 +362,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal-sent',
     area: 'friends',
     title: '友だちの食事 (送ったあと)',
-    note: '押したスタンプは、ほかの印と同じ押す動き (墨の重さ) で押され、触れた瞬間に軽く振動する。ほかは退く。送ったことは印で分かるので、文では言わない。右に「やりとりを見る」',
+    note: '押すたびに送る。印はほかの印と同じ押す動き (墨の重さ) で一度押され、触れた瞬間に軽く振動し、墨が引いて輪に戻る。押した状態は残さず、送ったものはやりとりに流れる。送ると右に「やりとりを見る」',
     tab: 'friends',
     variants: ['light', 'dark', 'large'],
     render: (s) => meal(s, reacted, 'fm-2'),
@@ -382,7 +371,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal-stamps',
     area: 'friends',
     title: 'ほかのスタンプ',
-    note: 'ほかの SNS と同じく、基本の絵文字をすべて選べる (アプリは絵文字のライブラリから。モックは一部)。名前で探せ、上のタブで群へ飛ぶ。選ぶと、そのまま送る',
+    note: 'ほかの SNS と同じく、基本の絵文字をすべて選べる (アプリは絵文字のライブラリから。モックは一部)。名前で探せ、上のタブで群へ飛ぶ。選ぶと、その絵文字に印が押されて送り、シートが下りる',
     variants: ['light', 'dark', 'large'],
     render: (s) => (
       <WithSheet behind={meal(s, initialFriendsLocal, 'fm-3')} detent={0.7}>
@@ -401,15 +390,6 @@ export const entries: readonly GalleryEntry[] = [
         <StampSheet initialQuery="はーと" onClose={noop} />
       </WithSheet>
     ),
-  },
-  {
-    id: 'friend-meal-sent-more',
-    area: 'friends',
-    title: '友だちの食事 (ほかのスタンプから送ったあと)',
-    note: 'シートで選んだスタンプは、並びの先頭に入って押される。送ったものがいつも見えるように',
-    tab: 'friends',
-    variants: ['light'],
-    render: (s) => meal(s, fromSheet, 'fm-3'),
   },
   {
     id: 'friend-meal-long',

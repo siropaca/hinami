@@ -1,7 +1,9 @@
 import type { IconName } from '@hinami/design'
-import { quietMotion, radius, textStyles } from '@hinami/design'
-import { useState } from 'react'
+import { press, radius, textStyles } from '@hinami/design'
+import { useEffect, useRef, useState } from 'react'
 import {
+  Animated,
+  Easing,
   Pressable,
   Text as RNText,
   TextInput,
@@ -13,7 +15,7 @@ import { Icon } from '../../components/Icon'
 import { Press } from '../../components/Motion'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { type ReactionStamp, reactionOf } from './reactions'
+import type { ReactionStamp } from './reactions'
 
 /*
  * Small parts of 友だち. They live in this folder because only this area uses them; if another
@@ -120,62 +122,27 @@ export function GlassPill({
   )
 }
 
-/** Props of ReactionSeal. */
-export interface ReactionSealProps {
-  readonly stamp: ReactionStamp
-  /** Diameter of the seal (at least 56; it grows a little with large text). */
-  readonly size?: number
-  /** Pressed: the inked double ring, tilted like a seal pressed by hand. */
-  readonly pressed?: boolean
-  readonly tilt?: number
-  /** Press it with the shared stamp press when `pressed` turns on while shown (being sent). */
-  readonly animate?: boolean
-  /**
-   * Press it once it appears, though it comes already pressed: a stamp chosen in the sheet,
-   * pressed as the sheet goes down.
-   */
-  readonly pressOnArrival?: boolean
-  /** The moment the seal touches the paper (the route plays a light haptic). */
-  readonly onTouch?: () => void
-}
+/** The square a seal fills, centering what is in it. */
+const sealFace = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  alignItems: 'center',
+  justifyContent: 'center',
+} as const
 
 /**
- * A reaction stamp: an ordinary emoji in a round seal. Before it is pressed the seal is a thin
- * ring waiting for ink; once sent it is pressed in ink with a double ring and a slight tilt (the
- * shared Press, weight ink), so sending still feels like pressing a stamp. Ink only: shu belongs
- * to achievements, the rectangle to feelings.
+ * One ring of a seal.
+ * @param d - Diameter of the seal.
+ * @param w - Line width.
+ * @param inset - Inset from the seal's edge.
+ * @param color - Line color.
+ * @returns The ring.
  */
-export function ReactionSeal({
-  stamp,
-  size = 60,
-  pressed = false,
-  tilt = -6,
-  animate = false,
-  pressOnArrival = false,
-  onTouch,
-}: ReactionSealProps) {
-  const { colors } = useTheme()
-  const scale = useTextScale()
-  const d = Math.round(Math.max(44, size) * Math.min(Math.max(scale, 1), 1.3))
-  const def = reactionOf(stamp)
-  const fontSize = Math.round(d * 0.46)
-  // A seal already pressed when it appears is drawn still; one pressed while shown is pressed,
-  // and so is one that arrives from the sheet (after the sheet has gone down).
-  const [wasPressed] = useState(pressed && !pressOnArrival)
-  const [touched, setTouched] = useState(pressed && !pressOnArrival)
-  const mark = (
-    <RNText
-      allowFontScaling={false}
-      style={{
-        fontSize,
-        lineHeight: Math.round(fontSize * 1.2),
-        textAlign: 'center',
-      }}
-    >
-      {def.key}
-    </RNText>
-  )
-  const ring = (w: number, inset: number, color: string) => (
+function sealRing(d: number, w: number, inset: number, color: string) {
+  return (
     <View
       style={{
         position: 'absolute',
@@ -189,52 +156,166 @@ export function ReactionSeal({
       }}
     />
   )
-  const face = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  } as const
-  const inked = (
-    <View style={[face, { transform: [{ rotate: `${tilt}deg` }] }]}>
-      {ring(Math.max(1.8, d * 0.034), 0, colors.ink)}
-      {ring(Math.max(0.8, d * 0.012), Math.round(d * 0.08), colors.ink)}
-      {mark}
+}
+
+/**
+ * The inked face of a reaction seal at an exact diameter: the double ring in ink, tilted like a
+ * seal pressed by hand, with the emoji. ReactionSeal presses it; the stamp sheet presses it on
+ * the emoji chosen.
+ */
+export function SealInk({
+  stamp,
+  d,
+  tilt = -6,
+  glyph,
+}: {
+  readonly stamp: ReactionStamp
+  readonly d: number
+  readonly tilt?: number
+  /** Size of the emoji (defaults to the seal's own). */
+  readonly glyph?: number
+}) {
+  const { colors } = useTheme()
+  const fontSize = glyph ?? Math.round(d * 0.46)
+  return (
+    <View style={[sealFace, { transform: [{ rotate: `${tilt}deg` }] }]}>
+      {sealRing(d, Math.max(1.8, d * 0.034), 0, colors.ink)}
+      {sealRing(d, Math.max(0.8, d * 0.012), Math.round(d * 0.08), colors.ink)}
+      <RNText
+        allowFontScaling={false}
+        style={{
+          fontSize,
+          lineHeight: Math.round(fontSize * 1.2),
+          textAlign: 'center',
+        }}
+      >
+        {stamp}
+      </RNText>
     </View>
   )
+}
+
+/** Props of ReactionSeal. */
+export interface ReactionSealProps {
+  readonly stamp: ReactionStamp
+  /** Diameter of the seal (at least 44; it grows a little with large text). */
+  readonly size?: number
+  /** Pressed and kept: the inked double ring, tilted like a seal pressed by hand (the thread). */
+  readonly pressed?: boolean
+  readonly tilt?: number
+  /**
+   * Each time this goes up, the seal is pressed once with the shared press, holds a moment,
+   * and the ink lifts back to the ring. A stamp sent from a meal is not kept on the meal.
+   */
+  readonly pressCount?: number
+  /** The moment the seal touches the paper (the route plays a light haptic). */
+  readonly onTouch?: () => void
+}
+
+/**
+ * A reaction stamp: an ordinary emoji in a round seal. Waiting, the seal is a thin ring; sent,
+ * it is pressed in ink with a double ring and a slight tilt (the shared Press, weight ink), so
+ * sending still feels like pressing a stamp. On a meal the ink lifts again after a moment, ready
+ * to be pressed again; in the thread it stays. Ink only: shu belongs to achievements, the
+ * rectangle to feelings.
+ */
+export function ReactionSeal({
+  stamp,
+  size = 60,
+  pressed = false,
+  tilt = -6,
+  pressCount = 0,
+  onTouch,
+}: ReactionSealProps) {
+  const { colors } = useTheme()
+  const scale = useTextScale()
+  const d = Math.round(Math.max(44, size) * Math.min(Math.max(scale, 1), 1.3))
+  const fontSize = Math.round(d * 0.46)
+  // A press in progress: the ink layer is shown, and once it has touched, the ring gives way.
+  const [inking, setInking] = useState(false)
+  const [touched, setTouched] = useState(false)
+  const ink = useRef(new Animated.Value(1)).current
+  const lifting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => {
+    if (!pressCount) return
+    clearTimeout(lifting.current)
+    ink.stopAnimation()
+    ink.setValue(1)
+    setTouched(false)
+    setInking(true)
+  }, [pressCount, ink])
+  useEffect(() => () => clearTimeout(lifting.current), [])
+  /** The seal touched the paper: hold, then lift the ink back to the ring. */
+  const touch = () => {
+    setTouched(true)
+    onTouch?.()
+    lifting.current = setTimeout(() => {
+      Animated.timing(ink, {
+        toValue: 0,
+        duration: press.liftMs,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (!finished) return
+        setInking(false)
+        setTouched(false)
+      })
+    }, press.spreadMs + press.holdMs)
+  }
+  const mark = (
+    <RNText
+      allowFontScaling={false}
+      style={{
+        fontSize,
+        lineHeight: Math.round(fontSize * 1.2),
+        textAlign: 'center',
+      }}
+    >
+      {stamp}
+    </RNText>
+  )
+  const inked = <SealInk stamp={stamp} d={d} tilt={tilt} />
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ alignItems: 'center' }}
+      style={{ width: d, height: d }}
     >
-      <View style={{ width: d, height: d }}>
-        {pressed && touched ? null : (
-          <View style={face}>
-            {ring(1.2, 1, colors.inkSecondary)}
-            {mark}
-          </View>
-        )}
-        {pressed && animate && !wasPressed ? (
-          <Press
-            trigger={stamp}
-            weight="ink"
-            delay={pressOnArrival ? quietMotion.sheetLeaveMs : 0}
-            onTouch={() => {
-              setTouched(true)
-              onTouch?.()
-            }}
-            style={face}
+      {pressed ? (
+        inked
+      ) : (
+        <>
+          <Animated.View
+            style={[
+              sealFace,
+              {
+                opacity:
+                  inking && touched
+                    ? ink.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [1, 0],
+                      })
+                    : 1,
+              },
+            ]}
           >
-            {inked}
-          </Press>
-        ) : pressed ? (
-          inked
-        ) : null}
-      </View>
+            {sealRing(d, 1.2, 1, colors.inkSecondary)}
+            {mark}
+          </Animated.View>
+          {inking ? (
+            <Animated.View style={[sealFace, { opacity: ink }]}>
+              <Press
+                trigger={pressCount}
+                weight="ink"
+                onTouch={touch}
+                style={sealFace}
+              >
+                {inked}
+              </Press>
+            </Animated.View>
+          ) : null}
+        </>
+      )}
     </View>
   )
 }

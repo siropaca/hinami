@@ -72,8 +72,6 @@ export const quietMotion = {
   longPressDelayMs: 150,
   /** A card leaving after it was answered. */
   exitMs: 220,
-  /** A sheet going down: what was chosen in it (a stamp) is pressed after this, in plain view. */
-  sheetLeaveMs: 320,
 } as const
 
 /** How heavy a press is. The same gesture, three colors of the paper: ink, shu, gold. */
@@ -92,6 +90,11 @@ export const press = {
   fromScale: { ink: 1.12, shu: 1.22, gold: 1.06 },
   /** Gold type is laid from slightly above. */
   fromY: { ink: 0, shu: 0, gold: -4 },
+  /** A press that is not kept (a stamp sent to a friend): the ink stays this long, then lifts. */
+  holdMs: 600,
+  liftMs: 280,
+  /** A stamp pressed in a sheet: the sheet goes down this long after the ink has spread. */
+  sheetHoldMs: 220,
 } as const
 
 /** The quiet "place" motion: paper is laid down from just above, not slid up from below. */

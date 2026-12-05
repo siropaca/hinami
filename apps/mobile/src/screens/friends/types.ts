@@ -34,8 +34,6 @@ export interface FriendFeedEntryVM extends FriendMarkVM {
   readonly more: number
   /** Not opened yet (counts toward the tab badge). */
   readonly unseen: boolean
-  /** The stamp sent to this meal, if any. */
-  readonly sentStamp?: ReactionStamp
   readonly a11yLabel: string
 }
 
@@ -73,9 +71,8 @@ export interface FriendMealVM extends FriendMarkVM {
   /** 今日 · 11月29日 日曜日 · 11:40 */
   readonly when: string
   readonly prints: readonly FriendPrintVM[]
-  readonly sentStamp?: ReactionStamp
-  /** A message was sent from this meal. */
-  readonly sentMessage: boolean
+  /** Something was sent from this meal (a stamp or a message): やりとりを見る appears. */
+  readonly sent: boolean
 }
 
 /** The meal a message or stamp answers, shown with its prints above it in the thread. */

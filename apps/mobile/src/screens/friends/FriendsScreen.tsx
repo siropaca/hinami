@@ -18,7 +18,6 @@ import {
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import { GlassPill } from './parts'
-import { reactionOf } from './reactions'
 import type { FriendFeedDayVM, FriendFeedEntryVM, FriendsTabVM } from './types'
 
 /** Props of FriendsScreen. */
@@ -252,16 +251,9 @@ export function FeedEntry({
           </View>
         ))}
       </View>
-      {entry.more > 0 || entry.sentStamp ? (
+      {entry.more > 0 ? (
         <Text variant="caption" color="inkSecondary">
-          {[
-            entry.more > 0 ? `ほか${entry.more}品` : undefined,
-            entry.sentStamp
-              ? `${reactionOf(entry.sentStamp).key} を送りました`
-              : undefined,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          {`ほか${entry.more}品`}
         </Text>
       ) : null}
     </PressableScale>

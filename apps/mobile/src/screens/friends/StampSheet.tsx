@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react'
+import { press } from '@hinami/design'
+import { useEffect, useRef, useState } from 'react'
 import {
+  AccessibilityInfo,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   Pressable,
@@ -8,6 +10,7 @@ import {
   type ScrollViewInstance,
   View,
 } from 'react-native'
+import { Press } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
 import {
   GroupLabel,
@@ -16,6 +19,7 @@ import {
 } from '../../components/SheetParts'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { SealInk } from './parts'
 import {
   type ReactionDef,
   type ReactionStamp,
@@ -25,8 +29,13 @@ import {
 
 /** Props of StampSheet. */
 export interface StampSheetProps {
-  /** Sends the stamp chosen (one tap sends it, as the four in the row do). */
+  /**
+   * Sends the stamp chosen (one tap sends it, as the four in the row do). Called once its seal
+   * has been pressed on the emoji, so the press is seen before the sheet goes down.
+   */
   readonly onPick?: (stamp: ReactionStamp) => void
+  /** The seal touches the paper (the route plays a light haptic). */
+  readonly onStampTouch?: () => void
   readonly onClose?: () => void
   /** Start with words in the search field (the gallery). */
   readonly initialQuery?: string
@@ -41,9 +50,14 @@ const tabJumpMs = 450
 /**
  * ほかのスタンプ: every basic emoji, as the OS keyboard and other social apps offer them. A
  * search by name, a tab per group that jumps to it (and follows the scroll), and the groups in a
- * grid. One tap sends, then the sheet goes down and the stamp is pressed on the meal.
+ * grid. One tap presses the seal on the emoji and sends it, then the sheet goes down.
  */
-export function StampSheet({ onPick, onClose, initialQuery }: StampSheetProps) {
+export function StampSheet({
+  onPick,
+  onStampTouch,
+  onClose,
+  initialQuery,
+}: StampSheetProps) {
   const s = useSpace()
   const scale = useTextScale()
   const { colors, reduceMotion } = useTheme()
@@ -53,6 +67,11 @@ export function StampSheet({ onPick, onClose, initialQuery }: StampSheetProps) {
   const scroll = useRef<ScrollViewInstance>(null)
   const tops = useRef(new Map<string, number>())
   const jumpedAt = useRef(0)
+  // The emoji being sent: its seal is pressed on it, then the sheet goes down.
+  const [sending, setSending] = useState<ReactionStamp | undefined>(undefined)
+  const [touched, setTouched] = useState(false)
+  const leaving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(leaving.current), [])
   const searching = query.trim().length > 0
   const found = searching ? searchReactions(query) : []
   // Eight across, as the OS keyboard; six with large text.
@@ -88,6 +107,27 @@ export function StampSheet({ onPick, onClose, initialQuery }: StampSheetProps) {
   }
 
   /**
+   * Starts sending: the seal is pressed on the emoji (the other emoji wait).
+   * @param d - The emoji chosen.
+   */
+  function choose(d: ReactionDef) {
+    if (sending) return
+    setTouched(false)
+    setSending(d.key)
+    AccessibilityInfo.announceForAccessibility(`「${d.label}」を送りました`)
+  }
+
+  /** The seal touched the paper: after a short hold, send and let the sheet go down. */
+  function touch() {
+    const stamp = sending
+    setTouched(true)
+    onStampTouch?.()
+    leaving.current = setTimeout(() => {
+      if (stamp) onPick?.(stamp)
+    }, press.spreadMs + press.sheetHoldMs)
+  }
+
+  /**
    * The stamps of a group or of the search, in a grid.
    * @param stamps - What to lay out.
    * @returns The grid.
@@ -95,33 +135,55 @@ export function StampSheet({ onPick, onClose, initialQuery }: StampSheetProps) {
   function grid(stamps: readonly ReactionDef[]) {
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {stamps.map((d) => (
-          <Pressable
-            key={d.key}
-            onPress={() => onPick?.(d.key)}
-            accessibilityRole="button"
-            accessibilityLabel={`スタンプ「${d.label}」を送る`}
-            style={({ pressed }) => ({
-              width: cell,
-              height: cell,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 12,
-              backgroundColor: pressed ? colors.surface : 'transparent',
-            })}
-          >
-            <RNText
-              allowFontScaling={false}
-              style={{
-                fontSize: glyph,
-                lineHeight: Math.round(glyph * 1.2),
-                textAlign: 'center',
-              }}
+        {stamps.map((d) => {
+          const chosen = sending === d.key
+          return (
+            <Pressable
+              key={d.key}
+              onPress={() => choose(d)}
+              accessibilityRole="button"
+              accessibilityLabel={`スタンプ「${d.label}」を送る`}
+              style={({ pressed }) => ({
+                width: cell,
+                height: cell,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 12,
+                backgroundColor:
+                  pressed && !sending ? colors.surface : 'transparent',
+              })}
             >
-              {d.key}
-            </RNText>
-          </Pressable>
-        ))}
+              {chosen && touched ? null : (
+                <RNText
+                  allowFontScaling={false}
+                  style={{
+                    fontSize: glyph,
+                    lineHeight: Math.round(glyph * 1.2),
+                    textAlign: 'center',
+                  }}
+                >
+                  {d.key}
+                </RNText>
+              )}
+              {chosen ? (
+                <Press
+                  trigger={d.key}
+                  weight="ink"
+                  onTouch={touch}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                  }}
+                >
+                  <SealInk stamp={d.key} d={cell - 2} glyph={glyph} />
+                </Press>
+              ) : null}
+            </Pressable>
+          )
+        })}
       </View>
     )
   }
