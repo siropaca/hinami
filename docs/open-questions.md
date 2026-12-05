@@ -21,7 +21,7 @@
 
 - デザインのレビューで出た、実機で確かめること (2026-11-29。[`reviews/2026-11-29-design-review.md`](reviews/2026-11-29-design-review.md))
   - OS の写真ピッカー (PHPicker) は、HINAMI で残した写真を隠せない。隠すなら自前のピッカーと写真のフルアクセスが要る
-  - Apple の地図 (MapKit) は色を自由に変えられない。紙の色の地図を守るなら Google Maps SDK か Mapbox を比べる
+  - Apple の地図 (MapKit) は色を自由に変えられない (変えられるのは落ち着いた表示と、店の印の出し分けまで)。紙の色の地図を守るなら、MapLibre と Mapbox を比べる (下の「判断待ち」の 5)
   - カメラやアルバムを、開いたボタンや表紙から拡大して開く遷移を、Expo で作れるか
   - Reanimated を入れるか (一覧の行がよけて入る動き、SVG の値を UI のスレッドで動かす)
   - 紙の肌理を入れるか (実機の明るさで、汚れに見えないかを見る)
@@ -61,6 +61,9 @@
 3. ロゴ「皿と箸」が、16px で「∅」の記号に見えないか、和食に寄って見えないか、渡し箸に見えて気になるか ([`design/logo/README.md`](design/logo/README.md) の「決めていないこと」)
 4. 空の画面のうち、しるしがまだない画面と、友だちがいない画面の見せ方。記録が 0 件の日々と好みは、見本の記録を薄く見せると決めた (2026-12-04。[`design/direction.md`](design/direction.md) の「情報が少ないとき」)。ほかの画面は、いまは紙面の作法と 1 文で見せている
 5. マップの見た目。OS の地図を落ち着いた表示で使い、ピンだけ金にするか (推し)、地図の色を紙面に合わせるか (別の地図サービスが要り、店の情報の提供元の判断にも関わる)
+   - 2026-12-05 に調べたこと (作り手の問い「地図って自作で全部かけるの？」)。地形を手で描くことはできないが、OpenStreetMap の地図データに HINAMI の色と字をすべて当てて描くことはできる (MapLibre。陸・水・道・鉄道・地名の色と太さを層ごとに決め、明暗 2 つの紙面の地図にする。地名はヒラギノで描ける見込みで、実機で確かめる)。日本の分のデータ (約 2.6GB) は Cloudflare R2 に置けば、PHASE 1 はほぼ無料。次点は Mapbox (ゼンリンのデータで細かいが、ロゴを消せない)
+   - 地図と店の検索は結び付く。Apple の店の検索結果は Apple の地図にしか出せない (開発者の規約 Attachment 6 の 2.4)。Google と Mapbox の検索も、それぞれの地図に縛られる。地図を Apple 以外にするなら、店の検索もオープンデータの側 (OpenStreetMap、Foursquare のオープンデータなど) にそろえる。[`data.md`](data.md) の「Apple は地図の表示と Place ID に使う」も、ここで決め直す
+   - 出典: [Apple 開発者の規約](https://developer.apple.com/support/downloads/terms/apple-developer-program/Apple-Developer-Program-License-Agreement-English.pdf)、[MKStandardMapConfiguration](https://developer.apple.com/documentation/mapkit/mkstandardmapconfiguration)、[MapLibre の Expo への導入](https://maplibre.org/maplibre-react-native/docs/setup/expo)、[Protomaps の費用](https://docs.protomaps.com/deploy/cost)、[Mapbox の料金](https://www.mapbox.com/pricing)
 
 ## サービス名の確認 (早めに行う)
 
