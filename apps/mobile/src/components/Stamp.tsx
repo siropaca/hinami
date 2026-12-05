@@ -1,13 +1,14 @@
 import {
   achievementStampText,
+  achievementTopSpec,
   dateStampText,
+  fitStampLine,
   lockedDatePlaceholder,
   type OutlineSpec,
   type StampShape,
   type StampTextSpec,
   stampGeometry,
   stampStroke,
-  stampTopLongAfter,
 } from '@hinami/design'
 import Svg, {
   Circle,
@@ -72,23 +73,30 @@ function perimeter(spec: OutlineSpec): number {
 }
 
 /**
- * One centered line of stamp text.
+ * One centered line of stamp text. Given the stamp's shape, a line too wide for the frame at its
+ * height is squeezed sideways (長体), as a long name is on a real date stamp.
  * @returns SVG text.
  */
 function Line({
   y,
   spec,
   color,
+  shape,
   children,
 }: {
   readonly y: number
   readonly spec: StampTextSpec
   readonly color: string
+  /** Fit the line into this shape's frame (words that change: names and counts). */
+  readonly shape?: StampShape
   readonly children: string
 }) {
   const { platform } = useTheme()
   const font = fontOf(spec.font, platform)
-  return (
+  const squeeze = shape
+    ? fitStampLine(children, shape, y, spec.size).squeeze
+    : 1
+  const text = (
     <SvgText
       x={0}
       y={y}
@@ -102,6 +110,8 @@ function Line({
       {children}
     </SvgText>
   )
+  // Scaled about the stamp's middle line, where the text is centered.
+  return squeeze < 1 ? <G transform={[{ scaleX: squeeze }]}>{text}</G> : text
 }
 
 /** Props of AchievementStamp. */
@@ -131,10 +141,7 @@ export function AchievementStamp(props: AchievementStampProps) {
   const { colors } = useTheme()
   const g = stampGeometry[props.shape]
   const band = `M${-g.bandHalf} ${-g.band}H${g.bandHalf}M${-g.bandHalf} ${g.band}H${g.bandHalf}`
-  const topSpec =
-    props.top.length > stampTopLongAfter
-      ? achievementStampText.topLong
-      : achievementStampText.top
+  const topSpec = achievementTopSpec(props.top)
   if (props.date) {
     const ink = colors.shu
     return (
@@ -148,13 +155,18 @@ export function AchievementStamp(props: AchievementStampProps) {
           <Outline spec={g.outer} stroke={ink} width={stampStroke.outer} />
           <Outline spec={g.inner} stroke={ink} width={stampStroke.inner} />
           <Path d={band} stroke={ink} strokeWidth={stampStroke.inner} />
-          <Line y={g.topY} spec={topSpec} color={ink}>
+          <Line y={g.topY} spec={topSpec} color={ink} shape={props.shape}>
             {props.top}
           </Line>
           <Line y={g.dateY} spec={achievementStampText.date} color={ink}>
             {props.date}
           </Line>
-          <Line y={g.bottomY} spec={achievementStampText.bottom} color={ink}>
+          <Line
+            y={g.bottomY}
+            spec={achievementStampText.bottom}
+            color={ink}
+            shape={props.shape}
+          >
             {props.bottom}
           </Line>
         </G>
@@ -194,7 +206,12 @@ export function AchievementStamp(props: AchievementStampProps) {
         dash={[2, 3]}
       />
       <Path d={band} stroke={colors.rule} strokeWidth={stampStroke.inner} />
-      <Line y={g.topY} spec={topSpec} color={colors.inkSecondary}>
+      <Line
+        y={g.topY}
+        spec={topSpec}
+        color={colors.inkSecondary}
+        shape={props.shape}
+      >
         {props.secret ? '？' : props.top}
       </Line>
       <Line

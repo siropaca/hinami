@@ -95,6 +95,102 @@ export const achievementStampText = {
 /** Top labels longer than this many characters use the smaller size. */
 export const stampTopLongAfter = 4
 
+/** Room kept between a line of stamp text and the inner frame, in the 100 box. */
+export const stampTextInset = 4
+
+/**
+ * The narrowest a line is squeezed sideways (長体), as a long name is on a real date stamp. A word
+ * that would need more is too long for a stamp: its definition gives a shorter word instead.
+ */
+export const stampMinSqueeze = 0.7
+
+/** Share of the font size above the baseline (Hiragino's kana and kanji reach about this high). */
+const ascent = 0.88
+/** Share of the font size below the baseline. */
+const descent = 0.12
+
+/**
+ * Half the width of an outline at a height.
+ * @param spec - The outline.
+ * @param y - Height in the 100 box.
+ * @returns Half its width there (0 outside it).
+ */
+function halfWidthAt(spec: OutlineSpec, y: number): number {
+  const a = Math.abs(y)
+  if (spec.type === 'circle')
+    return Math.sqrt(Math.max(0, spec.r ** 2 - a ** 2))
+  if (spec.type === 'ellipse')
+    return spec.rx * Math.sqrt(Math.max(0, 1 - (a / spec.ry) ** 2))
+  const straight = spec.half - spec.rx
+  if (a <= straight) return spec.half
+  const d = a - straight
+  return straight + Math.sqrt(Math.max(0, spec.rx ** 2 - d ** 2))
+}
+
+/**
+ * Estimated advance of a line in ems: kana, kanji and full-width signs take 1, Latin letters and
+ * digits 0.6, a space 0.3 (the stamp's Japanese faces set kana and kanji on a square body).
+ * @param text - The line.
+ * @returns Its width in ems.
+ */
+export function textEms(text: string): number {
+  let ems = 0
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0
+    ems += ch === ' ' ? 0.3 : code >= 0x2e80 ? 1 : 0.6
+  }
+  return ems
+}
+
+/** How a line of text sits in a stamp. */
+export interface StampLineFit {
+  /** Width the line may take at its height, inside the inner frame. */
+  readonly room: number
+  /** 1 when it fits as set; under 1, how far it is squeezed sideways (長体). */
+  readonly squeeze: number
+  /** False when it would need squeezing past stampMinSqueeze: the word is too long. */
+  readonly fits: boolean
+}
+
+/**
+ * Fits a line of stamp text into the inner frame at its height. The frame narrows toward the
+ * top and the bottom (most on the circle), so a line is measured where its letters come closest
+ * to the frame.
+ * @param text - The line.
+ * @param shape - The stamp's shape.
+ * @param y - The line's baseline in the 100 box.
+ * @param size - Its font size in the 100 box.
+ * @returns Its room, squeeze and whether it fits.
+ */
+export function fitStampLine(
+  text: string,
+  shape: StampShape,
+  y: number,
+  size: number,
+): StampLineFit {
+  const top = y - size * ascent
+  const bottom = y + size * descent
+  const far = Math.abs(top) > Math.abs(bottom) ? top : bottom
+  const room = Math.max(
+    0,
+    halfWidthAt(stampGeometry[shape].inner, far) * 2 - stampTextInset * 2,
+  )
+  const width = textEms(text) * size
+  const squeeze = width > room ? room / width : 1
+  return { room, squeeze, fits: squeeze >= stampMinSqueeze }
+}
+
+/**
+ * The size of an achievement stamp's top line: the smaller size for long words.
+ * @param top - What was counted (種類の名前、都道府県).
+ * @returns Its text spec.
+ */
+export function achievementTopSpec(top: string): StampTextSpec {
+  return [...top].length > stampTopLongAfter
+    ? achievementStampText.topLong
+    : achievementStampText.top
+}
+
 /** Text of the ink date stamp pressed when a record is kept: HINAMI / date / ひなみ. */
 export const dateStampText = {
   top: { font: 'latinBold', size: 10.5, weight: '600', letterSpacing: 1.6 },

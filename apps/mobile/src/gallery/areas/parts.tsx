@@ -89,7 +89,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'parts-stamps',
     area: 'parts',
     title: 'しるし (朱の印) と、残したときの日付印',
-    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだのしるしは罫の色の輪郭に、朱の輪で進み具合を出す',
+    note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだのしるしは罫の色の輪郭に、朱の輪で進み具合を出す。上の欄は4字まで大きく、5字からひと回り小さく組む。枠に入らない長い名前は、日付印の名前のように横に詰める (長体、7割まで)',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="獲得したしるし (92pt)">
@@ -143,7 +143,25 @@ export const entries: readonly GalleryEntry[] = [
             secret
           />
         </Row>
-        <Row label="大きさ: 72 (種類のページ) · 52 (好みのカード) · 34 (帯)">
+        <Row label="上の欄の名前の長さ: 4字 · 5字 · 6字 · 7字 (6字から横に詰める)">
+          {[
+            { top: 'ラーメン', tilt: -4 },
+            { top: 'ウイスキー', tilt: 2 },
+            { top: 'ハンバーガー', tilt: -6 },
+            { top: 'クラフトビール', tilt: 3 },
+          ].map((st) => (
+            <AchievementStamp
+              key={st.top}
+              shape="circle"
+              size={stampSize.stampAchievement}
+              top={st.top}
+              date="26.12.05"
+              bottom="10回"
+              tilt={st.tilt}
+            />
+          ))}
+        </Row>
+        <Row label="大きさ: 72 (種類のページ) · 68 (カード) · 34 (帯)">
           {[
             stampSize.stampKindPage,
             stampSize.stampCard,
