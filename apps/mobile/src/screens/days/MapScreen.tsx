@@ -166,14 +166,10 @@ export function MapScreen({
           ) : null}
         </View>
       </View>
-      {vm.places.length <= 1 ? (
+      {vm.places.length === 0 ? (
         <SparseNote
           bottom={chromeBottomSpace(insets.bottom) - 8}
-          text={
-            vm.places.length === 0
-              ? '記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。'
-              : '残すたびに、食べた場所にピンが増えていきます。ピンを押すと、そこで食べた日が並びます。'
-          }
+          text="記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。"
         />
       ) : null}
     </View>
@@ -367,7 +363,7 @@ function Pin({
   )
 }
 
-/** A paper slip above the strip that says what will appear on a map with few pins. */
+/** A paper slip above the strip on a map with no pins yet: what will appear, and that home stays private. */
 function SparseNote({
   text,
   bottom,

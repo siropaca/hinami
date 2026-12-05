@@ -23,6 +23,14 @@ export default function PinSheetRoute() {
               router.back()
               router.push({ pathname: '/meal/[id]', params: { id } })
             }}
+            onRecordHere={() => {
+              if (!vm.recordAt) return
+              router.back()
+              router.push({
+                pathname: '/camera',
+                params: { place: vm.recordAt },
+              })
+            }}
             onChooseShop={(mealId) => {
               const first = s.meals.find((m) => m.id === mealId)?.itemIds[0]
               if (!first) return

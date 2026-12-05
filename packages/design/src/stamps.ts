@@ -10,7 +10,7 @@ import type { FontRole } from './type.ts'
 /** Stamp sizes in points. */
 export const stampSize = {
   stampStrip: 34,
-  stampCard: 52,
+  stampCard: 68,
   stampKindPage: 72,
   stampAchievement: 92,
 } as const

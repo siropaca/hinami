@@ -164,9 +164,10 @@ export function CardWords({
 const stackScale = 1.6
 
 /**
- * Width of the column on the left of a card. Every lead (a print, stamps, the small album) is
- * drawn within it, so every card's words start at the same place and keep the room for a
- * one-line title.
+ * Width of the column on the left of a card. Every lead (a print, a stamp, the small album) is
+ * centered on it, so every card's words start at the same place and keep the room for a
+ * one-line title. A round stamp's ring reaches a little past it, as a circle looks smaller than
+ * a square print of the same width.
  */
 export const cardLeadWidth = 60
 

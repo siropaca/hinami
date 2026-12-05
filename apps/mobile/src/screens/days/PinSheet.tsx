@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { Pressable, ScrollView, View, type ViewStyle } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
@@ -14,13 +14,22 @@ export interface PinSheetProps {
   readonly vm: PinSheetVM
   readonly onOpenMeal?: (mealId: string) => void
   readonly onChooseShop?: (mealId: string) => void
+  /** ここで残す: opens the camera, and what is kept goes to a meal at this place. */
+  readonly onRecordHere?: () => void
 }
 
 /**
  * その場所の食事: the place, then the days eaten there, newest first, each as in 日々 (the day,
  * the time and the prints). The place is the title, so rows carry the day instead of the shop.
+ * Under the title, ここで残す starts a record at the place (on a visit again, or one that was
+ * not kept at the time).
  */
-export function PinSheet({ vm, onOpenMeal, onChooseShop }: PinSheetProps) {
+export function PinSheet({
+  vm,
+  onOpenMeal,
+  onChooseShop,
+  onRecordHere,
+}: PinSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const screenContent = useContentWidth()
@@ -60,6 +69,9 @@ export function PinSheet({ vm, onOpenMeal, onChooseShop }: PinSheetProps) {
           </Text>
         </View>
       ) : null}
+      {vm.recordAt ? (
+        <RecordHere onPress={onRecordHere} style={{ marginTop: s('space4') }} />
+      ) : null}
       <Rule style={{ marginTop: s('space5'), marginBottom: s('space5') }} />
       <View style={{ gap: s('space6') }}>
         {vm.meals.map((m, i) => (
@@ -73,16 +85,50 @@ export function PinSheet({ vm, onOpenMeal, onChooseShop }: PinSheetProps) {
           </FadeIn>
         ))}
       </View>
-      {vm.meals.length === 1 ? (
-        <Text
-          variant="footnote"
-          color="inkSecondary"
-          style={{ marginTop: s('space8') }}
-        >
-          また訪れて残すと、ここに日が重なっていきます。
-        </Text>
-      ) : null}
     </ScrollView>
+  )
+}
+
+/**
+ * ここで残す: a small gold capsule with the camera, the same gold and mark as the strip's camera
+ * button, since it is the same act (撮って残す) with the place already chosen.
+ */
+function RecordHere({
+  onPress,
+  style,
+}: {
+  readonly onPress?: () => void
+  readonly style?: ViewStyle
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="ここで残す"
+      accessibilityHint="カメラが開きます。残したものは、この場所の食事に入ります"
+      style={({ pressed }) => [
+        {
+          alignSelf: 'flex-start',
+          minHeight: 44,
+          paddingLeft: s('space3') + 2,
+          paddingRight: s('space4'),
+          borderRadius: 22,
+          backgroundColor: colors.gold,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s('space2'),
+          opacity: pressed ? 0.85 : 1,
+        },
+        style,
+      ]}
+    >
+      <Icon name="camera" size={18} color="onGold" />
+      <Text variant="subhead" color="onGold" style={{ fontWeight: '600' }}>
+        ここで残す
+      </Text>
+    </Pressable>
   )
 }
 

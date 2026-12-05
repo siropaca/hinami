@@ -71,7 +71,6 @@ export interface MonthVM {
   readonly days: readonly CalendarDayVM[]
   /** Albums whose season ended just before this month. */
   readonly albums: readonly AlbumEntranceVM[]
-  readonly isCurrent: boolean
   /** Days with records. */
   readonly recordDays: number
 }
@@ -146,6 +145,8 @@ export interface PinSheetVM {
   readonly note: string
   /** Shown for home: it stays on the owner's map. */
   readonly privacy?: string
+  /** The place key ここで残す keeps a record at (one decided place only). */
+  readonly recordAt?: string
   readonly meals: readonly PinMealVM[]
 }
 

@@ -15,6 +15,7 @@ import {
   latestStage,
   type Meal,
   nextStage,
+  type Place,
   rankOf,
   shortDay,
   weekdayOf,
@@ -83,7 +84,15 @@ export function thumbOf(item: Item): ThumbVM {
  * @returns Title text.
  */
 export function placeTitle(meal: Meal): string {
-  const p = meal.place
+  return placeName(meal.place)
+}
+
+/**
+ * The name of a place: the shop, 家, or the area.
+ * @param p - The place.
+ * @returns Its name.
+ */
+export function placeName(p: Place): string {
   if (p.type === 'shop') return p.name
   if (p.type === 'home') return '家'
   return p.area

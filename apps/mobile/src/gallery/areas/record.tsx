@@ -750,6 +750,28 @@ export const entries: readonly GalleryEntry[] = [
   },
   {
     ...cameraEntry,
+    id: 'camera-at-place',
+    title: 'カメラ (店のシートの「ここで残す」から)',
+    note: '店を選んでから開いたとき。上の札に、その店の新しい食事に入ることを出す。いまの食事が同じ店なら、そこに入る',
+    variants: ['light'],
+    render: (s) => (
+      <CameraScreen
+        vm={selectCamera(s, {
+          place: {
+            type: 'shop',
+            shopId: 'hikari',
+            name: '麺屋 ひかり',
+            area: '荻窪',
+          },
+        })}
+        onClose={noop}
+        onLibrary={noop}
+        onNoPhoto={noop}
+      />
+    ),
+  },
+  {
+    ...cameraEntry,
     id: 'camera-current',
     title: 'カメラ (いまの食事に入る)',
     note: '同じ食事が続くとき。上の帯と同じ札と店名で、どこに入るかを見せる',

@@ -11,6 +11,7 @@ import {
   type Item,
   type Meal,
   type Photo,
+  type Place,
   shortDay,
 } from '@hinami/domain'
 import type {
@@ -30,8 +31,20 @@ import type {
 } from '../screens/record/types'
 import { friends, kinds } from './data'
 import { photos } from './photos'
-import { kindName, placeTitle, previousOf, thumbOf } from './selectors'
-import { currentMeal, type MockAction, type MockState, reducer } from './store'
+import {
+  kindName,
+  placeName,
+  placeTitle,
+  previousOf,
+  thumbOf,
+} from './selectors'
+import {
+  currentMeal,
+  type MockAction,
+  type MockState,
+  reducer,
+  samePlace,
+} from './store'
 
 /* ------------------------------------------------------------------ edits */
 
@@ -232,15 +245,24 @@ export const unreadKind = ''
  * very first shot), the record is kept with only its photo: no kind, no name, no achievements.
  * @param state - Mock state.
  * @param consented - Whether the consent has been answered.
+ * @param place - The place chosen before the camera opened (ここで残す), if any.
  * @returns Action for the store.
  */
 export function shutterKeepAction(
   state: MockState,
   consented: boolean,
+  place?: Place,
 ): MockAction {
   const s = nextSubject(state)
-  if (!consented) return { type: 'keep', photoId: s.photo, kindId: unreadKind }
-  return { type: 'keep', photoId: s.photo, kindId: s.kindId, name: s.name }
+  if (!consented)
+    return { type: 'keep', photoId: s.photo, kindId: unreadKind, place }
+  return {
+    type: 'keep',
+    photoId: s.photo,
+    kindId: s.kindId,
+    name: s.name,
+    place,
+  }
 }
 
 /**
@@ -578,11 +600,17 @@ function alsoInOf(key: string | undefined, edit: RecordEdit) {
 /**
  * Which meal the next record joins.
  * @param state - Mock state.
- * @returns いまの食事 (with its prints) or 新しい食事.
+ * @param place - The place chosen before the camera opened (ここで残す), if any.
+ * @returns いまの食事 (with its prints) or 新しい食事 (at the chosen place).
  */
-export function selectJoin(state: MockState): JoinVM {
+export function selectJoin(state: MockState, place?: Place): JoinVM {
   const current = currentMeal(state)
-  if (!current) return { label: '新しい食事', thumbs: [] }
+  if (!current || (place && !samePlace(current.place, place)))
+    return {
+      label: '新しい食事',
+      title: place ? placeName(place) : undefined,
+      thumbs: [],
+    }
   return {
     label: 'いまの食事',
     title: placeTitle(current),
@@ -603,6 +631,8 @@ export function selectCamera(
     readonly locked?: boolean
     readonly lockedKept?: boolean
     readonly namePhotoOf?: { readonly name: string; readonly kindId?: string }
+    /** The place chosen before the camera opened (ここで残す on その場所の食事). */
+    readonly place?: Place
   } = {},
 ): CameraVM {
   const permission = opts.permission ?? 'granted'
@@ -621,7 +651,7 @@ export function selectCamera(
     mode: 'item',
     join: opts.locked
       ? { label: 'ロック中', title: '撮るとそのまま残ります', thumbs: [] }
-      : selectJoin(state),
+      : selectJoin(state, opts.place),
     preview: photos[subject.photo] ?? photoFallback(),
     permission,
     locked: opts.locked,

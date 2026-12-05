@@ -133,6 +133,19 @@ export const initialState: MockState = {
 }
 
 /**
+ * Whether two places are the same: the same shop, home, or the same area of the same kind.
+ * @param a - A place.
+ * @param b - Another place.
+ * @returns True when a record at one belongs with a meal at the other.
+ */
+export function samePlace(a: Place, b: Place): boolean {
+  if (a.type === 'shop' || b.type === 'shop')
+    return a.type === 'shop' && b.type === 'shop' && a.shopId === b.shopId
+  if (a.type === 'home' || b.type === 'home') return a.type === b.type
+  return a.type === b.type && a.area === b.area
+}
+
+/**
  * Finds the meal a new record joins: the latest meal if it began within 90 minutes.
  * @param state - Mock state.
  * @returns The current meal, if any.
@@ -190,7 +203,13 @@ export function reducer(state: MockState, action: MockAction): MockState {
     case 'dismiss':
       return { ...state, dismissed: [...state.dismissed, action.cardId] }
     case 'keep': {
-      const current = currentMeal(state)
+      const open = currentMeal(state)
+      // Kept at a chosen place (ここで残す on その場所の食事): the open meal takes the record only
+      // when it is at that place; otherwise a new meal starts there.
+      const current =
+        open && (!action.place || samePlace(open.place, action.place))
+          ? open
+          : undefined
       const at = action.at ?? state.now
       const seq = state.keptThisSession.length + 1
       const mealId = current?.id ?? `m-new-${seq}`

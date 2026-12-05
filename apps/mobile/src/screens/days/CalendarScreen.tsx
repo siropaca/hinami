@@ -410,7 +410,11 @@ function DayList({
   )
 }
 
-/** A quiet sentence under a month that is still filling (or a calendar with no records). */
+/**
+ * A quiet sentence under a month with no records among months that have some. A month that is
+ * still filling, or a calendar with no records yet, says nothing: its dates already show where
+ * the days will go.
+ */
 function MonthGuide({
   month,
   empty,
@@ -419,14 +423,8 @@ function MonthGuide({
   readonly empty: boolean
 }) {
   const s = useSpace()
-  const text = empty
-    ? '残した日には、その日の一枚が並んでいきます。'
-    : month.isCurrent && month.recordDays <= 3
-      ? '残した日には、その日の一枚が並んでいきます。月の終わりには、ひと月が一枚のページになります。'
-      : month.recordDays === 0
-        ? 'この月に残した日は、ありません。'
-        : undefined
-  if (!text) return null
+  if (empty || month.recordDays > 0) return null
+  const text = 'この月に残した日は、ありません。'
   return (
     <Text
       variant="footnote"

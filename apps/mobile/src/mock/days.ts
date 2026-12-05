@@ -10,6 +10,7 @@ import {
   feelingLabel,
   type Item,
   type Meal,
+  type Place,
   shortDay,
   weekdayOf,
 } from '@hinami/domain'
@@ -449,7 +450,6 @@ export function selectCalendar(state: MockState): CalendarVM {
       albums: albums
         .filter((p) => p.after.y === y && p.after.m === m)
         .map((p) => entranceOf(s, p)),
-      isCurrent: y === t.y && m === t.m,
       recordDays: days.filter((d) => d.kept).length,
     })
   }
@@ -528,6 +528,16 @@ function placeOf(
         kind: 'area',
       }
     : undefined
+}
+
+/**
+ * The place a pin stands for, as a record keeps it (ここで残す on その場所の食事).
+ * @param state - Mock state.
+ * @param key - The pin's place key (shop-yuge, home, notShop-西荻窪).
+ * @returns The place, or undefined for a key no meal has.
+ */
+export function placeAtKey(state: MockState, key: string): Place | undefined {
+  return state.meals.find((m) => placeOf(m)?.key === key)?.place
 }
 
 /**
@@ -643,6 +653,9 @@ export function selectPinSheet(
     key: keys.join(','),
     title,
     note,
+    // One place where a record can be kept again: a shop, home, or a place that is not a shop.
+    // A pin of meals whose shop was not decided is not a place to choose.
+    recordAt: !several && p.type !== 'area' ? first.place.key : undefined,
     privacy:
       p.type === 'home' && !several
         ? '家の記録は、自分の地図にだけ出ます。友だちには見えません。'
