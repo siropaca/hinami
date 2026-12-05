@@ -1,3 +1,5 @@
+import { emWidth, textStyles } from '@hinami/design'
+import { useState } from 'react'
 import { View } from 'react-native'
 import { SecondaryButton } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
@@ -20,7 +22,14 @@ export interface ShareAskProps {
  */
 export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
   const s = useSpace()
-  const stacked = useTextScale() >= 1.3
+  const scale = useTextScale()
+  const [width, setWidth] = useState(0)
+  // Side by side only while いまは自分だけ fits on one line in half the width (a button's
+  // words stay on one line); above each other in a narrow card and with large text.
+  const need =
+    Math.ceil(emWidth('いまは自分だけ') * textStyles.body.size * scale) + 48 + 2
+  const stacked =
+    scale >= 1.3 || (width > 0 && (width - s('space3')) / 2 < need)
   if (vm.answer) {
     return (
       <FadeIn>
@@ -31,7 +40,7 @@ export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
           accessibilityLiveRegion="polite"
         >
           {vm.answer === 'friends'
-            ? `これから残す食事は、${vm.name}さんにも見えます。これまでの記録は、自分だけのままです。`
+            ? 'これから残す食事は、友だちにも見えます。これまでの記録は、自分だけのままです。'
             : `これから残す食事も、自分だけのままです。見せたい食事は、食事ごとに「友だち」を選べます。`}
         </Text>
       </FadeIn>
@@ -40,12 +49,13 @@ export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
   return (
     <View style={{ alignSelf: 'stretch', gap: s('space3') }}>
       <Text variant={variant} align="center" accessibilityRole="header">
-        {`これから残す食事を、${vm.name}さんにも見せますか`}
+        これから残す食事を、友だちにも見せますか
       </Text>
       <Text variant="footnote" color="inkSecondary" align="center">
         見せるのは、品の写真とメモだけです。気持ちや順位、場所は見せません。設定から、いつでも変えられます。
       </Text>
       <View
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         style={{
           flexDirection: stacked ? 'column' : 'row',
           gap: s('space3'),

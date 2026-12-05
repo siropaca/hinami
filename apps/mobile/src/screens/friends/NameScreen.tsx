@@ -89,6 +89,8 @@ export function NameScreen({
               height: Math.max(52, token.lineHeight * scale + 28),
               paddingVertical: 0,
               color: colors.ink,
+              // The caret shows the focus; the browser's ring would box the field.
+              outlineStyle: 'solid',
               outlineWidth: 0,
             }}
           />
@@ -96,6 +98,7 @@ export function NameScreen({
         <Text
           variant="caption"
           color="inkSecondary"
+          align="right"
           style={{ marginTop: s('space2') }}
         >
           {`${[...value].length}/${nameMax}文字`}
@@ -132,7 +135,7 @@ export function NameScreen({
         </View>
         <View style={{ marginTop: s('space8') }}>
           <PrimaryButton
-            label={changing ? '変える' : '決めて、次へ'}
+            label={changing ? '変える' : '次へ'}
             disabled={!name}
             onPress={onDone}
           />

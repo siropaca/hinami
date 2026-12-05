@@ -990,10 +990,7 @@ export function selectQrShow(
     remainingSec,
     totalSec: qrLifetimeSec,
     connected: connected ? markOf(connected) : undefined,
-    shareAsk:
-      connected && shareAsk
-        ? { name: connected.name, answer: shareAsk.answer }
-        : undefined,
+    shareAsk: connected && shareAsk ? { answer: shareAsk.answer } : undefined,
   }
 }
 
@@ -1015,9 +1012,7 @@ export function selectQrScan(
     seed: `${mockNewFriend.id}-qr`,
     firstFriend,
     shareAsk:
-      phase === 'done' && shareAsk
-        ? { name: mockNewFriend.name, answer: shareAsk.answer }
-        : undefined,
+      phase === 'done' && shareAsk ? { answer: shareAsk.answer } : undefined,
   }
 }
 

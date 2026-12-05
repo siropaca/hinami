@@ -124,6 +124,8 @@ export function SheetSearchField({
           fontSize: 15 * scale,
           color: colors.ink,
           paddingVertical: 10,
+          // The caret shows the focus; the browser's ring would box the field.
+          outlineStyle: 'solid',
           outlineWidth: 0,
         }}
       />

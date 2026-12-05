@@ -178,8 +178,6 @@ export type ShareChoice = 'friends' | 'self'
  * friend? Asked once (while the default is still 自分だけ), and never pre-selected.
  */
 export interface ShareAskVM {
-  /** The friend's name for the sentence. */
-  readonly name: string
   /** Undefined until answered. */
   readonly answer?: ShareChoice
 }

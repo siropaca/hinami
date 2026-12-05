@@ -21,7 +21,6 @@ export interface QrShowScreenProps {
   readonly vm: QrShowVM
   readonly onClose?: () => void
   readonly onScan?: () => void
-  readonly onRename?: () => void
   /** After someone connected: show a fresh code for the next person. */
   readonly onShowAgain?: () => void
   /** The answer to the question after becoming friends. */
@@ -51,7 +50,6 @@ export function QrShowScreen({
   vm,
   onClose,
   onScan,
-  onRename,
   onShowAgain,
   onShare,
   animate = true,
@@ -116,22 +114,12 @@ export function QrShowScreen({
                 animate={animate}
               />
             </Pressable>
-            <View
-              style={{
-                width: card,
-                height: 1,
-                marginTop: s('space4'),
-                backgroundColor: colors.rule,
-              }}
-            >
-              <View
-                style={{
-                  width: `${Math.max(0, Math.min(1, vm.remainingSec / vm.totalSec)) * 100}%`,
-                  height: 1,
-                  backgroundColor: colors.ink,
-                }}
-              />
-            </View>
+            <TimeLeft
+              width={card}
+              remaining={vm.remainingSec}
+              total={vm.totalSec}
+              animate={animate}
+            />
             <Text
               variant="caption"
               color="inkSecondary"
@@ -161,11 +149,64 @@ export function QrShowScreen({
               <View style={{ alignSelf: 'stretch' }}>
                 <SecondaryButton label="読み取る側になる" onPress={onScan} />
               </View>
-              <TextLink onPress={onRename}>名前を変える</TextLink>
             </View>
           </View>
         )}
       </Screen>
+    </View>
+  )
+}
+
+/**
+ * The time left on the code: a line in ink under the code that shrinks from both ends toward
+ * the middle, smoothly, until the code is replaced. Only what is left is drawn (no track), so
+ * it reads as running down, not as filling up.
+ * @returns The line.
+ */
+function TimeLeft({
+  width,
+  remaining,
+  total,
+  animate,
+}: {
+  readonly width: number
+  readonly remaining: number
+  readonly total: number
+  readonly animate: boolean
+}) {
+  const { colors, reduceMotion } = useTheme()
+  const s = useSpace()
+  const part = (sec: number) => Math.max(0, Math.min(1, sec / total))
+  const left = useRef(new Animated.Value(part(remaining))).current
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs down each second
+  useEffect(() => {
+    left.setValue(part(remaining))
+    if (!animate || reduceMotion) return
+    // Over the coming second, run down to where the next second will be.
+    const run = Animated.timing(left, {
+      toValue: part(remaining - 1),
+      duration: 1000,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    })
+    run.start()
+    return () => run.stop()
+  }, [remaining, animate, reduceMotion])
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width, height: 2, marginTop: s('space4') }}
+    >
+      <Animated.View
+        style={{
+          width,
+          height: 2,
+          borderRadius: 1,
+          backgroundColor: colors.ink,
+          transform: [{ scaleX: left }],
+        }}
+      />
     </View>
   )
 }

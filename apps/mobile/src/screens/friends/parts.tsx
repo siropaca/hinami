@@ -377,6 +377,8 @@ export function MessageField({
           paddingTop: 12,
           paddingBottom: 12,
           maxHeight: 140,
+          // The caret shows the focus; the browser's ring would box the field.
+          outlineStyle: 'solid',
           outlineWidth: 0,
         }}
       />

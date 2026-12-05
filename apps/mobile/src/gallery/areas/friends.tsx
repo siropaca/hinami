@@ -252,7 +252,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-show',
     area: 'friends',
     title: 'QR コードを見せる',
-    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で切れて替わる。残りの時間は墨の細い線。現れるときは上から刷られるように',
+    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から',
     render: () => (
       <QrShowScreen
         vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
@@ -321,7 +321,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-scan-done',
     area: 'friends',
     title: 'QR コードを読み取る (はじめての友だち)',
-    note: '友だちになった直後に、これから残す食事を「はるかさんにも見せますか」と1度だけ聞く。「見せる」「いまは自分だけ」はどちらも選んでいない状態で出し、答えるまで「閉じる」は出さない',
+    note: '友だちになった直後に、これから残す食事を「友だちにも見せますか」と1度だけ聞く (見せる設定は友だち全員にかかるので、名前は出さない)。「見せる」「いまは自分だけ」はどちらも選んでいない状態で出し、答えるまで「閉じる」は出さない',
     lightStatus: true,
     fresh: true,
     variants: ['light', 'large'],

@@ -56,7 +56,6 @@ export default function QrShowRoute() {
         vm={selectQrShow(local, seed, left, connected, share)}
         onClose={() => router.back()}
         onScan={() => router.replace('/qr-scan')}
-        onRename={() => router.push('/friend-name')}
         onCodePress={() => {
           if (shouldAskShare(local, settings.shareDefault)) {
             setShare({})
