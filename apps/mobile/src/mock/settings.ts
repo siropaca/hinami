@@ -761,13 +761,42 @@ export function selectDeleteAccount(
  * @returns The view model.
  */
 export function selectWelcome(): WelcomeVM {
+  // Short names, so each fits under its print: a hint of what a record holds, not a copy of one.
   const prints = [
-    { key: 'coffee3', time: '9:10', label: '朝 9:10、コーヒー' },
-    { key: 'ramen', time: '12:40', label: '昼 12:40、ラーメン' },
-    { key: 'wine', time: '19:30', label: '夜 19:30、ワイン' },
+    {
+      key: 'coffee3',
+      time: '9:10',
+      part: '朝',
+      name: 'ブレンド',
+      place: '喫茶 ゆげ',
+    },
+    {
+      key: 'ramen',
+      time: '12:40',
+      part: '昼',
+      name: '醤油らーめん',
+      place: '麺屋 ひかり',
+    },
+    {
+      key: 'wine',
+      time: '19:30',
+      part: '夜',
+      name: 'ピノ・ノワール',
+      place: 'ビストロ ヴァン',
+    },
   ].flatMap((p) => {
     const photo = photos[p.key]
-    return photo ? [{ photo, time: p.time, a11yLabel: p.label }] : []
+    return photo
+      ? [
+          {
+            photo,
+            time: p.time,
+            name: p.name,
+            place: p.place,
+            a11yLabel: `${p.part} ${p.time}、${p.name}、${p.place}`,
+          },
+        ]
+      : []
   })
   return {
     page: {

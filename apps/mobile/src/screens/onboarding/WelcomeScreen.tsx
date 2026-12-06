@@ -1,4 +1,4 @@
-import { printGap, screenMargin } from '@hinami/design'
+import { breakName, printGap, screenMargin, textStyles } from '@hinami/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -7,7 +7,7 @@ import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
 import { Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
-import { useSpace, useTheme } from '../../theme/theme'
+import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { OsAlert } from '../settings/parts'
 import { DrawnSymbol, symbolDrawMs } from './DrawnSymbol'
 import { GoogleButton } from './GoogleButton'
@@ -82,6 +82,10 @@ export function WelcomeScreen({
   const width = useContentWidth()
   const gap = s(printGap)
   const size = Math.floor((width - gap * 2) / 3)
+  const scale = useTextScale()
+  /** Breaks a short name under a print at natural points (spaces, 「・」), never mid-word. */
+  const lines = (text: string, fontSize: number) =>
+    (breakName(text, size / (fontSize * scale)) ?? [text]).join('\n')
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
@@ -129,6 +133,14 @@ export function WelcomeScreen({
                   <Text variant="caption" color="inkSecondary">
                     {p.time}
                   </Text>
+                  <View>
+                    <Text variant="nameSmall">
+                      {lines(p.name, textStyles.nameSmall.size)}
+                    </Text>
+                    <Text variant="caption" color="inkSecondary">
+                      {lines(p.place, textStyles.caption.size)}
+                    </Text>
+                  </View>
                 </View>
               </FadeIn>
             ))}

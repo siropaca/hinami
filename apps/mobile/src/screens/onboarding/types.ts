@@ -8,7 +8,11 @@ export interface WelcomePrintVM {
   readonly photo: Photo
   /** Clock time under the print (朝 9:10, 昼 12:40, 夜 19:30). */
   readonly time: string
-  /** Read aloud instead of the photo: 朝 9:10、コーヒー. */
+  /** The item's name, written lightly under the time (ブレンド). */
+  readonly name: string
+  /** Where it was had (喫茶 ゆげ). */
+  readonly place: string
+  /** Read aloud instead of the photo: 朝 9:10、ブレンド、喫茶 ゆげ. */
   readonly a11yLabel: string
 }
 
