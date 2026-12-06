@@ -103,7 +103,7 @@ export function WelcomeScreen({
           <FadeIn delay={beat.wordmark}>
             <Wordmark height={30} />
           </FadeIn>
-          <FadeIn delay={beat.name} style={{ marginTop: -s('space2') }}>
+          <FadeIn delay={beat.name}>
             <Tagline spacing={3} />
           </FadeIn>
         </View>
