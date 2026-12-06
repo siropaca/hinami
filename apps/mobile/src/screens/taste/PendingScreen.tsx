@@ -9,7 +9,7 @@ import {
 import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { Rule, Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
@@ -187,7 +187,8 @@ export function PendingScreen({
       <Screen
         withChrome={false}
         // Keep the running head 16pt or more below the × so あとで and 閉じる never overlap.
-        topSpace={navBarHeight + s('space4')}
+        bar
+        topSpace={s('space4')}
         contentStyle={{ flexGrow: 1 }}
       >
         {/* The running head (柱), as on the cards of 日々: あとで at its right, away from the

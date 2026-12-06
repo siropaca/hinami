@@ -13,6 +13,7 @@ import {
 } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
+import { navBarHeight } from './NavBar'
 import { chromeBottomSpace } from './TabBarStandIn'
 
 /**
@@ -39,15 +40,23 @@ export interface ScreenProps extends ScrollViewProps {
   /** Extra space under the status bar (no navigation bar above). */
   readonly topSpace?: number
   readonly contentStyle?: ViewStyle
-  /** Fixed parts that do not scroll (a header). */
+  /**
+   * The header row (buttons, the wordmark) at the top of a tab: it stays while the page scrolls,
+   * and the paper covers what passes under it (BarEdge). The large title stays in the page.
+   */
   readonly header?: ReactNode
+  /**
+   * A NavBar (back, close) floats above the page: the page starts under it, and the paper covers
+   * what passes under the bar, as under a header row.
+   */
+  readonly bar?: boolean
   /** The page's scroll, to bring a part into view (an item opened from elsewhere). */
   readonly ref?: Ref<ScrollViewInstance>
 }
 
 /**
  * A scrolling page of paper: side margins, the safe area on top, and room at the bottom for
- * the strip and the tab bar.
+ * the strip and the tab bar. A header row given to it is fixed above the scroll.
  */
 export function Screen({
   children,
@@ -55,21 +64,23 @@ export function Screen({
   topSpace = 0,
   contentStyle,
   header,
+  bar = false,
   ref,
   ...rest
 }: ScreenProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
+  const barBottom = insets.top + navBarHeight
+  const fixedTop = header !== undefined || bar
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      {header}
       <ScrollView
         {...rest}
         ref={ref}
         style={{ flex: 1 }}
         contentContainerStyle={[
           {
-            paddingTop: header ? topSpace : insets.top + topSpace,
+            paddingTop: (fixedTop ? barBottom : insets.top) + topSpace,
             paddingHorizontal: screenMargin,
             paddingBottom: withChrome
               ? chromeBottomSpace(insets.bottom)
@@ -81,7 +92,67 @@ export function Screen({
       >
         {children}
       </ScrollView>
-      {header ? null : <TopEdge height={insets.top + 10} />}
+      {fixedTop ? <BarEdge height={barBottom} /> : null}
+      {header ? (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            top: insets.top,
+            left: screenMargin,
+            right: screenMargin,
+            height: navBarHeight,
+            justifyContent: 'center',
+            zIndex: 20,
+          }}
+        >
+          {header}
+        </View>
+      ) : null}
+      {fixedTop ? null : <TopEdge height={insets.top + 10} />}
+    </View>
+  )
+}
+
+/** How far the paper fades out below a fixed bar, into the page. */
+const barFade = 20
+
+/**
+ * The paper under a fixed bar (a tab's header row, the bar of a thread): solid behind the bar,
+ * so the wordmark and the buttons never sit on a scrolled photo, then a short fade into the
+ * page instead of a hard line (the iOS 26 scroll edge, drawn on paper).
+ * @returns A gradient overlay that does not take touches.
+ */
+export function BarEdge({ height }: { readonly height: number }) {
+  const { colors } = useTheme()
+  const id = `bar-${useId().replace(/:/g, '')}`
+  const total = height + barFade
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: total,
+        zIndex: 10,
+      }}
+    >
+      <Svg width="100%" height={total} aria-hidden>
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.paper} stopOpacity={1} />
+            <Stop
+              offset={height / total}
+              stopColor={colors.paper}
+              stopOpacity={1}
+            />
+            <Stop offset="1" stopColor={colors.paper} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height={total} fill={`url(#${id})`} />
+      </Svg>
     </View>
   )
 }

@@ -48,30 +48,32 @@ export function FriendsScreen({
   const scale = useTextScale()
   const none = vm.friendsCount === 0
   return (
-    <Screen>
-      <View
-        style={{
-          height: 52,
-          flexDirection: 'row',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: 8,
-        }}
-      >
-        {none ? null : (
-          <GlassPill
-            icon="message"
-            label="メッセージ"
-            count={vm.unreadThreads}
-            onPress={onThreads}
+    <Screen
+      header={
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          {none ? null : (
+            <GlassPill
+              icon="message"
+              label="メッセージ"
+              count={vm.unreadThreads}
+              onPress={onThreads}
+            />
+          )}
+          <GlassIconButton
+            icon="qr"
+            label="QR コードで友だちを足す"
+            onPress={onShowQr}
           />
-        )}
-        <GlassIconButton
-          icon="qr"
-          label="QR コードで友だちを足す"
-          onPress={onShowQr}
-        />
-      </View>
+        </View>
+      }
+    >
       <View
         style={{
           flexDirection: scale >= 1.3 ? 'column' : 'row',

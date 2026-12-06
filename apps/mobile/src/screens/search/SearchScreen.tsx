@@ -831,30 +831,22 @@ export function SearchScreen(props: SearchScreenProps) {
         contentStyle={{
           paddingBottom: fieldBottomSpace(field, insets.bottom),
         }}
+        topSpace={hasMap ? 0 : 52}
+        header={
+          hasMap ? (
+            <View style={{ alignItems: 'flex-end' }}>
+              <GlassIconButton
+                icon="map"
+                label="この記録を地図で見る"
+                onPress={props.onMap}
+              />
+            </View>
+          ) : undefined
+        }
       >
-        <View style={{ height: 52 }} />
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: s('space3'),
-          }}
-        >
-          <Text
-            variant="titleLarge"
-            accessibilityRole="header"
-            style={{ flex: 1 }}
-          >
-            検索
-          </Text>
-          {hasMap ? (
-            <GlassIconButton
-              icon="map"
-              label="この記録を地図で見る"
-              onPress={props.onMap}
-            />
-          ) : null}
-        </View>
+        <Text variant="titleLarge" accessibilityRole="header">
+          検索
+        </Text>
         <View style={{ height: s('space6') }} />
         {vm.type === 'start' ? (
           <SearchStart

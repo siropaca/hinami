@@ -71,8 +71,11 @@ export function CalendarScreen({
   if (!month) return null
   const list = scale >= 2
   return (
-    <Screen>
-      <DaysHeader view="calendar" onView={onView} onSettings={onSettings} />
+    <Screen
+      header={
+        <DaysHeader view="calendar" onView={onView} onSettings={onSettings} />
+      }
+    >
       <View style={{ height: s('space4') }} />
       <MonthHeader
         month={month}

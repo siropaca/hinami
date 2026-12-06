@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { SectionHeading, TextLink } from '../components/Controls'
 import { ItemThumb } from '../components/ItemThumb'
-import { NavBar, navBarHeight } from '../components/NavBar'
+import { NavBar } from '../components/NavBar'
 import { OriginalPhoto } from '../components/Photo'
 import { Rank } from '../components/Rank'
 import { Screen, useContentWidth } from '../components/Screen'
@@ -293,7 +293,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={props.onBack} onMore={props.onMore} />
-      <Screen topSpace={navBarHeight}>
+      <Screen bar>
         <Text variant="titleLarge" accessibilityRole="header">
           {vm.name}
         </Text>

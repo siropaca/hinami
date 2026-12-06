@@ -2,7 +2,7 @@ import { phraseBreak, quietMotion, stampSize, textStyles } from '@hinami/design'
 import { View } from 'react-native'
 import { SectionHeading } from '../../components/Controls'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
@@ -147,7 +147,7 @@ export function AchievementsScreen({
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} />
-      <Screen topSpace={navBarHeight}>
+      <Screen bar>
         <Text variant="titleLarge" accessibilityRole="header">
           しるし
         </Text>

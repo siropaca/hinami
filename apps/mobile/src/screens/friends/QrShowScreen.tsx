@@ -66,7 +66,8 @@ export function QrShowScreen({
       <NavBar onClose={onClose} />
       <Screen
         withChrome={false}
-        topSpace={navBarHeight + s('space4')}
+        bar
+        topSpace={s('space4')}
         contentStyle={vm.connected ? { flexGrow: 1 } : undefined}
       >
         {vm.connected ? (

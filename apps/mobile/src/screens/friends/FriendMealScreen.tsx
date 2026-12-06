@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AccessibilityInfo, Pressable, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { OriginalPhoto } from '../../components/Photo'
 import {
@@ -73,7 +73,8 @@ export function FriendMealScreen({
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onMore={onMore} />
       <Screen
-        topSpace={navBarHeight + s('space2')}
+        bar
+        topSpace={s('space2')}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >

@@ -30,7 +30,7 @@ import type { DaysVM, DayVM, MealRowVM, TopCardVM } from './types'
 /** The three ways to look at 日々. */
 export type DaysView = 'day' | 'calendar' | 'map'
 
-/** Header of 日々: the wordmark, the view switcher and settings. */
+/** Header of 日々: the wordmark, the view switcher and settings. Fixed while the page scrolls. */
 export function DaysHeader({
   view,
   onView,
@@ -459,12 +459,15 @@ export function DaysScreen(props: DaysScreenProps) {
   const s = useSpace()
   const { vm } = props
   return (
-    <Screen>
-      <DaysHeader
-        view={props.view ?? 'day'}
-        onView={props.onView}
-        onSettings={props.onSettings}
-      />
+    <Screen
+      header={
+        <DaysHeader
+          view={props.view ?? 'day'}
+          onView={props.onView}
+          onSettings={props.onSettings}
+        />
+      }
+    >
       <View style={{ height: s('space4') }} />
       <CardSlot
         card={vm.card}

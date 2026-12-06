@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native'
 import { Icon } from '../../components/Icon'
 import { SymbolMark, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { Rule, Screen } from '../../components/Screen'
 import { AchievementStamp } from '../../components/Stamp'
 import { Text } from '../../components/Text'
@@ -133,7 +133,7 @@ export function NoticeScreen({ vm, onBack }: NoticeScreenProps) {
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} />
-      <Screen topSpace={navBarHeight}>
+      <Screen bar>
         <View style={{ gap: s('space4'), paddingTop: s('space2') }}>
           <Text variant="footnote" color="inkSecondary">
             {`${vm.date} · HINAMI から`}

@@ -5,7 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { SectionHeading } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { UnreadDot } from '../../components/Unread'
@@ -43,7 +43,7 @@ export function SettingsPage({
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onClose={onClose} />
-      <Screen topSpace={navBarHeight} withChrome={withChrome}>
+      <Screen bar withChrome={withChrome}>
         <Text variant="titleLarge" accessibilityRole="header">
           {title}
         </Text>

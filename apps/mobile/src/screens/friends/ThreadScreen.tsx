@@ -1,5 +1,5 @@
 import { printGap, radius, stampTilt } from '@hinami/design'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Keyboard,
   Platform,
@@ -9,13 +9,12 @@ import {
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
-import { Rule, useContentWidth } from '../../components/Screen'
+import { BarEdge, Rule, useContentWidth } from '../../components/Screen'
 import { chromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -78,7 +77,7 @@ export function ThreadScreen({
   )
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <EdgeFade height={insets.top + navBarHeight + s('space2')} />
+      <BarEdge height={insets.top + navBarHeight} />
       <NavBar onBack={onBack} title={vm.name} />
       <ScrollView
         ref={scroll}
@@ -148,41 +147,6 @@ export function ThreadScreen({
       >
         <MessageField floating placeholder="メッセージ" onSend={onSend} />
       </View>
-    </View>
-  )
-}
-
-/**
- * A stand-in for the OS scroll edge effect under the navigation bar: the paper fades in at the
- * top, so a thread that opens at its newest message does not run into the status bar.
- */
-function EdgeFade({ height }: { readonly height: number }) {
-  const { colors } = useTheme()
-  const id = `edge-${useId().replace(/:/g, '')}`
-  // Solid behind the bar, then a short fade (about 20 points) into the page.
-  const solid = String(Math.max(0, (height - 20) / height))
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        height,
-        zIndex: 10,
-      }}
-    >
-      <Svg width="100%" height={height} aria-hidden>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.paper} stopOpacity="1" />
-            <Stop offset={solid} stopColor={colors.paper} stopOpacity="1" />
-            <Stop offset="1" stopColor={colors.paper} stopOpacity="0" />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height={height} fill={`url(#${id})`} />
-      </Svg>
     </View>
   )
 }

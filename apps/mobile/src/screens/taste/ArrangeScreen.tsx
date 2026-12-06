@@ -11,7 +11,7 @@ import { GlassIconButton, TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -230,7 +230,8 @@ export function ArrangeScreen({
       />
       <Screen
         withChrome={false}
-        topSpace={navBarHeight + s('space2')}
+        bar
+        topSpace={s('space2')}
         scrollEnabled={scrolls}
       >
         <Text variant="titleLarge" accessibilityRole="header">

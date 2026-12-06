@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup, Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
@@ -24,7 +24,7 @@ export function ThreadsScreen({ vm, onBack, onOpen }: ThreadsScreenProps) {
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} />
-      <Screen topSpace={navBarHeight + s('space2')}>
+      <Screen bar topSpace={s('space2')}>
         <Text variant="titleLarge" accessibilityRole="header">
           メッセージ
         </Text>

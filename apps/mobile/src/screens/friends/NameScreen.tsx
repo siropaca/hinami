@@ -2,7 +2,7 @@ import { radius, textStyles } from '@hinami/design'
 import { TextInput, View } from 'react-native'
 import { PrimaryButton } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar } from '../../components/NavBar'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -50,7 +50,8 @@ export function NameScreen({
       <NavBar onClose={onClose} />
       <Screen
         withChrome={false}
-        topSpace={navBarHeight + s('space4')}
+        bar
+        topSpace={s('space4')}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >

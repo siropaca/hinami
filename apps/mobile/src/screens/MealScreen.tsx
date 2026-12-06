@@ -167,7 +167,7 @@ export function MealScreen({
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onMore={onMore} />
-      <Screen ref={scroll} topSpace={navBarHeight + s('space2')}>
+      <Screen ref={scroll} bar topSpace={s('space2')}>
         <Text variant="footnote" color="inkSecondary">
           {vm.when}
         </Text>
