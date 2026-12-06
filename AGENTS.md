@@ -5,14 +5,15 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 
 ## 現在地
 
+- いまのフェーズの目的は、エンジニアに実装を渡せるところまでデザインを詰めること (作り手の指摘。2026-12-07)。Claude は UX デザイナーとしてデザインに集中する。技術の決めごと (サーバー、コードの決まり、アプリの識別子など) は、実装を受け取るエンジニアの段で決める。渡せる状態の定義と残りの仕事は [`docs/design/README.md`](docs/design/README.md) の「実装に渡すまで」
 - 構想段階を終え、全画面のデザインを Expo のアプリとして作っている ([ADR-0003](docs/adr/0003-mock-on-expo-web.md))。web で動かしてモックにし、`/gallery` で全画面を明暗と文字の大きさごとに並べて見る
 - 本番のアプリは、プラットフォームごとにネイティブで作ると決めた (2026-12-06。[ADR-0004](docs/adr/0004-native-per-platform.md))。iOS を先に Swift と SwiftUI で作り、Android はのちに Kotlin と Jetpack Compose で作る。Expo のアプリはデザインのモックとして残し、画面に出すもの、流れ、言葉はモックを正にする
 - UX (画面に出す要素と流れ) は、ワイヤーフレームの画面遷移図で一通り決めた ([`docs/ux/`](docs/ux/recording.md))。見た目は、このあとのデザインのフェーズで決める ([`docs/design/direction.md`](docs/design/direction.md))
 - デザインは、方向性 (世界観「日々のアルバム」。明暗 2 つの紙面、墨・生成り・金・朱の 4 色、OS のヒラギノ)、ロゴ「皿と箸」、デザイントークン、ブランドの金を決めた ([`docs/design/`](docs/design/README.md))
-- 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。次は全画面のデザイン
+- 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。全画面のデザインは、モックで一通り作った
 - 6 つの視点のレビューを受け、作り手の判断を反映した ([`docs/reviews/2026-11-27-review.md`](docs/reviews/2026-11-27-review.md))
 - 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))
-- サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの気持ちと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。次は、技術の確認に進む ([`docs/open-questions.md`](docs/open-questions.md) の「技術」)
+- サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの気持ちと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。技術の確認 ([`docs/open-questions.md`](docs/open-questions.md) の「技術」) は、デザインを渡したあと、エンジニアの段で行う
 - 最初の関門 (PHASE 1): 作り手自身が 4 週間使い、このまま使い続けたいと思えること。数えずに、作り手の手応えで決める。友だちの機能まで入れ、家族とも使う。SwiftUI の iOS のアプリを TestFlight で使う ([ADR-0002](docs/adr/0002-phase1-on-testflight.md)、[ADR-0004](docs/adr/0004-native-per-platform.md))
 
 ## ドキュメントマップ

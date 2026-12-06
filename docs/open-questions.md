@@ -19,6 +19,9 @@
 
 ## 技術 (未確認)
 
+デザインを渡したあと、実装を受け取るエンジニアの段で確かめ、決める (2026-12-07、作り手の指摘)。
+
+- 実装に入るときに決めること (2026-12-07 に洗い出した)。対応する OS の下限 (下の「最初に試すこと」の 1 つ目)、iOS のコードの決まり (状態の持ち方、モジュールの分け方、Swift 6 の並行処理の検査、テストの形、整形と lint、命名とコメント)、トークン・言葉・見本のデータの元の形 (下の「ずれを見つける仕組み」)、データの持ち方とサーバー (電波がなくても残せるので、端末を正にして同期する見込み。ログインの受け口、写真の置き場、外部の AI を呼ぶ側、姉妹アプリとの共有)、Bundle ID・App Group・開発者のアカウント (あとから変えると別のアプリになる。個人のアカウントだと App Store に本名が出る。姉妹アプリと同じアカウントで出す)
 - 本番の iOS のアプリ (SwiftUI) の最初の試作 ([ADR-0004](adr/0004-native-per-platform.md))。iOS 27 の実機で、いちばん難しい流れを作り、UIKit が要る所を決める。流れは、帯 → カメラへのズーム → シャッター → 戻る、アルバムの表紙 → アルバム、写真の多い一覧。SwiftUI にも iOS 26 の間、帯とズームの不具合の報告があった ([`research/2026-12-06/swift.md`](research/2026-12-06/swift.md))
 - モックと本番のずれを見つける仕組み ([ADR-0004](adr/0004-native-per-platform.md))。トークン、利用者に見せる言葉、モックの見本のデータを 1 つの元から両方に出す形と、状態の目録、画面の写真の比べ方を決める。案は [`research/2026-12-06/README.md`](research/2026-12-06/README.md) の「ずれの見つけ方」
 - デザインのレビューで出た、実機で確かめること (2026-11-29。[`reviews/2026-11-29-design-review.md`](reviews/2026-11-29-design-review.md))
@@ -60,7 +63,7 @@
 
 方向性 (世界観「日々のアルバム」、明暗、色、書体、写真)、ロゴ、デザイントークン、ブランドの金、画面の構造 (2026-11-29) は決めた ([`design/README.md`](design/README.md))。各文書の細かい論点は、それぞれの「決めていないこと」に置く。
 
-1. 残りの画面 (マップ、季節と年のアルバム、つながる) を同じ方向で起こす。画面の構造は 2026-11-29 に決めた ([`ux/navigation.md`](ux/navigation.md))。全画面のデザインの段で行う
+1. 残りの画面と状態。マップ、季節のアルバム、つながるは、モックで作った。年のアルバム、失敗の状態 (送れなかった、つながらない など)、読み込みの間が残る ([`design/README.md`](design/README.md) の「実装に渡すまで」)
 2. ふだんスマホで撮る写真での見え方を、PHASE 1 の実機で確かめる。提案では、ふだんの写真 26 枚を混ぜた画面イメージで先に確かめた
 3. ロゴ「皿と箸」が、16px で「∅」の記号に見えないか、和食に寄って見えないか、渡し箸に見えて気になるか ([`design/logo/README.md`](design/logo/README.md) の「決めていないこと」)
 4. 空の画面のうち、しるしがまだない画面と、友だちがいない画面の見せ方。記録が 0 件の日々と好みは、見本の記録を薄く見せると決めた (2026-12-04。[`design/direction.md`](design/direction.md) の「情報が少ないとき」)。ほかの画面は、いまは紙面の作法と 1 文で見せている
@@ -68,6 +71,7 @@
    - 2026-12-05 に調べたこと (作り手の問い「地図って自作で全部かけるの？」)。地形を手で描くことはできないが、OpenStreetMap の地図データに HINAMI の色と字をすべて当てて描くことはできる (MapLibre。陸・水・道・鉄道・地名の色と太さを層ごとに決め、明暗 2 つの紙面の地図にする。地名はヒラギノで描ける見込みで、実機で確かめる)。日本の分のデータ (約 2.6GB) は Cloudflare R2 に置けば、PHASE 1 はほぼ無料。次点は Mapbox (ゼンリンのデータで細かいが、ロゴを消せない)
    - 地図と店の検索は結び付く。Apple の店の検索結果は Apple の地図にしか出せない (開発者の規約 Attachment 6 の 2.4)。Google と Mapbox の検索も、それぞれの地図に縛られる。地図を Apple 以外にするなら、店の検索もオープンデータの側 (OpenStreetMap、Foursquare のオープンデータなど) にそろえる。[`data.md`](data.md) の「Apple は地図の表示と Place ID に使う」も、ここで決め直す
    - 出典: [Apple 開発者の規約](https://developer.apple.com/support/downloads/terms/apple-developer-program/Apple-Developer-Program-License-Agreement-English.pdf)、[MKStandardMapConfiguration](https://developer.apple.com/documentation/mapkit/mkstandardmapconfiguration)、[MapLibre の Expo への導入](https://maplibre.org/maplibre-react-native/docs/setup/expo)、[Protomaps の費用](https://docs.protomaps.com/deploy/cost)、[Mapbox の料金](https://www.mapbox.com/pricing)
+6. 対応する端末と向き。iPhone だけか、縦だけか、いちばん小さい画面 (幅) をどれにするか。どの画面の組みにも効くので、仕様を書く前に決める ([`design/README.md`](design/README.md) の「実装に渡すまで」)
 
 ## サービス名の確認 (早めに行う)
 
