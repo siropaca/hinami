@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { SectionHeading, TextLink } from '../components/Controls'
 import { ItemThumb } from '../components/ItemThumb'
 import { NavBar } from '../components/NavBar'
-import { OriginalPhoto } from '../components/Photo'
+import { Thumb } from '../components/Photo'
 import { Rank } from '../components/Rank'
 import { Screen, useContentWidth } from '../components/Screen'
 import { Slip } from '../components/Slip'
@@ -315,11 +315,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
             style={{ marginTop: s('space5'), gap: s('space3') }}
           >
             {vm.cover.photo ? (
-              <OriginalPhoto
-                photo={vm.cover.photo}
-                width={width}
-                maxHeight={width * 1.1}
-              />
+              <Thumb photo={vm.cover.photo} size={width} crop={vm.cover.crop} />
             ) : (
               <Slip name={vm.cover.name} size={width} />
             )}

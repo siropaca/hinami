@@ -744,6 +744,7 @@ export function selectKindPage(
         ? {
             itemId: coverItem.id,
             photo: coverItem.photoId ? photos[coverItem.photoId] : undefined,
+            crop: coverItem.crop,
             name: coverItem.name ?? kind?.name ?? '',
             place: placeTitle(coverMeal),
             since: shortDay(dayOf(new Date(coverMeal.at)), t),

@@ -224,6 +224,8 @@ export interface KindPageVM {
   readonly cover?: {
     readonly itemId: string
     readonly photo?: Photo
+    /** The item's part of a shared photo. */
+    readonly crop?: Crop
     readonly name: string
     readonly place: string
     readonly since: string
