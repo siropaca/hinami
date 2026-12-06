@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { SymbolMark, Tagline, tagline, Wordmark } from '../../components/Logo'
+import { SymbolMark, Wordmark } from '../../components/Logo'
 import { Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace } from '../../theme/theme'
@@ -47,27 +47,25 @@ function countText(n: number, unit: string): string | undefined {
 }
 
 /**
- * The colophon at the foot of 設定, like the last page of a book: the logo set, the tagline
- * and the edition (the version, quoted when contacting HINAMI).
+ * The colophon at the foot of 設定, like the last page of a book: the logo set and the edition
+ * (the version, quoted when contacting HINAMI). The tagline is left to ようこそ: here, the app
+ * is already known.
  */
 export function Colophon({ version }: { readonly version: string }) {
   const s = useSpace()
   return (
     <View
       accessible
-      accessibilityLabel={`ひなみ、${tagline}、バージョン ${version}`}
+      accessibilityLabel={`ひなみ、バージョン ${version}`}
       style={{ alignItems: 'center', gap: s('space3') }}
     >
       <Rule style={{ alignSelf: 'stretch' }} />
       <View style={{ height: s('space4') }} />
       <SymbolMark size={44} />
       <Wordmark height={20} />
-      <View style={{ alignItems: 'center', gap: 2 }}>
-        <Tagline spacing={2} />
-        <Text variant="caption" color="inkSecondary" selectable>
-          {`バージョン ${version}`}
-        </Text>
-      </View>
+      <Text variant="caption" color="inkSecondary" selectable>
+        {`バージョン ${version}`}
+      </Text>
     </View>
   )
 }

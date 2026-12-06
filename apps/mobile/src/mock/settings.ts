@@ -11,7 +11,7 @@ import type {
   SettingsListVM,
   SettingsVM,
 } from '../screens/settings/types'
-import { friendMeals, friends, mockNow, notices } from './data'
+import { friends, mockNow, notices } from './data'
 import { photos } from './photos'
 import { achievementStamps, lateNote, placeTitle, thumbOf } from './selectors'
 import type { MockState } from './store'
@@ -810,24 +810,17 @@ export function selectWelcome(): WelcomeVM {
 }
 
 /**
- * Builds 通知のお願い.
+ * Builds 通知のお願い. The sample is HINAMI's own notice, the one kind that reaches everyone
+ * (friends or not), and the first in the list below it.
  * @param withPromo - Show the separate consent to notices with promotions.
  * @param promo - Its current answer.
  * @returns The view model.
  */
 export function selectNotif(withPromo: boolean, promo: boolean): NotifVM {
-  const sample = friendMeals[0]
-  const friend = friends.find((f) => f.id === sample?.friendId)
-  const more = (sample?.itemNames.length ?? 1) - 1
   return {
     sample: {
-      title: `${friend?.name ?? '友だち'}さんが、食事を見せてくれました`,
-      body: [
-        sample?.placeName,
-        `${sample?.itemNames[0] ?? ''}${more > 0 ? ` ほか${more}品` : ''}`,
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      title: 'HINAMI からのお知らせ',
+      body: notices[0]?.title ?? '新しい機能をお届けしました',
     },
     lines: notifyLines.map(({ kind, title, note }) => ({ kind, title, note })),
     promo: withPromo ? promo : undefined,

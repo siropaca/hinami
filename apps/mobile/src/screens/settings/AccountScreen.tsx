@@ -222,7 +222,7 @@ export function AccountDeletedScreen({
             </Text>
             <Text variant="body" color="inkSecondary" align="center">
               {
-                '記録と写真は、すべて消えました。\nこれまで使っていただき、ありがとうございました。'
+                '記録と写真は、すべて削除されました。\nこれまで使っていただき、ありがとうございました。'
               }
             </Text>
           </HeadingGroup>

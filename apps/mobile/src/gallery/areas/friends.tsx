@@ -500,7 +500,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'threads',
     area: 'friends',
     title: 'メッセージ (スレッドの一覧)',
-    note: '友だちごとに1つ。未読は金の点。ほかの友だちには、やりとりがあることも中身も見えない',
+    note: '友だちごとに1つ。未読は朱の点。ほかの友だちには、やりとりがあることも中身も見えない',
     tab: 'friends',
     render: (s) => (
       <ThreadsScreen vm={selectThreads(s, initialFriendsLocal)} onBack={noop} />

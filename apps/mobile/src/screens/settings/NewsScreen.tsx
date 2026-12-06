@@ -8,8 +8,9 @@ import { NavBar, navBarHeight } from '../../components/NavBar'
 import { Rule, Screen } from '../../components/Screen'
 import { AchievementStamp } from '../../components/Stamp'
 import { Text } from '../../components/Text'
+import { UnreadDot } from '../../components/Unread'
 import { useSpace, useTheme } from '../../theme/theme'
-import { EmptyLine, SettingsPage, UnreadMark } from './parts'
+import { EmptyLine, SettingsPage } from './parts'
 import type { NewsEntryVM, NewsVM, NoticeVM } from './types'
 
 /**
@@ -45,7 +46,7 @@ export function NewsRow({
     >
       <View style={{ flex: 1, gap: s('space1') }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          {unread ? <UnreadMark /> : null}
+          {unread ? <UnreadDot /> : null}
           <Text variant="caption" color={unread ? 'ink' : 'inkSecondary'}>
             {unread ? `${entry.date} · 未読` : entry.date}
           </Text>

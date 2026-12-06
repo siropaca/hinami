@@ -8,6 +8,7 @@ import { Icon } from '../../components/Icon'
 import { NavBar, navBarHeight } from '../../components/NavBar'
 import { Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
+import { UnreadDot } from '../../components/Unread'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { Toggle } from './Toggle'
 
@@ -108,21 +109,6 @@ export function SettingsGroup({
   )
 }
 
-/** The small ink mark of something unread (count and unread marks are ink, not gold). */
-export function UnreadMark({ size = 8 }: { readonly size?: number }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: colors.ink,
-      }}
-    />
-  )
-}
-
 /** Props of SettingRow. */
 export interface SettingRowProps {
   readonly label: string
@@ -159,7 +145,7 @@ export function SettingRow({
   const stacked = useTextScale() >= 1.3
   const valueText = value ? (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      {unread ? <UnreadMark /> : null}
+      {unread ? <UnreadDot /> : null}
       <Text
         variant="subhead"
         color={unread ? 'ink' : 'inkSecondary'}
@@ -169,7 +155,7 @@ export function SettingRow({
       </Text>
     </View>
   ) : unread ? (
-    <UnreadMark />
+    <UnreadDot />
   ) : null
   return (
     <Pressable

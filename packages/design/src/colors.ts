@@ -13,6 +13,7 @@ export type ColorName =
   | 'gold'
   | 'onGold'
   | 'shu'
+  | 'onShu'
 
 /** A full set of colors for one appearance. */
 export type Palette = Readonly<Record<ColorName, string>>
@@ -29,6 +30,7 @@ const light: Palette = {
   gold: '#8F7832',
   onGold: '#F3EEE6',
   shu: '#A23F2E',
+  onShu: '#F3EEE6',
 }
 
 const dark: Palette = {
@@ -40,6 +42,7 @@ const dark: Palette = {
   gold: '#B8995F',
   onGold: '#16130F',
   shu: '#D6694F',
+  onShu: '#16130F',
 }
 
 const lightHighContrast: Palette = {
@@ -51,6 +54,7 @@ const lightHighContrast: Palette = {
   gold: '#7E6A2C',
   onGold: '#F3EEE6',
   shu: '#8A3324',
+  onShu: '#F3EEE6',
 }
 
 const darkHighContrast: Palette = {
@@ -62,6 +66,7 @@ const darkHighContrast: Palette = {
   gold: '#CDB27A',
   onGold: '#16130F',
   shu: '#E58066',
+  onShu: '#16130F',
 }
 
 /** All four palettes, keyed by appearance and contrast. */

@@ -6,6 +6,7 @@ import { Glass } from './Glass'
 import { Icon } from './Icon'
 import { useAnimatedTo } from './Motion'
 import { Text } from './Text'
+import { CountBadge } from './Unread'
 
 /** The four tabs. */
 export type TabKey = 'days' | 'taste' | 'friends' | 'search'
@@ -39,7 +40,7 @@ export function TabBarStandIn({
   friendsBadge = 0,
   onSelect,
 }: TabBarStandInProps) {
-  const { colors, appearance } = useTheme()
+  const { appearance } = useTheme()
   const pill =
     appearance === 'light'
       ? 'rgba(22, 19, 15, 0.06)'
@@ -110,30 +111,16 @@ export function TabBarStandIn({
                 {t.label}
               </Text>
               {t.key === 'friends' && friendsBadge > 0 ? (
-                <View
+                <CountBadge
+                  count={friendsBadge}
+                  size="small"
                   style={{
                     position: 'absolute',
                     top: 5,
                     left: '50%',
                     marginLeft: 7,
-                    minWidth: 16,
-                    height: 16,
-                    borderRadius: 8,
-                    paddingHorizontal: 4,
-                    backgroundColor: colors.ink,
-                    alignItems: 'center',
-                    justifyContent: 'center',
                   }}
-                >
-                  <Text
-                    variant="caption2"
-                    color="paper"
-                    allowFontScaling={false}
-                    style={{ fontSize: 10, lineHeight: 12, fontWeight: '600' }}
-                  >
-                    {String(friendsBadge)}
-                  </Text>
-                </View>
+                />
               ) : null}
             </Pressable>
           )

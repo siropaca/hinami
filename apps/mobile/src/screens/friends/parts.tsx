@@ -8,12 +8,12 @@ import {
   Text as RNText,
   TextInput,
   View,
-  type ViewStyle,
 } from 'react-native'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { Press } from '../../components/Motion'
 import { Text } from '../../components/Text'
+import { CountBadge } from '../../components/Unread'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import type { ReactionStamp } from './reactions'
 
@@ -21,56 +21,6 @@ import type { ReactionStamp } from './reactions'
  * Small parts of 友だち. They live in this folder because only this area uses them; if another
  * area needs one (the reaction seal on the own meal detail, for example), move it to components/.
  */
-
-/**
- * The small gold dot of a thread not read, at the end of its row as messaging apps place it.
- * Gold, as the ring around a friend with a meal not opened: what is new and waits to be opened.
- */
-export function NewDot({ style }: { readonly style?: ViewStyle }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      style={[
-        {
-          width: 7,
-          height: 7,
-          borderRadius: 3.5,
-          backgroundColor: colors.gold,
-        },
-        style,
-      ]}
-    />
-  )
-}
-
-/** A count in a small ink capsule (メッセージ 2), like the count on the tab. */
-export function CountBadge({ count }: { readonly count: number }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      style={{
-        minWidth: 18,
-        height: 18,
-        borderRadius: 9,
-        paddingHorizontal: 5,
-        backgroundColor: colors.ink,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text
-        variant="caption2"
-        color="paper"
-        allowFontScaling={false}
-        style={{ fontSize: 11, lineHeight: 13, fontWeight: '600' }}
-      >
-        {String(count)}
-      </Text>
-    </View>
-  )
-}
 
 /** A glass capsule with an icon, a short label and an optional count (control layer). */
 export function GlassPill({

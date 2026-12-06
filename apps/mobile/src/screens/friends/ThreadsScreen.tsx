@@ -4,8 +4,8 @@ import { NavBar, navBarHeight } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { HeadingGroup, Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
+import { UnreadDot } from '../../components/Unread'
 import { useSpace, useTextScale } from '../../theme/theme'
-import { NewDot } from './parts'
 import type { ThreadRowVM, ThreadsVM } from './types'
 
 /** Props of ThreadsScreen. */
@@ -114,7 +114,7 @@ function ThreadRow({
         </Text>
       </View>
       <View style={{ width: 10, alignItems: 'flex-end' }}>
-        {row.unread ? <NewDot /> : null}
+        {row.unread ? <UnreadDot /> : null}
       </View>
     </PressableScale>
   )
