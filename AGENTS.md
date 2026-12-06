@@ -6,13 +6,14 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 ## 現在地
 
 - 構想段階を終え、全画面のデザインを Expo のアプリとして作っている ([ADR-0003](docs/adr/0003-mock-on-expo-web.md))。web で動かしてモックにし、`/gallery` で全画面を明暗と文字の大きさごとに並べて見る
+- 本番のアプリは、プラットフォームごとにネイティブで作ると決めた (2026-12-06。[ADR-0004](docs/adr/0004-native-per-platform.md))。iOS を先に Swift と SwiftUI で作り、Android はのちに Kotlin と Jetpack Compose で作る。Expo のアプリはデザインのモックとして残し、画面に出すもの、流れ、言葉はモックを正にする
 - UX (画面に出す要素と流れ) は、ワイヤーフレームの画面遷移図で一通り決めた ([`docs/ux/`](docs/ux/recording.md))。見た目は、このあとのデザインのフェーズで決める ([`docs/design/direction.md`](docs/design/direction.md))
 - デザインは、方向性 (世界観「日々のアルバム」。明暗 2 つの紙面、墨・生成り・金・朱の 4 色、OS のヒラギノ)、ロゴ「皿と箸」、デザイントークン、ブランドの金を決めた ([`docs/design/`](docs/design/README.md))
 - 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。次は全画面のデザイン
 - 6 つの視点のレビューを受け、作り手の判断を反映した ([`docs/reviews/2026-11-27-review.md`](docs/reviews/2026-11-27-review.md))
 - 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))
 - サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの気持ちと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。次は、技術の確認に進む ([`docs/open-questions.md`](docs/open-questions.md) の「技術」)
-- 最初の関門 (PHASE 1): 作り手自身が 4 週間使い、このまま使い続けたいと思えること。数えずに、作り手の手応えで決める。友だちの機能まで入れ、家族とも使う。Expo のアプリを TestFlight で使う ([ADR-0002](docs/adr/0002-phase1-on-testflight.md))
+- 最初の関門 (PHASE 1): 作り手自身が 4 週間使い、このまま使い続けたいと思えること。数えずに、作り手の手応えで決める。友だちの機能まで入れ、家族とも使う。SwiftUI の iOS のアプリを TestFlight で使う ([ADR-0002](docs/adr/0002-phase1-on-testflight.md)、[ADR-0004](docs/adr/0004-native-per-platform.md))
 
 ## ドキュメントマップ
 
@@ -47,11 +48,11 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 
 ## ディレクトリ構成 (pnpm workspace)
 
-| ディレクトリ | 中身                                                                                                                                                                                |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/`      | アプリ。`apps/mobile` が Expo のアプリで、同じコードを web で動かして全画面のデザインとモックにする ([ADR-0003](docs/adr/0003-mock-on-expo-web.md))。Vite + React の web は作らない |
-| `packages/`  | アプリが読む共有のライブラリ。`design` (トークン、印、記号、ロゴ)、`domain` (記録の型、日付、順位)                                                                                  |
-| `docs/`      | 設計ドキュメント                                                                                                                                                                    |
+| ディレクトリ | 中身                                                                                                                                                                                                                                                                                                                              |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/`      | アプリ。`apps/mobile` は Expo のアプリで、web で動かして全画面のデザインとモックにする ([ADR-0003](docs/adr/0003-mock-on-expo-web.md))。本番にはならない。本番の iOS のアプリ (SwiftUI) は `apps/ios`、のちに Android (Compose) は `apps/android` に置く (どちらもこれから作る。[ADR-0004](docs/adr/0004-native-per-platform.md)) |
+| `packages/`  | モックが読む共有のライブラリ。`design` (トークン、印、記号、ロゴ)、`domain` (記録の型、日付、順位。決まりの処理の正の実装で、本番の Swift と Kotlin は同じ事例でテストする)                                                                                                                                                       |
+| `docs/`      | 設計ドキュメント                                                                                                                                                                                                                                                                                                                  |
 
 ## コマンド
 
@@ -61,7 +62,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 | `task check`     | lint とフォーマットを検査する                                   |
 | `task fix`       | lint とフォーマットを自動修正する                               |
 | `task web`       | アプリを web で動かす (モック)。`/gallery` で全画面の一覧を見る |
-| `task ios`       | アプリを iOS シミュレータで動かす                               |
+| `task ios`       | モック (Expo のアプリ) を iOS シミュレータで動かす              |
 | `task test`      | 共有のライブラリのテストを流す                                  |
 | `task typecheck` | 型を検査する                                                    |
 

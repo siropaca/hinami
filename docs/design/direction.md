@@ -200,7 +200,7 @@
 - 確認カードの欄 (種類、場所、見せ方) の名前は、行の上下の真ん中に置く。行の上下の余白も同じにする (2026-12-05、作り手の指摘)
 - web のモックでは、端末の中にスクロールバーを出さない。iOS はスクロールしている間しか出さないため (2026-12-05、作り手の指摘)
 - 紙面の層は HINAMI: 写真、日の見出し、罫、品名、印。ガラスを使わない (Apple の指針)
-- タブバーは OS のもの (expo-router の NativeTabs)。いまの食事の帯は NativeTabs の BottomAccessory、検索は role="search" のタブ。ガラスは expo-glass-effect、アイコンは SF Symbols の細め
+- タブバーは OS のもの (SwiftUI の TabView)。いまの食事の帯はタブバーの上の帯 (`tabViewBottomAccessory`)、検索は検索の役のタブ。ガラスは OS の Liquid Glass、アイコンは SF Symbols の細め。モックでは、expo-router の NativeTabs、expo-glass-effect で同じものを描く ([ADR-0004](../adr/0004-native-per-platform.md))
 
 ## 使いやすさ
 

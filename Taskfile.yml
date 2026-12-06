@@ -33,7 +33,7 @@ tasks:
       - pnpm exec expo start --web
 
   ios:
-    desc: アプリを iOS シミュレータで動かす
+    desc: モック (Expo のアプリ) を iOS シミュレータで動かす
     dir: apps/mobile
     cmds:
       - pnpm exec expo start --ios
