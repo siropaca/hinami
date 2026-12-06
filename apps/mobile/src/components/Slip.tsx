@@ -1,4 +1,4 @@
-import { fitName, radius } from '@hinami/design'
+import { fitName, radius, textStyles } from '@hinami/design'
 import { Text as RNText, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
 
@@ -19,6 +19,13 @@ export interface SlipProps {
 const monogramMax = 60
 
 /**
+ * The largest the name on a slip is set: the page title's size (titleLarge). Without it a short
+ * name on an opened slip (362pt) grows past every heading on the page and stops reading as a
+ * printed slip.
+ */
+const nameMax = textStyles.titleLarge.size
+
+/**
  * The first meaningful character of a name (skips spaces and brackets).
  * @param name - The name.
  * @returns One character.
@@ -34,7 +41,7 @@ function initialOf(name: string): string {
  * The square slip for an item without a photo, set like a printed menu slip: the name in
  * mincho, always horizontal (short names too, so every slip reads the same way), broken by
  * Japanese rules (fitName) and shrunk so the whole name fits (3 lines on middle slips, 4 on
- * large ones) before it is cut. Slips of 60pt or less (in lists, next to the name in text) are
+ * large ones) before it is cut, and never set larger than the page title. Slips of 60pt or less (in lists, next to the name in text) are
  * the kind's one-character seal (一字印) instead (SealSlip).
  */
 export function Slip({ name, size, kind, seal }: SlipProps) {
@@ -56,14 +63,14 @@ export function Slip({ name, size, kind, seal }: SlipProps) {
   }
   const mincho = fontOf('mincho', platform)
   const maxLines = size >= 100 ? 4 : 3
-  const min = Math.max(9, size * 0.082)
-  const fit = fitName(
-    name,
-    size - pad * 2,
-    Math.max(min, Math.round(size * (size < 80 ? 0.2 : 0.15))),
-    min,
-    maxLines,
+  const base = Math.min(
+    nameMax,
+    Math.max(9, Math.round(size * (size < 80 ? 0.2 : 0.15))),
   )
+  // A long name may shrink to three quarters of where it starts (never below 9pt), so the cap
+  // on large slips leaves room to shrink instead of cutting the name.
+  const min = Math.max(9, Math.min(size * 0.082, base * 0.75))
+  const fit = fitName(name, size - pad * 2, base, min, maxLines)
   const body = (
     <RNText
       allowFontScaling={false}

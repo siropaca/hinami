@@ -105,8 +105,8 @@ export const textStyles: Readonly<Record<TextStyleName, TextStyleToken>> = {
   },
   titleLarge: {
     font: 'mincho',
-    size: 32,
-    lineHeight: 42,
+    size: 28,
+    lineHeight: 38,
     maxScale: 1.76,
     dynamicType: 'largeTitle',
   },
