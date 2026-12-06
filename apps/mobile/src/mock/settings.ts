@@ -105,10 +105,10 @@ export interface SettingsState {
 
 /** Every kind of notification on. */
 const allOn: Readonly<Record<NotifyKind, boolean>> = {
+  news: true,
   friendAdded: true,
   reactions: true,
   friendMeals: true,
-  news: true,
 }
 
 /** Settings of the mock user: a few weeks in, with friends and family. */
@@ -335,12 +335,20 @@ function unreadNotices(settings: SettingsState): string[] {
     .map((n) => n.id)
 }
 
-/** Titles and notes of the kinds of notifications (connect.md 「通知」). */
+/**
+ * Titles and notes of the kinds of notifications (connect.md 「通知」). HINAMI's own notices come
+ * first: they reach everyone, friends or not.
+ */
 export const notifyLines: readonly {
   readonly kind: NotifyKind
   readonly title: string
   readonly note: string
 }[] = [
+  {
+    kind: 'news',
+    title: 'HINAMI からのお知らせ',
+    note: '新しい機能や、大切なお知らせをお届けします。',
+  },
   {
     kind: 'friendAdded',
     title: '友だちになったとき',
@@ -355,11 +363,6 @@ export const notifyLines: readonly {
     kind: 'friendMeals',
     title: '友だちが食事を見せてくれたとき',
     note: '1回の食事につき、1回だけお知らせします。',
-  },
-  {
-    kind: 'news',
-    title: 'HINAMI からのお知らせ',
-    note: '新しい機能や、大切なお知らせをお届けします。',
   },
 ]
 
@@ -835,7 +838,7 @@ export function selectNotif(withPromo: boolean, promo: boolean): NotifVM {
         .filter(Boolean)
         .join(' · '),
     },
-    lines: notifyLines.map(({ title, note }) => ({ title, note })),
+    lines: notifyLines.map(({ kind, title, note }) => ({ kind, title, note })),
     promo: withPromo ? promo : undefined,
   }
 }

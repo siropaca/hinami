@@ -2,6 +2,7 @@
  * View models of はじめて開いたとき (docs/ux/onboarding.md). Screens only draw these.
  */
 import type { Photo } from '@hinami/domain'
+import type { NotifyKind } from '../settings/types'
 
 /** One print on the sample page of ようこそ. */
 export interface WelcomePrintVM {
@@ -30,6 +31,7 @@ export interface WelcomeVM {
 
 /** One kind of notification on 通知のお願い. */
 export interface NotifLineVM {
+  readonly kind: NotifyKind
   readonly title: string
   readonly note: string
 }

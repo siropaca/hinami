@@ -16,10 +16,16 @@ import { Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { OsAlert, SwitchRow } from '../settings/parts'
+import type { NotifyKind } from '../settings/types'
 import type { NotifVM } from './types'
 
-/** Icons of the kinds of notifications, in the order of NotifVM.lines. */
-const lineIcons: readonly IconName[] = ['person', 'message', 'photos', 'bell']
+/** Icons of the kinds of notifications. */
+const lineIcons: Readonly<Record<NotifyKind, IconName>> = {
+  news: 'bell',
+  friendAdded: 'person',
+  reactions: 'message',
+  friendMeals: 'photos',
+}
 
 /**
  * The app icon as it sits in a notification: the brand gold symbol on ink (logo/README.md
@@ -156,7 +162,7 @@ export function NotifScreen({
                 >
                   <View style={{ paddingTop: 2 }}>
                     <Icon
-                      name={lineIcons[i] ?? 'bell'}
+                      name={lineIcons[l.kind]}
                       size={20}
                       color="inkSecondary"
                     />
