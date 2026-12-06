@@ -92,7 +92,7 @@ export type MockAction =
       readonly place?: Place
       readonly photoId?: string
       readonly name?: string
-      /** Undefined while the kind is not known yet (before the AI consent): no achievement counts. */
+      /** Empty while the kind is not known (写真を AI に送る is off, none chosen): no achievement counts. */
       readonly kindId?: string
     }
   | { readonly type: 'stripNext' }

@@ -36,21 +36,13 @@ export default function SettingsRoute() {
       onOpen={(link) => {
         // ご意見を送る, 利用規約 and プライバシーポリシー open mail or the web in the app
         // (how inquiries are received is not decided yet: settings.md 「決めていないこと」).
-        if (link === 'replayConsent') {
-          // The consent opens after a first shot: forget it, then take one.
-          dispatch({ type: 'forgetConsent' })
-          router.push('/camera')
-          return
-        }
         const href = linkHref[link]
         if (href) router.push(href)
       }}
       onSwitch={(key, on) => {
         if (key === 'keepPhotos') dispatch({ type: 'setKeepPhotos', on })
-        if (key === 'sendToAI')
-          dispatch({ type: 'setConsent', answers: { sendToAI: on } })
-        if (key === 'improve')
-          dispatch({ type: 'setConsent', answers: { improve: on } })
+        if (key === 'sendToAI') dispatch({ type: 'setSendToAI', on })
+        if (key === 'improve') dispatch({ type: 'setImprove', on })
       }}
     />
   )

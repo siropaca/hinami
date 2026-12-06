@@ -64,10 +64,12 @@ export interface WelcomeScreenProps {
 /**
  * ようこそ: one quiet page. The symbol draws itself (the plate, then the chopsticks laid
  * across), the name appears, and the first page of an album is ruled and filled with a
- * morning, a noon and a night. Three lines say what HINAMI does. 「Google で続ける」 (PHASE 1 signs in with Google only; Sign in with Apple comes before the App Store) or
- * 「Google で続ける」 makes the account in one tap, with the words on the terms right under them;
- * they stay pinned at the bottom while the page above scrolls (so they are never pushed off
- * the screen at the largest text sizes).
+ * morning, a noon and a night. Three lines say what HINAMI does. 「Google で続ける」 (PHASE 1
+ * signs in with Google only; Sign in with Apple comes before the App Store) makes the account in
+ * one tap. Right under it, continuing is said to agree to the terms, and photos are said to be
+ * sent to the AI (App Store 5.1.2(i): told before anything is sent; it can be stopped in 設定).
+ * They stay pinned at the bottom while the page above scrolls (so they are never pushed off the
+ * screen at the largest text sizes).
  */
 export function WelcomeScreen({
   vm,
@@ -194,7 +196,9 @@ export function WelcomeScreen({
           >
             プライバシーポリシー
           </Text>
-          {'に同意したことになります。'}
+          {
+            'に同意したことになります。写真は AI に送って、種類と名前を読み取ります。設定で止められます。'
+          }
         </Text>
       </FadeIn>
       {signingIn ? (

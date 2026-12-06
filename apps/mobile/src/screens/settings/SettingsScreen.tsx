@@ -21,7 +21,6 @@ export type SettingsLink =
   | 'terms'
   | 'privacy'
   | 'replayOnboarding'
-  | 'replayConsent'
 
 /** Switches on 設定. */
 export type SettingsSwitch = 'keepPhotos' | 'sendToAI' | 'improve'
@@ -134,13 +133,13 @@ export function SettingsScreen({
         <SwitchRow
           label="写真を AI に送る"
           note="種類と名前を、写真から読み取ります。"
-          value={vm.sendToAI ?? false}
+          value={vm.sendToAI}
           onChange={(on) => onSwitch?.('sendToAI', on)}
         />
         <SwitchRow
           label="判定の改善に使う"
           note="直した種類と写真を、HINAMI の判定を良くするのに使います。"
-          value={vm.improve ?? false}
+          value={vm.improve}
           onChange={(on) => onSwitch?.('improve', on)}
         />
       </SettingsGroup>
@@ -190,11 +189,6 @@ export function SettingsScreen({
           <SettingRow
             label="はじめての画面を見る（モック）"
             onPress={() => onOpen?.('replayOnboarding')}
-          />
-          <SettingRow
-            label="はじめての1品から試す（モック）"
-            note="撮ると、写真を AI に送るかを聞くシートが開きます。"
-            onPress={() => onOpen?.('replayConsent')}
           />
         </SettingsGroup>
       ) : null}

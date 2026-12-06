@@ -14,9 +14,8 @@ export interface SettingsVM {
   readonly homes: number
   readonly notInTaste: number
   readonly notInMemories: number
-  /** Answers to the consent screen. Undefined until asked (shown as off). */
-  readonly sendToAI?: boolean
-  readonly improve?: boolean
+  readonly sendToAI: boolean
+  readonly improve: boolean
   /** Shown once the friends feature is in use (a name has been decided). */
   readonly friends?: {
     readonly name: string

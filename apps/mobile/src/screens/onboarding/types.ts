@@ -50,9 +50,3 @@ export interface NotifVM {
    */
   readonly promo?: boolean
 }
-
-/** Answers on the consent screen. Both start unanswered (nothing is chosen in advance). */
-export interface ConsentAnswers {
-  readonly sendToAI?: boolean
-  readonly improve?: boolean
-}

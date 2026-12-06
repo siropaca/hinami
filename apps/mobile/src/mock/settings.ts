@@ -1,9 +1,5 @@
 import { dayHeading, dayOf } from '@hinami/domain'
-import type {
-  ConsentAnswers,
-  NotifVM,
-  WelcomeVM,
-} from '../screens/onboarding/types'
+import type { NotifVM, WelcomeVM } from '../screens/onboarding/types'
 import type {
   AccountVM,
   DeleteAccountVM,
@@ -83,10 +79,10 @@ export interface SettingsState {
   /** Consent to notices that include promotions (off unless agreed). */
   readonly promo: boolean
   readonly keepPhotos: boolean
-  /** Consent to send photos to the AI. Undefined until asked. */
-  readonly sendToAI?: boolean
-  /** Consent to use corrections and photos to improve recognition. Undefined until asked. */
-  readonly improve?: boolean
+  /** Send photos to the AI (agreed on ようこそ with the terms; can be stopped). */
+  readonly sendToAI: boolean
+  /** Use corrections and photos to improve recognition (the privacy policy; can be stopped). */
+  readonly improve: boolean
   readonly homes: readonly RememberedHome[]
   readonly notInTaste: readonly TasteExclusion[]
   readonly notInMemories: readonly MemoryExclusion[]
@@ -118,7 +114,7 @@ export const initialSettings: SettingsState = {
   promo: false,
   keepPhotos: true,
   sendToAI: true,
-  improve: false,
+  improve: true,
   homes: [
     {
       id: 'home-nishiogi',
@@ -158,6 +154,9 @@ export const freshSettings: SettingsState = {
   promo: false,
   // Not asked at the first shutter: shots stay in HINAMI until this is turned on in settings.
   keepPhotos: false,
+  // Agreed on ようこそ with the terms (the photo is sent from the first shot).
+  sendToAI: true,
+  improve: true,
   homes: [],
   notInTaste: [],
   notInMemories: [],
@@ -180,9 +179,8 @@ export type SettingsAction =
     }
   | { readonly type: 'setPromo'; readonly on: boolean }
   | { readonly type: 'setKeepPhotos'; readonly on: boolean }
-  | { readonly type: 'setConsent'; readonly answers: ConsentAnswers }
-  /** The mock only: forget the consent, so the next shot is a first shot again. */
-  | { readonly type: 'forgetConsent' }
+  | { readonly type: 'setSendToAI'; readonly on: boolean }
+  | { readonly type: 'setImprove'; readonly on: boolean }
   | { readonly type: 'removeHome'; readonly id: string }
   | { readonly type: 'restoreTaste'; readonly id: string }
   | {
@@ -222,14 +220,10 @@ export function settingsReducer(
       return { ...state, promo: action.on }
     case 'setKeepPhotos':
       return { ...state, keepPhotos: action.on }
-    case 'setConsent':
-      return {
-        ...state,
-        sendToAI: action.answers.sendToAI ?? state.sendToAI,
-        improve: action.answers.improve ?? state.improve,
-      }
-    case 'forgetConsent':
-      return { ...state, sendToAI: undefined, improve: undefined }
+    case 'setSendToAI':
+      return { ...state, sendToAI: action.on }
+    case 'setImprove':
+      return { ...state, improve: action.on }
     case 'removeHome':
       return { ...state, homes: state.homes.filter((h) => h.id !== action.id) }
     case 'restoreTaste':

@@ -1,26 +1,8 @@
-import { photos } from '../../mock/photos'
-import { lastKeptId } from '../../mock/record'
 import { selectNotif, selectWelcome } from '../../mock/settings'
-import type { MockState } from '../../mock/store'
-import { ConsentScreen } from '../../screens/onboarding/ConsentScreen'
 import { NotifScreen } from '../../screens/onboarding/NotifScreen'
 import { WelcomeScreen } from '../../screens/onboarding/WelcomeScreen'
 import { AccountDeletedScreen } from '../../screens/settings/AccountScreen'
 import type { GalleryEntry } from '../types'
-import { firstShot, OverSheet } from './record'
-
-/** Stands in for navigation in the gallery, so the close button is drawn. */
-function noop(): void {}
-
-/**
- * The photo of the first record (the shot just taken), the consent's example.
- * @param s - Mock state after the first shot.
- * @returns The photo.
- */
-function firstPhoto(s: MockState) {
-  const id = s.items.find((i) => i.id === lastKeptId(s))?.photoId
-  return id ? photos[id] : undefined
-}
 
 /** Gallery entries of はじめて開いたとき. The next steps (日々0件, the hint card) are in 日々. */
 export const entries: readonly GalleryEntry[] = [
@@ -28,7 +10,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'welcome',
     area: 'onboarding',
     title: 'ようこそ',
-    note: '1枚だけ。皿と箸が描かれ (皿の縁 → 箸を置く)、アルバムの最初のページに罫が引かれて朝 · 昼 · 夜が並ぶ。写真の下には時刻と、品の名前と店の名前を軽く添える (品や店まで残せると分かる程度で、本物のページの写しにはしない)。何ができるかを 3 行。「Google で続ける」を同意の言葉と一緒に下に留める (上だけがスクロールする)。一覧は動きを減らす設定で描く',
+    note: '1枚だけ。皿と箸が描かれ (皿の縁 → 箸を置く)、アルバムの最初のページに罫が引かれて朝 · 昼 · 夜が並ぶ。写真の下には時刻と、品の名前と店の名前を軽く添える (品や店まで残せると分かる程度で、本物のページの写しにはしない)。何ができるかを 3 行。「Google で続ける」を同意の言葉と一緒に下に留める (上だけがスクロールする)。同意の言葉には、写真を AI に送って種類と名前を読み取ることも 1 文で書き、別の同意の画面は作らない。一覧は動きを減らす設定で描く',
     fresh: true,
     render: () => <WelcomeScreen vm={selectWelcome()} />,
   },
@@ -64,20 +46,6 @@ export const entries: readonly GalleryEntry[] = [
     note: '宣伝を含むと決めたときだけ、受け取るかを別に聞く。既定はオフ (審査ガイドライン 4.5.4)',
     variants: ['light', 'dark', 'large'],
     render: () => <NotifScreen vm={selectNotif(true, false)} />,
-  },
-  {
-    id: 'consent',
-    area: 'onboarding',
-    title: '写真を AI に送る同意',
-    note: 'カメラの前には聞かない。はじめて残した直後に、帯へ日付印が押されてからシートで開く。いま撮った写真を見本にし、種類と名前の欄はまだ空のまま。AI に送ることと、判定を良くするのに使うことを 2 行で書き、「続ける」で両方に同意する。「送らずに続ける」ならどちらにも使わない。続けると、いま残した記録もその場で読み取る',
-    variants: ['light', 'dark', 'large'],
-    fresh: true,
-    state: firstShot,
-    render: (s) => (
-      <OverSheet state={s} detent={0.94}>
-        <ConsentScreen onClose={noop} photo={firstPhoto(s)} />
-      </OverSheet>
-    ),
   },
   {
     id: 'delete-account-done',

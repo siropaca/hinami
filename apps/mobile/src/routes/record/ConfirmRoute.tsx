@@ -24,9 +24,8 @@ export default function ConfirmRoute() {
   const { state } = useMockStore()
   const draft = useRecordDraft()
   const { settings } = useSettings()
-  // Before the consent is answered, the first record's kind waits (あとで).
-  const opts: ConfirmOptions =
-    settings.sendToAI === undefined ? { ai: 'waiting' } : {}
+  // With 写真を AI に送る off, nothing is read: the kind is chosen by hand.
+  const opts: ConfirmOptions = settings.sendToAI ? {} : { ai: 'off' }
   const key = `item:${id}`
   const edit = editOf(draft, key)
   const base = selectConfirm(state, id, edit, opts)

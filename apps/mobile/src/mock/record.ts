@@ -72,11 +72,6 @@ export interface RecordEdit {
   readonly namePhoto?: string
   /** 食事の分け直し. */
   readonly meal?: 'previous' | 'new'
-  /**
-   * What the AI read after the record was kept: the first record is kept before the consent is
-   * asked, and is read only once 送る is chosen.
-   */
-  readonly read?: { readonly kindId: string; readonly name?: string }
 }
 
 /** Which record a sheet edits: a kept item, a photo from the library, or 写真なしで残す. */
@@ -235,26 +230,26 @@ export function nextSubject(state: MockState) {
 }
 
 /**
- * The kind id of a record kept before its photo could be read (the first shot, before the
- * consent). The store's keep takes a kind id; an empty one reads as "not decided" everywhere.
+ * The kind id of a record whose photo is not read (写真を AI に送る is off in 設定). The store's
+ * keep takes a kind id; an empty one reads as "not decided" everywhere.
  */
 export const unreadKind = ''
 
 /**
- * The keep action of the shutter. Before the consent to send photos to the AI is answered (the
- * very first shot), the record is kept with only its photo: no kind, no name, no achievements.
+ * The keep action of the shutter. With 写真を AI に送る off, the record is kept with only its
+ * photo: no kind, no name, no achievements (until a kind is chosen by hand).
  * @param state - Mock state.
- * @param consented - Whether the consent has been answered.
+ * @param sendToAI - Whether photos are sent to the AI (設定).
  * @param place - The place chosen before the camera opened (ここで残す), if any.
  * @returns Action for the store.
  */
 export function shutterKeepAction(
   state: MockState,
-  consented: boolean,
+  sendToAI: boolean,
   place?: Place,
 ): MockAction {
   const s = nextSubject(state)
-  if (!consented)
+  if (!sendToAI)
     return { type: 'keep', photoId: s.photo, kindId: unreadKind, place }
   return {
     type: 'keep',
@@ -263,18 +258,6 @@ export function shutterKeepAction(
     name: s.name,
     place,
   }
-}
-
-/**
- * What the AI reads from a photo of the mock camera (once it may be sent).
- * @param photoId - The photo.
- * @returns Its kind and name, or undefined for a photo the mock does not know.
- */
-export function readingOf(
-  photoId: string | undefined,
-): RecordEdit['read'] | undefined {
-  const s = cameraSubjects.find((c) => c.photo === photoId)
-  return s ? { kindId: s.kindId, name: s.name } : undefined
 }
 
 /* ------------------------------------------------------------------ places */
@@ -436,10 +419,10 @@ function whereOf(meal: Meal | undefined): Where {
 /** Options the gallery uses to show the moments before AI and the location answer. */
 export interface ConfirmOptions {
   /**
-   * pending: just kept, still being read. offline: no signal yet. waiting: the consent to send
-   * photos to the AI has not been answered (the first record).
+   * pending: just kept, still being read. offline: no signal yet. off: 写真を AI に送る is off
+   * in 設定, so nothing is read and the kind is chosen by hand.
    */
-  readonly ai?: 'pending' | 'offline' | 'waiting'
+  readonly ai?: 'pending' | 'offline' | 'off'
   /** Location is off (or the photo has none). */
   readonly noLocation?: boolean
   /** No friends yet: シェア is not shown. */
@@ -510,11 +493,11 @@ function kindField(
   from: 'photo' | 'name' = 'photo',
 ): FieldVM {
   if (chosen) return { value: kindLabel(chosen), note: '選びました' }
-  if (opts.ai === 'waiting' && !aiKind)
+  if (opts.ai === 'off' && !aiKind)
     return {
-      value: 'あとで',
+      value: '種類を選ぶ',
       pending: true,
-      note: '写真を AI に送るかを決めると入ります。ご自分で選ぶこともできます。',
+      note: '写真を AI に送らない設定です。選ばなくても残ります',
     }
   if (opts.ai === 'pending')
     return { value: '判定中', pending: true, note: 'まもなく入ります' }
@@ -718,9 +701,7 @@ export function selectConfirm(
   if (!item) return undefined
   const meal = state.meals.find((m) => m.id === item.mealId)
   const index = meal?.itemIds.indexOf(item.id) ?? 0
-  const memo =
-    edit.memo ??
-    [item.name ?? edit.read?.name, item.memo].filter(Boolean).join('\n')
+  const memo = edit.memo ?? [item.name, item.memo].filter(Boolean).join('\n')
   const where = whereOf(meal)
   const sameShop =
     !edit.place ||
@@ -729,6 +710,7 @@ export function selectConfirm(
         (where.type === 'shop' && edit.place.name === where.name)))
   const t = dayOf(new Date(state.now))
   const at = new Date(meal?.at ?? state.now)
+  const unread = opts.ai === 'off' && !item.kindId
   return {
     mode: 'kept',
     title: item.name ?? kindLabel(item.kindId),
@@ -738,13 +720,14 @@ export function selectConfirm(
     crop: item.crop,
     namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
     ...mealLabel(state, meal, index, edit, sameShop),
-    alsoIn: alsoInOf(item.photoId, edit),
-    kind: kindField(item.kindId || edit.read?.kindId, edit.kindId, opts),
+    // Nothing is read from a photo that was not sent: no other things in it, no names.
+    alsoIn: unread ? [] : alsoInOf(item.photoId, edit),
+    kind: kindField(item.kindId || undefined, edit.kindId, opts),
     place: placeField(where, edit.place, opts),
     share: shareField(edit, opts),
     memo,
     candidates:
-      opts.ai === 'pending' || (opts.ai === 'waiting' && !edit.read)
+      opts.ai === 'pending' || unread
         ? []
         : candidatesFor([item.photoId, edit.namePhoto], meal?.id, memo),
     previous: previousOf(

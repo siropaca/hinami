@@ -106,13 +106,11 @@ const withSlip = (s: MockState) =>
 /** The very first record of someone new. */
 const firstEver = (s: MockState) => play(freshStart(s), [keepFirst])
 /**
- * The very first shot, before the consent is answered: kept with its photo only (kind あとで),
- * and the strip back at rest.
+ * A shot kept with 写真を AI に送る off: its photo only (the kind is chosen by hand), and the
+ * strip back at rest.
  */
-export const firstShot = (s: MockState) => {
-  const f = freshStart(s)
-  return play(f, [shutterKeepAction(f, false), nextBeat])
-}
+const aiOffShot = (s: MockState) =>
+  play(s, [shutterKeepAction(s, false), nextBeat])
 
 /* ------------------------------------------------------------------ chrome */
 
@@ -968,15 +966,14 @@ export const entries: readonly GalleryEntry[] = [
     },
   },
   {
-    id: 'confirm-first',
+    id: 'confirm-ai-off',
     area: 'record',
-    title: '残すときの画面 (はじめての1品、写真を AI に送るかを決める前)',
-    note: 'はじめのシャッターは何も聞かずに残す。写真を送るかを決めるまで、種類は「あとで」のまま。名前の候補も出さない',
+    title: '残すときの画面 (写真を AI に送らない設定)',
+    note: '設定で止めた人の画面。写真は読み取らず、種類は自分で選ぶ。名前の候補も出さない。はじめての1品も、ようこそで同意を済ませているので、ふだんは撮ってすぐ読み取る',
     variants: ['light', 'dark'],
-    fresh: true,
-    state: firstShot,
+    state: aiOffShot,
     render: (s) => {
-      const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'waiting' })
+      const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'off' })
       return vm ? (
         <OverCard state={s}>
           <ConfirmScreen
