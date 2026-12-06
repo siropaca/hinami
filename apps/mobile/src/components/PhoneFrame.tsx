@@ -8,14 +8,57 @@ import Svg, { Path, Rect } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
 import { Text } from './Text'
 
-/** Size of the device the web mock and the gallery draw (iPhone 17, in points). */
-export const device = {
-  width: 402,
-  height: 874,
-  top: 62,
-  bottom: 34,
-  radius: 55,
-} as const
+/** A stand-in iPhone: screen size, safe areas and corner radius, in points. */
+export interface DeviceModel {
+  readonly name: string
+  readonly width: number
+  readonly height: number
+  /** Safe area at the top (status bar, Dynamic Island). */
+  readonly top: number
+  /** Safe area at the bottom (home indicator). 0 on phones with a home button. */
+  readonly bottom: number
+  readonly radius: number
+  /** A phone with a home button: a 20pt status bar with the time in the middle, no indicator. */
+  readonly homeButton?: boolean
+}
+
+/**
+ * The iPhones the design is checked on. The smallest screen iOS 26 and 27 run on is the iPhone SE
+ * (2nd and 3rd generation), the widest the Pro Max.
+ */
+export const devices = {
+  standard: {
+    name: 'iPhone 17',
+    width: 402,
+    height: 874,
+    top: 62,
+    bottom: 34,
+    radius: 55,
+  },
+  se: {
+    name: 'iPhone SE',
+    width: 375,
+    height: 667,
+    top: 20,
+    bottom: 0,
+    radius: 0,
+    homeButton: true,
+  },
+  max: {
+    name: 'iPhone 17 Pro Max',
+    width: 440,
+    height: 956,
+    top: 62,
+    bottom: 34,
+    radius: 62,
+  },
+} as const satisfies Readonly<Record<string, DeviceModel>>
+
+/** Which stand-in iPhone to draw. */
+export type DeviceKey = keyof typeof devices
+
+/** Size of the device the web mock and the gallery draw unless told otherwise (iPhone 17). */
+export const device: DeviceModel = devices.standard
 
 /**
  * The status bar of the stand-in device (time, signal, Wi-Fi, battery).
@@ -24,12 +67,41 @@ export const device = {
 export function StatusBarStandIn({
   time = '13:05',
   light,
+  model = device,
 }: {
   readonly time?: string
   readonly light?: boolean
+  readonly model?: DeviceModel
 }) {
   const { colors } = useTheme()
   const ink = light ? '#FFFFFF' : colors.ink
+  if (model.homeButton) {
+    return (
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: model.top,
+          paddingHorizontal: 6,
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 50,
+        }}
+      >
+        <Text
+          variant="caption"
+          color={ink}
+          allowFontScaling={false}
+          style={{ fontWeight: '600' }}
+        >
+          {time}
+        </Text>
+      </View>
+    )
+  }
   return (
     <View
       pointerEvents="none"
@@ -38,7 +110,7 @@ export function StatusBarStandIn({
         top: 0,
         left: 0,
         right: 0,
-        height: device.top - 8,
+        height: model.top - 8,
         paddingTop: 14,
         paddingHorizontal: 34,
         flexDirection: 'row',
@@ -123,6 +195,8 @@ export interface PhoneFrameProps {
   readonly lightStatus?: boolean
   readonly time?: string
   readonly height?: number
+  /** The iPhone to stand in for (iPhone 17 unless given). */
+  readonly model?: DeviceModel
 }
 
 /** Marks the device's frame in the page, so the page's style can reach what is inside it. */
@@ -153,18 +227,19 @@ export function PhoneFrame({
   children,
   lightStatus,
   time,
-  height = device.height,
+  model = device,
+  height = model.height,
 }: PhoneFrameProps) {
   const { colors, appearance } = useTheme()
-  const insets = { top: device.top, bottom: device.bottom, left: 0, right: 0 }
+  const insets = { top: model.top, bottom: model.bottom, left: 0, right: 0 }
   useNoScrollBars()
   return (
     <View
       {...frameData}
       style={{
-        width: device.width,
+        width: model.width,
         height,
-        borderRadius: device.radius,
+        borderRadius: model.radius,
         overflow: 'hidden',
         backgroundColor: colors.paper,
         boxShadow:
@@ -174,14 +249,14 @@ export function PhoneFrame({
       }}
     >
       <SafeAreaFrameContext.Provider
-        value={{ x: 0, y: 0, width: device.width, height }}
+        value={{ x: 0, y: 0, width: model.width, height }}
       >
         <SafeAreaInsetsContext.Provider value={insets}>
           {children}
         </SafeAreaInsetsContext.Provider>
       </SafeAreaFrameContext.Provider>
-      <StatusBarStandIn light={lightStatus} time={time} />
-      <HomeIndicator light={lightStatus} />
+      <StatusBarStandIn light={lightStatus} time={time} model={model} />
+      {model.homeButton ? null : <HomeIndicator light={lightStatus} />}
     </View>
   )
 }

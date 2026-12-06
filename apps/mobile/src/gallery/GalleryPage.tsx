@@ -3,7 +3,12 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glass } from '../components/Glass'
 import { Wordmark } from '../components/Logo'
-import { device, PhoneFrame } from '../components/PhoneFrame'
+import {
+  type DeviceKey,
+  type DeviceModel,
+  devices,
+  PhoneFrame,
+} from '../components/PhoneFrame'
 import { Strip } from '../components/Strip'
 import {
   stripGap,
@@ -85,10 +90,12 @@ function Frame({
   entry,
   variant,
   zoom,
+  model,
 }: {
   readonly entry: GalleryEntry
   readonly variant: GalleryVariant
   readonly zoom: number
+  readonly model: DeviceModel
 }) {
   const state = entry.state ? entry.state(initialState) : initialState
   const appearance = variant === 'dark' ? 'dark' : 'light'
@@ -98,9 +105,7 @@ function Frame({
       <Text variant="caption" color="inkSecondary">
         {variantLabel[variant]}
       </Text>
-      <View
-        style={{ width: device.width * zoom, height: device.height * zoom }}
-      >
+      <View style={{ width: model.width * zoom, height: model.height * zoom }}>
         <View
           style={{ transform: [{ scale: zoom }], transformOrigin: 'top left' }}
         >
@@ -110,7 +115,7 @@ function Frame({
             reduceMotion
           >
             <MockStoreProvider initial={state}>
-              <PhoneFrame lightStatus={entry.lightStatus}>
+              <PhoneFrame lightStatus={entry.lightStatus} model={model}>
                 <View style={{ flex: 1 }}>
                   {entry.render(state)}
                   <Chrome entry={entry} state={state} />
@@ -165,13 +170,15 @@ function Chip({
 /**
  * The gallery of every screen: each screen in light and dark paper, with larger text and the
  * largest text, drawn from the same components as the app. ?area= picks an area, ?zoom= the size
- * (80% unless given), ?v= the papers (light and dark unless given; all for the larger text too).
+ * (80% unless given), ?v= the papers (light and dark unless given; all for the larger text too),
+ * ?device= the iPhone (standard, se for the smallest screen, max for the widest).
  */
 export function GalleryPage() {
   const params = useLocalSearchParams<{
     area?: string
     zoom?: string
     v?: string
+    device?: string
   }>()
   const router = useRouter()
   const { colors } = useTheme()
@@ -186,9 +193,25 @@ export function GalleryPage() {
   const shown = params.v ?? 'light,dark'
   const only =
     shown === 'all' ? undefined : (shown.split(',') as GalleryVariant[])
+  const deviceKey: DeviceKey =
+    params.device && params.device in devices
+      ? (params.device as DeviceKey)
+      : 'standard'
+  const model = devices[deviceKey]
   const entries = galleryEntries.filter((e) => e.area === area)
-  const go = (next: { area?: string; zoom?: string; v?: string }) =>
-    router.setParams({ area, zoom: String(zoom), v: params.v, ...next })
+  const go = (next: {
+    area?: string
+    zoom?: string
+    v?: string
+    device?: string
+  }) =>
+    router.setParams({
+      area,
+      zoom: String(zoom),
+      v: params.v,
+      device: params.device,
+      ...next,
+    })
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.paper }}
@@ -237,6 +260,15 @@ export function GalleryPage() {
             on={shown === 'light'}
             onPress={() => go({ v: 'light' })}
           />
+          <View style={{ width: 16 }} />
+          {(Object.keys(devices) as DeviceKey[]).map((k) => (
+            <Chip
+              key={k}
+              label={devices[k].name}
+              on={k === deviceKey}
+              onPress={() => go({ device: k })}
+            />
+          ))}
         </View>
       </View>
       {entries.map((e) => (
@@ -263,7 +295,13 @@ export function GalleryPage() {
             {(only ?? e.variants ?? allVariants)
               .filter((v) => !e.variants || e.variants.includes(v))
               .map((v) => (
-                <Frame key={v} entry={e} variant={v} zoom={zoom} />
+                <Frame
+                  key={v}
+                  entry={e}
+                  variant={v}
+                  zoom={zoom}
+                  model={model}
+                />
               ))}
           </ScrollView>
         </View>
