@@ -1,4 +1,4 @@
-import { dayHeading, dayOf } from '@hinami/domain'
+import { dayHeading, dayOf, type Photo } from '@hinami/domain'
 import type { NotifVM, WelcomeVM } from '../screens/onboarding/types'
 import type {
   AccountVM,
@@ -14,7 +14,7 @@ import type {
   SettingsVM,
 } from '../screens/settings/types'
 import { friends, mockNow, notices } from './data'
-import { photos } from './photos'
+import { photo, photos } from './photos'
 import { achievementStamps, lateNote, placeTitle, thumbOf } from './selectors'
 import type { MockState } from './store'
 
@@ -860,5 +860,12 @@ export function selectContact(
   settings: SettingsState,
   version: string,
 ): ContactVM {
-  return { replyTo: settings.account?.email ?? '', version }
+  return { replyTo: settings.account?.email ?? '', version, imageLimit: 3 }
 }
+
+/** Mock images the OS photo picker hands back, in turn, when 画像を添える is pressed. */
+export const contactSampleImages: readonly Photo[] = [
+  photo('cake'),
+  photo('menu'),
+  photo('ramen'),
+]

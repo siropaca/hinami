@@ -144,4 +144,6 @@ export interface ContactVM {
   readonly replyTo: string
   /** The app's version, sent along so a problem can be traced. */
   readonly version: string
+  /** How many images can be added (a screenshot of the problem, the photo that was misread). */
+  readonly imageLimit: number
 }

@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 import { SheetFrame } from '../../components/Sheet'
 import {
+  contactSampleImages,
   freshSettings,
   initialSettings,
   type SettingsState,
@@ -334,7 +335,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'settings-contact',
     area: 'settings',
     title: 'お問い合わせ',
-    note: '「HINAMI について」の中。種類を選ばせず、1 つの欄に何でも書ける。お返事の送り先と、一緒に送るもの (バージョン、機種、iOS のバージョン) を下に書く。欄が空のうちは「送る」を押せない',
+    note: '「HINAMI について」の中。種類を選ばせず、1 つの欄に何でも書ける。その下で、画像を 3 枚まで添えられる (OS の写真の選び方で選ぶので、写真へのアクセスは求めない)。お返事の送り先と、一緒に送るもの (バージョン、機種、iOS のバージョン) を下に書く。欄が空のうちは「送る」を押せない',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     render: () => (
@@ -348,15 +349,32 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'settings-contact-filled',
     area: 'settings',
-    title: 'お問い合わせ (書いたところ)',
-    note: '書くと「送る」が押せる',
+    title: 'お問い合わせ (書いて、画像を添えたところ)',
+    note: '書くと「送る」が押せる。添えた画像は × で外せる',
     tab: 'days',
     variants: ['light', 'dark'],
     render: () => (
       <ContactScreen
         onBack={noop}
         vm={selectContact(initialSettings, '0.1.0')}
-        text="アルバムを開くと、ときどき写真が出ないことがあります。開き直すと出ます。"
+        text="このケーキの写真が、パンと読み取られました。"
+        images={contactSampleImages.slice(0, 1)}
+      />
+    ),
+  },
+  {
+    id: 'settings-contact-images-full',
+    area: 'settings',
+    title: 'お問い合わせ (画像が 3 枚のとき)',
+    note: '3 枚までで、それ以上は「画像を添える」が薄くなる。外すと、ほかの画像を選べる',
+    tab: 'days',
+    variants: ['light', 'large'],
+    render: () => (
+      <ContactScreen
+        onBack={noop}
+        vm={selectContact(initialSettings, '0.1.0')}
+        text="記録の画面で、名前の欄を押しても開かないことがあります。"
+        images={contactSampleImages}
       />
     ),
   },
