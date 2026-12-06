@@ -23,6 +23,14 @@ const pinRatio = 0.92
 const pinGapRatio = 0.2
 
 /**
+ * How far the pin is lifted from the middle of the line, against the type size. Kana and kanji
+ * sit a little above the middle of their line, and the pin's point makes it look lower than its
+ * box; measured on the web mock (gothic: the letters' middle is 0.05em up, the pin's ink 0.03em
+ * down; mincho: 0.01em up), with a hair more for the pin's weight being in its head.
+ */
+const pinLift = { gothic: 0.09, mincho: 0.05 } as const
+
+/**
  * The size the type of a step is drawn at, as Text draws it: the theme's scale and the OS text
  * size, each capped by the step's own limit (and the use's, when given).
  * @param variant - Step of the type scale.
@@ -44,18 +52,25 @@ function useDrawnScale(variant: TextStyleName, maxScale?: number): number {
  * The pin's size and the space after it for a step of the type scale.
  * @param variant - Step of the type scale.
  * @param maxScale - The use's own cap, if any.
- * @returns The pin size, the gap after it, and the line height it is centred in.
+ * @returns The pin size, the gap after it, the line height it is centred in, and its lift.
  */
 export function usePinMetrics(
   variant: TextStyleName,
   maxScale?: number,
-): { readonly size: number; readonly gap: number; readonly line: number } {
+): {
+  readonly size: number
+  readonly gap: number
+  readonly line: number
+  readonly lift: number
+} {
   const token = textStyles[variant]
   const scale = useDrawnScale(variant, maxScale)
+  const lift = token.font.startsWith('mincho') ? pinLift.mincho : pinLift.gothic
   return {
     size: Math.round(token.size * scale * pinRatio),
     gap: Math.max(2, Math.round(token.size * scale * pinGapRatio)),
     line: token.lineHeight * scale,
+    lift: token.size * scale * lift,
   }
 }
 
@@ -70,9 +85,15 @@ export function PlacePin({
   readonly variant: TextStyleName
   readonly maxScale?: number
 }) {
-  const { size, line } = usePinMetrics(variant, maxScale)
+  const { size, line, lift } = usePinMetrics(variant, maxScale)
   return (
-    <View style={{ height: line, justifyContent: 'center' }}>
+    <View
+      style={{
+        height: line,
+        justifyContent: 'center',
+        transform: [{ translateY: -lift }],
+      }}
+    >
       <Icon name="pin" size={size} color="inkSecondary" />
     </View>
   )
