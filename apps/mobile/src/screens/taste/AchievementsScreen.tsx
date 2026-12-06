@@ -3,7 +3,6 @@ import { View } from 'react-native'
 import { SectionHeading } from '../../components/Controls'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
-import { PlaceName } from '../../components/PlaceName'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
@@ -73,18 +72,7 @@ export function AchievementTile({
       >
         {phraseBreak(tile.title, perLine)}
       </Text>
-      {tile.place ? (
-        <PlaceName
-          name={tile.place}
-          rest={tile.note ? ` · ${tile.note}` : undefined}
-          variant="caption2"
-          color="inkSecondary"
-          align={grid ? 'center' : 'left'}
-          style={
-            grid ? { width: textWidth, marginHorizontal: -bleed / 2 } : null
-          }
-        />
-      ) : tile.note ? (
+      {tile.note ? (
         <Text
           variant="caption2"
           color="inkSecondary"

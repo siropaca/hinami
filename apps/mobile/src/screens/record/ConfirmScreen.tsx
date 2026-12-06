@@ -143,7 +143,6 @@ export function ConfirmScreen({
           center={
             <GlassPill
               label={vm.meal}
-              place={vm.mealPlace}
               onPress={onMeal}
               a11yHint="この食事のままにするか、新しい食事に分けるかを選べます"
             />

@@ -10,7 +10,6 @@ import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, navBarHeight } from '../../components/NavBar'
-import { PlaceName } from '../../components/PlaceName'
 import { Rule, Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
@@ -57,18 +56,9 @@ function Question({
               Math.floor(width / (textStyles.heading.size * scale)),
             )}
           </Text>
-          {vm.place ? (
-            <PlaceName
-              name={vm.place}
-              rest={` · ${vm.date}`}
-              variant="footnote"
-              color="inkSecondary"
-            />
-          ) : (
-            <Text variant="footnote" color="inkSecondary">
-              {vm.date}
-            </Text>
-          )}
+          <Text variant="footnote" color="inkSecondary">
+            {vm.note}
+          </Text>
         </View>
       </View>
       <View style={{ paddingTop: s('space6') }}>
@@ -130,14 +120,7 @@ function Done({
               <Rule />
               <View
                 accessible
-                accessibilityLabel={[
-                  a.name,
-                  a.place,
-                  a.date,
-                  feelingLabel[a.feeling],
-                ]
-                  .filter(Boolean)
-                  .join('、')}
+                accessibilityLabel={`${a.name}、${a.note}、${feelingLabel[a.feeling]}`}
                 style={{
                   flexDirection: stacked ? 'column' : 'row',
                   alignItems: stacked ? 'flex-start' : 'center',
@@ -156,18 +139,9 @@ function Done({
                   <ItemThumb t={a.thumb} size={46} />
                   <View style={{ flex: 1, gap: 1 }}>
                     <Text variant="name">{a.name}</Text>
-                    {a.place ? (
-                      <PlaceName
-                        name={a.place}
-                        rest={` · ${a.date}`}
-                        variant="caption"
-                        color="inkSecondary"
-                      />
-                    ) : (
-                      <Text variant="caption" color="inkSecondary">
-                        {a.date}
-                      </Text>
-                    )}
+                    <Text variant="caption" color="inkSecondary">
+                      {a.note}
+                    </Text>
                   </View>
                 </View>
                 <FeelingStamp feeling={a.feeling} pressed static />

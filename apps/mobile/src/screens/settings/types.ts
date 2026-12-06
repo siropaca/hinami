@@ -90,11 +90,7 @@ export type ListVisualVM =
 export interface ListEntryVM {
   readonly id: string
   readonly title: string
-  /** The title is a meal's place: shown with its pin. */
-  readonly titleIsPlace?: boolean
   readonly note: string
-  /** A place that ends the note, shown with its pin (11/24 · 喫茶 ゆげ). */
-  readonly notePlace?: string
   readonly visual: ListVisualVM
   /** The undo action on the line: 戻す, 消す, 解除. */
   readonly action: string

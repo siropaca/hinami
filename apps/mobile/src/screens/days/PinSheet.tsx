@@ -5,7 +5,6 @@ import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { PlaceName } from '../../components/PlaceName'
 import { Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -49,7 +48,9 @@ export function PinSheet({
       }}
     >
       <View style={{ gap: s('space1') }}>
-        <PlaceName name={vm.title} variant="title" header />
+        <Text variant="title" accessibilityRole="header">
+          {vm.title}
+        </Text>
         <Text variant="footnote" color="inkSecondary">
           {vm.note}
         </Text>
@@ -166,23 +167,13 @@ function PinMeal({
           }}
         >
           <Text variant="name">{meal.heading}</Text>
-          {meal.place ? (
-            <PlaceName
-              name={meal.place}
-              lead={`${[meal.note, meal.time].filter(Boolean).join(' · ')} · `}
-              variant="caption"
-              color="inkSecondary"
-              style={{ flexShrink: 1 }}
-            />
-          ) : (
-            <Text
-              variant="caption"
-              color="inkSecondary"
-              style={{ flexShrink: 1 }}
-            >
-              {[meal.note, meal.time].filter(Boolean).join(' · ')}
-            </Text>
-          )}
+          <Text
+            variant="caption"
+            color="inkSecondary"
+            style={{ flexShrink: 1 }}
+          >
+            {[meal.note, meal.time, meal.place].filter(Boolean).join(' · ')}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row', gap }}>
           {meal.thumbs.map((t) => (

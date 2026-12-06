@@ -9,7 +9,6 @@ import { ButtonStack, PrimaryButton, TextLink } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
-import { PlaceName } from '../../components/PlaceName'
 import { Rank } from '../../components/Rank'
 import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
@@ -147,19 +146,9 @@ function Choice({
           <Text variant="name" numberOfLines={2}>
             {side.name}
           </Text>
-          {side.place ? (
-            <PlaceName
-              name={side.place}
-              rest={` · ${side.date}`}
-              variant="caption"
-              color="inkSecondary"
-              numberOfLines={2}
-            />
-          ) : (
-            <Text variant="caption" color="inkSecondary">
-              {side.date}
-            </Text>
-          )}
+          <Text variant="caption" color="inkSecondary" numberOfLines={2}>
+            {side.place ? `${side.place} · ${side.date}` : side.date}
+          </Text>
         </View>
       </Pressable>
     </Animated.View>
@@ -292,14 +281,7 @@ function SettledRow({
     <FadeIn index={index}>
       <View
         accessible
-        accessibilityLabel={[
-          `${row.rank.value ?? ''}位`,
-          row.name,
-          row.place,
-          row.date,
-        ]
-          .filter(Boolean)
-          .join('、')}
+        accessibilityLabel={`${row.rank.value ?? ''}位、${row.name}、${row.note}`}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -323,18 +305,9 @@ function SettledRow({
           <Text variant="name" color={row.isNew ? 'ink' : 'inkSecondary'}>
             {row.name}
           </Text>
-          {row.place ? (
-            <PlaceName
-              name={row.place}
-              rest={` · ${row.date}`}
-              variant="caption"
-              color="inkSecondary"
-            />
-          ) : (
-            <Text variant="caption" color="inkSecondary">
-              {row.date}
-            </Text>
-          )}
+          <Text variant="caption" color="inkSecondary">
+            {row.note}
+          </Text>
         </View>
       </View>
     </FadeIn>

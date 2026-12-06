@@ -21,9 +21,6 @@ export interface FieldVM {
 export interface JoinVM {
   /** いまの食事, 新しい食事, or ロック中. */
   readonly label: string
-  /** Where the meal is, shown with a pin after the label. */
-  readonly place?: string
-  /** Other words after the label (the item a name photo is for, what the lock screen does). */
   readonly title?: string
   readonly thumbs: readonly ThumbVM[]
 }
@@ -66,10 +63,8 @@ export interface ConfirmVM {
   readonly crop?: Crop
   /** The second photo that reads the name (label, tag, package). */
   readonly namePhoto?: Photo
-  /** 新しい食事 / 同じ食事 · 2品目, or the time when the meal's place is given. Tapping it opens 食事の分け直し. */
+  /** 新しい食事 / 同じ食事 · 2品目. Tapping it opens 食事の分け直し. */
   readonly meal: string
-  /** The meal's place, shown with a pin before 「meal」 (喫茶 ゆげ · 9:10). */
-  readonly mealPlace?: string
   /** The photo's own date and time (photos from the library). */
   readonly when?: string
   readonly alsoIn: readonly AlsoInVM[]
@@ -183,8 +178,6 @@ export interface SplitSheetVM {
   readonly options: readonly {
     readonly id: 'previous' | 'new'
     readonly title: string
-    /** The previous meal's place, shown with a pin before the note. */
-    readonly place?: string
     readonly note: string
     readonly thumbs: readonly ThumbVM[]
     readonly selected: boolean

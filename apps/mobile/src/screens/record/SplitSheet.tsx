@@ -41,7 +41,6 @@ export function SplitSheet({ vm, onChoose, onClose }: SplitSheetProps) {
             <Rule />
             <ChoiceRow
               name={o.title}
-              place={o.place}
               note={o.note}
               selected={o.selected}
               disabled={o.disabled}

@@ -8,7 +8,6 @@ import {
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { PressableScale } from '../components/Motion'
-import { PlaceName } from '../components/PlaceName'
 import { Rule } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
@@ -121,7 +120,9 @@ export function MealSheet({
           <Text variant="caption" color="inkSecondary">
             {`${vm.label} · ${vm.count}品`}
           </Text>
-          <PlaceName name={vm.title} variant="title" numberOfLines={2} />
+          <Text variant="title" numberOfLines={2}>
+            {vm.title}
+          </Text>
         </Pressable>
         {onClose ? (
           <GlassIconButton

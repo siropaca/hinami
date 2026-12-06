@@ -4,7 +4,6 @@ import { Pressable, View } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import { HeadAction } from './Controls'
 import { Icon } from './Icon'
-import { PlaceName } from './PlaceName'
 import { HeadingGroup } from './Screen'
 import { Text } from './Text'
 
@@ -61,8 +60,7 @@ export function CardShell({
   a11yHint,
   children,
 }: {
-  /** The running head: words, or a place (with its pin) followed by words. */
-  readonly head: string | { readonly place: string; readonly rest?: string }
+  readonly head: string
   readonly dismiss?: CardDismissSpec
   readonly onOpen?: () => void
   /** What VoiceOver reads for a card that opens, when its words alone do not say it. */
@@ -81,24 +79,14 @@ export function CardShell({
   }
   const content = (
     <>
-      {typeof head === 'string' ? (
-        <Text
-          variant="caption"
-          color="inkSecondary"
-          // Long heads and large text wrap under the word on the right, never beneath it.
-          style={{ paddingRight: dismiss ? reserve + s('space3') : 0 }}
-        >
-          {head}
-        </Text>
-      ) : (
-        <PlaceName
-          name={head.place}
-          rest={head.rest}
-          variant="caption"
-          color="inkSecondary"
-          style={{ paddingRight: dismiss ? reserve + s('space3') : 0 }}
-        />
-      )}
+      <Text
+        variant="caption"
+        color="inkSecondary"
+        // Long heads and large text wrap under the word on the right, never beneath it.
+        style={{ paddingRight: dismiss ? reserve + s('space3') : 0 }}
+      >
+        {head}
+      </Text>
       {onOpen ? (
         <View
           style={{
@@ -146,27 +134,17 @@ export function CardShell({
 export function CardWords({
   title,
   note,
-  place,
   children,
 }: {
   readonly title: string
   readonly note?: string
-  /** A place that ends the note, shown with its pin (ブレンド · 喫茶 ゆげ). */
-  readonly place?: string
   readonly children?: ReactNode
 }) {
   const s = useSpace()
   const words = (
     <HeadingGroup>
       <Text variant="heading">{title}</Text>
-      {place ? (
-        <PlaceName
-          name={place}
-          lead={note ? `${note} · ` : undefined}
-          variant="footnote"
-          color="inkSecondary"
-        />
-      ) : note ? (
+      {note ? (
         <Text variant="footnote" color="inkSecondary">
           {note}
         </Text>

@@ -10,7 +10,6 @@ import {
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PersonMark } from '../../components/PersonMark'
-import { PlaceName } from '../../components/PlaceName'
 import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -91,23 +90,10 @@ export function ListLine({
       >
         <ListVisual visual={entry.visual} />
         <View style={{ flex: 1, gap: 2 }}>
-          {entry.titleIsPlace ? (
-            <PlaceName name={entry.title} variant="name" />
-          ) : (
-            <Text variant="name">{entry.title}</Text>
-          )}
-          {entry.notePlace ? (
-            <PlaceName
-              name={entry.notePlace}
-              lead={`${entry.note} · `}
-              variant="caption"
-              color="inkSecondary"
-            />
-          ) : (
-            <Text variant="caption" color="inkSecondary">
-              {entry.note}
-            </Text>
-          )}
+          <Text variant="name">{entry.title}</Text>
+          <Text variant="caption" color="inkSecondary">
+            {entry.note}
+          </Text>
           {stacked ? (
             <View style={{ marginTop: s('space2') }}>{action}</View>
           ) : null}

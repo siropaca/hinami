@@ -6,7 +6,6 @@ import { SectionHeading, TextLink } from '../components/Controls'
 import { ItemThumb } from '../components/ItemThumb'
 import { NavBar, navBarHeight } from '../components/NavBar'
 import { OriginalPhoto } from '../components/Photo'
-import { PlaceName } from '../components/PlaceName'
 import { Rank } from '../components/Rank'
 import { Screen, useContentWidth } from '../components/Screen'
 import { Slip } from '../components/Slip'
@@ -92,19 +91,9 @@ export function RankRow({
         <Text variant="name" numberOfLines={1}>
           {e.times && e.times > 1 ? `${e.name}  ×${e.times}` : e.name}
         </Text>
-        {e.place ? (
-          <PlaceName
-            name={e.place}
-            rest={` · ${e.date}`}
-            variant="caption"
-            color="inkSecondary"
-            numberOfLines={1}
-          />
-        ) : (
-          <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-            {e.date}
-          </Text>
-        )}
+        <Text variant="caption" color="inkSecondary" numberOfLines={1}>
+          {`${e.place} · ${e.date}`}
+        </Text>
       </View>
     </Pressable>
   )
@@ -277,22 +266,9 @@ export function KindPageScreen(props: KindPageScreenProps) {
               <Text variant="name" numberOfLines={1}>
                 {r.count > 1 ? `${r.name}  ×${r.count}` : r.name}
               </Text>
-              {r.place ? (
-                <PlaceName
-                  name={r.place}
-                  rest={[r.day, r.feeling ? feelingLabel[r.feeling] : undefined]
-                    .filter(Boolean)
-                    .map((w) => ` · ${w}`)
-                    .join('')}
-                  variant="caption"
-                  color="inkSecondary"
-                  numberOfLines={1}
-                />
-              ) : r.feeling ? (
-                <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-                  {feelingLabel[r.feeling]}
-                </Text>
-              ) : null}
+              <Text variant="caption" color="inkSecondary" numberOfLines={1}>
+                {r.feeling ? `${r.note} · ${feelingLabel[r.feeling]}` : r.note}
+              </Text>
             </View>
           </Pressable>
         ))}
@@ -356,12 +332,10 @@ export function KindPageScreen(props: KindPageScreenProps) {
                 {vm.cover.label}
               </Text>
               <Text variant="heading">{vm.cover.name}</Text>
-              <PlaceName
-                name={vm.cover.place}
-                rest={` · ${vm.cover.since}`}
+              <Text
                 variant="footnote"
                 color="inkSecondary"
-              />
+              >{`${vm.cover.place} · ${vm.cover.since}`}</Text>
             </View>
           </Pressable>
         ) : null}

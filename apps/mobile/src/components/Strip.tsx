@@ -6,7 +6,6 @@ import type { StripVM } from '../screens/types'
 import { useTheme } from '../theme/theme'
 import { Icon } from './Icon'
 import { Press } from './Motion'
-import { PlaceName, PlacePin, usePinMetrics } from './PlaceName'
 import { AchievementStamp } from './Stamp'
 import { StripPrints } from './StripPrints'
 import { Text } from './Text'
@@ -184,7 +183,6 @@ export function Strip({
   onStampTouch,
 }: StripProps) {
   const inline = placement === 'inline'
-  const pin = usePinMetrics('name', stripTextCap)
   let lead: React.ReactNode = null
   let body: React.ReactNode = null
   let key: string = vm.type
@@ -200,12 +198,9 @@ export function Strip({
       />
     )
     body = inline ? (
-      <PlaceName
-        name={vm.title}
-        maxScale={stripTextCap}
-        variant="footnote"
-        numberOfLines={1}
-      />
+      <Text maxScale={stripTextCap} variant="footnote" numberOfLines={1}>
+        {vm.title}
+      </Text>
     ) : (
       <>
         <Text
@@ -217,30 +212,25 @@ export function Strip({
           {vm.label}
         </Text>
         {/* Only the place is cut: the time stays whole beside it. */}
-        <View style={{ flexDirection: 'row', gap: pin.gap }}>
-          <PlacePin variant="name" maxScale={stripTextCap} />
-          <View
-            style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline' }}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+          <Text
+            maxScale={stripTextCap}
+            variant="name"
+            bold
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
           >
-            <Text
-              maxScale={stripTextCap}
-              variant="name"
-              bold
-              numberOfLines={1}
-              style={{ flexShrink: 1 }}
-            >
-              {vm.title}
-            </Text>
-            <Text
-              maxScale={stripTextCap}
-              variant="caption"
-              color="inkSecondary"
-              numberOfLines={1}
-              style={{ marginLeft: 6, flexShrink: 0 }}
-            >
-              {vm.when}
-            </Text>
-          </View>
+            {vm.title}
+          </Text>
+          <Text
+            maxScale={stripTextCap}
+            variant="caption"
+            color="inkSecondary"
+            numberOfLines={1}
+            style={{ marginLeft: 6, flexShrink: 0 }}
+          >
+            {vm.when}
+          </Text>
         </View>
       </>
     )
@@ -262,29 +252,18 @@ export function Strip({
       />
     )
     body = (
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text
-          maxScale={stripTextCap}
-          variant="name"
-          bold
-          numberOfLines={1}
-          style={{ flexShrink: 0 }}
-        >
+      <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
+        <Text maxScale={stripTextCap} variant="name" bold>
           {vm.count && vm.count > 1
             ? `${vm.count}件を残しました`
             : '残しました'}
         </Text>
         {vm.short ? null : (
-          <PlaceName
-            name={vm.title}
-            maxScale={stripTextCap}
-            variant="footnote"
-            color="inkSecondary"
-            numberOfLines={1}
-            style={{ marginLeft: 10, flexShrink: 1 }}
-          />
+          <Text maxScale={stripTextCap} variant="footnote" color="inkSecondary">
+            {`  ${vm.title}`}
+          </Text>
         )}
-      </View>
+      </Text>
     )
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`

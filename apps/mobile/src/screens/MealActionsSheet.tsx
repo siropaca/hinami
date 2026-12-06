@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { ButtonStack, DestructiveButton, ListRow } from '../components/Controls'
-import { PlaceName } from '../components/PlaceName'
 import { HeadingGroup, Rule } from '../components/Screen'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
@@ -48,7 +47,9 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
       <Text variant="caption" color="inkSecondary">
         食事
       </Text>
-      <PlaceName name={props.title} variant="heading" numberOfLines={2} />
+      <Text variant="heading" numberOfLines={2}>
+        {props.title}
+      </Text>
       <View style={{ height: s('space2') }} />
       <Rule />
       <ListRow icon="edit" label="直す" onPress={props.onEdit} />

@@ -591,12 +591,12 @@ export function selectJoin(state: MockState, place?: Place): JoinVM {
   if (!current || (place && !samePlace(current.place, place)))
     return {
       label: '新しい食事',
-      place: place ? placeName(place) : undefined,
+      title: place ? placeName(place) : undefined,
       thumbs: [],
     }
   return {
     label: 'いまの食事',
-    place: placeTitle(current),
+    title: placeTitle(current),
     thumbs: itemsOf(state, current).slice(-2).map(thumbOf),
   }
 }
@@ -670,17 +670,14 @@ function mealLabel(
   index: number,
   edit: RecordEdit,
   sameShop: boolean,
-): { readonly meal: string; readonly mealPlace?: string } {
-  if (edit.meal === 'new') return { meal: '新しい食事' }
-  if (!sameShop && edit.meal !== 'previous') return { meal: '新しい食事' }
+): string {
+  if (edit.meal === 'new') return '新しい食事'
+  if (!sameShop && edit.meal !== 'previous') return '新しい食事'
   const sorted = [...state.meals].sort((a, b) => a.at.localeCompare(b.at))
   const earlier = sorted[sorted.findIndex((m) => m.id === meal?.id) - 1]
   const target = edit.meal === 'previous' && index <= 0 ? earlier : meal
-  if (!target) return { meal: '新しい食事' }
-  return {
-    meal: clockTime(new Date(target.at)),
-    mealPlace: placeTitle(target),
-  }
+  if (!target) return '新しい食事'
+  return `${placeTitle(target)} · ${clockTime(new Date(target.at))}`
 }
 
 /**
@@ -719,7 +716,7 @@ export function selectConfirm(
     photo: item.photoId ? photos[item.photoId] : undefined,
     crop: item.crop,
     namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
-    ...mealLabel(state, meal, index, edit, sameShop),
+    meal: mealLabel(state, meal, index, edit, sameShop),
     // Nothing is read from a photo that was not sent: no other things in it, no names.
     alsoIn: unread ? [] : alsoInOf(item.photoId, edit),
     kind: kindField(item.kindId || undefined, edit.kindId, opts),
@@ -1235,9 +1232,8 @@ export function selectSplitSheet(
       {
         id: 'previous',
         title: '前の食事に入れる',
-        place: previousMeal ? placeTitle(previousMeal) : undefined,
         note: previousMeal
-          ? `${clockTime(new Date(previousMeal.at))}から`
+          ? `${placeTitle(previousMeal)} · ${clockTime(new Date(previousMeal.at))}から`
           : '今日の前の食事はありません',
         thumbs: others,
         selected: inPrevious,

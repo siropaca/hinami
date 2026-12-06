@@ -12,7 +12,6 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
-import { PlaceName, PlacePin, usePinMetrics } from '../../components/PlaceName'
 import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
@@ -92,33 +91,6 @@ export function HitText({
       </Text>
       {text.slice(hit.end)}
     </Text>
-  )
-}
-
-/**
- * The line under a name: where the newest was had (with its pin), then how many times, when,
- * and the feeling.
- */
-function NameNote({
-  hit,
-  variant,
-}: {
-  readonly hit: NameHitVM
-  readonly variant: 'caption' | 'footnote'
-}) {
-  if (!hit.place)
-    return (
-      <Text variant={variant} color="inkSecondary">
-        {hit.note}
-      </Text>
-    )
-  return (
-    <PlaceName
-      name={hit.place}
-      rest={hit.note ? ` · ${hit.note}` : undefined}
-      variant={variant}
-      color="inkSecondary"
-    />
   )
 }
 
@@ -467,7 +439,7 @@ export function NameRow({
     <PressableScale
       onPress={() => onPress?.(hit.itemId)}
       accessibilityRole="button"
-      accessibilityLabel={`${[hit.name.text, hit.place, hit.note].filter(Boolean).join('、')}${hit.memo ? `、メモ ${hit.memo.text}` : ''}`}
+      accessibilityLabel={`${hit.name.text}、${hit.note}${hit.memo ? `、メモ ${hit.memo.text}` : ''}`}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -477,7 +449,9 @@ export function NameRow({
       <ItemThumb t={hit.thumb} size={size} />
       <View style={{ flex: 1, gap: 1 }}>
         <HitText value={hit.name} variant="name" numberOfLines={2} />
-        <NameNote hit={hit} variant="caption" />
+        <Text variant="caption" color="inkSecondary">
+          {hit.note}
+        </Text>
         {hit.memo ? (
           <HitText
             value={{
@@ -517,15 +491,15 @@ function NameFeature({
       <PressableScale
         onPress={() => onPress?.(hit.itemId)}
         accessibilityRole="button"
-        accessibilityLabel={[hit.name.text, hit.place, hit.note]
-          .filter(Boolean)
-          .join('、')}
+        accessibilityLabel={`${hit.name.text}、${hit.note}`}
         style={{ gap: s('space3') }}
       >
         <ItemThumb t={hit.thumb} size={size} showKind />
         <View style={{ gap: s('space1') }}>
           <HitText value={hit.name} variant="heading" numberOfLines={3} />
-          <NameNote hit={hit} variant="footnote" />
+          <Text variant="footnote" color="inkSecondary">
+            {hit.note}
+          </Text>
           {hit.memo ? (
             <HitText
               value={{
@@ -572,7 +546,6 @@ export function MealHitRow({
   const s = useSpace()
   const width = useContentWidth()
   const stacked = useTextScale() >= 1.3
-  const pin = usePinMetrics('name')
   const gap = s(printGap)
   const print = size ?? Math.floor((width - gap * 3) / 4)
   return (
@@ -598,20 +571,7 @@ export function MealHitRow({
           </View>
         ) : (
           <>
-            {meal.dateLead ? (
-              <HitText value={meal.title} variant="name" numberOfLines={2} />
-            ) : (
-              <View style={{ flexDirection: 'row', gap: pin.gap }}>
-                <PlacePin variant="name" />
-                <View style={{ flex: 1 }}>
-                  <HitText
-                    value={meal.title}
-                    variant="name"
-                    numberOfLines={2}
-                  />
-                </View>
-              </View>
-            )}
+            <HitText value={meal.title} variant="name" numberOfLines={2} />
             <HitText value={meal.note} variant="caption" color="inkSecondary" />
           </>
         )}
@@ -708,7 +668,6 @@ function SearchResults({
     readonly onKindChip?: (name: string) => void
   }) {
   const s = useSpace()
-  const titlePin = usePinMetrics('title')
   const [open, setOpen] = useState(false)
   const names = open ? vm.names : vm.names.slice(0, namesShown)
   const hidden = vm.names.length - names.length
@@ -758,12 +717,7 @@ function SearchResults({
               accessibilityLabel={`${vm.place.title.text}、${vm.place.note}`}
               style={{ gap: 2, marginBottom: s('space6') }}
             >
-              <View style={{ flexDirection: 'row', gap: titlePin.gap }}>
-                <PlacePin variant="title" />
-                <View style={{ flex: 1 }}>
-                  <HitText value={vm.place.title} variant="title" />
-                </View>
-              </View>
+              <HitText value={vm.place.title} variant="title" />
               <Text variant="footnote" color="inkSecondary">
                 {vm.place.note}
               </Text>

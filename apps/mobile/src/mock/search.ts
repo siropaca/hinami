@@ -274,7 +274,7 @@ function kindHits(state: MockState, fq: string): KindHitVM[] {
 }
 
 /**
- * The note under a folded name, after its place: how many times, when, and the feeling.
+ * The note under a folded name: where, how many times, when, and the feeling.
  * @param state - Mock state.
  * @param latest - Newest item of the name.
  * @param meal - Its meal.
@@ -290,6 +290,7 @@ function nameNote(
   const t = today(state)
   const when = meal ? shortDay(dayOf(new Date(meal.at)), t) : ''
   return [
+    meal ? placeTitle(meal) : undefined,
     count > 1 ? qty(count, '回') : undefined,
     count > 1 ? `最後 ${when}` : when,
     latest.feeling ? feelingLabel[latest.feeling] : undefined,
@@ -343,7 +344,6 @@ function nameHits(
       key,
       itemId: first.i.id,
       name: { text: first.name, hit: hitIn(first.name, fq) },
-      place: meal ? placeTitle(meal) : undefined,
       note: nameNote(state, first.i, meal, xs.length),
       memo:
         memoOwner?.i.memo !== undefined
