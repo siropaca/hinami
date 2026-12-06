@@ -129,7 +129,7 @@ export function SettingsListScreen({
   return (
     <SettingsPage title={vm.title} lead={vm.lead} onBack={onBack}>
       {empty ? (
-        <EmptyLine icon={vm.emptyIcon} text={vm.empty} />
+        <EmptyLine text={vm.empty} />
       ) : (
         vm.groups.map((g) => (
           <View key={g.title ?? 'all'}>

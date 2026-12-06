@@ -2,6 +2,7 @@ import { dayHeading, dayOf } from '@hinami/domain'
 import type { NotifVM, WelcomeVM } from '../screens/onboarding/types'
 import type {
   AccountVM,
+  ContactVM,
   DeleteAccountVM,
   LicensesVM,
   NewsEntryVM,
@@ -507,7 +508,6 @@ export function selectHomes(
     ],
     empty:
       'まだ覚えた家はありません。家で残すと、その場所を覚えて、ここに並びます。',
-    emptyIcon: 'home',
     footnote:
       '消すと、その近くでは家にしなくなります。これまでの記録の「家」はそのまま残ります。場所は、ご自分にだけ見えています。',
   }
@@ -567,7 +567,6 @@ export function selectNotInTaste(
     ],
     empty:
       '好みに入れない記録は、まだありません。食事の詳細で、品の名前の右の … から外すと、ここに並びます。体調を崩した時期などは、期間ごと外せます。',
-    emptyIcon: 'hide',
     add: '期間を足す',
     footnote:
       '一品ずつ外すときは、食事の詳細で、品の名前の右の … から選んでください。戻すと、また好みの材料になります。',
@@ -643,7 +642,6 @@ export function selectNotInMemories(
     ],
     empty:
       '思い出に出さないものは、まだありません。食事の画面の … から、食事・期間・店の単位で選ぶと、ここに並びます。',
-    emptyIcon: 'album',
     footnote: '戻すと、また思い出に出るようになります。',
   }
 }
@@ -678,7 +676,6 @@ export function selectBlocked(
     ],
     empty:
       'ブロックした人はいません。友だちの一覧からブロックすると、ここに並びます。',
-    emptyIcon: 'block',
     footnote:
       '解除しても、友だちには戻りません。また友だちになるときは、QR コードを読んでもらってください。',
   }
@@ -851,4 +848,17 @@ export function selectLicenses(): LicensesVM {
       },
     ],
   }
+}
+
+/**
+ * Builds お問い合わせ.
+ * @param settings - Settings (the account's email address).
+ * @param version - App version (from the app config).
+ * @returns The view model.
+ */
+export function selectContact(
+  settings: SettingsState,
+  version: string,
+): ContactVM {
+  return { replyTo: settings.account?.email ?? '', version }
 }

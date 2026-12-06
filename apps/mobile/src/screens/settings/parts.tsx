@@ -1,4 +1,4 @@
-import { type IconName, radius } from '@hinami/design'
+import { radius } from '@hinami/design'
 import { Children, Fragment, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
@@ -447,52 +447,22 @@ export function MapTile({
 }
 
 /**
- * The empty state of a list, in the album's manner: one ruled line waiting to be filled, with
- * an empty dashed print and a sentence on what will appear here and when.
+ * The empty state of a list, in the album's manner: one ruled line waiting to be filled, with a
+ * sentence on what will appear here and when. No picture: a dashed print or a faint icon reads as
+ * a placeholder of a blueprint (direction.md 「点線の箱は使わない」).
  */
-export function EmptyLine({
-  icon,
-  text,
-}: {
-  readonly icon: IconName
-  readonly text: string
-}) {
-  const { colors } = useTheme()
+export function EmptyLine({ text }: { readonly text: string }) {
   const s = useSpace()
-  const stacked = useTextScale() >= 1.3
   return (
     <View>
       <Rule />
-      <View
-        style={{
-          flexDirection: stacked ? 'column' : 'row',
-          alignItems: stacked ? 'flex-start' : 'center',
-          gap: s('space4'),
-          paddingVertical: s('space4'),
-        }}
+      <Text
+        variant="subhead"
+        color="inkSecondary"
+        style={{ paddingVertical: s('space4') }}
       >
-        <View
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: radius.radiusPhoto,
-            borderWidth: 1,
-            borderStyle: 'dashed',
-            borderColor: colors.rule,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name={icon} size={20} color="rule" />
-        </View>
-        <Text
-          variant="subhead"
-          color="inkSecondary"
-          style={{ flex: stacked ? undefined : 1 }}
-        >
-          {text}
-        </Text>
-      </View>
+        {text}
+      </Text>
       <Rule />
     </View>
   )

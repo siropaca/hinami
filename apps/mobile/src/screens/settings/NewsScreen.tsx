@@ -99,10 +99,7 @@ export function NewsScreen({ vm, onBack, onOpen }: NewsScreenProps) {
   return (
     <SettingsPage title="お知らせ" onBack={onBack}>
       {vm.entries.length === 0 ? (
-        <EmptyLine
-          icon="bell"
-          text="まだお知らせはありません。HINAMI からのお知らせは、届いたときに日々のいちばん上でお見せし、ここでいつでも読み返せます。"
-        />
+        <EmptyLine text="まだお知らせはありません。HINAMI からのお知らせは、届いたときに日々のいちばん上でお見せし、ここでいつでも読み返せます。" />
       ) : (
         <View>
           <Rule />

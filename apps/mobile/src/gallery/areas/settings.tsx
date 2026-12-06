@@ -6,6 +6,7 @@ import {
   type SettingsState,
   selectAccount,
   selectBlocked,
+  selectContact,
   selectDeleteAccount,
   selectHomes,
   selectLicenses,
@@ -21,6 +22,7 @@ import {
   AccountScreen,
   DeleteAccountScreen,
 } from '../../screens/settings/AccountScreen'
+import { ContactScreen } from '../../screens/settings/ContactScreen'
 import {
   NameScreen,
   ShareDefaultScreen,
@@ -291,7 +293,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'settings',
     fresh: true,
     title: '思い出に出さない (まだない)',
-    note: '空の一行に、空の写真の枠と、何がいつ並ぶかの一文',
+    note: '罫で挟んだ空の一行に、何がいつ並ぶかの一文だけを置く。記号や点線の枠は置かない',
     tab: 'days',
     variants: ['light', 'dark'],
     render: (s) => (
@@ -327,6 +329,52 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     render: () => <ShareDefaultScreen onBack={noop} value="self" />,
+  },
+  {
+    id: 'settings-contact',
+    area: 'settings',
+    title: 'お問い合わせ',
+    note: '「HINAMI について」の中。種類を選ばせず、1 つの欄に何でも書ける。お返事の送り先と、一緒に送るもの (バージョン、機種、iOS のバージョン) を下に書く。欄が空のうちは「送る」を押せない',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: () => (
+      <ContactScreen
+        onBack={noop}
+        vm={selectContact(initialSettings, '0.1.0')}
+        text=""
+      />
+    ),
+  },
+  {
+    id: 'settings-contact-filled',
+    area: 'settings',
+    title: 'お問い合わせ (書いたところ)',
+    note: '書くと「送る」が押せる',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: () => (
+      <ContactScreen
+        onBack={noop}
+        vm={selectContact(initialSettings, '0.1.0')}
+        text="アルバムを開くと、ときどき写真が出ないことがあります。開き直すと出ます。"
+      />
+    ),
+  },
+  {
+    id: 'settings-contact-sent',
+    area: 'settings',
+    title: 'お問い合わせ (送ったあと)',
+    note: 'お礼と、お返事がどこに届くか。「設定に戻る」で戻る',
+    tab: 'days',
+    variants: ['light', 'dark'],
+    render: () => (
+      <ContactScreen
+        onBack={noop}
+        vm={selectContact(initialSettings, '0.1.0')}
+        text=""
+        sent
+      />
+    ),
   },
   {
     id: 'settings-licenses',

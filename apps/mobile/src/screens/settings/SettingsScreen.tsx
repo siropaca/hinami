@@ -17,7 +17,7 @@ export type SettingsLink =
   | 'share'
   | 'blocked'
   | 'account'
-  | 'feedback'
+  | 'contact'
   | 'terms'
   | 'privacy'
   | 'licenses'
@@ -170,9 +170,9 @@ export function SettingsScreen({
       </SettingsGroup>
       <SettingsGroup title="HINAMI について">
         <SettingRow
-          label="ご意見を送る"
-          note="不具合やお問い合わせも、こちらからどうぞ。"
-          onPress={() => onOpen?.('feedback')}
+          label="お問い合わせ"
+          note="不具合やご意見も、こちらからどうぞ。"
+          onPress={() => onOpen?.('contact')}
         />
         <SettingRow label="利用規約" onPress={() => onOpen?.('terms')} />
         <SettingRow

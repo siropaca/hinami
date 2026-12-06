@@ -1,7 +1,3 @@
-/**
- * View models of 設定 and お知らせ (docs/ux/settings.md). Screens only draw these.
- */
-import type { IconName } from '@hinami/design'
 import type { StampVM, ThumbVM } from '../types'
 
 /** 設定 (the gear on 日々). */
@@ -110,8 +106,6 @@ export interface SettingsListVM {
   }[]
   /** Said when the list is empty: what will appear here, and when. */
   readonly empty: string
-  /** The faint icon in the empty print of the empty state. */
-  readonly emptyIcon: IconName
   /** An add action under the list (期間を足す). */
   readonly add?: string
   /** A note under the list (what undoing does). */
@@ -142,4 +136,12 @@ export interface LicenseVM {
 export interface LicensesVM {
   readonly software: readonly LicenseVM[]
   readonly fonts: readonly LicenseVM[]
+}
+
+/** お問い合わせ: where the answer goes, and what is sent along with the words. */
+export interface ContactVM {
+  /** The account's email address, where HINAMI answers. */
+  readonly replyTo: string
+  /** The app's version, sent along so a problem can be traced. */
+  readonly version: string
 }

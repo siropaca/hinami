@@ -20,6 +20,7 @@ const linkHref: Partial<Record<SettingsLink, Href>> = {
   blocked: '/settings/blocked',
   account: '/settings/account',
   licenses: '/settings/licenses',
+  contact: '/settings/contact',
   replayOnboarding: '/onboarding',
 }
 
@@ -35,8 +36,7 @@ export default function SettingsRoute() {
       mockRows
       onBack={() => router.back()}
       onOpen={(link) => {
-        // ご意見を送る, 利用規約 and プライバシーポリシー open mail or the web in the app
-        // (how inquiries are received is not decided yet: settings.md 「決めていないこと」).
+        // 利用規約 and プライバシーポリシー open the web in the app (not built yet).
         const href = linkHref[link]
         if (href) router.push(href)
       }}
