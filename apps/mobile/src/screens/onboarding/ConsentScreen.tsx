@@ -3,9 +3,9 @@ import type { Photo } from '@hinami/domain'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
+  ButtonStack,
   GlassIconButton,
   PrimaryButton,
-  SectionHeading,
 } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
@@ -13,8 +13,6 @@ import { PhotoCorners } from '../../components/PhotoCorners'
 import { HeadingGroup, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { ChoiceRow } from '../settings/parts'
-import type { ConsentAnswers } from './types'
 
 /** Size of the print in the example. */
 const printSize = 96
@@ -72,11 +70,24 @@ export function ReadingExample({ photo }: { readonly photo?: Photo }) {
   )
 }
 
+/** What the user agrees to by continuing: a short heading and what it means. */
+const agreements = [
+  {
+    title: '写真を AI に送って、種類と名前を読み取ります',
+    note: '送る前に、写真の位置の情報は消します。送った写真が、AI の会社の学習に使われることはありません。',
+  },
+  {
+    title: '直した種類は、判定を良くするのにも使います',
+    note: '直していただいた種類とその写真を、HINAMI の判定を良くするのに使います。顔と位置は外し、メモや友だちとのやりとりは使いません。',
+  },
+] as const
+
 /** Props of ConsentScreen. */
 export interface ConsentScreenProps {
-  readonly answers: ConsentAnswers
-  readonly onAnswer?: (answers: ConsentAnswers) => void
-  readonly onDone?: () => void
+  /** 続ける: agrees to both (sending photos to the AI, and using corrections to improve). */
+  readonly onAgree?: () => void
+  /** 送らずに続ける: neither; kinds and names are typed in by hand. */
+  readonly onDecline?: () => void
   /** Close without deciding: the record stays with its kind later, and this is asked again. */
   readonly onClose?: () => void
   /** The photo just taken (the first record), shown as the example. */
@@ -84,22 +95,20 @@ export interface ConsentScreenProps {
 }
 
 /**
- * 写真を AI に送る同意 and 判定の改善に使うか, as a sheet right after the first record is kept
- * (nothing is asked before the first camera: the first shot is kept on the device with its kind
- * left for later). The photo just taken is the example. Two separate questions, each answered
- * with a check on one of two rows of the same weight, and nothing chosen in advance
- * (data.md 「運営が使うとき」). 続ける waits until both are answered.
+ * 写真を AI に送る同意, as a sheet right after the first record is kept (nothing is asked
+ * before the first camera: the first shot is kept on the device with its kind left for later).
+ * The photo just taken is the example. What happens is written as two plain lines, and
+ * continuing agrees to both, as the welcome page does for the terms; the other way, without
+ * sending, stays one tap away (data.md 「運営が使うとき」).
  */
 export function ConsentScreen({
-  answers,
-  onAnswer,
-  onDone,
+  onAgree,
+  onDecline,
   onClose,
   photo,
 }: ConsentScreenProps) {
   const s = useSpace()
   const insets = useSafeAreaInsets()
-  const done = answers.sendToAI !== undefined && answers.improve !== undefined
   return (
     <ScrollView
       style={{ flex: 1 }}
@@ -134,62 +143,27 @@ export function ConsentScreen({
       <FadeIn once="consent-example" style={{ marginTop: s('space6') }}>
         <ReadingExample photo={photo} />
       </FadeIn>
-      <Text
-        variant="subhead"
-        color="inkSecondary"
-        style={{ marginTop: s('space6') }}
-      >
-        撮った写真を AI
-        の会社に送り、写っている種類と名前を読み取ります。送る前に、写真の位置の情報は消します。送った写真が、その会社の
-        AI の学習に使われることはありません。
-      </Text>
-      <View style={{ marginTop: s('space8'), gap: s('space8') }}>
-        <View>
-          <View style={{ marginBottom: -s('space2') }}>
-            <SectionHeading title="写真を AI に送りますか" />
+      <View style={{ marginTop: s('space4') }}>
+        {agreements.map((a, i) => (
+          <View key={a.title}>
+            {i > 0 ? <Rule /> : null}
+            <View style={{ paddingVertical: s('space4'), gap: s('space1') }}>
+              <Text variant="name">{a.title}</Text>
+              <Text variant="footnote" color="inkSecondary">
+                {a.note}
+              </Text>
+            </View>
           </View>
-          <ChoiceRow
-            label="送る"
-            note="種類と名前が、自動で入ります。"
-            selected={answers.sendToAI === true}
-            onPress={() => onAnswer?.({ ...answers, sendToAI: true })}
-          />
-          <Rule />
-          <ChoiceRow
-            label="送らない"
-            note="種類と名前は、ご自分で入れていただきます。"
-            selected={answers.sendToAI === false}
-            onPress={() => onAnswer?.({ ...answers, sendToAI: false })}
-          />
-        </View>
-        <View>
-          <SectionHeading title="判定を良くするのにも使ってよいですか" />
-          <Text variant="footnote" color="inkSecondary">
-            直していただいた種類と、その写真を、HINAMI
-            の判定を良くするのに使います。顔と位置は外し、メモや友だちとのやりとりは使いません。
-          </Text>
-          <View style={{ marginTop: s('space2') }}>
-            <ChoiceRow
-              label="使ってよい"
-              selected={answers.improve === true}
-              onPress={() => onAnswer?.({ ...answers, improve: true })}
-            />
-            <Rule />
-            <ChoiceRow
-              label="使わない"
-              selected={answers.improve === false}
-              onPress={() => onAnswer?.({ ...answers, improve: false })}
-            />
-          </View>
-        </View>
-        <View style={{ gap: s('space3') }}>
-          <PrimaryButton label="続ける" onPress={onDone} disabled={!done} />
-          <Text variant="caption" color="inkSecondary" align="center">
-            {done
-              ? 'どちらも、あとから設定で変えられます。'
-              : '2つとも選ぶと、続けられます。どちらも、あとから設定で変えられます。'}
-          </Text>
-        </View>
+        ))}
+      </View>
+      <View style={{ marginTop: s('space6'), gap: s('space3') }}>
+        <ButtonStack secondary="送らずに続ける" onSecondary={onDecline}>
+          <PrimaryButton label="続ける" onPress={onAgree} />
+        </ButtonStack>
+        <Text variant="caption" color="inkSecondary" align="center">
+          続けると、この 2
+          つに同意したことになります。どちらも、あとから設定で止められます。
+        </Text>
       </View>
     </ScrollView>
   )

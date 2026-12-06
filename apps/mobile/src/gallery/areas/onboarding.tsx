@@ -68,31 +68,14 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'consent',
     area: 'onboarding',
-    title: '写真を AI に送る同意 · 判定の改善に使うか',
-    note: 'カメラの前には聞かない。はじめて残した直後に、帯へ日付印が押されてからシートで開く。いま撮った写真を見本にし、種類と名前の欄はまだ空のまま。2つを別々に聞き、どちらにも印を付けておかない。答えは行の右の印',
-    fresh: true,
-    state: firstShot,
-    render: (s) => (
-      <OverSheet state={s} detent={0.94}>
-        <ConsentScreen onClose={noop} answers={{}} photo={firstPhoto(s)} />
-      </OverSheet>
-    ),
-  },
-  {
-    id: 'consent-answered',
-    area: 'onboarding',
-    title: '写真を AI に送る同意 (答えたところ)',
-    note: '2つとも答えると「続ける」が押せる。答えはどちらも同じ重さ。送るを選ぶと、いま残した記録もその場で読み取る',
+    title: '写真を AI に送る同意',
+    note: 'カメラの前には聞かない。はじめて残した直後に、帯へ日付印が押されてからシートで開く。いま撮った写真を見本にし、種類と名前の欄はまだ空のまま。AI に送ることと、判定を良くするのに使うことを 2 行で書き、「続ける」で両方に同意する。「送らずに続ける」ならどちらにも使わない。続けると、いま残した記録もその場で読み取る',
     variants: ['light', 'dark', 'large'],
     fresh: true,
     state: firstShot,
     render: (s) => (
       <OverSheet state={s} detent={0.94}>
-        <ConsentScreen
-          onClose={noop}
-          answers={{ sendToAI: true, improve: false }}
-          photo={firstPhoto(s)}
-        />
+        <ConsentScreen onClose={noop} photo={firstPhoto(s)} />
       </OverSheet>
     ),
   },
