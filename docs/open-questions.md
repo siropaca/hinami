@@ -71,7 +71,7 @@
    - 2026-12-05 に調べたこと (作り手の問い「地図って自作で全部かけるの？」)。地形を手で描くことはできないが、OpenStreetMap の地図データに HINAMI の色と字をすべて当てて描くことはできる (MapLibre。陸・水・道・鉄道・地名の色と太さを層ごとに決め、明暗 2 つの紙面の地図にする。地名はヒラギノで描ける見込みで、実機で確かめる)。日本の分のデータ (約 2.6GB) は Cloudflare R2 に置けば、PHASE 1 はほぼ無料。次点は Mapbox (ゼンリンのデータで細かいが、ロゴを消せない)
    - 地図と店の検索は結び付く。Apple の店の検索結果は Apple の地図にしか出せない (開発者の規約 Attachment 6 の 2.4)。Google と Mapbox の検索も、それぞれの地図に縛られる。地図を Apple 以外にするなら、店の検索もオープンデータの側 (OpenStreetMap、Foursquare のオープンデータなど) にそろえる。[`data.md`](data.md) の「Apple は地図の表示と Place ID に使う」も、ここで決め直す
    - 出典: [Apple 開発者の規約](https://developer.apple.com/support/downloads/terms/apple-developer-program/Apple-Developer-Program-License-Agreement-English.pdf)、[MKStandardMapConfiguration](https://developer.apple.com/documentation/mapkit/mkstandardmapconfiguration)、[MapLibre の Expo への導入](https://maplibre.org/maplibre-react-native/docs/setup/expo)、[Protomaps の費用](https://docs.protomaps.com/deploy/cost)、[Mapbox の料金](https://www.mapbox.com/pricing)
-6. 対応する端末と向き。iPhone だけか、縦だけか、いちばん小さい画面 (幅) をどれにするか。どの画面の組みにも効くので、仕様を書く前に決める ([`design/README.md`](design/README.md) の「実装に渡すまで」)
+6. 対応する端末と向き。iPhone だけか、縦だけか。どの画面の組みにも効くので、仕様を書く前に決める ([`design/README.md`](design/README.md) の「実装に渡すまで」)。決めたこと: いちばん小さい画面の iPhone SE (375×667pt) は、iOS 26 と 27 が動くので外せない。折りたためる iPhone Duo に対応する (作り手が使っている。2026-12-07、作り手の判断)。閉じた外の画面 (5.4 インチ) と、開いた内の画面 (7.6 インチ) の両方で組む
 
 ## サービス名の確認 (早めに行う)
 
