@@ -30,7 +30,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
     return (
       <View style={{ padding: s('space5'), gap: s('space4') }}>
         <HeadingGroup>
-          <Text variant="heading">この品を消しますか</Text>
+          <Text variant="heading">この品を消しますか？</Text>
           <Text variant="body" color="inkSecondary">
             写真と付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
           </Text>

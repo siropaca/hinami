@@ -54,7 +54,7 @@ export function FeelingPick({
   return (
     <FadeIn style={{ gap: s('space2') }}>
       <Text variant="footnote" color="inkSecondary">
-        いかがでしたか
+        いかがでしたか？
       </Text>
       <FeelingRow
         value={value}

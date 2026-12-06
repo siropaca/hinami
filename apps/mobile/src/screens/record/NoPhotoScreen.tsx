@@ -133,7 +133,7 @@ export function NoPhotoScreen({
                 value={vm.name}
                 onChangeText={onName}
                 autoFocus={autoFocus}
-                placeholder="何を口にしましたか"
+                placeholder="何を口にしましたか？"
                 placeholderTextColor={colors.inkSecondary}
                 accessibilityLabel="名前"
                 accessibilityHint="入れると、種類を名前から推します"

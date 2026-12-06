@@ -198,7 +198,7 @@ export function allTopCards(state: MockState): TopCardVM[] {
       type: 'feeling',
       id: `feeling-${asked.item.id}`,
       itemId: asked.item.id,
-      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか`,
+      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか？`,
       note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
       thumb: thumbOf(asked.item),
     })

@@ -101,7 +101,7 @@ export function ReportSheet({
         <FadeIn key="reason" style={{ gap: s('space4') }}>
           <ReportSubject vm={vm} />
           <Text variant="footnote" color="inkSecondary">
-            どれに当たりますか
+            どれに当たりますか？
           </Text>
           <View>
             <Rule />

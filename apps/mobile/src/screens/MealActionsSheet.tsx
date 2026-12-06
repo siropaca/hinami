@@ -26,7 +26,7 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
     return (
       <View style={{ padding: s('space5'), gap: s('space4') }}>
         <HeadingGroup>
-          <Text variant="heading">この食事を消しますか</Text>
+          <Text variant="heading">この食事を消しますか？</Text>
           <Text variant="body" color="inkSecondary">
             写真と品の記録、付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
           </Text>

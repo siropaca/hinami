@@ -49,7 +49,7 @@ export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
   return (
     <View style={{ alignSelf: 'stretch', gap: s('space3') }}>
       <Text variant={variant} align="center" accessibilityRole="header">
-        これから残す食事を、友だちにも見せますか
+        これから残す食事を、友だちにも見せますか？
       </Text>
       <Text variant="footnote" color="inkSecondary" align="center">
         見せるのは、品の写真とメモだけです。気持ちや順位、場所は見せません。設定から、いつでも変えられます。

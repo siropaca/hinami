@@ -197,7 +197,7 @@ function Question({
     <View style={{ flex: 1 }}>
       <Header kindName={vm.kindName} tierLabel={vm.tierLabel}>
         <Text variant="heading" accessibilityRole="header">
-          どちらのほうが好きですか
+          どちらのほうが好きですか？
         </Text>
       </Header>
       {vm.notice ? (

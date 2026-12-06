@@ -99,8 +99,8 @@ export function UnfriendSheet({
           <HeadingGroup>
             <Text variant="heading" accessibilityRole="header">
               {step === 'unfriend'
-                ? `${vm.name}さんと、友だちをやめますか`
-                : `${vm.name}さんを、ブロックしますか`}
+                ? `${vm.name}さんと、友だちをやめますか？`
+                : `${vm.name}さんを、ブロックしますか？`}
             </Text>
             <Text variant="body" color="inkSecondary">
               {step === 'unfriend'

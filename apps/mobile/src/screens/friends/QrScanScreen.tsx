@@ -399,7 +399,7 @@ function PhaseCard({
       <PersonMark size={56} />
       <HeadingGroup>
         <Text variant="heading" align="center">
-          {`${f.name}さんと友だちになりますか`}
+          {`${f.name}さんと友だちになりますか？`}
         </Text>
         <Text
           variant="footnote"

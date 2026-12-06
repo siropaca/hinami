@@ -32,7 +32,7 @@ export function SplitSheet({ vm, onChoose, onClose }: SplitSheetProps) {
     >
       <SheetHeading
         onClose={onClose}
-        title="どの食事に入れますか"
+        title="どの食事に入れますか？"
         note="時刻と場所で、自動でまとめています。違うときだけ選んでください。"
       />
       <View style={{ marginTop: s('space4') }}>

@@ -133,7 +133,7 @@ export function NotifScreen({
         }}
       >
         <Text variant="titleLarge" accessibilityRole="header">
-          通知を受け取りますか
+          通知を受け取りますか？
         </Text>
         <Text
           variant="subhead"

@@ -92,7 +92,7 @@ export function PhotoViewer({ photo, label, onClose }: PhotoViewerProps) {
         style={{
           position: 'absolute',
           top: insets.top + s('space2'),
-          left: s('space4'),
+          right: s('space4'),
         }}
       >
         <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
