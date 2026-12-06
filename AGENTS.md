@@ -43,6 +43,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 | 外部の目でのレビューの記録                            | [`docs/reviews/`](docs/reviews/2026-11-27-review.md)              |
 | 最先端の事例と手法の調査                              | [`docs/research/`](docs/research/2026-11-28/README.md)            |
 | Expo か Swift か (アプリを作る技術の調査)             | [`docs/research/2026-12-06/`](docs/research/2026-12-06/README.md) |
+| 対応する端末 (iPhone SE から iPhone Duo まで)         | [`docs/research/2026-12-07/`](docs/research/2026-12-07/README.md) |
 | 意思決定の理由 (ADR)                                  | [`docs/adr/index.md`](docs/adr/index.md)                          |
 | 構想段階の経緯                                        | [`docs/concept-history.md`](docs/concept-history.md)              |
 | 構想段階のスライド (参照専用)                         | [`docs/references/`](docs/references/README.md)                   |
