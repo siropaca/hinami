@@ -8,6 +8,7 @@ import {
   selectBlocked,
   selectDeleteAccount,
   selectHomes,
+  selectLicenses,
   selectNews,
   selectNotInMemories,
   selectNotInTaste,
@@ -24,6 +25,7 @@ import {
   NameScreen,
   ShareDefaultScreen,
 } from '../../screens/settings/FriendSettingsScreens'
+import { LicensesScreen } from '../../screens/settings/LicensesScreen'
 import { NewsScreen, NoticeScreen } from '../../screens/settings/NewsScreen'
 import { NotificationsScreen } from '../../screens/settings/NotificationsScreen'
 import {
@@ -325,6 +327,15 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     render: () => <ShareDefaultScreen onBack={noop} value="self" />,
+  },
+  {
+    id: 'settings-licenses',
+    area: 'settings',
+    title: 'ライセンス',
+    note: '「HINAMI について」の中。使っているオープンソースのソフトウェアとフォントを、ライセンスの名前と並べる。見本で、一覧はビルドのときに依存から作り、行から全文を開く (中身と作り方は技術のフェーズで決める)',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    render: () => <LicensesScreen onBack={noop} vm={selectLicenses()} />,
   },
   {
     id: 'account',

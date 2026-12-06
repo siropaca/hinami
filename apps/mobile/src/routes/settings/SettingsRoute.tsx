@@ -19,6 +19,7 @@ const linkHref: Partial<Record<SettingsLink, Href>> = {
   share: '/settings/share',
   blocked: '/settings/blocked',
   account: '/settings/account',
+  licenses: '/settings/licenses',
   replayOnboarding: '/onboarding',
 }
 

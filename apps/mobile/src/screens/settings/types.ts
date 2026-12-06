@@ -130,3 +130,16 @@ export interface DeleteAccountVM {
   readonly goes: readonly { readonly label: string; readonly value: string }[]
   readonly stays: readonly { readonly label: string; readonly note: string }[]
 }
+
+/** One piece of open source software or a font HINAMI is built with. */
+export interface LicenseVM {
+  readonly name: string
+  /** The name of its license (MIT License, SIL Open Font License 1.1). */
+  readonly license: string
+}
+
+/** ライセンス: the software and the fonts in the app, each with its license. */
+export interface LicensesVM {
+  readonly software: readonly LicenseVM[]
+  readonly fonts: readonly LicenseVM[]
+}

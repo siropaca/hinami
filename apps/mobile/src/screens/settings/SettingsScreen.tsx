@@ -20,6 +20,7 @@ export type SettingsLink =
   | 'feedback'
   | 'terms'
   | 'privacy'
+  | 'licenses'
   | 'replayOnboarding'
 
 /** Switches on 設定. */
@@ -178,6 +179,7 @@ export function SettingsScreen({
           label="プライバシーポリシー"
           onPress={() => onOpen?.('privacy')}
         />
+        <SettingRow label="ライセンス" onPress={() => onOpen?.('licenses')} />
       </SettingsGroup>
       {mockRows ? (
         <SettingsGroup

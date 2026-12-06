@@ -40,6 +40,7 @@
   - スクロールでタブバーが縮むか。Expo の文書では、FlatList では縮む動きを使えない。縮まないと、帯とタブバーで画面の下の 17% がいつも隠れる。FlashList か LegendList で試す
   - 帯の 2 つの形。Expo では、帯のふつうの形と 1 行の形が別々に描かれ、状態を共有しない。帯の中身の差し替えと、帯からシートへのズームの動きを試す
   - はじめの数週の好み。種類のページは 2 品以上で現れる。PHASE 1 の作り手の手応えで、好みのタブの薄さが気になるかを見る
+- 設定の「ライセンス」の一覧の作り方。ビルドのときに依存から自前で作り、ほかの設定と同じ紙面で見せるか、既製の部品 ([react-native-legal](https://callstack.com/blog/react-native-legal-acknowledge-open-source-libraries-in-your-app)。OS 標準の見た目になり、依存が増える) を使うか。行から開く全文のページもここで作る ([`ux/settings.md`](ux/settings.md))
 
 ## 法務 (未確認)
 

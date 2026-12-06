@@ -3,6 +3,7 @@ import type { NotifVM, WelcomeVM } from '../screens/onboarding/types'
 import type {
   AccountVM,
   DeleteAccountVM,
+  LicensesVM,
   NewsEntryVM,
   NewsVM,
   NoticeVM,
@@ -824,5 +825,30 @@ export function selectNotif(withPromo: boolean, promo: boolean): NotifVM {
     },
     lines: notifyLines.map(({ kind, title, note }) => ({ kind, title, note })),
     promo: withPromo ? promo : undefined,
+  }
+}
+
+/**
+ * Builds ライセンス. A sample: the app makes the list from its dependencies when it is built
+ * (how is decided in the technical phase), with each one's full text.
+ * @returns The view model.
+ */
+export function selectLicenses(): LicensesVM {
+  const mit = 'MIT License'
+  return {
+    software: [
+      { name: 'Expo', license: mit },
+      { name: 'Expo Router', license: mit },
+      { name: 'React', license: mit },
+      { name: 'React Native', license: mit },
+      { name: 'React Native Screens', license: mit },
+      { name: 'React Native SVG', license: mit },
+    ],
+    fonts: [
+      {
+        name: 'Cormorant Garamond',
+        license: 'SIL Open Font License 1.1',
+      },
+    ],
   }
 }
