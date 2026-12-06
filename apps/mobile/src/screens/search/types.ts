@@ -52,7 +52,9 @@ export interface NameHitVM {
   /** The newest item of the name (opened on tap). */
   readonly itemId: string
   readonly name: HitTextVM
-  /** 酒処 蔵や · 昨日 · 大好き, or 麺屋 ひかり · 3回 · 最後 昨日 · 好き. */
+  /** Where the newest was had, shown with a pin before the note (酒処 蔵や). */
+  readonly place?: string
+  /** 昨日 · 大好き, or 3回 · 最後 昨日 · 好き. */
   readonly note: string
   /** The memo, when the typed word was found there. */
   readonly memo?: HitTextVM

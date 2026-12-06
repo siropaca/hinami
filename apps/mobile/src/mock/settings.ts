@@ -548,15 +548,17 @@ export function selectNotInTaste(
     const meal = mock.meals.find((m) => m.id === item?.mealId)
     if (!item || !meal) return []
     const thumb = thumbOf(item)
-    const note = `${listDate(meal.at, mock)} · ${placeTitle(meal)}`
+    const note = listDate(meal.at, mock)
+    const place = placeTitle(meal)
     return [
       {
         id: e.id,
         title: thumb.name ?? '',
         note,
+        notePlace: place,
         visual: { type: 'thumb' as const, thumb },
         action: '戻す',
-        a11yLabel: `${thumb.name ?? ''}、${note}`,
+        a11yLabel: `${thumb.name ?? ''}、${note}、${place}`,
       },
     ]
   })
@@ -597,6 +599,7 @@ export function selectNotInMemories(
       {
         id: e.id,
         title,
+        titleIsPlace: true,
         note,
         visual: { type: 'thumb' as const, thumb: thumbOf(first) },
         action: '戻す',

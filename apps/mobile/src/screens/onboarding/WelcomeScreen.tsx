@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tagline, tagline, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
+import { PlaceName } from '../../components/PlaceName'
 import { Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -137,9 +138,12 @@ export function WelcomeScreen({
                     <Text variant="nameSmall">
                       {lines(p.name, textStyles.nameSmall.size)}
                     </Text>
-                    <Text variant="caption" color="inkSecondary">
-                      {lines(p.place, textStyles.caption.size)}
-                    </Text>
+                    <PlaceName
+                      name={p.place}
+                      variant="caption"
+                      color="inkSecondary"
+                      width={size}
+                    />
                   </View>
                 </View>
               </FadeIn>

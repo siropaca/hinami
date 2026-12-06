@@ -14,6 +14,7 @@ import { Icon } from '../components/Icon'
 import { FadeIn } from '../components/Motion'
 import { NavBar, navBarHeight } from '../components/NavBar'
 import { OriginalPhoto, Thumb } from '../components/Photo'
+import { PlaceName } from '../components/PlaceName'
 import { PreviousLine } from '../components/PreviousLine'
 import {
   Rule,
@@ -171,13 +172,12 @@ export function MealScreen({
         <Text variant="footnote" color="inkSecondary">
           {vm.when}
         </Text>
-        <Text
+        <PlaceName
+          name={vm.title}
           variant="title"
-          accessibilityRole="header"
+          header
           style={{ marginTop: s('space1') }}
-        >
-          {vm.title}
-        </Text>
+        />
         {vm.area ? (
           <Text variant="footnote" color="inkSecondary">
             {vm.area}

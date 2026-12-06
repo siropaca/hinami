@@ -607,7 +607,11 @@ function CameraBody({
             </Glass>
           ) : (
             <JoinPill
-              join={vm.forName ? { ...vm.join, title: vm.forName } : vm.join}
+              join={
+                vm.forName
+                  ? { ...vm.join, place: undefined, title: vm.forName }
+                  : vm.join
+              }
               icon={vm.locked ? 'lock' : undefined}
             />
           )}

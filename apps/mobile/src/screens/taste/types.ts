@@ -22,6 +22,8 @@ export interface AchievementTileVM {
    * for breadth achievements ("5銘柄で押されます"), empty for secrets.
    */
   readonly note: string
+  /** 同じ店 pressed: the shop, shown with its pin before the note (喫茶 ゆげ · 3回). */
+  readonly place?: string
   readonly state: AchievementTileState
   readonly opens: AchievementOpens
   /** Read as one: name, state, count, date. */
@@ -106,7 +108,9 @@ export interface SettledRowVM {
   readonly itemId: string
   readonly rank: Rank
   readonly name: string
-  readonly note: string
+  /** Where it was had (shown with a pin); empty when unknown. */
+  readonly place: string
+  readonly date: string
   readonly thumb: ThumbVM
   readonly isNew: boolean
 }
@@ -154,8 +158,9 @@ export type PendingVM =
       readonly kindName: string
       readonly itemId: string
       readonly question: string
-      /** 店 · 日付. */
-      readonly note: string
+      /** Where it was had (shown with a pin); empty when unknown. */
+      readonly place: string
+      readonly date: string
       readonly thumb: ThumbVM
       /** The stamp just pressed, shown for a moment before the next item. */
       readonly chosen?: Feeling
@@ -166,7 +171,8 @@ export type PendingVM =
       readonly answered: readonly {
         readonly itemId: string
         readonly name: string
-        readonly note: string
+        readonly place: string
+        readonly date: string
         readonly thumb: ThumbVM
         readonly feeling: Feeling
       }[]

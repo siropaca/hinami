@@ -19,6 +19,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
+import { PlaceName } from '../../components/PlaceName'
 import { Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
@@ -207,10 +208,13 @@ export function CardFooter({
 /** A glass capsule button with a label and a ▾ (the meal of the confirm card). */
 export function GlassPill({
   label,
+  place,
   onPress,
   a11yHint,
 }: {
   readonly label: string
+  /** A place before the label, with its pin (喫茶 ゆげ · 9:10). */
+  readonly place?: string
   readonly onPress?: () => void
   readonly a11yHint?: string
 }) {
@@ -219,7 +223,7 @@ export function GlassPill({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={place ? `${place}、${label}` : label}
         accessibilityHint={a11yHint}
         style={{
           minHeight: 40,
@@ -229,14 +233,26 @@ export function GlassPill({
           gap: 6,
         }}
       >
-        <Text
-          variant="subhead"
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.5}
-          style={{ fontWeight: '600', flexShrink: 1 }}
-        >
-          {label}
-        </Text>
+        {place ? (
+          <PlaceName
+            name={place}
+            rest={` · ${label}`}
+            variant="subhead"
+            numberOfLines={1}
+            maxScale={1.5}
+            textStyle={{ fontWeight: '600' }}
+            style={{ flexShrink: 1 }}
+          />
+        ) : (
+          <Text
+            variant="subhead"
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.5}
+            style={{ fontWeight: '600', flexShrink: 1 }}
+          >
+            {label}
+          </Text>
+        )}
         {onPress ? <Icon name="down" size={11} color="inkSecondary" /> : null}
       </Pressable>
     </Glass>
@@ -254,7 +270,8 @@ export function JoinPill({
   readonly join: JoinVM
   readonly icon?: IconName
 }) {
-  const text = join.title ? `${join.label} · ${join.title}` : join.label
+  const after = join.place ?? join.title
+  const text = after ? `${join.label} · ${after}` : join.label
   return (
     <Glass style={{ borderRadius: 22, minHeight: 40, maxWidth: '100%' }}>
       <View
@@ -277,16 +294,38 @@ export function JoinPill({
           </View>
         ) : null}
         {icon ? <Icon name={icon} size={14} color="ink" /> : null}
-        <Text variant="footnote" numberOfLines={1} maxFontSizeMultiplier={1.4}>
-          <Text variant="footnote" style={{ fontWeight: '600' }}>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}
+        >
+          <Text
+            variant="footnote"
+            numberOfLines={1}
+            maxScale={1.4}
+            style={{ fontWeight: '600', flexShrink: 0 }}
+          >
             {join.label}
           </Text>
-          {join.title ? (
-            <Text variant="footnote" color="inkSecondary">
-              {`  ${join.title}`}
+          {join.place ? (
+            <PlaceName
+              name={join.place}
+              variant="footnote"
+              color="inkSecondary"
+              numberOfLines={1}
+              maxScale={1.4}
+              style={{ marginLeft: 8, flexShrink: 1 }}
+            />
+          ) : join.title ? (
+            <Text
+              variant="footnote"
+              color="inkSecondary"
+              numberOfLines={1}
+              maxScale={1.4}
+              style={{ marginLeft: 8, flexShrink: 1 }}
+            >
+              {join.title}
             </Text>
           ) : null}
-        </Text>
+        </View>
       </View>
     </Glass>
   )
@@ -568,6 +607,7 @@ export function ChoiceRow({
   icon,
   name,
   note,
+  place,
   tag,
   selected,
   disabled,
@@ -577,6 +617,8 @@ export function ChoiceRow({
   readonly icon?: IconName
   readonly name: string
   readonly note?: string
+  /** A place that leads the note, shown with its pin (喫茶 ゆげ · 12:10から). */
+  readonly place?: string
   readonly tag?: string
   readonly selected?: boolean
   readonly disabled?: boolean
@@ -623,7 +665,14 @@ export function ChoiceRow({
             </Text>
           ) : null}
         </View>
-        {note ? (
+        {place ? (
+          <PlaceName
+            name={place}
+            rest={note ? ` · ${note}` : undefined}
+            variant="caption"
+            color="inkSecondary"
+          />
+        ) : note ? (
           <Text variant="caption" color="inkSecondary">
             {note}
           </Text>

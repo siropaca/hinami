@@ -169,18 +169,17 @@ function tileOf(
   const next = nextStage(a)
   if (latest?.unlockedAt) {
     const when = shortDay(dayFromIso(latest.unlockedAt), todayOf(state))
-    const note =
-      a.subject === '同じ店' && a.shopName
-        ? `${a.shopName} · ${latest.bottom}`
-        : `${latest.bottom} · ${when}`
+    const place = a.subject === '同じ店' ? a.shopName : undefined
+    const note = place ? latest.bottom : `${latest.bottom} · ${when}`
     return {
       id: a.id,
       stamp,
       title: latest.title,
       note,
+      place,
       state: 'pressed',
       opens: isPrefectureFirst(a) ? 'prefectures' : 'tiers',
-      a11yLabel: `${latest.title}、${note}、獲得済み`,
+      a11yLabel: `${latest.title}、${place ? `${place}、` : ''}${note}、獲得済み`,
     }
   }
   if (a.secret) {
@@ -835,7 +834,8 @@ export function selectSettled(
     itemId: e.itemId,
     rank: e.rank,
     name: e.name,
-    note: `${e.place} · ${e.date}`,
+    place: e.place,
+    date: e.date,
     thumb: e.thumb,
     isNew: e.itemId === itemId,
   }))
@@ -905,7 +905,8 @@ export function selectPendingQuestion(
     kindName: kindName(kindId),
     itemId,
     question: `${side.name}は、いかがでしたか`,
-    note: side.place ? `${side.place} · ${side.date}` : side.date,
+    place: side.place,
+    date: side.date,
     thumb: side.thumb,
     chosen,
   }
@@ -933,7 +934,8 @@ export function selectPendingDone(
       return {
         itemId: a.itemId,
         name: side.name,
-        note: side.place ? `${side.place} · ${side.date}` : side.date,
+        place: side.place,
+        date: side.date,
         thumb: side.thumb,
         feeling: a.feeling,
       }

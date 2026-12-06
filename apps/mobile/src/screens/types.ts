@@ -53,7 +53,9 @@ export type TopCardVM =
       readonly id: string
       readonly itemId: string
       readonly question: string
-      readonly note: string
+      /** Where it was had (shown with a pin), then the day. */
+      readonly place: string
+      readonly day: string
       readonly thumb: ThumbVM
     }
   | {
@@ -90,7 +92,9 @@ export type TopCardVM =
       readonly type: 'yearly'
       readonly id: string
       readonly title: string
-      readonly note: string
+      /** Last year's day, with its year (2025年11月30日). */
+      readonly date: string
+      readonly place: string
       readonly thumb: ThumbVM
     }
   | { readonly type: 'hint'; readonly id: string }
@@ -210,7 +214,9 @@ export interface RecordLineVM {
   readonly key: string
   readonly name: string
   readonly count: number
-  readonly note: string
+  /** Where it was had (shown with a pin); empty when the meal is gone. */
+  readonly place: string
+  readonly day: string
   readonly feeling?: Feeling
   readonly thumb: ThumbVM
   readonly itemId: string

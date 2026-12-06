@@ -7,6 +7,7 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { OriginalPhoto } from '../../components/Photo'
+import { PlaceName } from '../../components/PlaceName'
 import { Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -414,9 +415,11 @@ function PrintRows({ prints }: { readonly prints: readonly AlbumPrintVM[] }) {
               <Text variant="footnote" color="inkSecondary">
                 {p.note}
               </Text>
-              <Text variant="caption" color="inkSecondary">
-                {p.place}
-              </Text>
+              <PlaceName
+                name={p.place}
+                variant="caption"
+                color="inkSecondary"
+              />
             </View>
           </View>
         </FadeIn>
@@ -454,9 +457,7 @@ function Feature({
         <Text variant="footnote" color="inkSecondary">
           {p.note}
         </Text>
-        <Text variant="caption" color="inkSecondary">
-          {p.place}
-        </Text>
+        <PlaceName name={p.place} variant="caption" color="inkSecondary" />
       </View>
     </FadeIn>
   )
@@ -620,9 +621,12 @@ function MarginNote({
             <Text variant="nameSmall" numberOfLines={2}>
               {nameLines(p.name, size, 13 * textScale)}
             </Text>
-            <Text variant="caption2" color="inkSecondary">
-              {`${p.note} · ${p.place}`}
-            </Text>
+            <PlaceName
+              name={p.place}
+              lead={`${p.note} · `}
+              variant="caption2"
+              color="inkSecondary"
+            />
           </FadeIn>
         ))}
       </View>

@@ -19,6 +19,7 @@ import { FeelingRow } from '../components/FeelingStamp'
 import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
+import { PlacePin, usePinMetrics } from '../components/PlaceName'
 import { Sample } from '../components/Sample'
 import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
@@ -92,7 +93,7 @@ export function TopCard({
   if (card.type === 'feeling') {
     return (
       <CardShell
-        head={card.note}
+        head={{ place: card.place, rest: ` · ${card.day}` }}
         dismiss={{ label: 'あとで', onPress: () => onClose?.(card) }}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
@@ -131,7 +132,8 @@ export function TopCard({
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
           <CardWords
             title="ランキングが替わりました"
-            note={`${card.itemName} · ${card.place}`}
+            note={card.itemName}
+            place={card.place}
           />
         </CardRow>
       </CardShell>
@@ -193,7 +195,7 @@ export function TopCard({
         onOpen={() => onOpen?.(card)}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
-          <CardWords title={card.title} note={card.note} />
+          <CardWords title={card.title} note={card.date} place={card.place} />
         </CardRow>
       </CardShell>
     )
@@ -255,6 +257,7 @@ export function MealRow({
   const gap = s(printGap)
   const size = Math.floor((width - gap * 2) / 3)
   const stacked = scale >= 1.3
+  const pin = usePinMetrics('name')
   const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more}品`
   return (
     <View style={{ gap: s('space2') }}>
@@ -265,30 +268,38 @@ export function MealRow({
         scaleTo={0.985}
         style={{ gap: s('space2') }}
       >
-        <View
-          style={{
-            flexDirection: stacked ? 'column' : 'row',
-            alignItems: stacked ? 'flex-start' : 'baseline',
-            gap: stacked ? 0 : s('space2'),
-          }}
-        >
-          <Text
-            variant="name"
-            numberOfLines={stacked ? 2 : 1}
-            style={{ flexShrink: 1 }}
+        <View style={{ flexDirection: 'row', gap: pin.gap }}>
+          <PlacePin variant="name" />
+          <View
+            style={{
+              flex: 1,
+              flexDirection: stacked ? 'column' : 'row',
+              alignItems: stacked ? 'flex-start' : 'baseline',
+              gap: stacked ? 0 : s('space2'),
+            }}
           >
-            {meal.placeType === 'home' ? '家' : meal.title}
-          </Text>
-          <Text
-            variant="caption"
-            color="inkSecondary"
-            numberOfLines={1}
-            style={{ flexShrink: 0 }}
-          >
-            {[meal.time, meal.area, meal.hasMealPhoto ? 'お品書き' : undefined]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
+            <Text
+              variant="name"
+              numberOfLines={stacked ? 2 : 1}
+              style={{ flexShrink: 1 }}
+            >
+              {meal.placeType === 'home' ? '家' : meal.title}
+            </Text>
+            <Text
+              variant="caption"
+              color="inkSecondary"
+              numberOfLines={1}
+              style={{ flexShrink: 0 }}
+            >
+              {[
+                meal.time,
+                meal.area,
+                meal.hasMealPhoto ? 'お品書き' : undefined,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          </View>
         </View>
         <View style={{ flexDirection: 'row', gap }}>
           {meal.thumbs.map((t) => (

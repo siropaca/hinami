@@ -199,7 +199,8 @@ export function allTopCards(state: MockState): TopCardVM[] {
       id: `feeling-${asked.item.id}`,
       itemId: asked.item.id,
       question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか`,
-      note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
+      place: placeTitle(asked.m),
+      day: shortDay(dayOf(new Date(asked.m.at)), t),
       thumb: thumbOf(asked.item),
     })
   }
@@ -316,7 +317,8 @@ export function seasonalCards(state: MockState): TopCardVM[] {
             type: 'yearly' as const,
             id: 'yearly',
             title: '去年の秋も、特製醤油らーめんを大好きと残しています',
-            note: '2025年11月30日 · 麺屋 ひかり',
+            date: '2025年11月30日',
+            place: '麺屋 ひかり',
             thumb: thumbOf(lastYear),
           },
         ]
@@ -678,7 +680,8 @@ export function selectKindPage(
       key,
       name: i.name ?? kindName(kindId),
       count: 1,
-      note: m ? `${placeTitle(m)} · ${shortDay(dayOf(new Date(m.at)), t)}` : '',
+      place: m ? placeTitle(m) : '',
+      day: m ? shortDay(dayOf(new Date(m.at)), t) : '',
       feeling: i.feeling,
       thumb: thumbOf(i),
       itemId: i.id,
