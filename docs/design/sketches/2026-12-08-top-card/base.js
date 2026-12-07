@@ -263,6 +263,7 @@
     for (const g of groups) {
       const list = concepts.filter((c) => (g.id === undefined ? true : (c.group ?? 'draft') === g.id))
       if (!list.length) continue
+      list.sort((a, b) => (Number.parseInt(a.letter, 10) || 0) - (Number.parseInt(b.letter, 10) || 0))
       if (g.title) {
         root.append(el(`<h2 class="group-title">${g.title}</h2>`))
         if (g.note) root.append(el(`<p class="group-note">${g.note}</p>`))

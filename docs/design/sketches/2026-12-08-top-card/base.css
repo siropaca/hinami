@@ -139,3 +139,6 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 body.only .page > header, body.only .toolbar, body.only .group-title, body.only .group-note { display: none; }
 body.only .concept { margin-top: 0; }
 body.only .row { flex-wrap: wrap; overflow: visible; }
+.aside { margin-top: 16px; max-width: 1100px; font-size: 13px; line-height: 1.75; color: #cfc6b8; }
+.aside summary { cursor: pointer; color: #e8d9b5; }
+.aside ul { margin-top: 6px; padding-left: 1.2em; }

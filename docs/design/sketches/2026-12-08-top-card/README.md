@@ -4,6 +4,7 @@
 
 - 見る: `docs-design` のサーバー (`.claude/launch.json`) を起動し、`http://127.0.0.1:4175/sketches/2026-12-08-top-card/` を開く
 - 1 案だけ撮る: `./shoot.sh <key> <out.png> [light|dark]` (ヘッドレスの Chrome)
+- 並べ方: `groups.js` がまとまり (推す案、いまのカード、推しにまとめた案、見送った案) を決め、`verdicts.js` が各案のまとまり、記号、レビューの結果を上書きする。推す案は `concepts/pick.js`
 
 ## 案の書き方
 

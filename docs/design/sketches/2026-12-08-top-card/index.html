@@ -12,7 +12,7 @@
 <div class="page">
   <header>
     <h1>日々のトップのカード: スケッチ (使い捨て)</h1>
-    <p class="lead">日々のいちばん上に 1 枚だけ出るカードの、片付け方と操作の置き方を考え直すためのページです。アプリの画面ではなく、案を並べて触るためだけに作っています。どの電話も押せます (好みを付ける、あとで、好みに入れない、閉じる、開く)。「↺ もう一度」で元に戻ります。</p>
+    <p class="lead"><b>推しは a 「紙は 1 つの役、片付けは紙の下の決まった行」です。</b>カードの紙は押して開くか、その場で答えるかの 1 つの役だけにし、片付ける言葉は、どのカードも紙のすぐ下の同じ行に出します。観点の違う 5 人に 2 案ずつ起こしてもらった 10 案のうち、4 人が別々にこの骨組みに行き着きました。デザイナー 3 人と、好みの違う利用者役 4 人のレビュー (順位を付けず、どれも採れないと言ってよい形) でも、この骨組みだけが全員に「直せば採れる」「使いたい」とされました。<br>どの電話も押せます (好みを付ける、あとで、好みに入れない、閉じる、開く)。「↺ もう一度」で元に戻ります。アプリの画面ではなく、案を並べて触るための使い捨てのページです。</p>
     <ul class="rules">
       <li>同じ種類の操作 (片付ける) は、どのカードでも同じ位置に置く</li>
       <li>押さないと続きが分からない操作を作らない</li>
@@ -24,6 +24,17 @@
       <li>お知らせ、ランキング、アルバム、しるし、ヒントにも同じ決まりで効く</li>
       <li>片付ける言葉を、5 つ目の好みと見間違えない。押し間違えない</li>
     </ul>
+    <details class="aside">
+      <summary>レビューで出た、この論点の外の考え (まだ決めていません)</summary>
+      <ul>
+        <li>見ただけで何もしなかった知らせは、日が替われば自然に下げる。毎年の楽しみの「その日が終わると下がる」を、知らせ全体に広げる (使いやすさの研究者、会社員の利用者役)</li>
+        <li>記録するときに「一口だけ」と付けた品は、はじめから好みの1問に出さない (子育て中の利用者役)</li>
+        <li>1 回の食事で何品も残した人には、同じ食事の品を続けて聞く (お酒が好きな利用者役)</li>
+        <li>好みを付けたあとにも、押し間違いを戻す一言を残す (文字を大きくしている利用者役)</li>
+        <li>「好みに入れない」は「合わなかった」と読み違えやすい。言葉を確かめたい (文字を大きくしている利用者役)</li>
+        <li>押せる言葉の金 (13pt 前後) は、明るい紙面で 3.7:1 ほどで、小さな文字の基準 4.5:1 に届かない。アプリ全体のリンクに関わる (使いやすさの研究者)</li>
+      </ul>
+    </details>
   </header>
   <div class="toolbar">
     <button type="button" id="light" class="on">明るい紙面</button><button type="button" id="dark">暗い紙面</button>
@@ -33,12 +44,14 @@
 </div>
 <script src="base.js"></script>
 <script src="groups.js"></script>
+<script src="concepts/pick.js"></script>
 <script src="concepts/current.js"></script>
 <script src="concepts/ios.js"></script>
 <script src="concepts/paper.js"></script>
 <script src="concepts/play.js"></script>
 <script src="concepts/system.js"></script>
 <script src="concepts/reframe.js"></script>
+<script src="verdicts.js"></script>
 <script>
   for (const id of ['light', 'dark']) {
     document.getElementById(id).addEventListener('click', () => {
