@@ -17,7 +17,6 @@ import {
   mockNewFriend,
   selectFriendList,
   selectFriendMeal,
-  selectFriendSeal,
   selectFriendsTab,
   selectMessageSheet,
   selectNamePreview,
@@ -33,6 +32,7 @@ import type { MockState } from '../../mock/store'
 import { FriendListScreen } from '../../screens/friends/FriendListScreen'
 import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
 import {
+  FriendsEmptyPage,
   FriendsScreen,
   friendListSelection,
 } from '../../screens/friends/FriendsScreen'
@@ -44,7 +44,6 @@ import { ReportSheet } from '../../screens/friends/ReportSheet'
 import { StampSheet } from '../../screens/friends/StampSheet'
 import { ThreadScreen } from '../../screens/friends/ThreadScreen'
 import { ThreadsScreen } from '../../screens/friends/ThreadsScreen'
-import type { FriendsEmptyOption } from '../../screens/friends/types'
 import {
   UnfriendSheet,
   type UnfriendStep,
@@ -188,12 +187,13 @@ function SampleFriendMealPage({ state }: { readonly state: MockState }) {
 
 /**
  * 友だち on the book: the feed on the left page and a friend's meal on the right page (the newest
- * shared meal unless given), with the ribbon at that meal. Before anything is shared, the right
- * page is a friend's sample meal.
+ * shared meal unless given), with the ribbon at that meal. Before friends share anything, the
+ * right page is a friend's sample meal. Before the first friend, the left page is the friends
+ * seal alone and the right page the words and the buttons (no sample: a made-up friend's meals
+ * read as a stranger's).
  * @param s - Mock state.
  * @param local - Area state.
- * @param options - The meal open, or the right page itself, and the design option for the page
- *   before the first friend.
+ * @param options - The meal open, or the right page itself.
  * @returns The spread.
  */
 function friendsSpread(
@@ -202,15 +202,22 @@ function friendsSpread(
   options: {
     readonly mealId?: string
     readonly page?: ReactNode
-    readonly empty?: FriendsEmptyOption
   } = {},
 ): ReactNode {
   const vm = selectFriendsTab(s, local)
+  if (vm.friendsCount === 0) {
+    return (
+      <Spread
+        left={<FriendsScreen vm={vm} emptySpread />}
+        right={<FriendsEmptyPage />}
+      />
+    )
+  }
   const id = options.mealId ?? vm.days[0]?.entries[0]?.id
   const page = options.page ?? (id ? meal(s, local, id) : null)
   return (
     <Spread
-      left={<FriendsScreen vm={vm} empty={options.empty} />}
+      left={<FriendsScreen vm={vm} />}
       right={page ?? <SampleFriendMealPage state={s} />}
       selected={page ? id : undefined}
     />
@@ -394,110 +401,14 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friends-empty',
     area: 'friends',
     title: '友だち (0人)',
-    note: '何ができるか、どうつながるか (会って QR)、何を見せないか (気持ち・順位・場所)',
+    note: '上に、友だちの印を、押される前の枠 (捺印欄) で置く。しるしのまだの枠と同じく、外の線と帯だけを罫の色の細い実線で引き、帯に「友だち」、日付の段は空ける。朱と日付は、友だちになったときに、2 人の半分がそろって刷られる (会った日)。その下に、返ってくるもの (スタンプとメッセージ)・見えるもの・見えないもの・つながり方を1段落で書き、2つのボタン。文字が大きいときは、ボタンを段落の前に出し、小さな画面でも最初の画面に入れる。見本は出さない (架空の友だちの食事は、知らない人の本物の食事に読めるため)。Duo の見開きでは、左の頁に印の枠だけを大きく、右の頁に言葉とボタンを置く',
     tab: 'friends',
     fresh: true,
     state: allSeen,
+    variants: ['light', 'dark', 'large'],
     wide: (s) => friendsSpread(s, firstUseFriendsLocal),
     render: (s) => (
       <FriendsScreen vm={selectFriendsTab(s, firstUseFriendsLocal)} />
-    ),
-  },
-  {
-    id: 'friends-empty-a',
-    area: 'friends',
-    title: '友だち (0人) a. 見本',
-    note: '人の印と罫線の約束をやめ、返ってくるもの (スタンプとメッセージ)・見えるもの・見えないもの・つながり方を1段落にまとめる。文字が大きいときは、ボタンを段落の前に出し、小さな画面でも最初の画面に入れる。ボタンの下に、シェアを待つときと同じ友だちの食事の見本 (架空の友だち そら) を薄く並べて紙に溶かす。押せない',
-    tab: 'friends',
-    fresh: true,
-    state: allSeen,
-    variants: ['light', 'dark', 'large'],
-    wide: (s) =>
-      friendsSpread(s, firstUseFriendsLocal, { empty: { type: 'sample' } }),
-    render: (s) => (
-      <FriendsScreen
-        vm={selectFriendsTab(s, firstUseFriendsLocal)}
-        empty={{ type: 'sample' }}
-      />
-    ),
-  },
-  {
-    id: 'friends-empty-b',
-    area: 'friends',
-    title: '友だち (0人) b. 友だちの印',
-    note: '文と2つのボタンは a と同じ。上に、友だちの印を、押される前の枠 (捺印欄) で置く。しるしのまだの枠と同じく、外の線と帯だけを細い実線で引き、帯に「友だち」、日付の段は空ける。朱と日付は、友だちになったときに、2 人の半分がそろって刷られる (会った日)。見本は出さない',
-    tab: 'friends',
-    fresh: true,
-    state: allSeen,
-    variants: ['light', 'dark', 'large'],
-    wide: (s) =>
-      friendsSpread(s, firstUseFriendsLocal, {
-        empty: { type: 'seal' },
-      }),
-    render: (s) => (
-      <FriendsScreen
-        vm={selectFriendsTab(s, firstUseFriendsLocal)}
-        empty={{ type: 'seal' }}
-      />
-    ),
-  },
-  {
-    id: 'qr-scan-done-b',
-    area: 'friends',
-    title: 'QR コードを読み取る (はじめての友だち) b. 友だちの印がそろう',
-    note: '2つの人の印の代わりに、朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。ほかは、はじめての友だちと同じ。カメラはいつも暗いので、明暗は分けない',
-    lightStatus: true,
-    fresh: true,
-    variants: ['light', 'large'],
-    wide: (s) => (
-      <QrScanSpread
-        vm={selectQrScan('done', true, {})}
-        onClose={noop}
-        seal={selectFriendSeal(s)}
-        animate={false}
-      />
-    ),
-    render: (s) => (
-      <QrScanScreen
-        vm={selectQrScan('done', true, {})}
-        seal={selectFriendSeal(s)}
-        animate={false}
-      />
-    ),
-  },
-  {
-    id: 'qr-show-connected-b',
-    area: 'friends',
-    title: 'QR コードを見せる (読み取られた) b. 友だちの印がそろう',
-    note: '2つの人の印の代わりに、朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。ほかは、読み取られたときと同じ',
-    variants: ['light', 'dark', 'large'],
-    wide: (s) => (
-      <QrShowSpread
-        vm={selectQrShow(
-          initialFriendsLocal,
-          'gallery-qr',
-          120,
-          mockNewFriend,
-          {},
-        )}
-        onClose={noop}
-        seal={selectFriendSeal(s)}
-        animate={false}
-      />
-    ),
-    render: (s) => (
-      <QrShowScreen
-        vm={selectQrShow(
-          initialFriendsLocal,
-          'gallery-qr',
-          120,
-          mockNewFriend,
-          {},
-        )}
-        onClose={noop}
-        seal={selectFriendSeal(s)}
-        animate={false}
-      />
     ),
   },
   {
@@ -540,16 +451,16 @@ export const entries: readonly GalleryEntry[] = [
     area: 'friends',
     title: 'QR コードを見せる',
     note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から',
-    wide: () => (
+    wide: (s) => (
       <QrShowSpread
-        vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
+        vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}
         animate={false}
         onClose={noop}
       />
     ),
-    render: () => (
+    render: (s) => (
       <QrShowScreen
-        vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
+        vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}
         animate={false}
         onClose={noop}
       />
@@ -559,11 +470,12 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-show-connected',
     area: 'friends',
     title: 'QR コードを見せる (読み取られた)',
-    note: '相手が「友だちになる」を押すと、その場で知らせる。2つの印が寄り添う。シェアの既定が「自分だけ」なら、これから残す食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「閉じる」は出さない)',
+    note: '相手が「友だちになる」を押すと、その場で知らせる。朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。シェアの既定が「自分だけ」なら、これから残す食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「閉じる」は出さない)',
     variants: ['light', 'dark', 'large'],
-    wide: () => (
+    wide: (s) => (
       <QrShowSpread
         vm={selectQrShow(
+          s,
           initialFriendsLocal,
           'gallery-qr',
           120,
@@ -571,11 +483,13 @@ export const entries: readonly GalleryEntry[] = [
           {},
         )}
         onClose={noop}
+        animate={false}
       />
     ),
-    render: () => (
+    render: (s) => (
       <QrShowScreen
         vm={selectQrShow(
+          s,
           initialFriendsLocal,
           'gallery-qr',
           120,
@@ -583,6 +497,7 @@ export const entries: readonly GalleryEntry[] = [
           {},
         )}
         onClose={noop}
+        animate={false}
       />
     ),
   },
@@ -592,9 +507,10 @@ export const entries: readonly GalleryEntry[] = [
     title: 'QR コードを見せる (読み取られた · 見せると答えた)',
     note: '答えは1文で返し、「閉じる」と、その下に控えめなボタンで「続けて QR コードを表示」を出す。既定は設定の「友だち」になる',
     variants: ['light', 'dark'],
-    wide: () => (
+    wide: (s) => (
       <QrShowSpread
         vm={selectQrShow(
+          s,
           initialFriendsLocal,
           'gallery-qr',
           120,
@@ -604,11 +520,13 @@ export const entries: readonly GalleryEntry[] = [
           },
         )}
         onClose={noop}
+        animate={false}
       />
     ),
-    render: () => (
+    render: (s) => (
       <QrShowScreen
         vm={selectQrShow(
+          s,
           initialFriendsLocal,
           'gallery-qr',
           120,
@@ -616,6 +534,7 @@ export const entries: readonly GalleryEntry[] = [
           { answer: 'friends' },
         )}
         onClose={noop}
+        animate={false}
       />
     ),
   },
@@ -626,10 +545,10 @@ export const entries: readonly GalleryEntry[] = [
     note: 'カメラはいつも暗い。閉じるは右上。読み取る側からも、自分のコードを見せる側に移れる',
     lightStatus: true,
     variants: ['light', 'large'],
-    wide: () => (
-      <QrScanSpread vm={selectQrScan('scanning', false)} onClose={noop} />
+    wide: (s) => (
+      <QrScanSpread vm={selectQrScan(s, 'scanning', false)} onClose={noop} />
     ),
-    render: () => <QrScanScreen vm={selectQrScan('scanning', false)} />,
+    render: (s) => <QrScanScreen vm={selectQrScan(s, 'scanning', false)} />,
   },
   {
     id: 'qr-scan-found',
@@ -638,23 +557,29 @@ export const entries: readonly GalleryEntry[] = [
     note: '「はるかさんと友だちになりますか？」。枠は金に変わって、コードに寄る',
     lightStatus: true,
     variants: ['light', 'large'],
-    wide: () => (
-      <QrScanSpread vm={selectQrScan('found', false)} onClose={noop} />
+    wide: (s) => (
+      <QrScanSpread vm={selectQrScan(s, 'found', false)} onClose={noop} />
     ),
-    render: () => <QrScanScreen vm={selectQrScan('found', false)} />,
+    render: (s) => <QrScanScreen vm={selectQrScan(s, 'found', false)} />,
   },
   {
     id: 'qr-scan-done',
     area: 'friends',
     title: 'QR コードを読み取る (はじめての友だち)',
-    note: '友だちになった直後に、これから残す食事を「友だちにも見せますか？」と1度だけ聞く (見せる設定は友だち全員にかかるので、名前は出さない)。「見せる」「いまは自分だけ」はどちらも選んでいない状態で出し、答えるまで「閉じる」は出さない',
+    note: '友だちになると、朱の友だちの印の2つの半分が寄ってきて、会った日の入った1つの印になる (割印。ここはそろったあとの形)。そのあと、これから残す食事を「友だちにも見せますか？」と1度だけ聞く (見せる設定は友だち全員にかかるので、名前は出さない)。「見せる」「いまは自分だけ」はどちらも選んでいない状態で出し、答えるまで「閉じる」は出さない。カメラはいつも暗いので、明暗は分けない',
     lightStatus: true,
     fresh: true,
     variants: ['light', 'large'],
-    wide: () => (
-      <QrScanSpread vm={selectQrScan('done', true, {})} onClose={noop} />
+    wide: (s) => (
+      <QrScanSpread
+        vm={selectQrScan(s, 'done', true, {})}
+        onClose={noop}
+        animate={false}
+      />
     ),
-    render: () => <QrScanScreen vm={selectQrScan('done', true, {})} />,
+    render: (s) => (
+      <QrScanScreen vm={selectQrScan(s, 'done', true, {})} animate={false} />
+    ),
   },
   {
     id: 'qr-scan-done-self',
@@ -664,17 +589,19 @@ export const entries: readonly GalleryEntry[] = [
     lightStatus: true,
     fresh: true,
     variants: ['light'],
-    wide: () => (
+    wide: (s) => (
       <QrScanSpread
-        vm={selectQrScan('done', true, { answer: 'self' })}
+        vm={selectQrScan(s, 'done', true, { answer: 'self' })}
         onClose={noop}
+        animate={false}
       />
     ),
-    render: () => (
+    render: (s) => (
       <QrScanScreen
-        vm={selectQrScan('done', true, {
+        vm={selectQrScan(s, 'done', true, {
           answer: 'self',
         })}
+        animate={false}
       />
     ),
   },
@@ -685,10 +612,10 @@ export const entries: readonly GalleryEntry[] = [
     note: 'スクリーンショットが回ってきたときなど',
     lightStatus: true,
     variants: ['light'],
-    wide: () => (
-      <QrScanSpread vm={selectQrScan('expired', false)} onClose={noop} />
+    wide: (s) => (
+      <QrScanSpread vm={selectQrScan(s, 'expired', false)} onClose={noop} />
     ),
-    render: () => <QrScanScreen vm={selectQrScan('expired', false)} />,
+    render: (s) => <QrScanScreen vm={selectQrScan(s, 'expired', false)} />,
   },
   {
     id: 'friend-meal',

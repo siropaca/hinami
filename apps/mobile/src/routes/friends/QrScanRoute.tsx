@@ -8,6 +8,7 @@ import {
   selectQrScan,
   shouldAskShare,
 } from '../../mock/friends'
+import { useMockStore } from '../../mock/store'
 import { QrScanScreen } from '../../screens/friends/QrScanScreen'
 import type { QrScanPhase, ShareChoice } from '../../screens/friends/types'
 import { useSettings } from '../settings/store'
@@ -22,6 +23,7 @@ const readAfterMs = 1600
  */
 export default function QrScanRoute() {
   const router = useRouter()
+  const { state } = useMockStore()
   const local = useFriendsLocal()
   const { settings, dispatch: settingsDispatch } = useSettings()
   const [phase, setPhase] = useState<QrScanPhase>('scanning')
@@ -44,7 +46,7 @@ export default function QrScanRoute() {
       />
       <StatusBar style="light" />
       <QrScanScreen
-        vm={selectQrScan(phase, first, share)}
+        vm={selectQrScan(state, phase, first, share)}
         onClose={() => router.back()}
         onBefriend={() => {
           if (shouldAskShare(local, settings.shareDefault)) {

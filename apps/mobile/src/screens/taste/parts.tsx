@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, View } from 'react-native'
 import { Press } from '../../components/Motion'
 import { Rank } from '../../components/Rank'
-import { AchievementStamp, type UnearnedLook } from '../../components/Stamp'
+import { AchievementStamp } from '../../components/Stamp'
 import { useTheme } from '../../theme/theme'
 import type { StampVM } from '../types'
 
@@ -16,20 +16,13 @@ export interface DrawnStampProps {
   readonly size: number
   /** Wait before the ring starts drawing (to follow the stamp's fade-in). */
   readonly delay?: number
-  /** How a stamp not earned yet is drawn (a design option to compare). */
-  readonly unearned?: UnearnedLook
 }
 
 /**
  * An achievement stamp whose red progress ring draws itself once, from the top, when it appears.
  * Pressed stamps and Reduce Motion draw the final state at once.
  */
-export function DrawnStamp({
-  stamp,
-  size,
-  delay = 0,
-  unearned,
-}: DrawnStampProps) {
+export function DrawnStamp({ stamp, size, delay = 0 }: DrawnStampProps) {
   const { reduceMotion } = useTheme()
   const target = stamp.date ? 0 : Math.min(1, stamp.progress ?? 0)
   const still = reduceMotion || target === 0
@@ -65,7 +58,6 @@ export function DrawnStamp({
       progressText={stamp.progressText}
       tilt={stamp.tilt}
       secret={stamp.secret}
-      unearned={unearned}
     />
   )
 }

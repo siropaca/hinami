@@ -36,7 +36,6 @@ import type {
   TasteSort,
   TierSheetVM,
   TierStageVM,
-  UnearnedStyle,
 } from '../screens/taste/types'
 import type { KindPageVM, RankTierVM, StampVM, TasteVM } from '../screens/types'
 import { photos } from './photos'
@@ -134,14 +133,12 @@ function conditionOf(a: Achievement, n: number, reached: boolean): string {
  * @param state - Mock state.
  * @param a - Achievement.
  * @param stamp - The stamp the shared selector drew for it.
- * @param unearned - The design option for stamps not earned yet (the list as it is unless given).
  * @returns Tile.
  */
 function tileOf(
   state: MockState,
   a: Achievement,
   stamp: StampVM,
-  unearned?: UnearnedStyle,
 ): AchievementTileVM {
   const latest = latestStage(a)
   const next = nextStage(a)
@@ -177,10 +174,8 @@ function tileOf(
   const single = a.stages.length === 1 && target === 1
   const unit = unitOf(a)
   const condition = conditionOf(a, target, false)
-  // The design options say nothing under a stamp with no count yet (no 0/5, no まだ), and the
-  // blind emboss says aloud that the stamp is not pressed yet.
-  const quiet = unearned !== undefined && a.count === 0
-  const unpressed = unearned === 'emboss' ? '、まだ押されていません' : ''
+  // Nothing under a stamp with no count yet (no 0/5, no まだ): its empty frame says it already.
+  const quiet = a.count === 0
   if (isBreadth(a)) {
     // Breadth: the outline only, with the milestone in words. No ring, no fraction.
     return {
@@ -194,7 +189,7 @@ function tileOf(
       note: quiet ? '' : `${target}${unit}で獲得できます`,
       state: 'yet',
       opens: 'tiers',
-      a11yLabel: `${next?.title ?? ''}、${condition}${unpressed}`,
+      a11yLabel: `${next?.title ?? ''}、${condition}`,
     }
   }
   const note = quiet ? '' : single ? 'まだ' : `${a.count}/${target}${unit}`
@@ -210,8 +205,8 @@ function tileOf(
     opens: 'tiers',
     a11yLabel:
       single || quiet
-        ? `${next?.title ?? ''}、${condition}${unpressed}`
-        : `${next?.title ?? ''}、${condition}、いま${a.count}${unit}${unpressed}`,
+        ? `${next?.title ?? ''}、${condition}`
+        : `${next?.title ?? ''}、${condition}、いま${a.count}${unit}`,
   }
 }
 
@@ -220,15 +215,9 @@ function tileOf(
  * newest first, then in progress by the last progress, then not yet). Prefecture firsts fold
  * into one frame that opens the 47 prefectures.
  * @param state - Mock state.
- * @param unearned - The design option for stamps not earned yet (UnearnedStyle). Given, a stamp
- *   with no count yet has no note, the secrets not earned are not drawn but counted in one line
- *   at the end of シークレット, and the lead before the first record changes.
  * @returns Groups of tiles.
  */
-export function selectAchievementList(
-  state: MockState,
-  unearned?: UnearnedStyle,
-): AchievementListVM {
+export function selectAchievementList(state: MockState): AchievementListVM {
   const shared = selectAchievements(state)
   const keys = ['eat', 'roam', 'secret'] as const
   // 味わう rather than 食べる: the group holds drinks as much as food.
@@ -238,14 +227,10 @@ export function selectAchievementList(
     secret: 'シークレット',
   } as const
   const byId = new Map(state.achievements.map((a) => [a.id, a]))
-  const moving = state.achievements.some((a) => a.count > 0)
   return {
-    // The design options keep one lead before and after the first record: a promise that the
-    // first item will press something is not kept by every first item.
-    lead:
-      moving || unearned
-        ? '記録が重なった節目に、しるしを獲得できます。'
-        : '最初の一品を残すと、ここの枠が少しずつ埋まりはじめます。',
+    // One lead before and after the first record: a promise that the first item will press
+    // something is not kept by every first item.
+    lead: '記録が重なった節目に、しるしを獲得できます。',
     groups: shared.groups.map((g, i) => {
       const key = keys[i] ?? 'eat'
       let prefectureShown = false
@@ -257,21 +242,14 @@ export function selectAchievementList(
           if (prefectureShown) continue
           prefectureShown = true
         }
-        const tile = tileOf(state, a, e.stamp, unearned)
-        // The design options draw no frame for a secret not earned; the group says how many.
-        if (unearned && tile.state === 'secret') continue
-        tiles.push(tile)
+        tiles.push(tileOf(state, a, e.stamp))
       }
       const secretsLeft = key === 'secret' ? shared.secretsLeft : 0
       return {
         key,
         title: groupTitles[key],
-        note: !unearned && secretsLeft > 0 ? `あと${secretsLeft}個` : undefined,
+        note: secretsLeft > 0 ? `あと${secretsLeft}個` : undefined,
         tiles,
-        hidden:
-          unearned && secretsLeft > 0
-            ? `このほかに、獲得するまで見えないしるしが${secretsLeft}つあります。`
-            : undefined,
       }
     }),
   }
@@ -314,14 +292,11 @@ const howById: ReadonlyArray<
  * its one frame with the condition, which the list does not show.
  * @param state - Mock state.
  * @param id - Achievement id.
- * @param unearned - The design option for stamps not earned yet, as on the list: given, the next
- *   stage with no count yet shows no count (no 0/5, no いま0回), like the stages after it.
  * @returns The sheet, or undefined for a secret not unlocked yet.
  */
 export function selectTierSheet(
   state: MockState,
   id: string,
-  unearned?: UnearnedStyle,
 ): TierSheetVM | undefined {
   const a = state.achievements.find((x) => x.id === id)
   if (!a) return undefined
@@ -350,10 +325,10 @@ export function selectTierSheet(
         state: 'pressed',
       }
     }
-    // Breadth achievements draw every frame as an outline, with no ring and no fraction.
+    // Breadth achievements draw every frame as an outline, with no ring and no fraction. The next
+    // stage with no count yet shows no count (no 0/5, no いま0回), like the stages after it.
     const isNext = s === next
-    const counted =
-      isNext && !single && !breadth && !(unearned && a.count === 0)
+    const counted = isNext && !single && !breadth && a.count > 0
     return {
       n: s.n,
       stamp: {

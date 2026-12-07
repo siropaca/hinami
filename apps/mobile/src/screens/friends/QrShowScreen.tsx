@@ -1,4 +1,4 @@
-import { paletteFor, quietMotion, radius } from '@hinami/design'
+import { paletteFor, radius } from '@hinami/design'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -17,7 +17,7 @@ import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { SealJoin } from './FriendSeal'
 import { QrCode } from './QrCode'
 import { ShareAsk } from './ShareAsk'
-import type { FriendSealVM, QrShowVM, ShareChoice } from './types'
+import type { QrShowVM, ShareChoice } from './types'
 
 /** Props of QrShowScreen. */
 export interface QrShowScreenProps {
@@ -32,11 +32,6 @@ export interface QrShowScreenProps {
   readonly animate?: boolean
   /** Mock only: pressing the code stands in for a friend reading it. */
   readonly onCodePress?: () => void
-  /**
-   * 割印 (a design option to compare): once read, the two halves of the friends seal join where
-   * the two marks meet as it is.
-   */
-  readonly seal?: FriendSealVM
 }
 
 /**
@@ -62,7 +57,6 @@ export function QrShowScreen({
   onShare,
   animate = true,
   onCodePress,
-  seal,
 }: QrShowScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
@@ -82,7 +76,13 @@ export function QrShowScreen({
             onShowAgain={onShowAgain}
             onShare={onShare}
             meet={
-              <Meet seal={seal} size={friendSealJoinSize} animate={animate} />
+              vm.seal ? (
+                <SealJoin
+                  seal={vm.seal}
+                  size={friendSealJoinSize}
+                  animate={animate}
+                />
+              ) : null
             }
           />
         ) : (
@@ -207,7 +207,7 @@ const spreadCardMax = 360
 /**
  * QR コードを見せる on the iPhone Duo opened like a book (direction.md "広い画面"): the code large
  * on the left page, to be held out to the friend; on the right page what to do and the way to
- * become the one who reads, at the foot of the page. Once read, the two marks meeting are the
+ * become the one who reads, at the foot of the page. Once read, the friends seal joining is the
  * left page, and what changes, the question after becoming friends and the buttons are the right
  * page. × is the first button of the side band.
  */
@@ -219,7 +219,6 @@ export function QrShowSpread({
   onShare,
   animate = true,
   onCodePress,
-  seal,
 }: QrShowScreenProps) {
   return (
     <Spread
@@ -228,7 +227,11 @@ export function QrShowSpread({
           {vm.connected ? (
             <ConnectedMarks
               name={vm.connected.name}
-              meet={<Meet seal={seal} size={112} animate={animate} />}
+              meet={
+                vm.seal ? (
+                  <SealJoin seal={vm.seal} size={112} animate={animate} />
+                ) : null
+              }
             />
           ) : (
             <SpreadCode vm={vm} animate={animate} onCodePress={onCodePress} />
@@ -400,7 +403,7 @@ function TimeLeft({
 }
 
 /**
- * Someone read the code: the two marks are set side by side, and what changes from now on.
+ * Someone read the code: the two halves of the friends seal join, and what changes from now on.
  * When the default of sharing is still 自分だけ, it asks once whether the meals kept from now on
  * are shown to the new friend; the way on appears after the answer.
  * @returns The connected state.
@@ -416,7 +419,7 @@ function Connected({
   readonly onClose?: () => void
   readonly onShowAgain?: () => void
   readonly onShare?: (choice: ShareChoice) => void
-  /** The two meeting (the marks, or the seal joining). */
+  /** The two meeting: the halves of the friends seal joining. */
   readonly meet: ReactNode
 }) {
   const { colors } = useTheme()
@@ -508,7 +511,7 @@ function ConnectedButtons({
 }
 
 /**
- * The left page once the code was read, on a spread: the two marks meeting, large, and who.
+ * The left page once the code was read, on a spread: the friends seal joining, large, and who.
  * @returns Marks and the heading.
  */
 function ConnectedMarks({
@@ -516,7 +519,7 @@ function ConnectedMarks({
   meet,
 }: {
   readonly name: string
-  /** The two meeting (the marks, or the seal joining). */
+  /** The two meeting: the halves of the friends seal joining. */
   readonly meet: ReactNode
 }) {
   const s = useSpace()
@@ -584,68 +587,5 @@ function ConnectedAnswer({
   )
 }
 
-/** Size of the friends seal as it joins, on a phone: the moment itself, larger than the marks. */
+/** Size of the friends seal as it joins, on a phone: the moment itself, its date and words legible. */
 export const friendSealJoinSize = 96
-
-/**
- * The moment two people become friends: the two marks meeting, or with the design option 割印,
- * the two halves of the friends seal joining.
- * @returns The marks or the seal.
- */
-export function Meet({
-  seal,
-  size,
-  animate = true,
-}: {
-  readonly seal?: FriendSealVM
-  readonly size: number
-  /** Play the seal joining (the marks always move, as they do now). */
-  readonly animate?: boolean
-}) {
-  return seal ? (
-    <SealJoin seal={seal} size={size} animate={animate} />
-  ) : (
-    <MarksMeet size={size} />
-  )
-}
-
-/**
- * Two marks, the user's and the new friend's, slide in from apart and come to rest overlapping
- * a little, like two prints set side by side on a page (quiet motion).
- * @returns The pair of marks.
- */
-export function MarksMeet({ size = 72 }: { readonly size?: number }) {
-  const { reduceMotion } = useTheme()
-  const v = useRef(new Animated.Value(0)).current
-  useEffect(() => {
-    Animated.timing(v, {
-      toValue: 1,
-      duration: reduceMotion ? 200 : quietMotion.enterMs + 160,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start()
-  }, [v, reduceMotion])
-  const apart = reduceMotion ? 0 : size * 0.35
-  const left = v.interpolate({ inputRange: [0, 1], outputRange: [-apart, 0] })
-  const right = v.interpolate({ inputRange: [0, 1], outputRange: [apart, 0] })
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{ flexDirection: 'row' }}
-    >
-      <Animated.View style={{ opacity: v, transform: [{ translateX: left }] }}>
-        <PersonMark size={size} />
-      </Animated.View>
-      <Animated.View
-        style={{
-          marginLeft: -size * 0.18,
-          opacity: v,
-          transform: [{ translateX: right }],
-        }}
-      >
-        <PersonMark size={size} ring />
-      </Animated.View>
-    </View>
-  )
-}

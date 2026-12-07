@@ -47,7 +47,6 @@ import { CompareSpread } from '../../screens/taste/CompareSpread'
 import { PendingScreen } from '../../screens/taste/PendingScreen'
 import { PendingSpread } from '../../screens/taste/PendingSpread'
 import { SortSheet } from '../../screens/taste/SortSheet'
-import type { UnearnedStyle } from '../../screens/taste/types'
 import type { GalleryEntry } from '../types'
 import { daysSpread, sheetBeside, tasteSpread } from '../wide'
 
@@ -80,17 +79,10 @@ function SheetOver({
 /**
  * しるしの一覧 behind a sheet.
  * @param s - Mock state.
- * @param unearned - The design option for stamps not earned yet (the list as it is unless given).
  * @returns The list.
  */
-function achievementsBehind(s: MockState, unearned?: UnearnedStyle): ReactNode {
-  return (
-    <AchievementsScreen
-      vm={selectAchievementList(s, unearned)}
-      unearned={unearned}
-      onBack={noop}
-    />
-  )
+function achievementsBehind(s: MockState): ReactNode {
+  return <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
 }
 
 /**
@@ -101,36 +93,26 @@ function achievementsBehind(s: MockState, unearned?: UnearnedStyle): ReactNode {
  * resort, as their frame is always on the list.
  * @param s - Mock state.
  * @param id - The stamp open (the first with stages unless given).
- * @param unearned - The design option for stamps not earned yet, on both pages.
  * @returns The spread.
  */
-function achievementsSpread(
-  s: MockState,
-  id?: string,
-  unearned?: UnearnedStyle,
-): ReactNode {
-  const tiles = selectAchievementList(s, unearned).groups.flatMap(
-    (g) => g.tiles,
-  )
+function achievementsSpread(s: MockState, id?: string): ReactNode {
+  const tiles = selectAchievementList(s).groups.flatMap((g) => g.tiles)
   const open =
     tiles.find((t) => t.id === id) ??
     tiles.find((t) => t.opens === 'tiers' && selectTierSheet(s, t.id)) ??
     tiles.find((t) => t.opens === 'prefectures')
   const tiers =
-    open?.opens === 'tiers' ? selectTierSheet(s, open.id, unearned) : undefined
+    open?.opens === 'tiers' ? selectTierSheet(s, open.id) : undefined
   return (
     <Spread
-      left={achievementsBehind(s, unearned)}
+      left={achievementsBehind(s)}
       selected={open?.id}
       right={
         <SheetPage>
           {tiers ? (
-            <TierSheet vm={tiers} unearned={unearned} />
+            <TierSheet vm={tiers} />
           ) : (
-            <PrefectureSheet
-              vm={selectPrefectureSheet(s)}
-              unearned={unearned}
-            />
+            <PrefectureSheet vm={selectPrefectureSheet(s)} />
           )}
         </SheetPage>
       }
@@ -335,8 +317,9 @@ export const entries: readonly GalleryEntry[] = [
     id: 'achievements',
     area: 'taste',
     title: 'しるしの一覧',
-    note: '味わう · めぐる · シークレット。まとまりの中は、獲得した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる。酒 (日本酒・ワイン) は銘柄の数で数え、輪も分数も出さない',
+    note: '味わう · めぐる · シークレット。まとまりの中は、獲得した日の新しい順 → 進行中 → まだ。すべて同じ形で、空いた枠も見せる。まだのしるしは、書類の捺印欄のように、外の線と帯の 2 本だけを罫の色の細い実線で引き、傾けず、帯の言葉と空の日付の段を置く。押したしるしだけが朱で、少し傾く。進んでいるしるしは、枠の上に朱の輪を描く。酒 (日本酒・ワイン) は銘柄の数で数え、輪も分数も出さない',
     tab: 'taste',
+    variants: ['light', 'dark', 'large'],
     wide: (s) => achievementsSpread(s),
     render: (s) => (
       <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
@@ -346,8 +329,9 @@ export const entries: readonly GalleryEntry[] = [
     id: 'achievements-day-one',
     area: 'taste',
     title: 'しるしの一覧 (はじめての日)',
-    note: '朝の喫茶 ゆげ の1食だけ。どの枠にも輪が描かれはじめ、朝の一皿のシークレットを1つ獲得する',
+    note: '朝の喫茶 ゆげ の1食だけ。数が付いたしるしには、枠の上に朱の輪が描かれはじめ、名前の下に「1/2回」「2/5種類」のように書く。まだ 0 のしるしは何も書かない。朝の一皿のシークレットを1つ獲得する',
     tab: 'taste',
+    variants: ['light', 'dark', 'large'],
     fresh: true,
     state: dayOneState,
     wide: (s) => achievementsSpread(s),
@@ -359,7 +343,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'achievements-empty',
     area: 'taste',
     title: 'しるしの一覧 (記録の前)',
-    note: '始めからある枠だけが、空いたまま並ぶ。種類のしるしは、その種類を初めて残したときに現れる',
+    note: '始めからある枠だけが、捺印欄のまま並ぶ。数が 0 のしるしは、名前の下に何も書かない (0/5種類、まだ、を出さない)。シークレットは「?」の枠で、見出しに「あと N 個」。種類のしるしは、その種類を初めて残したときに現れる。上の一文は、記録の前もあとも「記録が重なった節目に、しるしを獲得できます。」',
     tab: 'taste',
     fresh: true,
     variants: ['light', 'dark', 'large'],
@@ -368,74 +352,6 @@ export const entries: readonly GalleryEntry[] = [
     render: (s) => (
       <AchievementsScreen vm={selectAchievementList(s)} onBack={noop} />
     ),
-  },
-  {
-    id: 'achievements-empty-a',
-    area: 'taste',
-    title: 'しるしの一覧 (記録の前) a. 空押し',
-    note: 'まだのしるしは、墨も線の色も使わず、紙に押し込んだ跡 (空押し) で見せる。左上から光が当たり、溝の左上に影、右下に光。日付の段は空けておき、獲得したときに押す。数が 0 のしるしは名前の下に何も書かない (0/5種類、まだ、を出さない)。シークレットは枠を描かず、まとまりの終わりに見えないしるしの数を1行で書く。読み上げは「まだ押されていません」で終える',
-    tab: 'taste',
-    fresh: true,
-    variants: ['light', 'dark', 'large'],
-    state: noRecordsState,
-    wide: (s) => achievementsSpread(s, undefined, 'emboss'),
-    render: (s) => achievementsBehind(s, 'emboss'),
-  },
-  {
-    id: 'achievements-empty-b',
-    area: 'taste',
-    title: 'しるしの一覧 (記録の前) b. 捺印欄',
-    note: 'まだのしるしは、書類の捺印欄のように、ここに押されるという枠で見せる。外の線と帯の 2 本だけを細い実線で引き (点線の内の輪はやめる)、傾けず、帯の言葉と空の日付の段を置く。押したしるしだけが朱で、少し傾く。a と同じく、数が 0 のしるしは名前の下に何も書かず、シークレットは枠を描かずに、まとまりの終わりに見えないしるしの数を1行で書く',
-    tab: 'taste',
-    fresh: true,
-    variants: ['light', 'dark', 'large'],
-    state: noRecordsState,
-    wide: (s) => achievementsSpread(s, undefined, 'frame'),
-    render: (s) => achievementsBehind(s, 'frame'),
-  },
-  {
-    id: 'achievements-a',
-    area: 'taste',
-    title: 'しるしの一覧 a. 空押し (獲得したしるしと並べて)',
-    note: '朱で押したしるしの隣に、空押しのまだのしるしが並ぶ。進んでいるしるしは、空押しの上に朱の輪を描く (いまと同じ)。押したしるしだけが色を持つ',
-    tab: 'taste',
-    variants: ['light', 'dark', 'large'],
-    wide: (s) => achievementsSpread(s, undefined, 'emboss'),
-    render: (s) => achievementsBehind(s, 'emboss'),
-  },
-  {
-    id: 'achievements-day-one-a',
-    area: 'taste',
-    title: 'しるしの一覧 (はじめての日) a. 空押し',
-    note: '朝の喫茶 ゆげ の1食だけ。数が付いたしるしには、空押しの上に朱の輪が描かれはじめ、名前の下に「1/2回」「2/5種類」のように書く。まだ 0 のしるしは何も書かない',
-    tab: 'taste',
-    fresh: true,
-    variants: ['light', 'dark', 'large'],
-    state: dayOneState,
-    wide: (s) => achievementsSpread(s, undefined, 'emboss'),
-    render: (s) => achievementsBehind(s, 'emboss'),
-  },
-  {
-    id: 'achievements-b',
-    area: 'taste',
-    title: 'しるしの一覧 b. 捺印欄 (獲得したしるしと並べて)',
-    note: '朱で押したしるしの隣に、捺印欄のまだのしるしが並ぶ。進んでいるしるしは、枠の上に朱の輪を描く (いまと同じ)。押したしるしだけが色を持つ',
-    tab: 'taste',
-    variants: ['light', 'dark', 'large'],
-    wide: (s) => achievementsSpread(s, undefined, 'frame'),
-    render: (s) => achievementsBehind(s, 'frame'),
-  },
-  {
-    id: 'achievements-day-one-b',
-    area: 'taste',
-    title: 'しるしの一覧 (はじめての日) b. 捺印欄',
-    note: '朝の喫茶 ゆげ の1食だけ。数が付いたしるしには、枠の上に朱の輪が描かれはじめ、名前の下に「1/2回」「2/5種類」のように書く。まだ 0 のしるしは何も書かない',
-    tab: 'taste',
-    fresh: true,
-    variants: ['light', 'dark', 'large'],
-    state: dayOneState,
-    wide: (s) => achievementsSpread(s, undefined, 'frame'),
-    render: (s) => achievementsBehind(s, 'frame'),
   },
   {
     id: 'tier-sheet',

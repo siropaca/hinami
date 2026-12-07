@@ -41,11 +41,16 @@ function defs(
   return pairs.map(([key, label]) => ({ key, label }))
 }
 
-/** The four offered first, in a row under the meal. */
+/**
+ * The four offered first, in a row under the meal, always the same (作り手の判断). Named for what
+ * the sender means; the same emoji in the sheet reads the same. 👏 in place of 🤤: 🤤 says what 😋
+ * says, and reads as desire for a person in English; 👏 praises a home-cooked meal or a first dish,
+ * and 拍手 already says what is sent.
+ */
 export const quickReactions: readonly ReactionDef[] = defs([
   ['😋', 'おいしそう'],
   ['😍', 'すてき'],
-  ['🤤', '食べたい'],
+  ['👏', '拍手'],
   ['👍', 'いいね'],
 ])
 
@@ -74,7 +79,7 @@ export const reactionGroups: readonly ReactionGroup[] = [
       ['😘', '投げキス'],
       ['😋', 'おいしそう'],
       ['😛', '舌を出す'],
-      ['🤤', '食べたい'],
+      ['🤤', 'よだれ'],
       ['🤗', 'ハグ'],
       ['🤭', '口に手を当てる'],
       ['🤔', '考える'],

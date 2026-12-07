@@ -78,13 +78,7 @@ export function SealFrame({ size }: { readonly size: number }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <AchievementStamp
-        shape="circle"
-        size={size}
-        subject="友だち"
-        bottom=""
-        unearned="frame"
-      />
+      <AchievementStamp shape="circle" size={size} subject="友だち" bottom="" />
     </View>
   )
 }

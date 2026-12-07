@@ -696,8 +696,10 @@ export function selectFriendsTab(
       .length,
     newMeals: all.filter((e) => e.unseen).length,
     days,
+    // Before the first friend the page sets the friends seal instead (a made-up friend's meals
+    // read as a stranger's).
     sample:
-      days.length === 0
+      days.length === 0 && people.length > 0
         ? {
             entries: sampleFriendMeals.map((m) => ({
               friendId: 'sample',
@@ -991,6 +993,7 @@ export function selectMessageSheet(
 
 /**
  * Builds QR コードを見せる.
+ * @param state - Mock state (the day the seal is pressed with).
  * @param local - Area state.
  * @param seed - Seed of the code shown now.
  * @param remainingSec - Seconds until it expires.
@@ -998,6 +1001,7 @@ export function selectMessageSheet(
  * @returns View model.
  */
 export function selectQrShow(
+  state: MockState,
   local: FriendsLocal,
   seed: string,
   remainingSec: number,
@@ -1011,27 +1015,31 @@ export function selectQrShow(
     remainingSec,
     totalSec: qrLifetimeSec,
     connected: connected ? markOf(connected) : undefined,
+    seal: connected ? friendSealOf(state) : undefined,
     shareAsk: connected && shareAsk ? { answer: shareAsk.answer } : undefined,
   }
 }
 
 /**
- * The friends seal (割印, a design option): today's date pressed in it (the day turns at 5am).
+ * The friends seal (割印) of a friendship made now: today's date pressed in it, the day the two
+ * met (the day turns at 5am).
  * @param state - Mock state.
  * @returns The seal.
  */
-export function selectFriendSeal(state: MockState): FriendSealVM {
+function friendSealOf(state: MockState): FriendSealVM {
   return { date: stampDateOf(state.now) }
 }
 
 /**
  * Builds QR コードを読み取る.
+ * @param state - Mock state (the day the seal is pressed with).
  * @param phase - Step of the scan.
  * @param firstFriend - Whether this friend is the first one.
  * @param shareAsk - The question asked after becoming friends, when it is asked.
  * @returns View model.
  */
 export function selectQrScan(
+  state: MockState,
   phase: QrScanVM['phase'],
   firstFriend: boolean,
   shareAsk?: { readonly answer?: ShareChoice },
@@ -1041,6 +1049,7 @@ export function selectQrScan(
     found: markOf(mockNewFriend),
     seed: `${mockNewFriend.id}-qr`,
     firstFriend,
+    seal: phase === 'done' ? friendSealOf(state) : undefined,
     shareAsk:
       phase === 'done' && shareAsk ? { answer: shareAsk.answer } : undefined,
   }

@@ -7,6 +7,7 @@ import {
   selectQrShow,
   shouldAskShare,
 } from '../../mock/friends'
+import { useMockStore } from '../../mock/store'
 import { QrShowScreen } from '../../screens/friends/QrShowScreen'
 import type { ShareChoice } from '../../screens/friends/types'
 import { useSettings } from '../settings/store'
@@ -27,6 +28,7 @@ function newSeed(): string {
  */
 export default function QrShowRoute() {
   const router = useRouter()
+  const { state } = useMockStore()
   const local = useFriendsLocal()
   const [seed, setSeed] = useState(newSeed)
   const [left, setLeft] = useState(qrLifetimeSec)
@@ -53,7 +55,7 @@ export default function QrShowRoute() {
     <>
       <Stack.Screen options={{ presentation: 'modal' }} />
       <QrShowScreen
-        vm={selectQrShow(local, seed, left, connected, share)}
+        vm={selectQrShow(state, local, seed, left, connected, share)}
         onClose={() => router.back()}
         onScan={() => router.replace('/qr-scan')}
         onCodePress={() => {
