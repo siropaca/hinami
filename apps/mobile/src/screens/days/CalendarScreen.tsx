@@ -317,7 +317,8 @@ const selectedRing = 1.5
  * numeral in pale ink, before the first record too (a calendar shows every date). Today carries
  * a thin gold ring around its numeral. The day open on the other page of a spread (iPhone Duo)
  * carries an ink ring, around today's gold one when it is today: gold stays for today, and the
- * ring tells which day the other page shows. No counts.
+ * ring tells which day the other page shows. Every ring is a true circle, as wide for 2 as for
+ * 29, so it never stretches into an oval (作り手の指摘). No counts.
  */
 function DayCell({
   day,
@@ -347,13 +348,16 @@ function DayCell({
       {String(day.d)}
     </Text>
   )
+  // Wide enough for two digits with air around them; the ring stands out of the numeral's line
+  // by the same amount above and below.
+  const ring = lineH + 6
+  const ringOut = (ring - lineH) / 2
   const ringed = (color: string, width: number, inner: ReactNode) => (
     <View
       style={{
-        minWidth: lineH + 4,
-        height: lineH + 4,
-        paddingHorizontal: 3,
-        borderRadius: (lineH + 4) / 2,
+        width: ring,
+        height: ring,
+        borderRadius: ring / 2,
         borderWidth: width,
         borderColor: color,
         alignItems: 'center',
@@ -369,10 +373,10 @@ function DayCell({
       // The ink ring around today's gold one, a ring's width apart.
       <View
         style={{
-          marginTop: -2 - selectedRing * 2,
-          marginLeft: -3 - selectedRing * 2,
+          marginTop: -ringOut - selectedRing * 2,
+          marginLeft: -ringOut - selectedRing * 2,
           padding: selectedRing,
-          borderRadius: (lineH + 4) / 2 + selectedRing * 2,
+          borderRadius: ring / 2 + selectedRing * 2,
           borderWidth: selectedRing,
           borderColor: colors.ink,
         }}
@@ -380,16 +384,16 @@ function DayCell({
         {today}
       </View>
     ) : selected ? (
-      <View style={{ marginTop: -2, marginLeft: -3 }}>
+      <View style={{ marginTop: -ringOut, marginLeft: -ringOut }}>
         {ringed(colors.ink, selectedRing, numeral)}
       </View>
     ) : day.today ? (
-      <View style={{ marginTop: -2, marginLeft: -3 }}>{today}</View>
+      <View style={{ marginTop: -ringOut, marginLeft: -ringOut }}>{today}</View>
     ) : (
       <View style={{ paddingLeft: 1 }}>{numeral}</View>
     )
   const body = (
-    <View style={{ width: size, gap: 3 }}>
+    <View style={{ width: size, gap: 4 }}>
       <View style={{ height: lineH, flexDirection: 'row' }}>{date}</View>
       {day.thumb ? (
         <ItemThumb t={day.thumb} size={size} />

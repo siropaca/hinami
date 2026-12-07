@@ -85,7 +85,7 @@ export type TopCardVM =
   | {
       readonly type: 'album'
       readonly id: string
-      /** The same entrance as on 暦 (2026 秋のアルバム, 9月から11月を綴じました, its prints). */
+      /** The same entrance as on 暦 (2026 秋のアルバム, 9月から11月を作成しました, its prints). */
       readonly album: AlbumEntranceVM
     }
   | {
@@ -172,15 +172,15 @@ export interface TasteVM {
   readonly kinds: readonly KindTileVM[]
   /** Kinds with a single record (no page yet). */
   readonly others: number
-  /** Kinds with a single record, shown as loose sheets not bound yet (仮綴じ). */
-  readonly loose: readonly {
+  /** Kinds with a single record, shown small under the list (まだ1品の種類). */
+  readonly singles: readonly {
     readonly kindId: string
     readonly name: string
     readonly thumb: ThumbVM
   }[]
   /** The shelf's heading, which follows the chosen order (よく好きと残す種類 by default). */
   readonly shelfTitle?: string
-  /** Before the very first record: sample books drawn faint where the shelf will be. */
+  /** Before the very first record: sample kinds drawn faint where the list will be. */
   readonly sample?: {
     readonly shelf: readonly KindTileVM[]
     /** What VoiceOver reads for the sample, after 見本. */

@@ -32,7 +32,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'taste-empty',
     area: 'taste',
     title: '好み (0件)',
-    note: '最初の記録の前。棚の見出しと一文の下に、見本の本を3冊、薄く置き、横へ紙に溶かす。見本には言葉を添えず、押しても開かない。最初の1品を残すと消え、そのあとは戻らない',
+    note: '最初の記録の前。一覧の見出しと一文の下に、見本の種類を3つ、薄く置き、横へ紙に溶かす。見本には言葉を添えず、押しても開かない。最初の1品を残すと消え、そのあとは戻らない',
     tab: 'taste',
     fresh: true,
     variants: ['light', 'dark', 'large'],

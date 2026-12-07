@@ -1,5 +1,5 @@
 import { radius, stampSize } from '@hinami/design'
-import { Pressable, Text as RNText, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
@@ -13,7 +13,7 @@ import { Sample } from '../components/Sample'
 import { gridColumns, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
-import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
+import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import type { KindTileVM, TasteVM } from './types'
 
 /** The achievement card at the top of 好み: the stamp pressed last and its name. */
@@ -71,27 +71,22 @@ export function AchievementCard({
   )
 }
 
-/** Cloth and paper of the books: objects, so they keep their colors in both papers. */
-const book = {
-  cloth: '#2A251F',
-  clothEdge: '#3B342C',
-  spine: '#1E1A16',
-  slip: '#F2ECE1',
-  slipInk: '#16130F',
-  foil: '#B8995F',
-} as const
-
 /**
- * Where the selection ribbon lies on a book: inside its fore edge, on the cloth beside the print,
- * the way a bookmark's ribbon runs down the book and hangs out at its foot (the ribbon's edge is
- * measured out to the binding, so a negative one lies inside the book).
+ * Where the selection ribbon lies on a kind: inside the print's right edge, hanging out at its
+ * foot like a bookmark's ribbon (the ribbon's edge is measured out to the binding, so a negative
+ * one lies inside the print).
  */
-const bookRibbonEdge = -3
+const printRibbonEdge = -3
+
+/** The side of a print of a kind kept only once, under the list. */
+const singlePrint = 72
 
 /**
- * One kind page on the shelf, bound as a small cloth book: the print of いまのいちばん set into
- * the cover and a paper title slip (題簽) with the kind's name. The best item's name sits under it.
- * On the left page of a spread, the book open on the right page carries the selection ribbon.
+ * One kind on 好み: the print of いまのいちばん, then the kind's name and the best item's name (or
+ * how many were kept). Plain prints like those on 日々, with no cloth book or title slip: the
+ * shelf of bound books read as an album the kinds were put into, which did not come across
+ * (作り手の指摘). On the left page of a spread, the kind open on the right page carries the
+ * selection ribbon.
  */
 export function KindTile({
   tile,
@@ -103,14 +98,6 @@ export function KindTile({
   readonly onPress?: (id: string) => void
 }) {
   const s = useSpace()
-  const { platform } = useTheme()
-  const w = size
-  const pad = Math.round(w * 0.09)
-  const spine = Math.max(4, Math.round(w * 0.045))
-  const print = w - pad * 2 - spine
-  const slipH = Math.round(w * 0.26)
-  const h = pad + print + pad * 0.8 + slipH + pad
-  const f = Math.max(11, Math.round(w * 0.105))
   const selected = useSpreadSelected(tile.kindId)
   return (
     <PressableScale
@@ -118,117 +105,54 @@ export function KindTile({
       accessibilityRole="button"
       accessibilityLabel={`${tile.name}のページ${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
       {...selectedA11y(selected)}
-      style={{ width: w, gap: s('space2') }}
+      style={{ width: size, gap: s('space2') }}
     >
       <View>
-        <View
-          style={{
-            width: w,
-            height: h,
-            borderRadius: 3,
-            backgroundColor: book.cloth,
-            borderWidth: 0.5,
-            borderColor: book.clothEdge,
-            flexDirection: 'row',
-            overflow: 'hidden',
-          }}
-        >
-          <View style={{ width: spine, backgroundColor: book.spine }} />
-          <View
-            style={{
-              flex: 1,
-              padding: pad,
-              paddingBottom: 0,
-              alignItems: 'center',
-            }}
-          >
-            <View
-              style={{
-                padding: 2,
-                backgroundColor: book.slip,
-                borderRadius: 1,
-              }}
-            >
-              <ItemThumb t={tile.cover} size={print - 4} showKind={false} />
-            </View>
-            <View
-              style={{
-                marginTop: Math.round(pad * 0.8),
-                width: '78%',
-                height: slipH,
-                backgroundColor: book.slip,
-                borderRadius: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 0.5,
-                borderColor: book.foil,
-              }}
-            >
-              <RNText
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                allowFontScaling={false}
-                style={{
-                  ...fontOf('minchoBold', platform),
-                  fontSize: f,
-                  color: book.slipInk,
-                  letterSpacing: f * 0.08,
-                }}
-              >
-                {tile.name}
-              </RNText>
-            </View>
-          </View>
-        </View>
-        <SelectionRibbon selected={selected} edge={bookRibbonEdge} rise={0} />
+        <ItemThumb t={tile.cover} size={size} showKind={false} />
+        <SelectionRibbon selected={selected} edge={printRibbonEdge} rise={0} />
       </View>
-      <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-        {tile.bestName ?? `${tile.count}品`}
-      </Text>
+      <View>
+        <Text variant="nameSmall" numberOfLines={1}>
+          {tile.name}
+        </Text>
+        <Text variant="caption" color="inkSecondary" numberOfLines={1}>
+          {tile.bestName ?? `${tile.count}品`}
+        </Text>
+      </View>
     </PressableScale>
   )
 }
 
 /**
- * Kinds with one record lie under the shelf as loose sheets, not bound yet (仮綴じ). The second
- * record of the same kind binds the sheet into a book.
+ * Kinds kept only once, under the list: small prints with the kind's name, not pressable yet (a
+ * page with one item has nothing to rank). The second record of the same kind moves it up into
+ * the list. Said in plain words, without the loose sheets waiting to be bound (作り手の指摘).
  */
-export function LooseSheets({ sheets }: { readonly sheets: TasteVM['loose'] }) {
+export function SingleKinds({ kinds }: { readonly kinds: TasteVM['singles'] }) {
   const s = useSpace()
-  const { colors } = useTheme()
-  if (sheets.length === 0) return null
+  if (kinds.length === 0) return null
   return (
     <View style={{ gap: s('space3') }}>
-      <SectionHeading title="まだ綴じていない紙" />
+      <SectionHeading title="まだ1品の種類" />
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space3') }}
       >
-        {sheets.map((sh, i) => (
+        {kinds.map((k) => (
           <View
-            key={sh.kindId}
+            key={k.kindId}
             accessible
-            accessibilityLabel={`${sh.name}、1品`}
-            style={{
-              width: 96,
-              padding: 6,
-              paddingBottom: 8,
-              gap: 4,
-              backgroundColor: colors.paper,
-              borderWidth: 1,
-              borderColor: colors.rule,
-              borderRadius: 1,
-              transform: [{ rotate: `${((i * 37) % 5) - 2}deg` }],
-            }}
+            accessibilityLabel={`${k.name}、1品`}
+            style={{ width: singlePrint, gap: s('space1') }}
           >
-            <ItemThumb t={sh.thumb} size={82} />
-            <Text variant="nameSmall" numberOfLines={1} align="center">
-              {sh.name}
+            <ItemThumb t={k.thumb} size={singlePrint} />
+            <Text variant="caption" numberOfLines={1}>
+              {k.name}
             </Text>
           </View>
         ))}
       </View>
       <Text variant="footnote" color="inkSecondary">
-        同じ種類をもう一品残すと、一冊に綴じられます。
+        同じ種類をもう1品残すと、上の一覧に入ります。
       </Text>
     </View>
   )
@@ -264,7 +188,7 @@ export function TasteScreen({
   )
   const gap = s('space3')
   const full = Math.floor((width - gap * (columns - 1)) / columns)
-  // A lone book stands at a book's width, not across the page.
+  // A lone print stands at a print's width, not across the page.
   const size = columns === 1 ? Math.min(full, 200) : full
   return (
     <Screen>
@@ -300,9 +224,9 @@ export function TasteScreen({
       ) : (
         <TasteEmpty sample={vm.sample} />
       )}
-      {vm.loose.length > 0 ? (
+      {vm.singles.length > 0 ? (
         <View style={{ marginTop: s('space8') }}>
-          <LooseSheets sheets={vm.loose} />
+          <SingleKinds kinds={vm.singles} />
         </View>
       ) : null}
     </Screen>
@@ -311,7 +235,7 @@ export function TasteScreen({
 
 /**
  * 好み before any kind has two records: the shelf's heading and one quiet sentence. Before the
- * very first record, sample books stand faint where the shelf will be, melting into the paper
+ * very first record, sample kinds stand faint where the list will be, melting into the paper
  * along the row, with no label (as on 日々).
  */
 export function TasteEmpty({

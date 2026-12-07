@@ -10,7 +10,7 @@ import {
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
-import { Wordmark } from '../../components/Logo'
+import { HorizontalLogo } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { OriginalPhoto } from '../../components/Photo'
 import { Rule, useLaidOutHeight } from '../../components/Screen'
@@ -905,7 +905,7 @@ function Colophon({
       <FadeIn index={1} style={{ marginTop: s('space8') }}>
         <View
           accessible
-          accessibilityLabel={`${albumTitle}、${page.span}、綴じた日 ${page.boundOn}`}
+          accessibilityLabel={`${albumTitle}、${page.span}、作成日 ${page.boundOn}。ひなみ`}
           style={{
             borderTopWidth: 1,
             borderBottomWidth: 1,
@@ -924,10 +924,9 @@ function Colophon({
           >
             <Text variant="name">{albumTitle}</Text>
             <ColophonRow label="期間" value={page.span} />
-            <ColophonRow label="綴じた日" value={page.boundOn} />
-            <ColophonRow label="綴じたもの" value="日々の記録" />
+            <ColophonRow label="作成日" value={page.boundOn} />
             <View style={{ alignItems: 'flex-start', marginTop: s('space2') }}>
-              <Wordmark height={11} />
+              <HorizontalLogo cap={13} />
             </View>
           </View>
         </View>

@@ -389,7 +389,7 @@ function entranceOf(state: MockState, p: Period): AlbumEntranceVM {
   return {
     id: p.id,
     title: albumTitle(p),
-    note: `${p.span}を綴じました`,
+    note: `${p.span}を作成しました`,
     thumbs: loved.slice(0, 3).map((r) => thumbOf(r.item)),
     year: String(p.y),
     season: p.kind === 'year' ? undefined : p.name,
@@ -1064,7 +1064,7 @@ export function selectAlbum(
     span: `${p.start.y}年${p.start.m}月${p.start.d}日〜${endText}`,
     boundOn: boundText,
     lines: [
-      '記録から、この季節のページを綴じました。',
+      '記録から、この季節のページを作成しました。',
       'ページを外したり、ひとことを書き添えたりできます。外したページは、ここから戻せます。',
     ],
     hidden: pages.length - shown.length,

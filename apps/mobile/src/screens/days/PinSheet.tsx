@@ -99,8 +99,9 @@ export function PinSheet({
 }
 
 /**
- * ここで残す: a small gold capsule with the camera, the same gold and mark as the strip's camera
- * button, since it is the same act (撮って残す) with the place already chosen.
+ * ここで残す: a quiet capsule (a hairline frame with ink words and the camera), as the other
+ * quiet buttons. Gold stays for the strip's camera: the sheet is for looking back at the place,
+ * and the way to keep a meal here sits under its title without outshining it (作り手の指摘).
  */
 function RecordHere({
   onPress,
@@ -124,17 +125,18 @@ function RecordHere({
           paddingLeft: s('space3') + 2,
           paddingRight: s('space4'),
           borderRadius: 22,
-          backgroundColor: colors.gold,
+          borderWidth: 1,
+          borderColor: colors.rule,
+          backgroundColor: pressed ? colors.surface : 'transparent',
           flexDirection: 'row',
           alignItems: 'center',
           gap: s('space2'),
-          opacity: pressed ? 0.85 : 1,
         },
         style,
       ]}
     >
-      <Icon name="camera" size={18} color="onGold" />
-      <Text variant="subhead" color="onGold" style={{ fontWeight: '600' }}>
+      <Icon name="camera" size={18} color="ink" />
+      <Text variant="subhead" color="ink" style={{ fontWeight: '500' }}>
         ここで残す
       </Text>
     </Pressable>

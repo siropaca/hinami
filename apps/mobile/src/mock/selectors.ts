@@ -230,7 +230,7 @@ export function allTopCards(state: MockState): TopCardVM[] {
       // whoever shares HINAMI with family should not wonder if they read 合わなかった.
       aside: state.items.some((i) => i.feeling)
         ? undefined
-        : '答えは、あなたにだけ見えます。',
+        : '回答は、あなたにだけ見えます。',
       thumb: thumbOf(asked.item),
     })
   }
@@ -332,7 +332,7 @@ export function seasonalCards(state: MockState): TopCardVM[] {
       album: {
         id: '2026-autumn',
         title: '2026 秋のアルバム',
-        note: '9月から11月を綴じました',
+        note: '9月から11月を作成しました',
         thumbs: ['french', 'wagashi', 'sakeBottle', 'coffee3'].flatMap((k) => {
           const photo = photos[k]
           return photo ? [{ itemId: `album-${k}`, photo }] : []
@@ -569,7 +569,7 @@ export function selectTaste(state: MockState): TasteVM {
           }
         : undefined,
     others: [...counts.values()].filter((c) => c.n < 2).length,
-    loose: [...counts.entries()]
+    singles: [...counts.entries()]
       .filter(([, c]) => c.n < 2)
       .map(([id]) => {
         const item = state.items.find((i) => i.kindId === id)

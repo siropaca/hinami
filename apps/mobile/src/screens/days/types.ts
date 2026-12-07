@@ -49,7 +49,7 @@ export interface AlbumEntranceVM {
   readonly id: string
   /** 2026 夏のアルバム. */
   readonly title: string
-  /** 6月から8月を綴じました. */
+  /** 6月から8月を作成しました. */
   readonly note: string
   readonly thumbs: readonly ThumbVM[]
   /** The title slip: 2026 (read from the title when left out). */

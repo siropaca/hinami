@@ -5,6 +5,7 @@ import {
   logoWordmark,
 } from '@hinami/design'
 import { useId } from 'react'
+import { View } from 'react-native'
 import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
 import { Text } from './Text'
@@ -101,6 +102,42 @@ export function Wordmark({ height, color }: WordmarkProps) {
         transform={`translate(${logoWordmark.translateX} ${logoWordmark.translateY}) scale(${logoWordmark.scale})`}
       />
     </Svg>
+  )
+}
+
+/** The horizontal set as the logo files draw it: the symbol box is 2.2 capitals tall. */
+const lockupSymbolScale = 2.2
+
+/** The space between the symbol's drawn edge and the wordmark, in capitals. */
+const lockupGap = 0.8
+
+/** Where the symbol is drawn inside its 100 box, left and right (the rest is margin). */
+const symbolDrawn = { left: 0.14, right: 0.91 } as const
+
+/**
+ * The horizontal logo set (横組み): the symbol on the left and the wordmark on the right, in the
+ * proportions of docs/design/logo (the plate's centre level with the middle of the capitals). The
+ * smallest it may be drawn is 120pt wide, which a capital of 13pt reaches.
+ */
+export function HorizontalLogo({ cap }: { readonly cap: number }) {
+  const box = cap * lockupSymbolScale
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="HINAMI"
+      style={{ flexDirection: 'row', alignItems: 'center' }}
+    >
+      <View
+        style={{
+          marginLeft: -box * symbolDrawn.left,
+          marginRight: cap * lockupGap - box * (1 - symbolDrawn.right),
+        }}
+      >
+        <SymbolMark size={box} />
+      </View>
+      <Wordmark height={cap} />
+    </View>
   )
 }
 
