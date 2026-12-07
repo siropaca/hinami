@@ -55,6 +55,14 @@ export const buttonStackGap: SpaceName = 'space3'
 export const screenMargin = space.space5
 
 /**
+ * The least room under what is fixed to the bottom of a screen (buttons, a field, a caption,
+ * the bar of the album): it keeps max(safe area bottom, this). Phones with a home button (the
+ * iPhone SE) have no safe area at the bottom, so without it the last line touches the edge or
+ * falls off the screen. The same 12pt the tab bar keeps there. It does not grow with the text.
+ */
+export const bottomEdgeMin = space.space3
+
+/**
  * Left inset inside a capsule (いまの食事の帯), the same whatever comes first: deep enough that
  * prints, slips and text clear the round end, and stamps keep the same line (作り手の判断).
  * `regular` is the strip above the tab bar, `inline` the strip folded into the tab bar.

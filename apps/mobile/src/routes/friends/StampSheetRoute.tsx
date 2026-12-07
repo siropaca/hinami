@@ -1,5 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import {
+  fieldSheetDetents,
+  largeDetent,
+  SheetFrame,
+  sheetOptions,
+} from '../../components/Sheet'
 import { selectFriendMeal } from '../../mock/friends'
 import { useMockStore } from '../../mock/store'
 import { StampSheet } from '../../screens/friends/StampSheet'
@@ -14,8 +19,8 @@ export default function StampSheetRoute() {
   const vm = selectFriendMeal(state, useFriendsLocal(), id)
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.7, 1])} />
-      <SheetFrame detent={0.7} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fieldSheetDetents)} />
+      <SheetFrame detent={largeDetent} onClose={() => router.back()}>
         <StampSheet
           onPick={(stamp) => {
             if (vm) sendStamp(vm, state.now, stamp)

@@ -12,7 +12,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { SymbolMark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
-import { Rule } from '../../components/Screen'
+import { bottomEdge, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { OsAlert, SwitchRow } from '../settings/parts'
@@ -195,7 +195,7 @@ export function NotifScreen({
           gap: s('space3'),
           paddingHorizontal: screenMargin,
           paddingTop: s('space3'),
-          paddingBottom: insets.bottom + s('space3'),
+          paddingBottom: bottomEdge(insets.bottom) + s('space3'),
           backgroundColor: colors.paper,
           boxShadow: `0 -16px 16px ${colors.paper}`,
         }}

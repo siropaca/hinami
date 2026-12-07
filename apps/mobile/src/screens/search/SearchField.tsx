@@ -33,6 +33,12 @@ export const fieldHeight = 52
 /** Height of the keyboard stand-in, including the home indicator area. */
 export const keyboardHeight = 304
 
+/**
+ * The words in the empty search field: a few words that fit at larger text sizes on the smallest
+ * screens. What can be searched is told by the line under the title before typing (FieldHint).
+ */
+export const searchPlaceholder = '記録を探す'
+
 /** The OS fixes the field's height, so its text grows only this far. */
 const fieldTextCap = 1.25
 
@@ -80,7 +86,7 @@ export interface SearchFieldProps {
  */
 export function SearchField({
   query,
-  placeholder = '名前、店、地域、メモ',
+  placeholder = searchPlaceholder,
   focused,
   onChangeText,
   onSubmit,

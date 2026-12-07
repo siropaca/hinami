@@ -4,6 +4,7 @@ import { BottomChrome, type TabKey } from '../components/TabBarStandIn'
 import { friendsBadge } from '../mock/friends'
 import { useMockStore } from '../mock/store'
 import { useFriendsLocal } from '../routes/friends/store'
+import { useBarsHidden } from './bars'
 import { StripContainer } from './StripContainer'
 
 const hrefOf: Record<TabKey, '/' | '/taste' | '/friends' | '/search'> = {
@@ -26,6 +27,7 @@ export default function AppTabs() {
     ['(days)', '(taste)', '(friends)', '(search)'].includes(s),
   )
   const active = (group?.slice(1, -1) ?? 'days') as TabKey
+  const hidden = useBarsHidden()
   return (
     <Tabs>
       <TabSlot style={{ flex: 1 }} />
@@ -35,20 +37,22 @@ export default function AppTabs() {
         <TabTrigger name="(friends)" href="/friends" />
         <TabTrigger name="(search)" href="/search" />
       </TabList>
-      <BottomChrome
-        strip={<StripContainer />}
-        tabs={
-          // On the search tab, iOS 26 folds the tabs and the search field takes this slot;
-          // the search screen draws that field itself.
-          active === 'search'
-            ? undefined
-            : {
-                active,
-                friendsBadge: unseen,
-                onSelect: (k) => router.navigate(hrefOf[k]),
-              }
-        }
-      />
+      {hidden ? null : (
+        <BottomChrome
+          strip={<StripContainer />}
+          tabs={
+            // On the search tab, iOS 26 folds the tabs and the search field takes this slot;
+            // the search screen draws that field itself.
+            active === 'search'
+              ? undefined
+              : {
+                  active,
+                  friendsBadge: unseen,
+                  onSelect: (k) => router.navigate(hrefOf[k]),
+                }
+          }
+        />
+      )}
     </Tabs>
   )
 }

@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native'
 import { Icon } from '../../components/Icon'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import {
+  FieldHint,
   GroupLabel,
   SheetHeading,
   SheetSearchField,
@@ -88,8 +89,11 @@ export function KindSheet({ vm, onQuery, onChoose, onClose }: KindSheetProps) {
         <SheetSearchField
           value={vm.query}
           onChangeText={onQuery}
-          placeholder="種類を探す（純米、浅煎りでも）"
+          placeholder="種類を探す"
         />
+        {vm.query ? null : (
+          <FieldHint text="純米や浅煎りのような、細かい名前でも探せます。" />
+        )}
       </View>
 
       {!vm.query ? (

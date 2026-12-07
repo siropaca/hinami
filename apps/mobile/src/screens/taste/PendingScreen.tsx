@@ -10,7 +10,12 @@ import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
-import { Rule, Screen, useContentWidth } from '../../components/Screen'
+import {
+  Rule,
+  Screen,
+  useContentWidth,
+  useLaidOutHeight,
+} from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import type { PendingVM } from './types'
@@ -27,7 +32,15 @@ export interface PendingScreenProps {
 }
 
 /**
- * One item waiting for a feeling: the square print, the question, the four feeling stamps.
+ * The print never shrinks below this to make room (only the largest text sizes, which are not
+ * guaranteed, scroll then).
+ */
+const printMin = 120
+
+/**
+ * One item waiting for a feeling: the square print, the question, the four feeling stamps. The
+ * print takes the room the question and all four stamps leave, up to the full width, so the
+ * stamps are always in the first view without scrolling (小さな画面の決まり).
  * @returns Question block.
  */
 function Question({
@@ -40,16 +53,27 @@ function Question({
   const s = useSpace()
   const width = useContentWidth()
   const scale = useTextScale()
+  const [room, onRoomLayout] = useLaidOutHeight()
+  const [words, onWordsLayout] = useLaidOutHeight()
+  const gap = s('space5')
+  const size =
+    room > 0 && words > 0
+      ? Math.max(printMin, Math.min(width, room - gap - words))
+      : 0
   const answered = vm.chosen !== undefined
   return (
     <FadeIn style={{ flex: 1 }}>
-      <View style={{ flex: 1, gap: s('space5') }}>
-        <ItemThumb
-          t={vm.thumb}
-          size={scale >= 1.6 ? Math.round(width * 0.6) : width}
-          showKind
-        />
-        <View style={{ gap: s('space1') }}>
+      <View
+        onLayout={onRoomLayout}
+        style={{
+          flex: 1,
+          // At printMin the words no longer fit: the page grows and scrolls instead of overlapping.
+          minHeight: size === printMin ? size + gap + words : 0,
+          gap,
+        }}
+      >
+        {size > 0 ? <ItemThumb t={vm.thumb} size={size} showKind /> : null}
+        <View onLayout={onWordsLayout} style={{ gap: s('space1') }}>
           <Text variant="heading" accessibilityRole="header">
             {phraseBreak(
               vm.question,

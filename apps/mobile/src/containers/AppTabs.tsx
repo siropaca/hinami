@@ -7,6 +7,7 @@ import { friendsBadge } from '../mock/friends'
 import { useMockStore } from '../mock/store'
 import { useFriendsLocal } from '../routes/friends/store'
 import { useTheme } from '../theme/theme'
+import { useBarsHidden } from './bars'
 import { StripContainer } from './StripContainer'
 
 type SF = NativeTabsTriggerIconProps extends infer P
@@ -27,13 +28,19 @@ function Accessory() {
 /**
  * The OS tab bar (iOS 26 Liquid Glass): 日々 · 好み · 友だち, and 検索 as the separate search tab.
  * いまの食事の帯 sits above it as the bottom accessory and shrinks into it when scrolling down.
+ * Both are hidden inside a conversation (useBarsHidden).
  */
 export default function AppTabs() {
   const { colors } = useTheme()
   const { state } = useMockStore()
   const unseen = friendsBadge(state, useFriendsLocal())
+  const hidden = useBarsHidden()
   return (
-    <NativeTabs minimizeBehavior="onScrollDown" tintColor={colors.gold}>
+    <NativeTabs
+      minimizeBehavior="onScrollDown"
+      tintColor={colors.gold}
+      hidden={hidden}
+    >
       <NativeTabs.BottomAccessory>
         <Accessory />
       </NativeTabs.BottomAccessory>

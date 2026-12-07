@@ -47,6 +47,24 @@ export function SheetHeading({
   )
 }
 
+/**
+ * The line shown with a search field before anything is typed: what can be searched, with
+ * examples. The field's own placeholder stays a few words, so it never ends in 「…」 at larger
+ * text sizes (小さな画面の決まり). Used under the sheets' fields and under the title of 検索.
+ */
+export function FieldHint({ text }: { readonly text: string }) {
+  const s = useSpace()
+  return (
+    <Text
+      variant="footnote"
+      color="inkSecondary"
+      style={{ marginTop: s('space2') }}
+    >
+      {text}
+    </Text>
+  )
+}
+
 /** A small label above a group of rows inside a sheet (ここで食べた). */
 export function GroupLabel({
   title,

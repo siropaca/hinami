@@ -20,7 +20,7 @@ import { Icon } from '../../components/Icon'
 import { PressableScale } from '../../components/Motion'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
-import { HeadingGroup } from '../../components/Screen'
+import { bottomEdge, HeadingGroup, placeFinder } from '../../components/Screen'
 import { DateStamp } from '../../components/Stamp'
 import { stripPrintSize } from '../../components/StripPrints'
 import {
@@ -54,6 +54,12 @@ const barHeight = 52
 
 /** Size of the shutter. */
 const shutterSize = 78
+
+/** Room above and below the shutter row, at the least (a short screen). */
+const shutterRoom = 20
+
+/** How far the finder's corner marks stay in from its edges. */
+const cornerInset = 14
 
 /** Where the shot lands: the center of the strip's first print and its size. */
 interface FlightTarget {
@@ -115,8 +121,9 @@ async function measureTarget(
 function AlbumCorners({
   width,
   height,
-  insetX = 14,
-  insetY = 14,
+  insetX = cornerInset,
+  insetY = cornerInset,
+  insetTop = insetY,
   arm = 22,
   dim,
 }: {
@@ -124,6 +131,8 @@ function AlbumCorners({
   readonly height: number
   readonly insetX?: number
   readonly insetY?: number
+  /** The top marks, when the bar lies on the finder (a short screen): below the bar. */
+  readonly insetTop?: number
   readonly arm?: number
   /** Dim outside the frame (the name photo frames a label). */
   readonly dim?: boolean
@@ -145,7 +154,7 @@ function AlbumCorners({
     outputRange: [reduceMotion ? 1 : 1.05, 1],
   })
   const i = insetX
-  const t = insetY
+  const t = insetTop
   const r = width - insetX
   const b = height - insetY
   const scrim = 'rgba(0,0,0,0.38)'
@@ -429,12 +438,25 @@ function CameraBody({
 
   const band = useSideBand()
   const W = frame.width
-  const top = insets.top + barHeight + 8
-  const bottomArea = Math.max(insets.bottom, 12) + shutterSize + 64
-  const fullH = W / photoRatio.photoCapture
-  const vfH = Math.min(fullH, frame.height - top - bottomArea)
-  const vfW = vfH < fullH ? vfH * photoRatio.photoCapture : W
-  const vfLeft = (W - vfW) / 2
+  const edge = bottomEdge(insets.bottom)
+  // The 3:4 finder always spans the full width. On a short screen it moves up under the bar
+  // (the bar's glass lies on the photo) rather than shrinking by height, which would leave
+  // black bars at its sides (小さな画面の決まり).
+  const vfW = W
+  const vfH = W / photoRatio.photoCapture
+  const place = placeFinder(
+    frame.height,
+    insets.top,
+    barHeight + 8,
+    vfH,
+    edge + shutterSize + shutterRoom * 2,
+  )
+  const top = place.top
+  const vfLeft = 0
+  // With the bar on the photo, the top corner marks go below it.
+  const cornerTop = place.overlaid
+    ? Math.max(cornerInset, insets.top + barHeight - top + 10)
+    : cornerInset
   const fly = flyToStrip && vm.mode === 'item' && !vm.locked
   // Where the shot lands, in camera points. Set just before the flight from the strip's real
   // position; the fallback is the strip's place above the tab bar.
@@ -665,7 +687,7 @@ function CameraBody({
                 dim
               />
             ) : (
-              <AlbumCorners width={vfW} height={vfH} />
+              <AlbumCorners width={vfW} height={vfH} insetTop={cornerTop} />
             )}
             <Animated.View
               pointerEvents="none"
@@ -719,7 +741,7 @@ function CameraBody({
           left: 0,
           right: 0,
           top: top + vfH,
-          bottom: Math.max(insets.bottom, 12),
+          bottom: edge,
           paddingHorizontal: 28,
           flexDirection: 'row',
           alignItems: 'center',

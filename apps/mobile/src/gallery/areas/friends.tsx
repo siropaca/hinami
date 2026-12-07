@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { SheetFrame } from '../../components/Sheet'
+import { largeDetent, SheetFrame } from '../../components/Sheet'
 import { friends } from '../../mock/data'
 import {
   type FriendsAction,
@@ -396,7 +396,10 @@ export const entries: readonly GalleryEntry[] = [
     note: 'ほかの SNS と同じく、基本の絵文字をすべて選べる (アプリは絵文字のライブラリから。モックは一部)。名前で探せ、上のタブで群へ飛ぶ。選ぶと、その絵文字に印が押されて送り、シートが下りる',
     variants: ['light', 'dark', 'large'],
     render: (s) => (
-      <WithSheet behind={meal(s, initialFriendsLocal, 'fm-3')} detent={0.7}>
+      <WithSheet
+        behind={meal(s, initialFriendsLocal, 'fm-3')}
+        detent={largeDetent}
+      >
         <StampSheet onClose={noop} />
       </WithSheet>
     ),
@@ -408,7 +411,10 @@ export const entries: readonly GalleryEntry[] = [
     note: 'カタカナとひらがなは、どちらで打っても見つかる',
     variants: ['light'],
     render: (s) => (
-      <WithSheet behind={meal(s, initialFriendsLocal, 'fm-3')} detent={0.7}>
+      <WithSheet
+        behind={meal(s, initialFriendsLocal, 'fm-3')}
+        detent={largeDetent}
+      >
         <StampSheet initialQuery="はーと" onClose={noop} />
       </WithSheet>
     ),
@@ -522,8 +528,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'thread',
     area: 'friends',
     title: 'スレッド (千夏さん)',
-    note: '相手は紙の色、自分は墨の短冊。スタンプはページに押す。どの食事への反応かは、上に添えた写真で分かる',
-    tab: 'friends',
+    note: '相手は紙の色、自分は墨の短冊。スタンプはページに押す。どの食事への反応かは、上に添えた写真で分かる。ほかのメッセージのアプリと同じく、タブバーといまの食事の帯は隠し、書く欄を下に置く',
     render: (s) => thread(s, initialFriendsLocal, 'f-chinatsu'),
   },
   {
@@ -531,7 +536,6 @@ export const entries: readonly GalleryEntry[] = [
     area: 'friends',
     title: 'スレッド (スタンプ1つ)',
     note: '少ないとき。返事が届く場所を書いておく',
-    tab: 'friends',
     state: allSeen,
     variants: ['light', 'dark', 'large'],
     render: (s) => thread(s, oneStamp, mockLongNamedFriend.id),

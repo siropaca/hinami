@@ -1,4 +1,4 @@
-import type { IconName } from '@hinami/design'
+import { bottomEdgeMin, type IconName } from '@hinami/design'
 import { type ReactNode, useState } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -172,13 +172,14 @@ const sideTabBarWidth = 50
 const sideTabHeight = 52
 
 /**
- * How far above the bottom edge the bars end.
+ * How far above the bottom edge the bars end: the iOS 26 tab bar sits 12pt into the safe area,
+ * and never closer to the edge than bottomEdgeMin (phones with a home button have none).
  * @param bottomInset - Safe area bottom.
  * @param band - The side band, if the bars are there.
  * @returns Points from the bottom edge.
  */
 export function chromeBottom(bottomInset: number, band?: SideBand): number {
-  return band ? bottomInset : Math.max(bottomInset - 12, 12)
+  return band ? bottomInset : Math.max(bottomInset - 12, bottomEdgeMin)
 }
 
 /** Where the strip sits in the page. */

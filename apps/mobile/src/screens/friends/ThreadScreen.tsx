@@ -14,8 +14,12 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
-import { BarEdge, Rule, useContentWidth } from '../../components/Screen'
-import { useChromeBottomSpace } from '../../components/TabBarStandIn'
+import {
+  BarEdge,
+  Rule,
+  useBottomEdge,
+  useContentWidth,
+} from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { MessageField, ReactionSeal } from './parts'
@@ -30,14 +34,13 @@ export interface ThreadScreenProps {
   readonly onRef?: (ref: MealRefVM) => void
   /** The … beside one of the friend's messages (or a long press on it): コピー, 通報する. */
   readonly onMessageMenu?: (messageId: string) => void
-  /** Leave room for the strip and the tab bar under the field (inside the tab). */
-  readonly withChrome?: boolean
 }
 
 /**
  * スレッド: everything exchanged with one friend, oldest first. Messages are set on slips of
  * paper (theirs on the paper tone, the user's pressed in ink), stamps are pressed straight on
- * the page, and an answer to a meal carries that meal's prints above it.
+ * the page, and an answer to a meal carries that meal's prints above it. As in other messaging
+ * apps, the tab bar and いまの食事の帯 are hidden here, so the field sits at the bottom.
  */
 export function ThreadScreen({
   vm,
@@ -45,12 +48,11 @@ export function ThreadScreen({
   onSend,
   onRef,
   onMessageMenu,
-  withChrome = true,
 }: ThreadScreenProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const insets = useSafeAreaInsets()
-  const chromeSpace = useChromeBottomSpace()
+  const edge = useBottomEdge()
   const navBarHeight = useNavBarSpace()
   const scroll = useRef<ScrollViewInstance>(null)
   const [keyboard, setKeyboard] = useState(0)
@@ -68,12 +70,7 @@ export function ThreadScreen({
       hide.remove()
     }
   }, [])
-  const fieldBottom =
-    keyboard > 0
-      ? keyboard + s('space2')
-      : withChrome
-        ? chromeSpace - 8
-        : insets.bottom + s('space2')
+  const fieldBottom = keyboard > 0 ? keyboard + s('space2') : edge + s('space2')
   const firstFriendMessage = vm.entries.find(
     (e) => e.type === 'message' && e.from === 'friend',
   )

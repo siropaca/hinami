@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tagline, tagline, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
-import { Rule, useContentWidth } from '../../components/Screen'
+import { bottomEdge, Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { OsAlert } from '../settings/parts'
@@ -165,7 +165,7 @@ export function WelcomeScreen({
           gap: s('space3'),
           paddingHorizontal: screenMargin,
           paddingTop: s('space3'),
-          paddingBottom: insets.bottom + s('space3'),
+          paddingBottom: bottomEdge(insets.bottom) + s('space3'),
           backgroundColor: colors.paper,
           boxShadow: `0 -16px 16px ${colors.paper}`,
         }}

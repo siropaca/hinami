@@ -1,14 +1,20 @@
 import { breakName, line, radius } from '@hinami/design'
-import { useState } from 'react'
-import { Pressable, ScrollView, TextInput, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import {
+  type LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { OriginalPhoto } from '../../components/Photo'
-import { Rule } from '../../components/Screen'
-import { Text } from '../../components/Text'
+import { Rule, useLaidOutHeight } from '../../components/Screen'
+import { lineHeightOf, Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { Binding } from './Binding'
 import { MapStandIn } from './MapStandIn'
@@ -47,6 +53,44 @@ function nameLines(name: string, width: number, fontSize: number): string {
 
 /** Width of the stitched margin at the left of every page. */
 const spine = 26
+
+/** The prints of a page never shrink below this to fit (the places' prints are this size). */
+const printFloor = 72
+
+/**
+ * Shrinks the prints of a page until its first row (the first prints with their words, or the
+ * one large print) fits in the room under the page's heading, so every page shows at least one
+ * whole row before it is scrolled (小さな画面の決まり). Narrower prints can wrap their words onto
+ * more lines, so it measures again after each step; it only ever shrinks.
+ * @param base - The size the layout would give (the column width, or the print's own size).
+ * @param room - Height left for the first row (0 until known).
+ * @returns The size to draw, the handler to put on the first row's onLayout, and whether the row
+ * is still over at the floor (the page may then set its prints another way; it stays so).
+ */
+function useFirstRowFit(
+  base: number,
+  room: number,
+): readonly [number, (e: LayoutChangeEvent) => void, boolean] {
+  const [less, setLess] = useState(0)
+  const [tight, setTight] = useState(false)
+  const [measured, setMeasured] = useState<{
+    readonly height: number
+    readonly at: number
+  }>()
+  const size = Math.max(Math.min(base, printFloor), Math.floor(base - less))
+  useEffect(() => {
+    // Only a row measured at the size drawn now says how much is still over.
+    if (!measured || measured.at !== size || room <= 0) return
+    const over = measured.height - room
+    if (over <= 0.5) return
+    if (size > printFloor)
+      setLess((l) => l + Math.min(Math.ceil(over), size - printFloor))
+    else setTight(true)
+  }, [measured, size, room])
+  const onLayout = (e: LayoutChangeEvent) =>
+    setMeasured({ height: e.nativeEvent.layout.height, at: size })
+  return [size, onLayout, tight]
+}
 
 /**
  * One page of the album. The cover is the ink board; the other pages are paper with the
@@ -193,7 +237,12 @@ function Leaf({
 }: AlbumPageProps) {
   const { colors } = useTheme()
   const s = useSpace()
+  const scale = useTextScale()
   const inner = width - spine - s('space4') - s('space5')
+  // Above the page's heading: the top margin, the running head and the space under it.
+  const head = s('space4') + lineHeightOf('caption2', scale) + s('space6')
+  // The first row ends above the page number and the bottom margin.
+  const foot = s('space8')
   return (
     <View
       style={{
@@ -240,6 +289,7 @@ function Leaf({
           page={page}
           albumTitle={albumTitle}
           width={inner}
+          room={height - head - foot}
           onRestorePages={onRestorePages}
         />
         <View style={{ flex: 1, minHeight: s('space8') }} />
@@ -296,14 +346,21 @@ function PageBody({
   page,
   albumTitle,
   width,
+  room,
   onRestorePages,
 }: {
   readonly page: AlbumPageVM
   readonly albumTitle: string
   readonly width: number
+  /** Height from the top of the body to where the first row must end. */
+  readonly room: number
   readonly onRestorePages?: () => void
 }) {
   const s = useSpace()
+  const [heading, onHeadingLayout] = useLaidOutHeight()
+  const gap = s('space6')
+  // What is left for the first row once the heading is laid (0 until it is).
+  const rowRoom = heading > 0 ? Math.max(0, room - heading - gap) : 0
   if (page.type === 'cover') return null
   if (page.type === 'colophon')
     return (
@@ -314,8 +371,8 @@ function PageBody({
       />
     )
   return (
-    <View style={{ gap: s('space6') }}>
-      <View style={{ gap: s('space2') }}>
+    <View style={{ gap }}>
+      <View onLayout={onHeadingLayout} style={{ gap: s('space2') }}>
         <Text variant="titleLarge" accessibilityRole="header">
           {page.title}
         </Text>
@@ -327,15 +384,19 @@ function PageBody({
       </View>
       {page.type === 'prints' ? (
         page.layout === 'grid' ? (
-          <PrintGrid prints={page.prints} width={width} />
+          <PrintGrid prints={page.prints} width={width} room={rowRoom} />
         ) : page.layout === 'feature' ? (
-          <Feature prints={page.prints} width={width} />
+          <Feature prints={page.prints} width={width} room={rowRoom} />
         ) : (
-          <PrintRows prints={page.prints} />
+          <PrintRows prints={page.prints} room={rowRoom} />
         )
       ) : null}
-      {page.type === 'places' ? <Places page={page} width={width} /> : null}
-      {page.type === 'note' ? <MarginNote page={page} width={width} /> : null}
+      {page.type === 'places' ? (
+        <Places page={page} width={width} room={rowRoom} />
+      ) : null}
+      {page.type === 'note' ? (
+        <MarginNote page={page} width={width} room={rowRoom} />
+      ) : null}
     </View>
   )
 }
@@ -344,57 +405,99 @@ function PageBody({
 function PrintGrid({
   prints,
   width,
+  room,
 }: {
   readonly prints: readonly AlbumPrintVM[]
   readonly width: number
+  readonly room: number
 }) {
   const s = useSpace()
   const scale = useTextScale()
   const { textScale } = useTheme()
   const cols = scale >= 1.3 ? 2 : prints.length <= 4 ? 2 : 3
   const gap = s('space3')
-  const size = Math.floor((width - gap * (cols - 1)) / cols)
+  const [size, onFirstRow] = useFirstRowFit(
+    Math.floor((width - gap * (cols - 1)) / cols),
+    room,
+  )
+  const rows: AlbumPrintVM[][] = []
+  prints.forEach((p, i) => {
+    if (i % cols === 0) rows.push([])
+    rows[rows.length - 1]?.push(p)
+  })
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        columnGap: gap,
-        rowGap: s('space5'),
-      }}
-    >
-      {prints.map((p, i) => (
-        <FadeIn
-          key={p.itemId}
-          index={i}
-          style={{ width: size, gap: s('space2') }}
+    <View style={{ gap: s('space5') }}>
+      {rows.map((row, r) => (
+        <View
+          key={row[0]?.itemId}
+          onLayout={r === 0 ? onFirstRow : undefined}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            columnGap: gap,
+          }}
         >
-          <View
-            accessible
-            accessibilityLabel={`${p.name}、${p.note}、${p.place}`}
-            style={{ gap: s('space2') }}
-          >
-            <ItemThumb t={p.thumb} size={size} showKind />
-            <View style={{ gap: 2 }}>
-              <Text variant="nameSmall" numberOfLines={3}>
-                {nameLines(p.name, size, 13 * textScale)}
-              </Text>
-              <Text variant="caption2" color="inkSecondary" numberOfLines={3}>
-                {p.note}
-              </Text>
-            </View>
-          </View>
-        </FadeIn>
+          {row.map((p, i) => (
+            <PrintCell
+              key={p.itemId}
+              p={p}
+              index={r * cols + i}
+              size={size}
+              textScale={textScale}
+            />
+          ))}
+        </View>
       ))}
     </View>
   )
 }
 
+/** One print of the grid: the square, the name in mincho, a short note. */
+function PrintCell({
+  p,
+  index,
+  size,
+  textScale,
+}: {
+  readonly p: AlbumPrintVM
+  readonly index: number
+  readonly size: number
+  readonly textScale: number
+}) {
+  const s = useSpace()
+  return (
+    <FadeIn index={index} style={{ width: size, gap: s('space2') }}>
+      <View
+        accessible
+        accessibilityLabel={`${p.name}、${p.note}、${p.place}`}
+        style={{ gap: s('space2') }}
+      >
+        <ItemThumb t={p.thumb} size={size} showKind />
+        <View style={{ gap: 2 }}>
+          <Text variant="nameSmall" numberOfLines={3}>
+            {nameLines(p.name, size, 13 * textScale)}
+          </Text>
+          <Text variant="caption2" color="inkSecondary" numberOfLines={3}>
+            {p.note}
+          </Text>
+        </View>
+      </View>
+    </FadeIn>
+  )
+}
+
 /** A print beside its words, one per row. */
-function PrintRows({ prints }: { readonly prints: readonly AlbumPrintVM[] }) {
+function PrintRows({
+  prints,
+  room,
+}: {
+  readonly prints: readonly AlbumPrintVM[]
+  readonly room: number
+}) {
   const s = useSpace()
   const scale = useTextScale()
   const stacked = scale >= 1.3
+  const [size, onFirstRow] = useFirstRowFit(96, room)
   return (
     <View style={{ gap: s('space6') }}>
       {prints.map((p, i) => (
@@ -402,13 +505,14 @@ function PrintRows({ prints }: { readonly prints: readonly AlbumPrintVM[] }) {
           <View
             accessible
             accessibilityLabel={`${p.name}、${p.note}、${p.place}`}
+            onLayout={i === 0 ? onFirstRow : undefined}
             style={{
               flexDirection: stacked ? 'column' : 'row',
               gap: s('space4'),
               alignItems: stacked ? 'flex-start' : 'center',
             }}
           >
-            <ItemThumb t={p.thumb} size={96} showKind />
+            <ItemThumb t={p.thumb} size={size} showKind />
             <View style={{ flex: stacked ? undefined : 1, gap: s('space1') }}>
               <Text variant="heading">{p.name}</Text>
               <Text variant="footnote" color="inkSecondary">
@@ -429,34 +533,41 @@ function PrintRows({ prints }: { readonly prints: readonly AlbumPrintVM[] }) {
 function Feature({
   prints,
   width,
+  room,
 }: {
   readonly prints: readonly AlbumPrintVM[]
   readonly width: number
+  readonly room: number
 }) {
   const s = useSpace()
+  // The print's height gives way, so its name and note stay on the first view with it.
+  const [height, onLayout] = useFirstRowFit(Math.round(width * 1.05), room)
   const p = prints[0]
   if (!p) return null
   return (
     <FadeIn style={{ gap: s('space3') }}>
-      <View accessible accessibilityLabel={`${p.name}、${p.note}、${p.place}`}>
+      <View
+        accessible
+        accessibilityLabel={`${p.name}、${p.note}、${p.place}`}
+        onLayout={onLayout}
+        style={{ gap: s('space3') }}
+      >
         {p.photo ? (
-          <OriginalPhoto
-            photo={p.photo}
-            width={width}
-            maxHeight={width * 1.05}
-          />
+          <OriginalPhoto photo={p.photo} width={width} maxHeight={height} />
         ) : (
-          <ItemThumb t={p.thumb} size={width} showKind />
+          <View style={{ width, alignItems: 'center' }}>
+            <ItemThumb t={p.thumb} size={Math.min(width, height)} showKind />
+          </View>
         )}
-      </View>
-      <View style={{ gap: s('space1') }}>
-        <Text variant="heading">{p.name}</Text>
-        <Text variant="footnote" color="inkSecondary">
-          {p.note}
-        </Text>
-        <Text variant="caption" color="inkSecondary">
-          {p.place}
-        </Text>
+        <View style={{ gap: s('space1') }}>
+          <Text variant="heading">{p.name}</Text>
+          <Text variant="footnote" color="inkSecondary">
+            {p.note}
+          </Text>
+          <Text variant="caption" color="inkSecondary">
+            {p.place}
+          </Text>
+        </View>
       </View>
     </FadeIn>
   )
@@ -469,15 +580,25 @@ function Feature({
 function Places({
   page,
   width,
+  room,
 }: {
   readonly page: Extract<AlbumPageVM, { type: 'places' }>
   readonly width: number
+  readonly room: number
 }) {
   const s = useSpace()
+  const gap = s('space6')
+  // The map gives way, so the first place is whole under it on the first view.
+  const [first, onFirstLayout] = useLaidOutHeight()
+  const mapBase = Math.round(width * 0.6)
+  const mapHeight =
+    room > 0 && first > 0
+      ? Math.max(printFloor, Math.min(mapBase, room - gap - first))
+      : mapBase
   return (
-    <View style={{ gap: s('space6') }}>
+    <View style={{ gap }}>
       <FadeIn>
-        <PlacesMap points={page.points} width={width} />
+        <PlacesMap points={page.points} width={width} height={mapHeight} />
       </FadeIn>
       <View>
         {page.places.map((pl, i) => (
@@ -488,6 +609,7 @@ function Places({
               accessibilityLabel={[pl.name, pl.when, pl.parts.join('、')]
                 .filter(Boolean)
                 .join('、')}
+              onLayout={i === 0 ? onFirstLayout : undefined}
               style={{
                 flexDirection: 'row',
                 gap: s('space4'),
@@ -532,12 +654,13 @@ function Places({
 function PlacesMap({
   points,
   width,
+  height,
 }: {
   readonly points: readonly GeoPoint[]
   readonly width: number
+  readonly height: number
 }) {
   const { colors } = useTheme()
-  const height = Math.round(width * 0.6)
   const first = points[0]
   if (!first) return null
   const camera = fitCamera(points, width / height, first)
@@ -582,16 +705,24 @@ function PlacesMap({
 function MarginNote({
   page,
   width,
+  room,
 }: {
   readonly page: Extract<AlbumPageVM, { type: 'note' }>
   readonly width: number
+  readonly room: number
 }) {
   const { colors, textScale } = useTheme()
   const s = useSpace()
   const gap = s('space3')
-  const size = Math.floor((width - gap) / 2)
+  // The note and the row of prints it comes from are read together: the prints give way. When
+  // a long note leaves too little room even at the floor (large text on a small screen), each
+  // print goes on its own line with its words beside it, as a footnote.
+  const [size, onLayout, tight] = useFirstRowFit(
+    Math.floor((width - gap) / 2),
+    room,
+  )
   return (
-    <View style={{ gap: s('space6') }}>
+    <View onLayout={onLayout} style={{ gap: s('space6') }}>
       <View
         style={{
           borderLeftWidth: line.noteRule,
@@ -609,22 +740,44 @@ function MarginNote({
           {page.basis}
         </Text>
       </View>
-      <View style={{ flexDirection: 'row', gap }}>
-        {page.evidence.map((p, i) => (
-          <FadeIn
-            key={p.itemId}
-            index={i}
-            style={{ width: size, gap: s('space2') }}
-          >
-            <ItemThumb t={p.thumb} size={size} showKind />
-            <Text variant="nameSmall" numberOfLines={2}>
-              {nameLines(p.name, size, 13 * textScale)}
-            </Text>
-            <Text variant="caption2" color="inkSecondary">
-              {`${p.note} · ${p.place}`}
-            </Text>
-          </FadeIn>
-        ))}
+      <View style={{ flexDirection: tight ? 'column' : 'row', gap }}>
+        {page.evidence.map((p, i) =>
+          tight ? (
+            <FadeIn
+              key={p.itemId}
+              index={i}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: s('space3'),
+              }}
+            >
+              <ItemThumb t={p.thumb} size={size} showKind />
+              <View style={{ flex: 1, gap: s('space1') }}>
+                <Text variant="nameSmall" numberOfLines={2}>
+                  {p.name}
+                </Text>
+                <Text variant="caption2" color="inkSecondary">
+                  {`${p.note} · ${p.place}`}
+                </Text>
+              </View>
+            </FadeIn>
+          ) : (
+            <FadeIn
+              key={p.itemId}
+              index={i}
+              style={{ width: size, gap: s('space2') }}
+            >
+              <ItemThumb t={p.thumb} size={size} showKind />
+              <Text variant="nameSmall" numberOfLines={2}>
+                {nameLines(p.name, size, 13 * textScale)}
+              </Text>
+              <Text variant="caption2" color="inkSecondary">
+                {`${p.note} · ${p.place}`}
+              </Text>
+            </FadeIn>
+          ),
+        )}
       </View>
     </View>
   )

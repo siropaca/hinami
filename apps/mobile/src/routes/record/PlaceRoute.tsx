@@ -1,6 +1,11 @@
 import { Stack, useRouter } from 'expo-router'
 import { useState } from 'react'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import {
+  fieldSheetDetents,
+  largeDetent,
+  SheetFrame,
+  sheetOptions,
+} from '../../components/Sheet'
 import { placeChoiceOf, selectPlaceSheet } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { PlaceSheet } from '../../screens/record/PlaceSheet'
@@ -26,8 +31,8 @@ export default function PlaceRoute() {
   )
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.7, 1])} />
-      <SheetFrame detent={0.7} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fieldSheetDetents)} />
+      <SheetFrame detent={largeDetent} onClose={() => router.back()}>
         <PlaceSheet
           onClose={() => router.back()}
           vm={vm}

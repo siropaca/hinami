@@ -2,15 +2,23 @@ import { quietMotion } from '@hinami/design'
 import { Image } from 'expo-image'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Svg, { Path } from 'react-native-svg'
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 import { GlassIconButton, TextLink } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { photoUri } from '../../components/Photo'
-import { HeadingGroup, useScreenWidth } from '../../components/Screen'
-import { Text } from '../../components/Text'
+import {
+  HeadingGroup,
+  placeFinder,
+  useBottomEdge,
+  useScreenWidth,
+} from '../../components/Screen'
+import { lineHeightOf, Text } from '../../components/Text'
 import {
   ThemeProvider,
   useSpace,
@@ -126,13 +134,46 @@ interface FinderProps {
   readonly vm: LabelSearchVM
   readonly width: number
   readonly compactHeight: number
+  /** Height of the bar lying on the photo (a short screen), to darken under its title. */
+  readonly underBar?: number
+}
+
+/**
+ * The shade at the top of the finder where the bar lies on the photo, so the title reads on any
+ * label (the darkening gradient tokens.md allows for words on photos).
+ * @returns Gradient that takes no touches.
+ */
+function BarShade({ height }: { readonly height: number }) {
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height }}
+    >
+      <Svg width="100%" height={height} aria-hidden>
+        <Defs>
+          <LinearGradient id="label-bar-shade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#000" stopOpacity={0.5} />
+            <Stop offset="0.6" stopColor="#000" stopOpacity={0.3} />
+            <Stop offset="1" stopColor="#000" stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect
+          x="0"
+          y="0"
+          width="100%"
+          height={height}
+          fill="url(#label-bar-shade)"
+        />
+      </Svg>
+    </View>
+  )
 }
 
 /**
  * The viewfinder: the photo in 3:4, and the frame that closes in on the label once it is found.
  * After the shutter the window narrows and the results come up below; the photo keeps its scale.
  */
-function Finder({ vm, width, compactHeight }: FinderProps) {
+function Finder({ vm, width, compactHeight, underBar = 0 }: FinderProps) {
   const photoH = Math.round((width * 4) / 3)
   const result =
     vm.phase === 'found' || vm.phase === 'none' || vm.phase === 'unreadable'
@@ -201,6 +242,7 @@ function Finder({ vm, width, compactHeight }: FinderProps) {
       >
         <Corners found={p} reading={vm.phase === 'reading'} />
       </Animated.View>
+      {underBar > 0 ? <BarShade height={underBar + 16} /> : null}
       {pill[vm.phase] ? (
         <View
           pointerEvents="none"
@@ -236,6 +278,9 @@ function Finder({ vm, width, compactHeight }: FinderProps) {
   )
 }
 
+/** Size of the shutter (as in the OS camera). */
+const shutterSize = 78
+
 /** The shutter (white, as in the OS camera). */
 function Shutter({
   onPress,
@@ -253,9 +298,9 @@ function Shutter({
       accessibilityState={{ disabled }}
       scaleTo={0.92}
       style={{
-        width: 78,
-        height: 78,
-        borderRadius: 39,
+        width: shutterSize,
+        height: shutterSize,
+        borderRadius: shutterSize / 2,
         borderWidth: 4,
         borderColor: '#FFFFFF',
         alignItems: 'center',
@@ -295,8 +340,16 @@ function AimControls({
   onLibrary,
 }: { readonly vm: LabelSearchVM } & LabelSearchHandlers) {
   const s = useSpace()
+  const edge = useBottomEdge()
   return (
-    <View style={{ flex: 1, justifyContent: 'center', gap: s('space4') }}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        gap: s('space4'),
+        paddingBottom: edge,
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
@@ -396,7 +449,7 @@ function LabelResult({
   onRetake,
 }: { readonly vm: LabelSearchVM } & LabelSearchHandlers) {
   const s = useSpace()
-  const insets = useSafeAreaInsets()
+  const edge = useBottomEdge()
   const word = vm.selected ?? ''
   // What was found is laid after the words have appeared one by one.
   const after = vm.phase === 'unreadable' ? 0 : vm.words.length * wordStepMs
@@ -406,7 +459,7 @@ function LabelResult({
       contentContainerStyle={{
         paddingHorizontal: 20,
         paddingTop: s('space5'),
-        paddingBottom: insets.bottom + 24,
+        paddingBottom: edge + s('space6'),
         gap: s('space6'),
       }}
       showsVerticalScrollIndicator={false}
@@ -514,16 +567,39 @@ function LabelSearchBody(props: LabelSearchScreenProps) {
   const { vm } = props
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
+  const frame = useSafeAreaFrame()
   const navBarHeight = useNavBarSpace()
   const width = useScreenWidth()
   const scale = useTextScale()
+  const s = useSpace()
+  const edge = useBottomEdge()
   const result =
     vm.phase === 'found' || vm.phase === 'none' || vm.phase === 'unreadable'
+  // The shutter, the promise under it and the bottom edge: on a short screen the finder moves
+  // up under the bar so these keep their room, and keeps its full width (小さな画面の決まり).
+  const aimRoom =
+    shutterSize + s('space4') * 2 + lineHeightOf('caption', scale) + edge
+  const place = placeFinder(
+    frame.height,
+    insets.top,
+    navBarHeight,
+    Math.round((width * 4) / 3),
+    aimRoom,
+  )
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <NavBar onClose={props.onClose ?? noop} title="ラベルで探す" />
-      <View style={{ height: insets.top + navBarHeight }} />
-      <Finder vm={vm} width={width} compactHeight={scale >= 1.6 ? 260 : 300} />
+      <View style={{ height: place.top }} />
+      <Finder
+        vm={vm}
+        width={width}
+        compactHeight={scale >= 1.6 ? 260 : 300}
+        underBar={
+          place.overlaid && navBarHeight > 0
+            ? insets.top + navBarHeight - place.top
+            : 0
+        }
+      />
       {result ? <LabelResult {...props} /> : <AimControls {...props} />}
     </View>
   )

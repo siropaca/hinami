@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
+import { bottomEdge } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
@@ -176,7 +177,8 @@ export function AlbumScreen({
 
   const top = insets.top + navBarHeight + s('space2')
   const bottomBar = 56
-  const bottom = insets.bottom + bottomBar + s('space3')
+  const edge = bottomEdge(insets.bottom)
+  const bottom = edge + bottomBar + s('space3')
   const current = vm.pages[page]
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
@@ -271,7 +273,7 @@ export function AlbumScreen({
           position: 'absolute',
           left: 0,
           right: 0,
-          bottom: insets.bottom + s('space1'),
+          bottom: edge + s('space1'),
           height: bottomBar,
           alignItems: 'center',
           justifyContent: 'center',

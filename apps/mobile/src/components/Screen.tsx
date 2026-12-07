@@ -1,6 +1,7 @@
-import { screenMargin } from '@hinami/design'
-import { type ReactNode, type Ref, useId } from 'react'
+import { bottomEdgeMin, screenMargin } from '@hinami/design'
+import { type ReactNode, type Ref, useCallback, useId, useState } from 'react'
 import {
+  type LayoutChangeEvent,
   ScrollView,
   type ScrollViewInstance,
   type ScrollViewProps,
@@ -30,6 +31,78 @@ export function useScreenWidth(): number {
  */
 export function useContentWidth(): number {
   return useScreenWidth() - screenMargin * 2
+}
+
+/**
+ * Room under what is fixed to the bottom of a screen: the safe area, or bottomEdgeMin on phones
+ * without one (a home button, as on the iPhone SE), so the last line never touches the edge.
+ * @param bottomInset - Safe area bottom.
+ * @returns Points from the bottom edge.
+ */
+export function bottomEdge(bottomInset: number): number {
+  return Math.max(bottomInset, bottomEdgeMin)
+}
+
+/**
+ * Room under what is fixed to the bottom of this screen (see bottomEdge).
+ * @returns Points from the bottom edge.
+ */
+export function useBottomEdge(): number {
+  return bottomEdge(useSafeAreaInsets().bottom)
+}
+
+/**
+ * The height a part was given by the layout. Screens that must show everything at once (比べる,
+ * 気持ちがまだの品, a page of the album) give a part the room that is left and fit their photos
+ * into it, instead of guessing the height of the words around them.
+ * @returns The height (0 until laid out) and the handler to put on the part's onLayout.
+ */
+export function useLaidOutHeight(): readonly [
+  number,
+  (e: LayoutChangeEvent) => void,
+] {
+  const [height, setHeight] = useState(0)
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const h = Math.round(e.nativeEvent.layout.height)
+    setHeight((prev) => (prev === h ? prev : h))
+  }, [])
+  return [height, onLayout]
+}
+
+/** Where a 3:4 viewfinder goes, and whether the bar above it lies on the photo. */
+export interface FinderPlacement {
+  /** From the top of the screen to the finder. */
+  readonly top: number
+  /** The bar is drawn over the finder (a short screen). */
+  readonly overlaid: boolean
+}
+
+/**
+ * Places a viewfinder that always spans the full width in 3:4. It sits under the bar when the
+ * screen is tall enough; on a short screen (iPhone SE, iPhone Duo closed) it moves up under the
+ * bar, only as far as the controls below need, so the bar's glass buttons lie on the photo.
+ * Shrinking the finder by height instead would leave black bars at its sides.
+ * @param screenHeight - Height of the screen.
+ * @param topInset - Safe area top.
+ * @param bar - Height of the bar above the finder, with its gap.
+ * @param finderHeight - Height of the finder (the width over 3:4).
+ * @param below - Room the controls under the finder need, the bottom edge included.
+ * @returns Where the finder goes.
+ */
+export function placeFinder(
+  screenHeight: number,
+  topInset: number,
+  bar: number,
+  finderHeight: number,
+  below: number,
+): FinderPlacement {
+  const under = topInset + bar
+  if (under + finderHeight + below <= screenHeight)
+    return { top: under, overlaid: false }
+  return {
+    top: Math.max(0, Math.min(under, screenHeight - below - finderHeight)),
+    overlaid: true,
+  }
 }
 
 /** Props of Screen. */

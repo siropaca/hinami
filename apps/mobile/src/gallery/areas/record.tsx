@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
-import { SheetFrame } from '../../components/Sheet'
+import { largeDetent, SheetFrame } from '../../components/Sheet'
 import { Strip, type StripPlacement } from '../../components/Strip'
 import { StripPrints } from '../../components/StripPrints'
 import { BottomChrome, stripHeight } from '../../components/TabBarStandIn'
@@ -1131,7 +1131,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '「ここで食べた」と「買ってきたもの」に分ける。候補は近さ、行ったことがあるか、種類と業種が合うかで並ぶ',
     state: withRecordDemo,
     render: (s) => (
-      <OverSheet state={s} detent={0.78}>
+      <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
           onClose={noop}
           vm={selectPlaceSheet(
@@ -1154,7 +1154,7 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
     render: (s) => (
-      <OverSheet state={s} detent={0.78}>
+      <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
           onClose={noop}
           vm={selectPlaceSheet(
@@ -1176,7 +1176,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する',
     variants: ['light', 'dark'],
     render: (s) => (
-      <OverSheet state={s} detent={0.7}>
+      <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
           onClose={noop}
           vm={selectPlaceSheet(
@@ -1199,7 +1199,7 @@ export const entries: readonly GalleryEntry[] = [
     note: 'よく残す種類と、運営が持つ一覧 (大分類ごと)。一覧にないものは、各大分類の「その他」へ',
     state: kept,
     render: (s) => (
-      <OverSheet state={s} detent={0.8}>
+      <OverSheet state={s} detent={largeDetent}>
         <KindSheet
           onClose={noop}
           vm={selectKindSheet(
@@ -1220,7 +1220,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '「醤油」と打つと、細かい種類からラーメンが見つかる。順位は種類ごとに1つのまま',
     variants: ['light', 'dark'],
     render: (s) => (
-      <OverSheet state={s} detent={0.8}>
+      <OverSheet state={s} detent={largeDetent}>
         <KindSheet
           onClose={noop}
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '醤油')}
@@ -1236,7 +1236,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '一覧にない言葉のとき。新しい種類は作らず、近い大分類の「その他」に入れる',
     variants: ['light', 'large'],
     render: (s) => (
-      <OverSheet state={s} detent={0.8}>
+      <OverSheet state={s} detent={largeDetent}>
         <KindSheet
           onClose={noop}
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, 'ガレット')}
@@ -1253,7 +1253,7 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     state: freshStart,
     render: (s) => (
-      <OverSheet state={s} detent={0.8}>
+      <OverSheet state={s} detent={largeDetent}>
         <KindSheet
           onClose={noop}
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '')}

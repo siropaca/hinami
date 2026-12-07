@@ -34,6 +34,18 @@ const webLineRules = {
 } as unknown as TextStyle
 
 /**
+ * Height of one line of a text step at a text size, with the step's cap: what a line of that
+ * step takes on the screen, for layouts that must leave room for words they have not drawn yet.
+ * @param variant - Step of the type scale.
+ * @param scale - Text size multiplier (useTextScale).
+ * @returns Points.
+ */
+export function lineHeightOf(variant: TextStyleName, scale: number): number {
+  const token = textStyles[variant]
+  return token.lineHeight * Math.min(scale, token.maxScale ?? scale)
+}
+
+/**
  * Text drawn from the type scale. Sizes follow the OS text size (and the theme's extra scale),
  * capped where the token says so (month numerals, ranks).
  */

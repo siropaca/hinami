@@ -19,7 +19,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
-import { Rule } from '../../components/Screen'
+import { bottomEdge, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
   fontOf,
@@ -188,7 +188,7 @@ export function CardFooter({
       style={{
         paddingHorizontal: 20,
         paddingTop: s('space3'),
-        paddingBottom: Math.max(insets.bottom, 12) + 4,
+        paddingBottom: bottomEdge(insets.bottom) + 4,
         backgroundColor: colors.paper,
         gap: s('space2'),
         boxShadow: `0 -16px 16px ${colors.paper}`,

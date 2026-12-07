@@ -1,17 +1,19 @@
-import { quietMotion, type TextStyleName, textStyles } from '@hinami/design'
+import { quietMotion } from '@hinami/design'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
-import {
-  useSafeAreaFrame,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context'
 import { ButtonStack, PrimaryButton, TextLink } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
 import { Rank } from '../../components/Rank'
-import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
-import { Text } from '../../components/Text'
+import {
+  HeadingGroup,
+  Screen,
+  useBottomEdge,
+  useContentWidth,
+  useLaidOutHeight,
+} from '../../components/Screen'
+import { lineHeightOf, Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { SettlingRank } from './parts'
 import type { CompareSideVM, CompareVM, SettledRowVM } from './types'
@@ -24,7 +26,23 @@ const leanMs = 240
 
 /** The prints of the stage: as large as the height allows, within the thumb's reach. */
 const squareMax = 300
-const squareMin = 150
+
+/**
+ * Below this the two prints stacked are too small to tell apart, so they go side by side
+ * (when that gives a larger print): the iPhone SE stays stacked at its usual text size, and
+ * goes side by side at larger text.
+ */
+const squareMin = 128
+
+/**
+ * The prints never shrink below this to make room (only the largest text sizes, which are not
+ * guaranteed, scroll then).
+ */
+const printMin = 96
+
+/** Lines the words under a print may take (the name, then where and when). */
+const nameLines = 2
+const noteLines = 2
 
 /** Room the floating close button takes beside the header (button, its margin, a gap). */
 const closeRoom = 52
@@ -41,37 +59,43 @@ export interface CompareScreenProps {
   readonly onSettle?: () => void
 }
 
-/**
- * Line height of a text step at the current text size, with the step's cap.
- * @param name - Text step.
- * @param scale - Text scale.
- * @returns Height in points.
- */
-function lineOf(name: TextStyleName, scale: number): number {
-  const t = textStyles[name]
-  return t.lineHeight * Math.min(scale, t.maxScale ?? scale)
+/** How the two prints are laid on the stage. */
+interface StageFit {
+  /** Side of each square print. */
+  readonly size: number
+  /** One above the other (the thumb reaches both), or side by side on a short screen. */
+  readonly stacked: boolean
 }
 
 /**
- * The size of the two prints: the height left on the device after the header, the words under
- * each print and the footer, shared by the two (about 250pt on a 6.3-inch iPhone, 280pt on a
- * 6.9-inch one). At large text it keeps a smaller print and lets the page scroll.
- * @returns Side of each square print in points.
+ * Fits the two prints and their words into the stage, the height left between the question and
+ * the answers, so both prints and every answer are in the first view without scrolling (小さな
+ * 画面の決まり). The words are given the most lines they may take, so the print being placed
+ * keeps its size whichever opponent comes. Stacked prints shrink to the room; below squareMin
+ * they go side by side, when that gives a larger print.
+ * @param room - Height of the stage, its padding taken off.
+ * @param width - Width of the content.
+ * @param words - Height the words under one print may take.
+ * @param gap - Between the two prints.
+ * @returns The fit.
  */
-function useStageSquare(): number {
-  const frame = useSafeAreaFrame()
-  const insets = useSafeAreaInsets()
-  const s = useSpace()
-  const scale = useTextScale()
-  const width = useContentWidth()
-  const header =
-    lineOf('caption', scale) + s('space1') + lineOf('heading', scale)
-  const words = s('space2') + lineOf('name', scale) + lineOf('caption', scale)
-  const footer = Math.max(44, lineOf('subhead', scale))
-  const gaps = s('space5') + s('space4') + s('space3')
-  const chrome = insets.top + s('space2') + insets.bottom + s('space2')
-  const room = frame.height - chrome - header - footer - gaps - words * 2
-  return Math.max(squareMin, Math.min(squareMax, width, Math.floor(room / 2)))
+function fitStage(
+  room: number,
+  width: number,
+  words: number,
+  gap: number,
+): StageFit {
+  const stackSize = Math.min(
+    squareMax,
+    width,
+    Math.floor((room - gap - words * 2) / 2),
+  )
+  const sideSize = Math.min(Math.floor((width - gap) / 2), room - words)
+  const stacked = stackSize >= Math.min(squareMin, sideSize)
+  return {
+    size: Math.max(printMin, Math.floor(stacked ? stackSize : sideSize)),
+    stacked,
+  }
 }
 
 /**
@@ -143,10 +167,14 @@ function Choice({
       >
         <ItemThumb t={side.thumb} size={size} showKind />
         <View style={{ gap: 1 }}>
-          <Text variant="name" numberOfLines={2}>
+          <Text variant="name" numberOfLines={nameLines}>
             {side.name}
           </Text>
-          <Text variant="caption" color="inkSecondary" numberOfLines={2}>
+          <Text
+            variant="caption"
+            color="inkSecondary"
+            numberOfLines={noteLines}
+          >
             {side.place ? `${side.place} · ${side.date}` : side.date}
           </Text>
         </View>
@@ -156,9 +184,10 @@ function Choice({
 }
 
 /**
- * The question: the two prints stacked in the lower part of the page, where the thumb reaches.
- * The item being placed stays still on top; only the opponent below changes, laid from just
- * above each time. A pale hint says about how many questions are left for this item.
+ * The question: the two prints stacked in the lower part of the page, where the thumb reaches
+ * (side by side on a short screen). The item being placed stays still on top (at the left);
+ * only the opponent changes, laid from just above each time. A pale hint says about how many
+ * questions are left for this item.
  * @returns Question block.
  */
 function Question({
@@ -172,7 +201,27 @@ function Question({
 }) {
   const { reduceMotion } = useTheme()
   const s = useSpace()
-  const size = useStageSquare()
+  const scale = useTextScale()
+  const width = useContentWidth()
+  const [stageHeight, onStageLayout] = useLaidOutHeight()
+  const gap = s('space4')
+  const padTop = s('space5')
+  const padBottom = s('space3')
+  const words =
+    s('space2') +
+    1 +
+    lineHeightOf('name', scale) * nameLines +
+    lineHeightOf('caption', scale) * noteLines
+  const fitted =
+    stageHeight > 0
+      ? fitStage(stageHeight - padTop - padBottom, width, words, gap)
+      : undefined
+  // The print being placed never grows while its opponents change (a note that came with the
+  // first question goes away, and leaves more room): only a smaller room is followed.
+  const kept = useRef<StageFit>(undefined)
+  if (fitted && (!kept.current || fitted.size < kept.current.size))
+    kept.current = fitted
+  const fit = kept.current
   const [chosen, setChosen] = useState<CompareSide>()
   const lean = useRef(new Animated.Value(0)).current
   // A new opponent: the answer is forgotten before the frame is drawn, so nothing flickers.
@@ -208,32 +257,51 @@ function Question({
         </FadeIn>
       ) : null}
       <View
+        onLayout={onStageLayout}
         style={{
           flex: 1,
+          // At printMin the prints no longer fit: the page grows and scrolls instead of overlapping.
+          minHeight:
+            fit?.size === printMin
+              ? padTop +
+                padBottom +
+                (fit.stacked
+                  ? fit.size * 2 + gap + words * 2
+                  : fit.size + words)
+              : 0,
           justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: s('space4'),
-          paddingTop: s('space5'),
-          paddingBottom: s('space3'),
+          paddingTop: padTop,
+          paddingBottom: padBottom,
         }}
       >
-        <Choice
-          side={vm.subject}
-          size={size}
-          state={stateOf('subject')}
-          still
-          lean={lean}
-          onPress={() => choose('subject')}
-        />
-        <FadeIn key={vm.key}>
-          <Choice
-            side={vm.opponent}
-            size={size}
-            state={stateOf('opponent')}
-            lean={lean}
-            onPress={() => choose('opponent')}
-          />
-        </FadeIn>
+        {fit ? (
+          <View
+            style={{
+              flexDirection: fit.stacked ? 'column' : 'row',
+              alignItems: fit.stacked ? 'center' : 'flex-start',
+              justifyContent: 'center',
+              gap,
+            }}
+          >
+            <Choice
+              side={vm.subject}
+              size={fit.size}
+              state={stateOf('subject')}
+              still
+              lean={lean}
+              onPress={() => choose('subject')}
+            />
+            <FadeIn key={vm.key}>
+              <Choice
+                side={vm.opponent}
+                size={fit.size}
+                state={stateOf('opponent')}
+                lean={lean}
+                onPress={() => choose('opponent')}
+              />
+            </FadeIn>
+          </View>
+        ) : null}
       </View>
       <View
         style={{
@@ -420,7 +488,7 @@ export function CompareScreen({
   onSettle,
 }: CompareScreenProps) {
   const s = useSpace()
-  const insets = useSafeAreaInsets()
+  const edge = useBottomEdge()
   return (
     <View style={{ flex: 1 }}>
       <NavBar onClose={onClose} />
@@ -429,7 +497,7 @@ export function CompareScreen({
         topSpace={s('space2')}
         contentStyle={{
           flexGrow: 1,
-          paddingBottom: insets.bottom + s('space2'),
+          paddingBottom: edge + s('space2'),
         }}
       >
         {vm.type === 'question' ? (

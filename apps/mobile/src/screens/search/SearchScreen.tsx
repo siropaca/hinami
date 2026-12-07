@@ -14,6 +14,7 @@ import { useSideBand } from '../../components/PhoneFrame'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
+import { FieldHint } from '../../components/SheetParts'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -849,6 +850,9 @@ export function SearchScreen(props: SearchScreenProps) {
         <Text variant="titleLarge" accessibilityRole="header">
           検索
         </Text>
+        {vm.type === 'start' && vm.records > 0 ? (
+          <FieldHint text="品の名前、店、地域、メモ、種類で探せます。" />
+        ) : null}
         <View style={{ height: s('space6') }} />
         {vm.type === 'start' ? (
           <SearchStart

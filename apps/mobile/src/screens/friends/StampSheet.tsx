@@ -13,6 +13,7 @@ import {
 import { Press } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
 import {
+  FieldHint,
   GroupLabel,
   SheetHeading,
   SheetSearchField,
@@ -203,8 +204,11 @@ export function StampSheet({
           <SheetSearchField
             value={query}
             onChangeText={setQuery}
-            placeholder="名前で探す（ラーメン、拍手）"
+            placeholder="スタンプを探す"
           />
+          {searching ? null : (
+            <FieldHint text="ラーメンや拍手のような、名前で探せます。" />
+          )}
         </View>
         {searching ? null : (
           <View

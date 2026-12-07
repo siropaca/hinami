@@ -1,9 +1,23 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Animated, Platform, Pressable, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/theme'
 
 /** Corner radius of sheets (the OS decides it on iOS; the stand-in matches iOS 26). */
 const sheetRadius = 34
+
+/** The large detent: the sheet rises to just under the status bar. */
+export const largeDetent = 1
+
+/** How far below the safe area the large sheet's top stays on web (the OS leaves this gap). */
+const largeSheetGap = 10
+
+/**
+ * Detents of a sheet that holds a text field (種類を選ぶ, 場所を選ぶ, スタンプを選ぶ): it opens
+ * large at once. On the iPhone SE the keyboard covers about 40% of the screen, so a medium
+ * sheet would leave its field and the rows under it behind the keyboard (小さな画面の決まり).
+ */
+export const fieldSheetDetents: readonly number[] = [largeDetent]
 
 /**
  * Stack.Screen options for a sheet. iOS shows the OS form sheet (glass edge, grabber, detents);
@@ -79,8 +93,17 @@ function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
     }).start()
   }, [v, reduceMotion])
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] })
+  const insets = useSafeAreaInsets()
+  // The large sheet stops under the status bar, as the OS's does.
+  const large = detent >= largeDetent
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'flex-end',
+        paddingTop: large ? insets.top + largeSheetGap : 0,
+      }}
+    >
       <Animated.View
         style={{
           position: 'absolute',
@@ -106,7 +129,8 @@ function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
       </Animated.View>
       <Animated.View
         style={{
-          height: `${Math.round(detent * 100)}%`,
+          height: large ? undefined : `${Math.round(detent * 100)}%`,
+          flex: large ? 1 : undefined,
           marginHorizontal: 6,
           marginBottom: 6,
           borderRadius: sheetRadius,

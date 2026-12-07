@@ -1,6 +1,11 @@
 import { Stack, useRouter } from 'expo-router'
 import { useState } from 'react'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import {
+  fieldSheetDetents,
+  largeDetent,
+  SheetFrame,
+  sheetOptions,
+} from '../../components/Sheet'
 import { selectKindSheet } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { KindSheet } from '../../screens/record/KindSheet'
@@ -18,8 +23,8 @@ export default function KindPickerRoute() {
   if (!t) return <NotFound />
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.75, 1])} />
-      <SheetFrame detent={0.75} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fieldSheetDetents)} />
+      <SheetFrame detent={largeDetent} onClose={() => router.back()}>
         <KindSheet
           onClose={() => router.back()}
           vm={selectKindSheet(state, t.target, editOf(draft, t.key), query)}

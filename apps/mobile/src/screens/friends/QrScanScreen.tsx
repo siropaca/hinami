@@ -15,7 +15,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { PersonMark } from '../../components/PersonMark'
-import { HeadingGroup } from '../../components/Screen'
+import { bottomEdge, HeadingGroup } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
   ThemeProvider,
@@ -212,7 +212,7 @@ function ScanBody({
           position: 'absolute',
           left: 10,
           right: 10,
-          bottom: Math.max(insets.bottom, 10),
+          bottom: bottomEdge(insets.bottom),
         }}
       >
         {vm.phase === 'scanning' ? (

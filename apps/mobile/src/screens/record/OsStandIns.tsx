@@ -15,6 +15,7 @@ import Svg, {
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { SymbolMark } from '../../components/Logo'
+import { bottomEdge } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { DarkTheme } from './parts'
 
@@ -151,7 +152,7 @@ export function LockScreenStandIn() {
             position: 'absolute',
             left: 44,
             right: 44,
-            bottom: insets.bottom + 18,
+            bottom: bottomEdge(insets.bottom) + 18,
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'flex-end',

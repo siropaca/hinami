@@ -4,7 +4,10 @@ import { Platform } from 'react-native'
 import type { SearchBarCommands } from 'react-native-screens'
 import { mockRecentSearches, selectSearchPage } from '../../mock/search'
 import { useMockStore } from '../../mock/store'
-import type { SearchFieldMode } from '../../screens/search/SearchField'
+import {
+  type SearchFieldMode,
+  searchPlaceholder,
+} from '../../screens/search/SearchField'
 import { SearchScreen } from '../../screens/search/SearchScreen'
 import { useTheme } from '../../theme/theme'
 
@@ -64,7 +67,7 @@ export default function SearchRoute() {
           <Stack.SearchBar
             ref={bar}
             placement="automatic"
-            placeholder="名前、店、地域、メモ"
+            placeholder={searchPlaceholder}
             tintColor={colors.gold}
             hideWhenScrolling={false}
             autoCapitalize="none"
