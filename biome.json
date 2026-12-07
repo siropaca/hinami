@@ -9,6 +9,7 @@
     "includes": [
       "**",
       "!docs/references",
+      "!docs/design/sketches",
       "!**/*.d.ts",
       "!apps/mobile/.expo",
       "!apps/mobile/expo-env.d.ts"

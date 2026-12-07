@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日々のトップのカード: スケッチ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+</head>
+<body data-theme="light">
+<div class="page">
+  <header>
+    <h1>日々のトップのカード: スケッチ (使い捨て)</h1>
+    <p class="lead">日々のいちばん上に 1 枚だけ出るカードの、片付け方と操作の置き方を考え直すためのページです。アプリの画面ではなく、案を並べて触るためだけに作っています。どの電話も押せます (好みを付ける、あとで、好みに入れない、閉じる、開く)。「↺ もう一度」で元に戻ります。</p>
+    <ul class="rules">
+      <li>同じ種類の操作 (片付ける) は、どのカードでも同じ位置に置く</li>
+      <li>押さないと続きが分からない操作を作らない</li>
+      <li>すばやく片付けたいカードの操作を、メニューの中に入れない</li>
+      <li>カード全体を押して開く作りと、カードの中のボタンをぶつけない</li>
+      <li>アプリにない見立て (チケットなど) を、いきなり持ち込まない</li>
+      <li>「好みに入れない」「もう出さない」は、押したらすぐ畳む</li>
+      <li>案によって操作の数を変えない (好みの1問は 4 つの好み + あとで + 好みに入れない。毎年の楽しみは 開く + 閉じる + もう出さない)</li>
+      <li>お知らせ、ランキング、アルバム、しるし、ヒントにも同じ決まりで効く</li>
+      <li>片付ける言葉を、5 つ目の好みと見間違えない。押し間違えない</li>
+    </ul>
+  </header>
+  <div class="toolbar">
+    <button type="button" id="light" class="on">明るい紙面</button><button type="button" id="dark">暗い紙面</button>
+    <span class="nav" id="nav"></span>
+  </div>
+  <div id="concepts"></div>
+</div>
+<script src="base.js"></script>
+<script src="groups.js"></script>
+<script src="concepts/current.js"></script>
+<script src="concepts/ios.js"></script>
+<script src="concepts/paper.js"></script>
+<script src="concepts/play.js"></script>
+<script src="concepts/system.js"></script>
+<script src="concepts/reframe.js"></script>
+<script>
+  for (const id of ['light', 'dark']) {
+    document.getElementById(id).addEventListener('click', () => {
+      document.body.dataset.theme = id
+      document.getElementById('light').classList.toggle('on', id === 'light')
+      document.getElementById('dark').classList.toggle('on', id === 'dark')
+      Sketch.render()
+    })
+  }
+  // ?only=<key> draws one concept alone (for screenshots); ?theme=dark starts on the dark paper.
+  const q = new URLSearchParams(location.search)
+  if (q.get('theme') === 'dark') {
+    document.body.dataset.theme = 'dark'
+    document.getElementById('light').classList.remove('on')
+    document.getElementById('dark').classList.add('on')
+  }
+  if (q.get('only')) {
+    const keep = q.get('only').split(',')
+    Sketch.concepts.splice(0, Sketch.concepts.length, ...Sketch.concepts.filter((c) => keep.includes(c.key)))
+    document.body.classList.add('only')
+  }
+  Sketch.render()
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
+</script>
+</body>
+</html>

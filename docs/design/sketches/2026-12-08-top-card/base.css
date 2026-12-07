@@ -1,0 +1,141 @@
+/* Throwaway sketch page: the card at the top of 日々. Not the app's code.
+   Phone and paper styles follow docs/design/screens/index.html and the tokens (docs/design/tokens.md). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1714; color: #f2ece2; font-family: -apple-system, "Hiragino Sans", sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+.light { --bg:#F3EEE6; --surface:#EAE4D9; --ink:#16130F; --sub:#6B645B; --rule:#D6CEC0; --shu:#A23F2E; --on-shu:#F3EEE6;
+  --glass:rgba(250,247,242,.62); --glass-line:rgba(255,255,255,.85); --glass-shadow:rgba(22,19,15,.14); --frame:rgba(22,19,15,.10); --pill:rgba(22,19,15,.07);
+  --gold:#8F7832; --on-gold:#F3EEE6; --fab:rgba(143,120,50,.92); }
+.dark { --bg:#16130F; --surface:#221E19; --ink:#F2EDE4; --sub:#A39B8F; --rule:#3A342C; --shu:#D6694F; --on-shu:#16130F;
+  --glass:rgba(52,47,41,.62); --glass-line:rgba(255,255,255,.16); --glass-shadow:rgba(0,0,0,.45); --frame:rgba(255,255,255,.08); --pill:rgba(255,255,255,.10);
+  --gold:#B8995F; --on-gold:#16130F; --fab:rgba(184,153,95,.9); }
+
+/* ---------- page ---------- */
+.page { max-width: 1900px; margin: 0 auto; padding: 32px 40px 120px; }
+.page > header h1 { font-family: "Hiragino Mincho ProN", serif; font-weight: 500; font-size: 30px; letter-spacing: .04em; }
+.page > header .lead { margin-top: 10px; font-size: 15px; line-height: 1.8; color: #cfc6b8; max-width: 980px; }
+.toolbar { position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 0; background: #1a1714; border-bottom: 1px solid #3a342c; margin-top: 20px; }
+.toolbar button, .toolbar a { font: inherit; font-size: 13px; color: #f2ece2; background: #2a2520; border: 1px solid #4a4239; border-radius: 999px; padding: 6px 14px; cursor: pointer; text-decoration: none; }
+.toolbar button.on { background: #f2ece2; color: #16130f; }
+.toolbar .nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.rules { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 28px; font-size: 13px; line-height: 1.7; color: #cfc6b8; max-width: 1400px; }
+.rules li { list-style: none; padding-left: 1.2em; text-indent: -1.2em; }
+.rules li::before { content: "□ "; color: #8a8174; }
+.group-title { margin: 64px 0 0; padding-top: 18px; border-top: 1px solid #4a4239; font-family: "Hiragino Mincho ProN", serif; font-weight: 500; font-size: 22px; }
+.group-note { margin-top: 6px; font-size: 13px; color: #a39b8f; }
+
+/* one concept */
+.concept { margin-top: 48px; }
+.concept .ch { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.concept .letter { font-family: "Cormorant Garamond", serif; font-size: 44px; line-height: 1; color: #d9c08a; }
+.concept h2 { font-family: "Hiragino Mincho ProN", serif; font-weight: 500; font-size: 24px; }
+.concept .lens { font-size: 12px; color: #a39b8f; border: 1px solid #4a4239; border-radius: 999px; padding: 2px 10px; }
+.concept .idea { margin-top: 10px; font-size: 15px; line-height: 1.8; max-width: 1100px; color: #ece5d9; }
+.concept .points { margin-top: 8px; font-size: 13px; line-height: 1.75; color: #cfc6b8; max-width: 1100px; padding-left: 1.2em; }
+.concept .refs { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #a39b8f; max-width: 1100px; }
+.concept .verdict { margin-top: 10px; font-size: 13px; line-height: 1.75; color: #e8d9b5; max-width: 1100px; border-left: 2px solid #8f7832; padding-left: 12px; }
+.row { display: flex; gap: 28px; margin-top: 18px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.cell { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.cell .cap { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a39b8f; width: 402px; }
+.cell .cap button { font: inherit; font-size: 12px; color: #f2ece2; background: #2a2520; border: 1px solid #4a4239; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.others { width: 402px; border-radius: 28px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); color: var(--ink); box-shadow: 0 0 0 1px var(--frame); }
+.others .ol { font-size: 11px; color: var(--sub); margin-bottom: -8px; }
+
+/* ---------- phone ---------- */
+.phone { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; background: var(--bg); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--frame), 0 22px 48px rgba(0,0,0,.35); font-family: -apple-system, "Hiragino Sans", sans-serif; }
+.m { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; }
+.mb { font-family: "Hiragino Mincho ProN", serif; font-weight: 600; }
+.sub { color: var(--sub); }
+.status { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 8px 36px 0 48px; z-index: 40; font-size: 16px; font-weight: 600; pointer-events: none; }
+.status .icons { display: flex; gap: 6px; align-items: center; }
+.scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.screen-body { padding: 54px 20px 220px; }
+.glass { background: var(--glass); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); box-shadow: inset 0 0 0 .75px var(--glass-line), 0 10px 28px var(--glass-shadow); }
+.circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+.circle svg { width: 20px; height: 20px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.logo { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 26px; letter-spacing: .22em; color: var(--gold); }
+.topbar .actions { display: flex; gap: 10px; align-items: center; }
+.viewswitch { display: flex; height: 44px; border-radius: 22px; padding: 4px; gap: 2px; }
+.viewswitch span { width: 38px; display: flex; align-items: center; justify-content: center; border-radius: 18px; color: var(--sub); }
+.viewswitch span.on { background: var(--pill); color: var(--ink); }
+.viewswitch svg { width: 18px; height: 18px; }
+.slot { margin-top: 4px; }
+img { display: block; object-fit: cover; background: var(--surface); border-radius: 3px; }
+
+/* days list */
+.day { padding-top: 24px; }
+.day + .day { padding-top: 40px; }
+.dayh { display: flex; align-items: baseline; gap: 8px; }
+.dayh .p { font-family: "Hiragino Mincho ProN", serif; font-size: 22px; line-height: 30px; }
+.dayh .s { font-size: 13px; color: var(--sub); }
+.entry { margin-top: 12px; }
+.entry + .entry { margin-top: 24px; }
+.entry .h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.entry .h b { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: 16px; line-height: 24px; }
+.entry .h span { font-size: 12px; color: var(--sub); }
+.thumbs { display: flex; gap: 6px; }
+.thumbs img { width: 116px; height: 116px; flex: none; }
+
+/* bottom: strip + tab bar */
+.strip { position: absolute; left: 14px; right: 14px; bottom: 96px; height: 60px; border-radius: 30px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 10px; z-index: 30; }
+.strip .pics { display: flex; }
+.strip .pics img { width: 34px; height: 34px; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--bg); }
+.strip .pics img + img { margin-left: -12px; }
+.strip .txt { flex: 1; min-width: 0; }
+.strip .txt small { display: block; font-size: 11px; color: var(--sub); line-height: 14px; }
+.strip .txt b { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: 15px; }
+.strip .txt i { font-style: normal; font-size: 12px; color: var(--sub); margin-left: 6px; }
+.strip .cam { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: var(--on-gold); display: flex; align-items: center; justify-content: center; }
+.strip .cam svg { width: 22px; height: 22px; }
+.tabrow { position: absolute; left: 14px; right: 14px; bottom: 26px; display: flex; gap: 10px; z-index: 30; }
+.tabbar { flex: 1; height: 62px; border-radius: 31px; display: flex; padding: 5px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 26px; color: var(--ink); font-size: 10.5px; position: relative; }
+.tab svg { width: 24px; height: 24px; }
+.tab.on { background: var(--pill); color: var(--gold); }
+.tab .badge { position: absolute; top: 5px; left: 54%; min-width: 17px; height: 17px; border-radius: 9px; background: var(--shu); color: var(--on-shu); font-size: 11px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.tabrow .search { width: 62px; height: 62px; }
+.homebar { position: absolute; bottom: 8px; left: 50%; width: 138px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 31; }
+.toast { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 50; font-size: 12px; padding: 8px 14px; border-radius: 16px; white-space: nowrap; color: var(--ink); transition: opacity .3s; }
+
+/* ---------- the card as it is today (reference) ---------- */
+.card { background: var(--surface); border-radius: 6px; padding: 16px; position: relative; }
+.card .head { font-size: 12px; line-height: 18px; color: var(--sub); }
+.card .rowx { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.card .rowx .lead { width: 60px; flex: none; display: flex; justify-content: center; }
+.card .rowx img { width: 60px; height: 60px; }
+.card .words { flex: 1; min-width: 0; }
+.card .title { font-family: "Hiragino Mincho ProN", serif; font-size: 18px; line-height: 27px; }
+.card .note { font-size: 13px; line-height: 21px; color: var(--sub); }
+.card .fwd { width: 14px; height: 14px; color: var(--sub); flex: none; }
+.card .dismiss { position: absolute; top: 16px; right: 16px; font-size: 12px; line-height: 18px; color: var(--gold); background: none; border: 0; font-family: inherit; cursor: pointer; }
+
+/* feeling stamps: thick outer frame, thin inner frame. Pressed = inverted, like an impression */
+.stamps { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; }
+.fst { --paper: var(--surface); position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 10px 12px; min-height: 40px;
+  font-family: "Hiragino Mincho ProN", serif; font-size: 13px; letter-spacing: .06em; color: var(--ink); white-space: nowrap; background: none; border: 0; cursor: pointer; }
+.fst .fr { position: absolute; inset: 0; border: 2px solid currentColor; border-radius: 3px; }
+.fst .fr::after { content: ""; position: absolute; inset: 2.4px; border: .8px solid currentColor; border-radius: 1.5px; }
+.fst span { position: relative; }
+.fst.on .fr { background: currentColor; }
+.fst.on .fr::after { border-color: var(--paper); }
+.fst.on span { color: var(--paper); font-weight: 600; }
+
+/* achievement stamp (朱) and the small closed album, simplified */
+.seal { width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid var(--shu); color: var(--shu); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Hiragino Mincho ProN", serif; font-size: 11px; line-height: 1.2; transform: rotate(-8deg); position: relative; }
+.seal::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid var(--shu); }
+.seal b { font-size: 15px; font-weight: 600; }
+.minialbum { width: 46px; height: 58px; border-radius: 2px 4px 4px 2px; background: var(--ink); position: relative; box-shadow: 2px 2px 0 var(--rule); }
+.minialbum img, .card .rowx .minialbum img { position: absolute; left: 8px; top: 9px; width: 30px; height: 30px; border-radius: 1px; }
+.minialbum::after { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.18); }
+
+/* a one-line receipt after a card is put away for good */
+.receipt { background: var(--surface); border-radius: 6px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--sub); }
+.receipt button { font: inherit; font-size: 13px; color: var(--gold); background: none; border: 0; cursor: pointer; }
+.gone { transition: opacity .25s, max-height .35s, margin .35s; overflow: hidden; }
+/* ?only=<key>: one concept alone, every phone in view (screenshots) */
+body.only .page > header, body.only .toolbar, body.only .group-title, body.only .group-note { display: none; }
+body.only .concept { margin-top: 0; }
+body.only .row { flex-wrap: wrap; overflow: visible; }
