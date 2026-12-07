@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg'
 import { GlassIconButton, TextLink } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { photoUri } from '../../components/Photo'
 import { HeadingGroup, useScreenWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
@@ -514,6 +514,7 @@ function LabelSearchBody(props: LabelSearchScreenProps) {
   const { vm } = props
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
+  const navBarHeight = useNavBarSpace()
   const width = useScreenWidth()
   const scale = useTextScale()
   const result =

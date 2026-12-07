@@ -2,10 +2,23 @@ import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GlassIconButton } from './Controls'
+import { useSideBand } from './PhoneFrame'
 import { Text } from './Text'
 
 /** Height of the floating navigation row. */
 export const navBarHeight = 52
+
+/**
+ * Room the navigation row takes at the top of the page: none when the OS puts the buttons in the
+ * side band (iPhone Duo, closed), so the page starts higher there.
+ * @returns Points.
+ */
+export function useNavBarSpace(): number {
+  return useSideBand() ? 0 : navBarHeight
+}
+
+/** Where the buttons start in the side band: under the time and the battery. */
+const sideBandButtonsTop = 172
 
 /** Props of NavBar. */
 export interface NavBarProps {
@@ -24,6 +37,36 @@ export interface NavBarProps {
  */
 export function NavBar({ onBack, onClose, onMore, title, right }: NavBarProps) {
   const insets = useSafeAreaInsets()
+  const band = useSideBand()
+  if (band) {
+    // iPhone Duo, closed: the OS stacks the buttons in the band at the right edge, under the
+    // status. The inline title is not drawn there (to be checked on the device).
+    return (
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          top: sideBandButtonsTop,
+          left: band.pageWidth,
+          width: band.width,
+          alignItems: 'center',
+          gap: 12,
+          zIndex: 20,
+        }}
+      >
+        {onClose ? (
+          <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
+        ) : null}
+        {onBack ? (
+          <GlassIconButton icon="back" label="戻る" onPress={onBack} />
+        ) : null}
+        {right}
+        {onMore ? (
+          <GlassIconButton icon="more" label="その他の操作" onPress={onMore} />
+        ) : null}
+      </View>
+    )
+  }
   return (
     <View
       pointerEvents="box-none"

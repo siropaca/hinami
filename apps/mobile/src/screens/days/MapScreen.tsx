@@ -10,7 +10,7 @@ import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
 import { TopEdge } from '../../components/Screen'
-import { chromeBottomSpace } from '../../components/TabBarStandIn'
+import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { DaysHeader, type DaysView } from '../DaysScreen'
@@ -61,6 +61,7 @@ export function MapScreen({
 }: MapScreenProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
+  const chromeSpace = useChromeBottomSpace()
   const frame = useSafeAreaFrame()
   const s = useSpace()
   const cam = camera ?? vm.openCamera
@@ -168,7 +169,7 @@ export function MapScreen({
       </View>
       {vm.places.length === 0 ? (
         <SparseNote
-          bottom={chromeBottomSpace(insets.bottom) - 8}
+          bottom={chromeSpace - 8}
           text="記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。"
         />
       ) : null}

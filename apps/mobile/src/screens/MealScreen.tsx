@@ -12,7 +12,7 @@ import { TextLink } from '../components/Controls'
 import { FeelingRow, FeelingStamp } from '../components/FeelingStamp'
 import { Icon } from '../components/Icon'
 import { FadeIn } from '../components/Motion'
-import { NavBar, navBarHeight } from '../components/NavBar'
+import { NavBar, useNavBarSpace } from '../components/NavBar'
 import { OriginalPhoto, Thumb } from '../components/Photo'
 import { PreviousLine } from '../components/PreviousLine'
 import {
@@ -140,6 +140,7 @@ export function MealScreen({
   const width = useContentWidth()
   const screen = useScreenWidth()
   const insets = useSafeAreaInsets()
+  const navBarHeight = useNavBarSpace()
   const scroll = useRef<ScrollViewInstance>(null)
   const listY = useRef<number | undefined>(undefined)
   const itemY = useRef<number | undefined>(undefined)

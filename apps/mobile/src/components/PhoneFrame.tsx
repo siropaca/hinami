@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react'
+import { createContext, type ReactNode, useContext, useEffect } from 'react'
 import { Platform, View } from 'react-native'
 import {
   SafeAreaFrameContext,
@@ -20,11 +20,18 @@ export interface DeviceModel {
   readonly radius: number
   /** A phone with a home button: a 20pt status bar with the time in the middle, no indicator. */
   readonly homeButton?: boolean
+  /**
+   * Width of the band at the right edge where the OS moves the status bar, the navigation
+   * buttons and the tab bar (iPhone Duo, closed). The page gets what is left.
+   */
+  readonly band?: number
 }
 
 /**
  * The iPhones the design is checked on. The smallest screen iOS 26 and 27 run on is the iPhone SE
- * (2nd and 3rd generation), the widest the Pro Max.
+ * (2nd and 3rd generation), the widest the Pro Max. The iPhone Duo's closed outer screen is
+ * measured from a screenshot on the device (ADR-0005): the band is about 76pt, the page about
+ * 390pt, and the bars end about 24pt above the bottom edge.
  */
 export const devices = {
   standard: {
@@ -52,6 +59,15 @@ export const devices = {
     bottom: 34,
     radius: 62,
   },
+  duo: {
+    name: 'iPhone Duo (閉じた外の画面)',
+    width: 466,
+    height: 678,
+    top: 24,
+    bottom: 24,
+    radius: 40,
+    band: 76,
+  },
 } as const satisfies Readonly<Record<string, DeviceModel>>
 
 /** Which stand-in iPhone to draw. */
@@ -59,6 +75,82 @@ export type DeviceKey = keyof typeof devices
 
 /** Size of the device the web mock and the gallery draw unless told otherwise (iPhone 17). */
 export const device: DeviceModel = devices.standard
+
+/** The band at the right edge where the bars go, and the width left for the page. */
+export interface SideBand {
+  readonly width: number
+  readonly pageWidth: number
+}
+
+const SideBandContext = createContext<SideBand | undefined>(undefined)
+
+/**
+ * The band at the right edge where the OS puts the bars (iPhone Duo, closed), if the screen has
+ * one. Parts that stand in for the OS bars (tab bar, navigation buttons) go there instead.
+ * @returns The band, or undefined when the bars are at the top and the bottom.
+ */
+export function useSideBand(): SideBand | undefined {
+  return useContext(SideBandContext)
+}
+
+/**
+ * The status in the side band: the time and the battery, stacked at the top of the band.
+ * @returns Status column.
+ */
+function BandStatusStandIn({
+  light,
+  time = '13:05',
+  model,
+}: {
+  readonly light?: boolean
+  readonly time?: string
+  readonly model: DeviceModel
+}) {
+  const { colors } = useTheme()
+  const ink = light ? '#FFFFFF' : colors.ink
+  const band = model.band ?? 0
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 88,
+        right: 0,
+        width: band,
+        alignItems: 'center',
+        gap: 8,
+        zIndex: 50,
+      }}
+    >
+      <Text
+        variant="subhead"
+        color={ink}
+        allowFontScaling={false}
+        style={{ fontWeight: '600' }}
+      >
+        {time}
+      </Text>
+      <Svg width={26} height={13} viewBox="0 0 26 13" aria-hidden>
+        <Rect
+          x={0.5}
+          y={0.5}
+          width={23}
+          height={12}
+          rx={3.5}
+          fill="none"
+          stroke={ink}
+          strokeOpacity={0.4}
+        />
+        <Rect x={2} y={2} width={17} height={9} rx={2} fill={ink} />
+        <Path
+          d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z"
+          fill={ink}
+          fillOpacity={0.45}
+        />
+      </Svg>
+    </View>
+  )
+}
 
 /**
  * The status bar of the stand-in device (time, signal, Wi-Fi, battery).
@@ -232,6 +324,8 @@ export function PhoneFrame({
 }: PhoneFrameProps) {
   const { colors, appearance } = useTheme()
   const insets = { top: model.top, bottom: model.bottom, left: 0, right: 0 }
+  const band = model.band ?? 0
+  const pageWidth = model.width - band
   useNoScrollBars()
   return (
     <View
@@ -241,21 +335,34 @@ export function PhoneFrame({
         height,
         borderRadius: model.radius,
         overflow: 'hidden',
-        backgroundColor: colors.paper,
+        // The band takes the page's ground: dark under the camera and the photos.
+        backgroundColor: band > 0 && lightStatus ? '#000000' : colors.paper,
         boxShadow:
           appearance === 'light'
             ? '0 0 0 1px rgba(22,19,15,0.10), 0 24px 56px rgba(22,19,15,0.18), 0 4px 10px rgba(22,19,15,0.06)'
             : '0 0 0 1px rgba(255,255,255,0.10), 0 24px 56px rgba(0,0,0,0.5)',
       }}
     >
-      <SafeAreaFrameContext.Provider
-        value={{ x: 0, y: 0, width: model.width, height }}
+      <SideBandContext.Provider
+        value={band > 0 ? { width: band, pageWidth } : undefined}
       >
-        <SafeAreaInsetsContext.Provider value={insets}>
-          {children}
-        </SafeAreaInsetsContext.Provider>
-      </SafeAreaFrameContext.Provider>
-      <StatusBarStandIn light={lightStatus} time={time} model={model} />
+        <SafeAreaFrameContext.Provider
+          value={{ x: 0, y: 0, width: pageWidth, height }}
+        >
+          <SafeAreaInsetsContext.Provider value={insets}>
+            {band > 0 ? (
+              <View style={{ width: pageWidth, height }}>{children}</View>
+            ) : (
+              children
+            )}
+          </SafeAreaInsetsContext.Provider>
+        </SafeAreaFrameContext.Provider>
+      </SideBandContext.Provider>
+      {band > 0 ? (
+        <BandStatusStandIn light={lightStatus} time={time} model={model} />
+      ) : (
+        <StatusBarStandIn light={lightStatus} time={time} model={model} />
+      )}
       {model.homeButton ? null : <HomeIndicator light={lightStatus} />}
     </View>
   )

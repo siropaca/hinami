@@ -1,7 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Glass } from '../components/Glass'
 import { Wordmark } from '../components/Logo'
 import {
   type DeviceKey,
@@ -10,12 +8,7 @@ import {
   PhoneFrame,
 } from '../components/PhoneFrame'
 import { Strip } from '../components/Strip'
-import {
-  stripGap,
-  stripHeight,
-  TabBarStandIn,
-  tabBarHeight,
-} from '../components/TabBarStandIn'
+import { BottomChrome } from '../components/TabBarStandIn'
 import { Text } from '../components/Text'
 import { friendsBadge, initialFriendsLocal } from '../mock/friends'
 import { selectStrip } from '../mock/selectors'
@@ -49,36 +42,17 @@ function Chrome({
   readonly entry: GalleryEntry
   readonly state: MockState
 }) {
-  const insets = useSafeAreaInsets()
   if (!entry.tab) return null
   return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: 'absolute',
-        left: 16,
-        right: 16,
-        bottom: Math.max(insets.bottom - 12, 12),
+    <BottomChrome
+      strip={<Strip vm={selectStrip(state)} />}
+      tabs={{
+        active: entry.tab,
+        friendsBadge: entry.fresh
+          ? 0
+          : friendsBadge(state, initialFriendsLocal),
       }}
-    >
-      <Glass
-        style={{
-          height: stripHeight,
-          borderRadius: stripHeight / 2,
-          marginBottom: stripGap,
-        }}
-      >
-        <Strip vm={selectStrip(state)} />
-      </Glass>
-      <View style={{ height: tabBarHeight }}>
-        <TabBarStandIn
-          active={entry.tab}
-          friendsBadge={
-            entry.fresh ? 0 : friendsBadge(state, initialFriendsLocal)
-          }
-        />
-      </View>
-    </View>
+    />
   )
 }
 

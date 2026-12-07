@@ -6,3 +6,4 @@
 | [0002](0002-phase1-on-testflight.md) | PHASE 1 は Expo のアプリを TestFlight で使う                                              | 一部を置き換え (0004)       |
 | [0003](0003-mock-on-expo-web.md)     | 全画面のデザインと web のモックは、Expo のアプリを web で動かして作る                     | 一部を置き換え (0004)       |
 | [0004](0004-native-per-platform.md)  | アプリはプラットフォームごとにネイティブで作り、Expo のアプリはデザインのモックとして残す | 採用                        |
+| [0005](0005-devices-and-layouts.md)  | 対応する端末は iPhone と iPhone Duo にし、画面の組みは幅で 2 つ持つ                       | 採用                        |

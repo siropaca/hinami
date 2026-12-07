@@ -10,6 +10,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 - 本番のアプリは、プラットフォームごとにネイティブで作ると決めた (2026-12-06。[ADR-0004](docs/adr/0004-native-per-platform.md))。iOS を先に Swift と SwiftUI で作り、Android はのちに Kotlin と Jetpack Compose で作る。Expo のアプリはデザインのモックとして残し、画面に出すもの、流れ、言葉はモックを正にする
 - UX (画面に出す要素と流れ) は、ワイヤーフレームの画面遷移図で一通り決めた ([`docs/ux/`](docs/ux/recording.md))。見た目は、このあとのデザインのフェーズで決める ([`docs/design/direction.md`](docs/design/direction.md))
 - デザインは、方向性 (世界観「日々のアルバム」。明暗 2 つの紙面、墨・生成り・金・朱の 4 色、OS のヒラギノ)、ロゴ「皿と箸」、デザイントークン、ブランドの金を決めた ([`docs/design/`](docs/design/README.md))
+- 対応する端末は iPhone (SE から Pro Max) と iPhone Duo。画面の組みは幅で 2 つ持ち、Duo の開いた内の画面だけ広い組みにする。iPad には当面対応しない ([ADR-0005](docs/adr/0005-devices-and-layouts.md))
 - 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。全画面のデザインは、モックで一通り作った
 - 6 つの視点のレビューを受け、作り手の判断を反映した ([`docs/reviews/2026-11-27-review.md`](docs/reviews/2026-11-27-review.md))
 - 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))

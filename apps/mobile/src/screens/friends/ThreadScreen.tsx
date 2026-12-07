@@ -12,10 +12,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { BarEdge, Rule, useContentWidth } from '../../components/Screen'
-import { chromeBottomSpace } from '../../components/TabBarStandIn'
+import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { MessageField, ReactionSeal } from './parts'
@@ -50,6 +50,8 @@ export function ThreadScreen({
   const { colors } = useTheme()
   const s = useSpace()
   const insets = useSafeAreaInsets()
+  const chromeSpace = useChromeBottomSpace()
+  const navBarHeight = useNavBarSpace()
   const scroll = useRef<ScrollViewInstance>(null)
   const [keyboard, setKeyboard] = useState(0)
   useEffect(() => {
@@ -70,7 +72,7 @@ export function ThreadScreen({
     keyboard > 0
       ? keyboard + s('space2')
       : withChrome
-        ? chromeBottomSpace(insets.bottom) - 8
+        ? chromeSpace - 8
         : insets.bottom + s('space2')
   const firstFriendMessage = vm.entries.find(
     (e) => e.type === 'message' && e.from === 'friend',

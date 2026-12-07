@@ -7,12 +7,7 @@ import { Icon } from '../../components/Icon'
 import { SheetFrame } from '../../components/Sheet'
 import { Strip, type StripPlacement } from '../../components/Strip'
 import { StripPrints } from '../../components/StripPrints'
-import {
-  stripGap,
-  stripHeight,
-  TabBarStandIn,
-  tabBarHeight,
-} from '../../components/TabBarStandIn'
+import { BottomChrome, stripHeight } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import {
   closeDialogFor,
@@ -127,32 +122,10 @@ function ChromeStandIn({
   readonly badge?: number
   readonly children?: ReactNode
 }) {
-  const insets = useSafeAreaInsets()
   return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: 'absolute',
-        left: 16,
-        right: 16,
-        bottom: Math.max(insets.bottom - 12, 12),
-      }}
-    >
+    <BottomChrome strip={strip} tabs={{ active: 'days', friendsBadge: badge }}>
       {children}
-      <Glass
-        style={{
-          height: stripHeight,
-          borderRadius: stripHeight / 2,
-          marginBottom: stripGap,
-          justifyContent: 'center',
-        }}
-      >
-        {strip}
-      </Glass>
-      <View style={{ height: tabBarHeight }}>
-        <TabBarStandIn active="days" friendsBadge={badge} />
-      </View>
-    </View>
+    </BottomChrome>
   )
 }
 

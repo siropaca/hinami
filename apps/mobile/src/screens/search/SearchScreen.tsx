@@ -10,6 +10,7 @@ import {
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
+import { useSideBand } from '../../components/PhoneFrame'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
@@ -822,6 +823,7 @@ export function SearchScreen(props: SearchScreenProps) {
   const { vm, field } = props
   const s = useSpace()
   const insets = useSafeAreaInsets()
+  const band = useSideBand()
   const hasMap = vm.type === 'results' && vm.mapMealIds.length > 0
   return (
     <View style={{ flex: 1 }}>
@@ -829,7 +831,7 @@ export function SearchScreen(props: SearchScreenProps) {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentStyle={{
-          paddingBottom: fieldBottomSpace(field, insets.bottom),
+          paddingBottom: fieldBottomSpace(field, insets.bottom, band),
         }}
         topSpace={hasMap ? 0 : 52}
         header={

@@ -5,7 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
+import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import {
+  BottomChrome,
+  chromeBottomSpace,
+  stripFrame,
   stripGap,
   stripHeight,
   tabBarHeight,
@@ -39,16 +43,19 @@ export type SearchFieldMode = 'native' | 'tabBar' | 'keyboard' | 'aboveStrip'
  * Space the content must leave at the bottom for the field (and the chrome around it).
  * @param mode - Where the field is.
  * @param bottomInset - Safe area bottom.
+ * @param band - The side band, if the bars are there (iPhone Duo, closed).
  * @returns Points to pad.
  */
 export function fieldBottomSpace(
   mode: SearchFieldMode,
   bottomInset: number,
+  band?: SideBand,
 ): number {
-  const bar = Math.max(bottomInset - 12, 12)
-  const chrome = bar + tabBarHeight + stripGap + stripHeight + 16
+  const chrome = chromeBottomSpace(bottomInset, band)
   if (mode === 'keyboard') return keyboardHeight + fieldHeight + 24
   if (mode === 'aboveStrip') return chrome + fieldHeight + stripGap
+  // With the bars in the side band, the field takes a row of its own under the strip.
+  if (band) return chrome + tabBarHeight + stripGap
   return chrome
 }
 
@@ -250,7 +257,7 @@ export function SearchBar({
   ...field
 }: SearchBarProps) {
   const insets = useSafeAreaInsets()
-  const bar = Math.max(insets.bottom - 12, 12)
+  const band = useSideBand()
   if (mode === 'keyboard') {
     return (
       <View
@@ -279,6 +286,7 @@ export function SearchBar({
     )
   }
   if (mode === 'aboveStrip') {
+    const frame = stripFrame(band?.pageWidth ?? 0, insets.bottom, band)
     return (
       <View
         pointerEvents="box-none"
@@ -286,7 +294,7 @@ export function SearchBar({
           position: 'absolute',
           left: 16,
           right: 16,
-          bottom: bar + tabBarHeight + stripGap + stripHeight + stripGap,
+          bottom: frame.bottom + stripHeight + stripGap,
           flexDirection: 'row',
         }}
       >
@@ -294,40 +302,43 @@ export function SearchBar({
       </View>
     )
   }
+  if (band) {
+    // iPhone Duo, closed: the tabs stand upright in the band with search selected, and the
+    // field takes the bottom of the page under the strip (to be checked on the device).
+    return (
+      <BottomChrome
+        strip={strip ?? undefined}
+        tabs={{ active: 'search', onSelect: () => onLeave?.() }}
+        slot={
+          <View style={{ flexDirection: 'row' }}>
+            <SearchField {...field} />
+          </View>
+        }
+      />
+    )
+  }
   return (
-    <View
-      pointerEvents="box-none"
-      style={{ position: 'absolute', left: 16, right: 16, bottom: bar }}
-    >
-      {strip ? (
-        <Glass
+    <BottomChrome
+      strip={strip ?? undefined}
+      slot={
+        <View
           style={{
-            height: stripHeight,
-            borderRadius: stripHeight / 2,
-            marginBottom: stripGap,
-            justifyContent: 'center',
+            height: tabBarHeight,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
           }}
         >
-          {strip}
-        </Glass>
-      ) : null}
-      <View
-        style={{
-          height: tabBarHeight,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-        }}
-      >
-        <GlassIconButton
-          icon={backTab.icon}
-          label={`${backTab.label}に戻る`}
-          onPress={onLeave}
-          size={fieldHeight}
-        />
-        <SearchField {...field} />
-      </View>
-    </View>
+          <GlassIconButton
+            icon={backTab.icon}
+            label={`${backTab.label}に戻る`}
+            onPress={onLeave}
+            size={fieldHeight}
+          />
+          <SearchField {...field} />
+        </View>
+      }
+    />
   )
 }
 

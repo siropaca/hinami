@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
@@ -113,6 +113,7 @@ export function AlbumScreen({
 }: AlbumScreenProps) {
   const { colors, reduceMotion } = useTheme()
   const insets = useSafeAreaInsets()
+  const navBarHeight = useNavBarSpace()
   const s = useSpace()
   const n = vm.pages.length
   const [page, setPage] = useState(Math.min(initialPage, n - 1))

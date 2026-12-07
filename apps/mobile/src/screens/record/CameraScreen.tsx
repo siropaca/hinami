@@ -18,6 +18,7 @@ import { GlassIconButton, PrimaryButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { PressableScale } from '../../components/Motion'
+import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
 import { HeadingGroup } from '../../components/Screen'
 import { DateStamp } from '../../components/Stamp'
@@ -26,11 +27,7 @@ import {
   measureInWindow,
   measureStripPrint,
 } from '../../components/stripAnchor'
-import {
-  stripGap,
-  stripHeight,
-  tabBarHeight,
-} from '../../components/TabBarStandIn'
+import { stripFrame, stripHeight } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useTheme } from '../../theme/theme'
 import { DarkTheme, JoinPill } from './parts'
@@ -67,21 +64,24 @@ interface FlightTarget {
 
 /**
  * Where the strip's first print sits when it cannot be measured (the gallery, or no strip in
- * view): computed from the strip's layout above the tab bar.
+ * view): computed from where the strip is placed (over the tab bar, or at the bottom of the page
+ * when the bars are in the side band).
  * @param width - Screen width.
  * @param height - Screen height.
  * @param bottomInset - Safe area bottom.
+ * @param band - The side band, if the bars are there.
  * @returns Center and size of the print.
  */
 function fallbackTarget(
   width: number,
   height: number,
   bottomInset: number,
+  band?: SideBand,
 ): FlightTarget {
-  const bottom = Math.max(bottomInset - 12, 12)
+  const strip = stripFrame(width, bottomInset, band)
   return {
-    x: Math.min(16 + 10 + stripPrintSize / 2, width / 2),
-    y: height - bottom - tabBarHeight - stripGap - stripHeight / 2,
+    x: Math.min(strip.left + 10 + stripPrintSize / 2, width / 2),
+    y: height - strip.bottom - stripHeight / 2,
     size: stripPrintSize,
   }
 }
@@ -427,6 +427,7 @@ function CameraBody({
     }).start()
   }, [zoom, reduceMotion, zoomV])
 
+  const band = useSideBand()
   const W = frame.width
   const top = insets.top + barHeight + 8
   const bottomArea = Math.max(insets.bottom, 12) + shutterSize + 64
@@ -437,7 +438,7 @@ function CameraBody({
   const fly = flyToStrip && vm.mode === 'item' && !vm.locked
   // Where the shot lands, in camera points. Set just before the flight from the strip's real
   // position; the fallback is the strip's place above the tab bar.
-  const fallback = fallbackTarget(W, frame.height, insets.bottom)
+  const fallback = fallbackTarget(W, frame.height, insets.bottom, band)
   const dx = useRef(new Animated.Value(0)).current
   const dy = useRef(new Animated.Value(0)).current
   const shrink = useRef(new Animated.Value(0)).current

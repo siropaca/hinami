@@ -13,8 +13,8 @@ import {
 } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
-import { navBarHeight } from './NavBar'
-import { chromeBottomSpace } from './TabBarStandIn'
+import { navBarHeight, useNavBarSpace } from './NavBar'
+import { useChromeBottomSpace } from './TabBarStandIn'
 
 /**
  * Width of the screen the component is drawn on (the device, not the browser window).
@@ -70,7 +70,11 @@ export function Screen({
 }: ScreenProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
-  const barBottom = insets.top + navBarHeight
+  const navSpace = useNavBarSpace()
+  const chromeSpace = useChromeBottomSpace()
+  // A header row stays at the top of the page; a NavBar's buttons may go to the side band.
+  const barBottom =
+    insets.top + (header !== undefined ? navBarHeight : navSpace)
   const fixedTop = header !== undefined || bar
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -82,9 +86,7 @@ export function Screen({
           {
             paddingTop: (fixedTop ? barBottom : insets.top) + topSpace,
             paddingHorizontal: screenMargin,
-            paddingBottom: withChrome
-              ? chromeBottomSpace(insets.bottom)
-              : insets.bottom + 24,
+            paddingBottom: withChrome ? chromeSpace : insets.bottom + 24,
           },
           contentStyle,
         ]}
