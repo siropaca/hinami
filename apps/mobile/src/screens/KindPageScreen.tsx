@@ -486,7 +486,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
                   key={st.id}
                   onPress={() => props.onStamp?.(st.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${st.title}、${st.bottom}、${st.date}`}
+                  accessibilityLabel={`${st.title}、${st.words}、${st.date}`}
                   style={{
                     width: stampSize.stampKindPage + 16,
                     alignItems: 'center',

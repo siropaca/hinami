@@ -26,9 +26,9 @@ import {
   useTheme,
 } from '../../theme/theme'
 import { QrCode } from './QrCode'
-import { MarksMeet } from './QrShowScreen'
+import { friendSealJoinSize, Meet } from './QrShowScreen'
 import { ShareAsk } from './ShareAsk'
-import type { QrScanVM, ShareChoice } from './types'
+import type { FriendSealVM, QrScanVM, ShareChoice } from './types'
 
 /** Props of QrScanScreen. */
 export interface QrScanScreenProps {
@@ -40,6 +40,13 @@ export interface QrScanScreenProps {
   readonly onShare?: (choice: ShareChoice) => void
   readonly onRetry?: () => void
   readonly onShowMine?: () => void
+  /**
+   * 割印 (a design option to compare): once friends, the two halves of the friends seal join
+   * where the two marks meet as it is.
+   */
+  readonly seal?: FriendSealVM
+  /** Play the seal joining (off in the gallery's still frames). */
+  readonly animate?: boolean
 }
 
 /**
@@ -202,6 +209,8 @@ function ScanBody({
   onShare,
   onRetry,
   onShowMine,
+  seal,
+  animate,
 }: QrScanScreenProps) {
   const s = useSpace()
   const insets = useSafeAreaInsets()
@@ -288,6 +297,8 @@ function ScanBody({
                   onBefriend={onBefriend}
                   onShare={onShare}
                   onRetry={onRetry}
+                  seal={seal}
+                  animate={animate}
                 />
               </ScrollView>
             </Glass>
@@ -347,12 +358,14 @@ function ScanAnswerPage({
   onShare,
   onRetry,
   onShowMine,
+  seal,
+  animate,
 }: QrScanScreenProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const insets = useSafeAreaInsets()
   const locked = vm.phase !== 'scanning'
-  const handlers = { onClose, onBefriend, onShare, onRetry }
+  const handlers = { onClose, onBefriend, onShare, onRetry, seal, animate }
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <NavBar onClose={onClose} />
@@ -455,12 +468,15 @@ function Corners({ color }: { readonly color: string }) {
   )
 }
 
-/** Handlers of the steps after a code is read. */
+/** Handlers of the steps after a code is read, and how becoming friends is drawn. */
 interface PhaseHandlers {
   readonly onClose?: () => void
   readonly onBefriend?: () => void
   readonly onShare?: (choice: ShareChoice) => void
   readonly onRetry?: () => void
+  /** 割印: the seal joins in place of the two marks. */
+  readonly seal?: FriendSealVM
+  readonly animate?: boolean
 }
 
 /**
@@ -500,6 +516,8 @@ function PhaseCard({
 function PhaseWords({
   vm,
   onShare,
+  seal,
+  animate,
 }: { readonly vm: QrScanVM } & PhaseHandlers) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -529,7 +547,13 @@ function PhaseWords({
     const ask = vm.shareAsk
     return (
       <>
-        <MarksMeet size={56} />
+        {/* The seal is the moment itself: larger than the marks, its date (the day the two
+            met) and words legible. */}
+        <Meet
+          seal={seal}
+          size={seal ? friendSealJoinSize : 56}
+          animate={animate}
+        />
         <Text
           variant="heading"
           align="center"

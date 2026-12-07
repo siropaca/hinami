@@ -14,9 +14,10 @@ import { bottomEdge, Screen, useContentWidth } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { SealJoin } from './FriendSeal'
 import { QrCode } from './QrCode'
 import { ShareAsk } from './ShareAsk'
-import type { QrShowVM, ShareChoice } from './types'
+import type { FriendSealVM, QrShowVM, ShareChoice } from './types'
 
 /** Props of QrShowScreen. */
 export interface QrShowScreenProps {
@@ -27,10 +28,15 @@ export interface QrShowScreenProps {
   readonly onShowAgain?: () => void
   /** The answer to the question after becoming friends. */
   readonly onShare?: (choice: ShareChoice) => void
-  /** Draw the code band by band (off in the gallery's still frames). */
+  /** Draw the code band by band, and the seal joining (off in the gallery's still frames). */
   readonly animate?: boolean
   /** Mock only: pressing the code stands in for a friend reading it. */
   readonly onCodePress?: () => void
+  /**
+   * 割印 (a design option to compare): once read, the two halves of the friends seal join where
+   * the two marks meet as it is.
+   */
+  readonly seal?: FriendSealVM
 }
 
 /**
@@ -56,6 +62,7 @@ export function QrShowScreen({
   onShare,
   animate = true,
   onCodePress,
+  seal,
 }: QrShowScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
@@ -74,6 +81,9 @@ export function QrShowScreen({
             onClose={onClose}
             onShowAgain={onShowAgain}
             onShare={onShare}
+            meet={
+              <Meet seal={seal} size={friendSealJoinSize} animate={animate} />
+            }
           />
         ) : (
           <View style={{ alignItems: 'center' }}>
@@ -209,13 +219,17 @@ export function QrShowSpread({
   onShare,
   animate = true,
   onCodePress,
+  seal,
 }: QrShowScreenProps) {
   return (
     <Spread
       left={
         <SpreadPage centered>
           {vm.connected ? (
-            <ConnectedMarks name={vm.connected.name} />
+            <ConnectedMarks
+              name={vm.connected.name}
+              meet={<Meet seal={seal} size={112} animate={animate} />}
+            />
           ) : (
             <SpreadCode vm={vm} animate={animate} onCodePress={onCodePress} />
           )}
@@ -396,11 +410,14 @@ function Connected({
   onClose,
   onShowAgain,
   onShare,
+  meet,
 }: {
   readonly vm: QrShowVM
   readonly onClose?: () => void
   readonly onShowAgain?: () => void
   readonly onShare?: (choice: ShareChoice) => void
+  /** The two meeting (the marks, or the seal joining). */
+  readonly meet: ReactNode
 }) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -417,7 +434,7 @@ function Connected({
         paddingBottom: navBarHeight,
       }}
     >
-      <MarksMeet />
+      {meet}
       <FadeIn
         index={3}
         style={{ alignSelf: 'stretch', alignItems: 'center', gap: s('space3') }}
@@ -494,11 +511,18 @@ function ConnectedButtons({
  * The left page once the code was read, on a spread: the two marks meeting, large, and who.
  * @returns Marks and the heading.
  */
-function ConnectedMarks({ name }: { readonly name: string }) {
+function ConnectedMarks({
+  name,
+  meet,
+}: {
+  readonly name: string
+  /** The two meeting (the marks, or the seal joining). */
+  readonly meet: ReactNode
+}) {
   const s = useSpace()
   return (
     <View style={{ alignItems: 'center', gap: s('space6') }}>
-      <MarksMeet size={112} />
+      {meet}
       <FadeIn index={3}>
         <Text variant="title" align="center" accessibilityRole="header">
           {`${name}さんと友だちになりました`}
@@ -557,6 +581,31 @@ function ConnectedAnswer({
         </FadeIn>
       ) : null}
     </SpreadPage>
+  )
+}
+
+/** Size of the friends seal as it joins, on a phone: the moment itself, larger than the marks. */
+export const friendSealJoinSize = 96
+
+/**
+ * The moment two people become friends: the two marks meeting, or with the design option 割印,
+ * the two halves of the friends seal joining.
+ * @returns The marks or the seal.
+ */
+export function Meet({
+  seal,
+  size,
+  animate = true,
+}: {
+  readonly seal?: FriendSealVM
+  readonly size: number
+  /** Play the seal joining (the marks always move, as they do now). */
+  readonly animate?: boolean
+}) {
+  return seal ? (
+    <SealJoin seal={seal} size={size} animate={animate} />
+  ) : (
+    <MarksMeet size={size} />
   )
 }
 

@@ -3,7 +3,6 @@
  * sheets show. Every selector is a pure function of MockState (plus the edit being made, which
  * lives in the route layer's draft until the store can hold it).
  */
-import { stampDate } from '@hinami/design'
 import {
   clockTime,
   dayNote,
@@ -37,6 +36,7 @@ import {
   placeName,
   placeTitle,
   previousOf,
+  stampDateOf,
   thumbOf,
 } from './selectors'
 import {
@@ -679,7 +679,7 @@ export function selectCamera(
     preview: photos[subject.photo] ?? photoFallback(),
     permission,
     locked: opts.locked,
-    keptStamp: opts.lockedKept ? stampDate(new Date(state.now)) : undefined,
+    keptStamp: opts.lockedKept ? stampDateOf(state.now) : undefined,
     page: opts.locked ? undefined : cameraPage(state, opts.place),
   }
 }

@@ -44,7 +44,7 @@ function defs(
 /** The four offered first, in a row under the meal. */
 export const quickReactions: readonly ReactionDef[] = defs([
   ['😋', 'おいしそう'],
-  ['😍', 'いいな'],
+  ['😍', 'すてき'],
   ['🤤', '食べたい'],
   ['👍', 'いいね'],
 ])
@@ -69,7 +69,7 @@ export const reactionGroups: readonly ReactionGroup[] = [
       ['😊', 'にこにこ'],
       ['😇', '天使'],
       ['🥰', 'しあわせ'],
-      ['😍', 'いいな'],
+      ['😍', 'すてき'],
       ['🤩', '目がきらきら'],
       ['😘', '投げキス'],
       ['😋', 'おいしそう'],
@@ -216,7 +216,7 @@ export const reactionGroups: readonly ReactionGroup[] = [
       ['🚗', '車'],
       ['🚲', '自転車'],
       ['✈️', '飛行機'],
-      ['🔥', 'すごい'],
+      ['🔥', '炎'],
       ['⭐', '星'],
     ]),
   },

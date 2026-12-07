@@ -23,8 +23,14 @@ import {
 } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
+import { SealFrame } from './FriendSeal'
 import { GlassPill } from './parts'
-import type { FriendFeedDayVM, FriendFeedEntryVM, FriendsTabVM } from './types'
+import type {
+  FriendFeedDayVM,
+  FriendFeedEntryVM,
+  FriendsEmptyOption,
+  FriendsTabVM,
+} from './types'
 
 /** Props of FriendsScreen. */
 export interface FriendsScreenProps {
@@ -35,6 +41,8 @@ export interface FriendsScreenProps {
   /** QR コードを見せる (the add button, and the empty state). */
   readonly onShowQr?: () => void
   readonly onScanQr?: () => void
+  /** The design option for the page before the first friend (as it is unless given). */
+  readonly empty?: FriendsEmptyOption
 }
 
 /**
@@ -55,6 +63,7 @@ export function FriendsScreen({
   onFriendList,
   onShowQr,
   onScanQr,
+  empty,
 }: FriendsScreenProps) {
   const s = useSpace()
   const scale = useTextScale()
@@ -106,7 +115,16 @@ export function FriendsScreen({
         <SelectionRibbon selected={listOpen} />
       </View>
       {none ? (
-        <FriendsEmpty onShowQr={onShowQr} onScanQr={onScanQr} />
+        empty ? (
+          <FriendsEmptyOptionView
+            option={empty}
+            sample={vm.sample}
+            onShowQr={onShowQr}
+            onScanQr={onScanQr}
+          />
+        ) : (
+          <FriendsEmpty onShowQr={onShowQr} onScanQr={onScanQr} />
+        )
       ) : (
         <>
           <View style={{ height: s('space6') }} />
@@ -287,16 +305,31 @@ function FeedWaiting({ sample }: { readonly sample?: FriendsTabVM['sample'] }) {
       </Text>
       {sample ? (
         <View style={{ marginTop: s('space3') }}>
-          <Sample label={sample.label}>
-            <View style={{ gap: s('space6') }}>
-              {sample.entries.map((e) => (
-                <FeedEntry key={e.id} entry={e} />
-              ))}
-            </View>
-          </Sample>
+          <FriendsSample sample={sample} />
         </View>
       ) : null}
     </FadeIn>
+  )
+}
+
+/**
+ * A friend's meals as they will stand here (the made-up friend そら), drawn faint and melting
+ * into the paper. It cannot be pressed; VoiceOver reads it as one sample.
+ */
+function FriendsSample({
+  sample,
+}: {
+  readonly sample: NonNullable<FriendsTabVM['sample']>
+}) {
+  const s = useSpace()
+  return (
+    <Sample label={sample.label}>
+      <View style={{ gap: s('space6') }}>
+        {sample.entries.map((e) => (
+          <FeedEntry key={e.id} entry={e} />
+        ))}
+      </View>
+    </Sample>
   )
 }
 
@@ -354,6 +387,82 @@ export function FriendsEmpty({
           </View>
         ))}
       </FadeIn>
+    </View>
+  )
+}
+
+/** Size of the friends seal's frame on the empty page, and with large text. */
+const sealFrameSize = { regular: 88, large: 64 } as const
+
+/** What friends see, what comes back and how to connect, before the first friend. */
+const emptyParagraph =
+  'スタンプやメッセージも送り合えます。友だちに見えるのは、シェアした食事の写真とメモだけで、気持ちや順位、場所は見せません。会っているときに、片方が QR コードを見せて、もう片方が読み取ると、その場で友だちになります。'
+
+/**
+ * 友だち before the first friend, in a design option to compare: one paragraph on what comes back,
+ * what friends see and how to connect, and the two buttons; no marks, no ruled promises, no
+ * count. With large text the buttons come before the paragraph, so they are on the first screen
+ * of a small iPhone. 見本 adds a friend's meals drawn faint under the buttons; 友だちの印 sets the
+ * friends seal at the top as the frame it will be pressed in.
+ */
+function FriendsEmptyOptionView({
+  option,
+  sample,
+  onShowQr,
+  onScanQr,
+}: {
+  readonly option: FriendsEmptyOption
+  readonly sample?: FriendsTabVM['sample']
+  readonly onShowQr?: () => void
+  readonly onScanQr?: () => void
+}) {
+  const s = useSpace()
+  const large = useTextScale() >= 1.3
+  const heading = (
+    <Text variant="heading">気の知れた人と、食事を見せ合えます</Text>
+  )
+  const paragraph = (
+    <Text variant="body" color="inkSecondary">
+      {emptyParagraph}
+    </Text>
+  )
+  const buttons = (
+    <FadeIn index={2} style={{ gap: s('space3') }}>
+      <PrimaryButton label="QR コードを見せる" onPress={onShowQr} />
+      <SecondaryButton label="QR コードを読み取る" onPress={onScanQr} />
+    </FadeIn>
+  )
+  return (
+    <View style={{ paddingTop: s('space8'), gap: s('space6') }}>
+      {option.type === 'seal' ? (
+        <FadeIn>
+          <SealFrame
+            size={large ? sealFrameSize.large : sealFrameSize.regular}
+          />
+        </FadeIn>
+      ) : null}
+      {large ? (
+        <>
+          <FadeIn index={1}>{heading}</FadeIn>
+          {buttons}
+          <FadeIn index={3}>{paragraph}</FadeIn>
+        </>
+      ) : (
+        <>
+          <FadeIn index={1}>
+            <HeadingGroup>
+              {heading}
+              {paragraph}
+            </HeadingGroup>
+          </FadeIn>
+          {buttons}
+        </>
+      )}
+      {option.type === 'sample' && sample ? (
+        <FadeIn index={3} style={{ marginTop: s('space8') - s('space6') }}>
+          <FriendsSample sample={sample} />
+        </FadeIn>
+      ) : null}
     </View>
   )
 }

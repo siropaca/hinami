@@ -3,6 +3,7 @@
  * and the shelf order (並べ替え, 自分で並べる).
  */
 import type { Feeling, Rank } from '@hinami/domain'
+import type { UnearnedLook } from '../../components/Stamp'
 import type { StampVM, ThumbVM } from '../types'
 
 /** What tapping an achievement opens. */
@@ -10,6 +11,18 @@ export type AchievementOpens = 'tiers' | 'prefectures' | 'none'
 
 /** How an achievement stands. Every state is drawn in the same frame (同じ形で見せる). */
 export type AchievementTileState = 'pressed' | 'progress' | 'yet' | 'secret'
+
+/**
+ * Design options for the stamps not earned yet (to compare in the gallery; not given, the list
+ * stays as it is). Both keep shu for what has happened.
+ * - emboss (a. 空押し): a stamp not earned is pressed into the paper without ink, lit from the top
+ *   left; its date row stays empty until it is earned. The red ring of progress draws over it.
+ * - frame (b. 捺印欄): the place it will be pressed, as on a form: the outer line and the band in
+ *   thin solid rule, upright, with the band word and an empty date row.
+ * Both: a stamp with no count yet has no note under its name (no 0/5種類, no まだ), and the
+ * secrets not earned are not drawn (one line at the end of シークレット says how many there are).
+ */
+export type UnearnedStyle = UnearnedLook
 
 /** One achievement on しるしの一覧. */
 export interface AchievementTileVM {
@@ -35,6 +48,11 @@ export interface AchievementGroupVM {
   /** シークレット: "あと2個". */
   readonly note?: string
   readonly tiles: readonly AchievementTileVM[]
+  /**
+   * シークレット in the design options (UnearnedStyle): the line at the end of the group on the
+   * secrets not drawn (このほかに、獲得するまで見えないしるしが2つあります。).
+   */
+  readonly hidden?: string
 }
 
 /** しるしの一覧. */

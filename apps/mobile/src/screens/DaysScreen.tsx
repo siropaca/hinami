@@ -208,7 +208,7 @@ export function TopCard({
         dismiss={{ label: 'あとで', onPress: () => onClose?.(card) }}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
-          <CardWords title={card.question} />
+          <CardWords title={card.question} note={card.aside} />
         </CardRow>
         <FeelingRow
           value={picked}

@@ -12,6 +12,7 @@ import type {
   PrefectureSheetVM,
   TierSheetVM,
   TierStageVM,
+  UnearnedStyle,
 } from './types'
 
 /**
@@ -81,9 +82,12 @@ function SheetHeader({
 export function StageRow({
   stage,
   index,
+  unearned,
 }: {
   readonly stage: TierStageVM
   readonly index: number
+  /** A stage not earned yet is pressed without ink (空押し, a design option to compare). */
+  readonly unearned?: UnearnedStyle
 }) {
   const s = useSpace()
   const scale = useTextScale()
@@ -116,6 +120,7 @@ export function StageRow({
           stamp={stage.stamp}
           size={stampSize.stampKindPage}
           delay={quietMotion.enterMs + index * quietMotion.staggerMs}
+          unearned={unearned}
         />
         <View style={{ flex: stacked ? undefined : 1, gap: 2 }}>
           <Text variant="name" color={pressed ? 'ink' : 'inkSecondary'}>
@@ -145,6 +150,8 @@ export function StageRow({
 /** Props of TierSheet. */
 export interface TierSheetProps {
   readonly vm: TierSheetVM
+  /** The design option for stamps not earned yet (UnearnedStyle), as on the list. */
+  readonly unearned?: UnearnedStyle
 }
 
 /**
@@ -152,7 +159,7 @@ export interface TierSheetProps {
  * pressed yet say, as a milestone, when they will be pressed. The next stage draws its red ring
  * (none for drinks, which count 銘柄 and show no count), later stages stay as empty frames.
  */
-export function TierSheet({ vm }: TierSheetProps) {
+export function TierSheet({ vm, unearned }: TierSheetProps) {
   const s = useSpace()
   const insets = useSafeAreaInsets()
   return (
@@ -170,7 +177,7 @@ export function TierSheet({ vm }: TierSheetProps) {
         {vm.stages.map((st, i) => (
           <View key={st.n}>
             <Rule />
-            <StageRow stage={st} index={i} />
+            <StageRow stage={st} index={i} unearned={unearned} />
           </View>
         ))}
       </View>
@@ -184,11 +191,13 @@ function PrefectureFrame({
   width,
   stamp,
   index,
+  unearned,
 }: {
   readonly frame: PrefectureFrameVM
   readonly width: number
   readonly stamp: number
   readonly index: number
+  readonly unearned?: UnearnedStyle
 }) {
   return (
     <FadeIn index={index}>
@@ -205,6 +214,7 @@ function PrefectureFrame({
           bottom={frame.stamp.bottom}
           tilt={frame.stamp.tilt}
           progressText=""
+          unearned={unearned}
         />
         <Text
           variant="caption2"
@@ -231,13 +241,15 @@ function PrefectureFrame({
 /** Props of PrefectureSheet. */
 export interface PrefectureSheetProps {
   readonly vm: PrefectureSheetVM
+  /** The design option for stamps not earned yet (UnearnedStyle), as on the list. */
+  readonly unearned?: UnearnedStyle
 }
 
 /**
  * 都道府県の 47 の枠: every prefecture from the north, by region, as frames to fill.
  * Not a history but a map of the lands still ahead (achievements.md "しるしの一覧").
  */
-export function PrefectureSheet({ vm }: PrefectureSheetProps) {
+export function PrefectureSheet({ vm, unearned }: PrefectureSheetProps) {
   const s = useSpace()
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
@@ -303,6 +315,7 @@ export function PrefectureSheet({ vm }: PrefectureSheetProps) {
                   width={cell}
                   stamp={stamp}
                   index={i}
+                  unearned={unearned}
                 />
               )
             })}

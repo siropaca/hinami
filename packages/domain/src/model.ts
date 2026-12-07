@@ -104,8 +104,14 @@ export interface AchievementStage {
   readonly n: number
   /** The name of the stage (名前で笑わせる). */
   readonly title: string
-  /** The bottom line of the stamp (2 回, 京都府 ...). */
-  readonly bottom: string
+  /**
+   * What a stage says instead of its count, for an achievement of one stage (はじめて, 朝の一皿,
+   * シメ, 大晦日). Words that repeat neither the band nor the date. Undefined for a counted stage,
+   * whose words are made from its count (stageWords).
+   */
+  readonly word?: string
+  /** A shorter form of word in the stamp, when word repeats the band (一皿 under 朝). */
+  readonly stampWord?: string
   readonly unlockedAt?: string
 }
 
@@ -117,6 +123,14 @@ export interface Achievement {
   readonly shape: 'circle' | 'square' | 'oval'
   /** What was counted, in the stamp's middle band (種類の名前、同じ店、都道府県). */
   readonly subject: string
+  /** How a count is counted (回, 軒, 銘柄, 種類, 都道府県). Undefined is 回. */
+  readonly unit?: string
+  /**
+   * Counts how many different things the band names (種類, 店, 都道府県), rather than how many
+   * times the thing the band names came (コーヒー, 同じ店) or how many of its names (日本酒). The
+   * stamp then shows the bare number: the band already says what it is.
+   */
+  readonly collects?: boolean
   /** The condition with {n} for the stage count, in friendly words (条件は淡々と). */
   readonly condition: string
   readonly stages: readonly AchievementStage[]
@@ -152,6 +166,37 @@ export function latestStage(a: Achievement): AchievementStage | undefined {
  */
 export function nextStage(a: Achievement): AchievementStage | undefined {
   return a.stages.find((s) => s.unlockedAt === undefined)
+}
+
+/**
+ * The words of a stage in text: under the stamp, in the lists, and read aloud. A counted stage is
+ * the count, how it is counted and 目 (10軒目, 3回目, 2銘柄目, 20種類目): reached on that day, the
+ * so-many-th, never so many on that day (no stamp reads as 5 shops in one night, App Store Review
+ * Guideline 1.4.3). A stage of one says its word.
+ * @param a - The achievement.
+ * @param stage - One of its stages.
+ * @returns The words.
+ */
+export function stageWords(a: Achievement, stage: AchievementStage): string {
+  return stage.word ?? `${stage.n}${a.unit ?? '回'}目`
+}
+
+/**
+ * The words of a stage in the stamp's bottom field. A stamp that collects (種類, 店, 都道府県)
+ * shows the bare number, since its band says what was counted; another shows the same words as
+ * in text (3回目, 2銘柄目), which also tell 銘柄 from 回. A stage of one says its word, in a
+ * shorter form when the word repeats the band (朝 / 一皿). The numbers never leave the stamp: text
+ * and VoiceOver use stageWords, as one who cannot see the band would not know what a bare 10 is.
+ * @param a - The achievement.
+ * @param stage - One of its stages.
+ * @returns The words.
+ */
+export function stageStampWords(
+  a: Achievement,
+  stage: AchievementStage,
+): string {
+  if (stage.word !== undefined) return stage.stampWord ?? stage.word
+  return a.collects ? String(stage.n) : stageWords(a, stage)
 }
 
 /** A friend. */

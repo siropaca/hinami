@@ -18,6 +18,7 @@ import type {
   FriendMarkVM,
   FriendMealVM,
   FriendPrintVM,
+  FriendSealVM,
   FriendsTabVM,
   MealReactionVM,
   MealRefVM,
@@ -37,7 +38,7 @@ import type { ThumbVM } from '../screens/types'
 import { friendMeals, friends } from './data'
 import { photos } from './photos'
 import { sampleFriendLabel, sampleFriendMeals } from './sample'
-import { thumbOf } from './selectors'
+import { stampDateOf, thumbOf } from './selectors'
 import type { MockState } from './store'
 
 /*
@@ -696,7 +697,7 @@ export function selectFriendsTab(
     newMeals: all.filter((e) => e.unseen).length,
     days,
     sample:
-      people.length > 0 && days.length === 0
+      days.length === 0
         ? {
             entries: sampleFriendMeals.map((m) => ({
               friendId: 'sample',
@@ -1012,6 +1013,15 @@ export function selectQrShow(
     connected: connected ? markOf(connected) : undefined,
     shareAsk: connected && shareAsk ? { answer: shareAsk.answer } : undefined,
   }
+}
+
+/**
+ * The friends seal (割印, a design option): today's date pressed in it (the day turns at 5am).
+ * @param state - Mock state.
+ * @returns The seal.
+ */
+export function selectFriendSeal(state: MockState): FriendSealVM {
+  return { date: stampDateOf(state.now) }
 }
 
 /**

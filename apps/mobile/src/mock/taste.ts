@@ -2,7 +2,7 @@
  * View models behind 好み: しるしの一覧 and its sheets, 比べる (the binary insertion), 気持ちがまだの品,
  * and the shelf order. Pure functions of MockState; the store and the screens stay untouched.
  */
-import { stampDate, stampTilt } from '@hinami/design'
+import { stampTilt } from '@hinami/design'
 import {
   type Achievement,
   type DayKey,
@@ -18,6 +18,8 @@ import {
   type Rank,
   rankOf,
   shortDay,
+  stageStampWords,
+  stageWords,
   type TierRanking,
 } from '@hinami/domain'
 import type {
@@ -34,43 +36,25 @@ import type {
   TasteSort,
   TierSheetVM,
   TierStageVM,
+  UnearnedStyle,
 } from '../screens/taste/types'
 import type { KindPageVM, RankTierVM, StampVM, TasteVM } from '../screens/types'
 import { photos } from './photos'
 import {
+  dayFromIso,
   kindName,
   placeTitle,
   selectAchievements,
   selectKindPage,
   selectRanking,
   selectTaste,
+  stampDateOf,
   thumbOf,
 } from './selectors'
 import { type MockAction, type MockState, reducer } from './store'
 
 // ---------------------------------------------------------------------------------------------
 // Dates
-
-/**
- * Reads the day of an ISO time or an ISO date ("2026-11-22"), without time-zone surprises.
- * @param iso - ISO date or time.
- * @returns Its day.
- */
-function dayFromIso(iso: string): DayKey {
-  if (iso.includes('T')) return dayOf(new Date(iso))
-  const [y = 0, m = 1, d = 1] = iso.slice(0, 10).split('-').map(Number)
-  return { y, m, d }
-}
-
-/**
- * The date printed in a stamp (26.11.22).
- * @param iso - ISO date or time.
- * @returns Stamp date.
- */
-function stampDateOf(iso: string): string {
-  const d = dayFromIso(iso)
-  return stampDate(new Date(d.y, d.m - 1, d.d))
-}
 
 /**
  * A date in words (11月22日).
@@ -104,13 +88,6 @@ function isPrefectureFirst(a: Achievement): boolean {
   return a.id.startsWith('pref-')
 }
 
-/** Units of the counts, by what the stamp counts (production: a field of the definition). */
-const unitBySubject: Readonly<Record<string, string>> = {
-  店: '軒',
-  種類: '種類',
-  都道府県: '都道府県',
-}
-
 /**
  * Whether an achievement counts breadth (別々の銘柄) rather than times. Drinks are counted this
  * way so that no stamp praises how often one drinks (App Store Review Guideline 1.4.3); their
@@ -128,8 +105,7 @@ export function isBreadth(a: Achievement): boolean {
  * @returns 回, 軒, 種類, 都道府県 or 銘柄.
  */
 function unitOf(a: Achievement): string {
-  if (isBreadth(a)) return '銘柄'
-  return unitBySubject[a.subject] ?? '回'
+  return a.unit ?? '回'
 }
 
 /**
@@ -158,21 +134,24 @@ function conditionOf(a: Achievement, n: number, reached: boolean): string {
  * @param state - Mock state.
  * @param a - Achievement.
  * @param stamp - The stamp the shared selector drew for it.
+ * @param unearned - The design option for stamps not earned yet (the list as it is unless given).
  * @returns Tile.
  */
 function tileOf(
   state: MockState,
   a: Achievement,
   stamp: StampVM,
+  unearned?: UnearnedStyle,
 ): AchievementTileVM {
   const latest = latestStage(a)
   const next = nextStage(a)
   if (latest?.unlockedAt) {
     const when = shortDay(dayFromIso(latest.unlockedAt), todayOf(state))
-    const note =
-      a.subject === '同じ店' && a.shopName
-        ? `${a.shopName} · ${latest.bottom}`
-        : `${latest.bottom} · ${when}`
+    // The line opens with the stage, then the shop for 同じ店 (the shop is what the stamp keeps
+    // out of its band) or the day for the others.
+    const note = `${stageWords(a, latest)} · ${
+      a.subject === '同じ店' && a.shopName ? a.shopName : when
+    }`
     return {
       id: a.id,
       stamp,
@@ -198,32 +177,41 @@ function tileOf(
   const single = a.stages.length === 1 && target === 1
   const unit = unitOf(a)
   const condition = conditionOf(a, target, false)
+  // The design options say nothing under a stamp with no count yet (no 0/5, no まだ), and the
+  // blind emboss says aloud that the stamp is not pressed yet.
+  const quiet = unearned !== undefined && a.count === 0
+  const unpressed = unearned === 'emboss' ? '、まだ押されていません' : ''
   if (isBreadth(a)) {
     // Breadth: the outline only, with the milestone in words. No ring, no fraction.
     return {
       id: a.id,
-      stamp: { ...stamp, progress: 0, progressText: next?.bottom ?? '' },
+      stamp: {
+        ...stamp,
+        progress: 0,
+        progressText: next ? stageStampWords(a, next) : '',
+      },
       title: next?.title ?? '',
-      note: `${target}${unit}で獲得できます`,
+      note: quiet ? '' : `${target}${unit}で獲得できます`,
       state: 'yet',
       opens: 'tiers',
-      a11yLabel: `${next?.title ?? ''}、${condition}`,
+      a11yLabel: `${next?.title ?? ''}、${condition}${unpressed}`,
     }
   }
-  const note = single ? 'まだ' : `${a.count}/${target}${unit}`
+  const note = quiet ? '' : single ? 'まだ' : `${a.count}/${target}${unit}`
   return {
     id: a.id,
     stamp: {
       ...stamp,
-      progressText: single ? '' : `${a.count}/${target}`,
+      progressText: single || quiet ? '' : `${a.count}/${target}`,
     },
     title: next?.title ?? '',
     note,
     state: a.count > 0 ? 'progress' : 'yet',
     opens: 'tiers',
-    a11yLabel: single
-      ? `${next?.title ?? ''}、${condition}`
-      : `${next?.title ?? ''}、${condition}、いま${a.count}${unit}`,
+    a11yLabel:
+      single || quiet
+        ? `${next?.title ?? ''}、${condition}${unpressed}`
+        : `${next?.title ?? ''}、${condition}、いま${a.count}${unit}${unpressed}`,
   }
 }
 
@@ -232,9 +220,15 @@ function tileOf(
  * newest first, then in progress by the last progress, then not yet). Prefecture firsts fold
  * into one frame that opens the 47 prefectures.
  * @param state - Mock state.
+ * @param unearned - The design option for stamps not earned yet (UnearnedStyle). Given, a stamp
+ *   with no count yet has no note, the secrets not earned are not drawn but counted in one line
+ *   at the end of シークレット, and the lead before the first record changes.
  * @returns Groups of tiles.
  */
-export function selectAchievementList(state: MockState): AchievementListVM {
+export function selectAchievementList(
+  state: MockState,
+  unearned?: UnearnedStyle,
+): AchievementListVM {
   const shared = selectAchievements(state)
   const keys = ['eat', 'roam', 'secret'] as const
   // 味わう rather than 食べる: the group holds drinks as much as food.
@@ -246,9 +240,12 @@ export function selectAchievementList(state: MockState): AchievementListVM {
   const byId = new Map(state.achievements.map((a) => [a.id, a]))
   const moving = state.achievements.some((a) => a.count > 0)
   return {
-    lead: moving
-      ? '記録が重なった節目に、しるしを獲得できます。'
-      : '最初の一品を残すと、ここの枠が少しずつ埋まりはじめます。',
+    // The design options keep one lead before and after the first record: a promise that the
+    // first item will press something is not kept by every first item.
+    lead:
+      moving || unearned
+        ? '記録が重なった節目に、しるしを獲得できます。'
+        : '最初の一品を残すと、ここの枠が少しずつ埋まりはじめます。',
     groups: shared.groups.map((g, i) => {
       const key = keys[i] ?? 'eat'
       let prefectureShown = false
@@ -260,16 +257,21 @@ export function selectAchievementList(state: MockState): AchievementListVM {
           if (prefectureShown) continue
           prefectureShown = true
         }
-        tiles.push(tileOf(state, a, e.stamp))
+        const tile = tileOf(state, a, e.stamp, unearned)
+        // The design options draw no frame for a secret not earned; the group says how many.
+        if (unearned && tile.state === 'secret') continue
+        tiles.push(tile)
       }
+      const secretsLeft = key === 'secret' ? shared.secretsLeft : 0
       return {
         key,
         title: groupTitles[key],
-        note:
-          key === 'secret' && shared.secretsLeft > 0
-            ? `あと${shared.secretsLeft}個`
-            : undefined,
+        note: !unearned && secretsLeft > 0 ? `あと${secretsLeft}個` : undefined,
         tiles,
+        hidden:
+          unearned && secretsLeft > 0
+            ? `このほかに、獲得するまで見えないしるしが${secretsLeft}つあります。`
+            : undefined,
       }
     }),
   }
@@ -312,11 +314,14 @@ const howById: ReadonlyArray<
  * its one frame with the condition, which the list does not show.
  * @param state - Mock state.
  * @param id - Achievement id.
+ * @param unearned - The design option for stamps not earned yet, as on the list: given, the next
+ *   stage with no count yet shows no count (no 0/5, no いま0回), like the stages after it.
  * @returns The sheet, or undefined for a secret not unlocked yet.
  */
 export function selectTierSheet(
   state: MockState,
   id: string,
+  unearned?: UnearnedStyle,
 ): TierSheetVM | undefined {
   const a = state.achievements.find((x) => x.id === id)
   if (!a) return undefined
@@ -336,7 +341,7 @@ export function selectTierSheet(
           shape: a.shape,
           subject: a.subject,
           date: stampDateOf(s.unlockedAt),
-          bottom: s.bottom,
+          bottom: stageStampWords(a, s),
           tilt: stampTilt(seed),
         },
         title: s.title,
@@ -347,7 +352,8 @@ export function selectTierSheet(
     }
     // Breadth achievements draw every frame as an outline, with no ring and no fraction.
     const isNext = s === next
-    const counted = isNext && !single && !breadth
+    const counted =
+      isNext && !single && !breadth && !(unearned && a.count === 0)
     return {
       n: s.n,
       stamp: {
@@ -357,7 +363,7 @@ export function selectTierSheet(
         bottom: '',
         tilt: 0,
         progress: counted ? a.count / s.n : 0,
-        progressText: counted ? `${a.count}/${s.n}` : s.bottom,
+        progressText: counted ? `${a.count}/${s.n}` : stageStampWords(a, s),
       },
       title: s.title,
       condition: conditionOf(a, s.n, false),

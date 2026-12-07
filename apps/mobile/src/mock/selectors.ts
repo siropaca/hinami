@@ -18,6 +18,8 @@ import {
   type Place,
   rankOf,
   shortDay,
+  stageStampWords,
+  stageWords,
   weekdayOf,
 } from '@hinami/domain'
 import type { PreviousVM } from '../screens/record/types'
@@ -50,6 +52,30 @@ import {
   sampleShelfLabel,
 } from './sample'
 import { currentMeal, type MockState } from './store'
+
+/**
+ * Reads the day of an ISO time or an ISO date ("2026-11-22"), without time-zone surprises. A
+ * time belongs to the day that starts at 5:00 (recording.md).
+ * @param iso - ISO date or time.
+ * @returns Its day.
+ */
+export function dayFromIso(iso: string): DayKey {
+  if (iso.includes('T')) return dayOf(new Date(iso))
+  const [y = 0, m = 1, d = 1] = iso.slice(0, 10).split('-').map(Number)
+  return { y, m, d }
+}
+
+/**
+ * The date printed in a stamp (26.11.22): the day the moment belongs to, so a stamp pressed at
+ * 0:30 carries the night before, as the record does (大晦日のそば at 0:10 on 1 January is dated
+ * 31 December).
+ * @param iso - ISO date or time.
+ * @returns Stamp date.
+ */
+export function stampDateOf(iso: string): string {
+  const d = dayFromIso(iso)
+  return stampDate(new Date(d.y, d.m - 1, d.d))
+}
 
 const kindById = new Map(kinds.map((k) => [k.id, k]))
 
@@ -200,6 +226,11 @@ export function allTopCards(state: MockState): TopCardVM[] {
       itemId: asked.item.id,
       question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか？`,
       note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
+      // The first time a feeling is asked, say once that the answers are the person's own:
+      // whoever shares HINAMI with family should not wonder if they read 合わなかった.
+      aside: state.items.some((i) => i.feeling)
+        ? undefined
+        : '答えは、あなたにだけ見えます。',
       thumb: thumbOf(asked.item),
     })
   }
@@ -389,7 +420,7 @@ export function selectStrip(state: MockState): StripVM {
     return {
       type: 'kept',
       title: meal ? placeTitle(meal) : '',
-      stampDate: stampDate(new Date(state.now)),
+      stampDate: stampDateOf(state.now),
       short: s.seq > 1,
       count: s.count,
       // Newest first: the print just kept lands at the front.
@@ -407,8 +438,8 @@ export function selectStrip(state: MockState): StripVM {
           id: a.id,
           shape: a.shape,
           subject: a.subject,
-          date: stampDate(new Date(state.now)),
-          bottom: stage.bottom,
+          date: stampDateOf(state.now),
+          bottom: stageStampWords(a, stage),
           tilt: stampTilt(a.id),
         },
       }
@@ -454,7 +485,7 @@ function itemsOfKind(state: MockState, kindId: string): Item[] {
  */
 export function achievementStamps(
   state: MockState,
-): (StampVM & { title: string; kindId?: string })[] {
+): (StampVM & { title: string; words: string; kindId?: string })[] {
   return state.achievements
     .flatMap((a) =>
       a.stages
@@ -463,10 +494,11 @@ export function achievementStamps(
           id: `${a.id}-${s.n}`,
           shape: a.shape,
           subject: a.subject,
-          date: stampDate(new Date(s.unlockedAt ?? '')),
-          bottom: s.bottom,
+          date: stampDateOf(s.unlockedAt ?? ''),
+          bottom: stageStampWords(a, s),
           tilt: stampTilt(`${a.id}-${s.n}`),
           title: s.title,
+          words: stageWords(a, s),
           at: s.unlockedAt ?? '',
           kindId: a.kindId,
         })),
@@ -842,8 +874,8 @@ function achievementEntry(a: Achievement): AchievementEntryVM {
         id: a.id,
         shape: a.shape,
         subject: a.subject,
-        date: stampDate(new Date(latest.unlockedAt)),
-        bottom: latest.bottom,
+        date: stampDateOf(latest.unlockedAt),
+        bottom: stageStampWords(a, latest),
         tilt: stampTilt(a.id),
       },
       title: latest.title,
@@ -1038,8 +1070,8 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
                     id: a.id,
                     shape: a.shape,
                     subject: a.subject,
-                    date: stampDate(new Date(stage.unlockedAt ?? state.now)),
-                    bottom: stage.bottom,
+                    date: stampDateOf(stage.unlockedAt ?? state.now),
+                    bottom: stageStampWords(a, stage),
                     tilt: stampTilt(a.id),
                   },
                   title: stage.title,

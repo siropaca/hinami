@@ -16,6 +16,7 @@ import type {
   AchievementListVM,
   AchievementOpens,
   AchievementTileVM,
+  UnearnedStyle,
 } from './types'
 
 /** How the tiles are laid out: a grid of stamps, or rows (stamp beside the words) at large text. */
@@ -51,6 +52,7 @@ export function AchievementTile({
   layout,
   index,
   onPress,
+  unearned,
 }: {
   readonly tile: AchievementTileVM
   readonly width: number
@@ -59,6 +61,8 @@ export function AchievementTile({
   readonly layout: TileLayout
   readonly index: number
   readonly onPress?: (id: string, opens: AchievementOpens) => void
+  /** How a stamp not earned yet is drawn (a design option to compare). */
+  readonly unearned?: UnearnedStyle
 }) {
   const s = useSpace()
   const scale = useTextScale()
@@ -130,6 +134,7 @@ export function AchievementTile({
             stamp={tile.stamp}
             size={stampSize.stampAchievement}
             delay={ringDelay(index)}
+            unearned={unearned}
           />
           {grid ? (
             <SelectionRibbon selected={selected} edge={stampRibbonEdge} />
@@ -147,6 +152,11 @@ export interface AchievementsScreenProps {
   readonly vm: AchievementListVM
   readonly onBack?: () => void
   readonly onOpen?: (id: string, opens: AchievementOpens) => void
+  /**
+   * The design option for stamps not earned yet (UnearnedStyle; build the vm with the same).
+   * Not given, the list stays as it is.
+   */
+  readonly unearned?: UnearnedStyle
 }
 
 /**
@@ -158,6 +168,7 @@ export function AchievementsScreen({
   vm,
   onBack,
   onOpen,
+  unearned,
 }: AchievementsScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
@@ -221,10 +232,20 @@ export function AchievementsScreen({
                     layout={layout}
                     index={i}
                     onPress={onOpen}
+                    unearned={unearned}
                   />
                 )
               })}
             </View>
+            {g.hidden ? (
+              <Text
+                variant="footnote"
+                color="inkSecondary"
+                style={g.tiles.length > 0 ? { marginTop: s('space6') } : null}
+              >
+                {g.hidden}
+              </Text>
+            ) : null}
           </View>
         ))}
       </Screen>

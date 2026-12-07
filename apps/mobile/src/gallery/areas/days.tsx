@@ -672,6 +672,20 @@ export const entries: readonly GalleryEntry[] = [
     }),
   ),
   {
+    id: 'card-feeling-first',
+    area: 'days',
+    title: 'カード: はじめての気持ちの1問',
+    note: 'まだどの品にも気持ちがないときだけ、問いの下に「答えは、あなたにだけ見えます。」と1行添える。家族や友だちと使う人が、「合わなかった」を見られるかと迷わないように。1度答えたら出さない',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    state: (s) => ({
+      ...s,
+      items: s.items.map((i) => ({ ...i, feeling: undefined })),
+    }),
+    wide: (s) => daysSpread(s),
+    render: (s) => <DaysScreen vm={selectDays(s)} />,
+  },
+  {
     id: 'days-empty',
     area: 'days',
     title: '日々 (0件)',

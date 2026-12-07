@@ -55,8 +55,9 @@ export interface FriendsTabVM {
   readonly newMeals: number
   readonly days: readonly FriendFeedDayVM[]
   /**
-   * Friends, but nothing shared yet: how their meals will stand here, drawn faint (the same
-   * sample as on 日々 and 好み; not data).
+   * Nothing shared yet (friends who have not shared, or no friend yet): how their meals will
+   * stand here, drawn faint (the same sample as on 日々 and 好み; not data). Before the first
+   * friend, only the design option 見本 draws it (FriendsEmptyOption).
    */
   readonly sample?: {
     readonly entries: readonly FriendFeedEntryVM[]
@@ -64,6 +65,30 @@ export interface FriendsTabVM {
     readonly label: string
   }
 }
+
+/**
+ * The friends seal (割印, a design option to compare): a round vermilion seal, today's date in its
+ * top field, 友だち in its band and ひなみ below, pressed half on each person's page. Before the
+ * first friend, the half on this side waits at the edge of the page; the QR screens join the two
+ * halves when a friendship is made.
+ */
+export interface FriendSealVM {
+  /** The date pressed in its top field, in stamp form (26.11.29). */
+  readonly date: string
+}
+
+/**
+ * Design options for 友だち before the first friend (to compare in the gallery; not given, the
+ * page stays as it is). Both drop the two marks and the ruled promises for one paragraph that
+ * says what comes back (stamps and messages), what is kept from friends and how to connect; with
+ * large text the buttons come before the paragraph, so they are on the first screen.
+ * - sample (a. 見本): under the buttons, a friend's meals drawn faint, as before anything is shared.
+ * - seal (b. 友だちの印): at the top, the friends seal as the frame it will be pressed in (捺印欄),
+ *   without shu or a date: both are printed when a friendship is made, the two halves joining.
+ */
+export type FriendsEmptyOption =
+  | { readonly type: 'sample' }
+  | { readonly type: 'seal' }
 
 /** 友だちの食事. */
 export interface FriendMealVM extends FriendMarkVM {

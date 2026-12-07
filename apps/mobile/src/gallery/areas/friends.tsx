@@ -17,6 +17,7 @@ import {
   mockNewFriend,
   selectFriendList,
   selectFriendMeal,
+  selectFriendSeal,
   selectFriendsTab,
   selectMessageSheet,
   selectNamePreview,
@@ -43,6 +44,7 @@ import { ReportSheet } from '../../screens/friends/ReportSheet'
 import { StampSheet } from '../../screens/friends/StampSheet'
 import { ThreadScreen } from '../../screens/friends/ThreadScreen'
 import { ThreadsScreen } from '../../screens/friends/ThreadsScreen'
+import type { FriendsEmptyOption } from '../../screens/friends/types'
 import {
   UnfriendSheet,
   type UnfriendStep,
@@ -190,20 +192,25 @@ function SampleFriendMealPage({ state }: { readonly state: MockState }) {
  * page is a friend's sample meal.
  * @param s - Mock state.
  * @param local - Area state.
- * @param options - The meal open, or the right page itself.
+ * @param options - The meal open, or the right page itself, and the design option for the page
+ *   before the first friend.
  * @returns The spread.
  */
 function friendsSpread(
   s: MockState,
   local: FriendsLocal,
-  options: { readonly mealId?: string; readonly page?: ReactNode } = {},
+  options: {
+    readonly mealId?: string
+    readonly page?: ReactNode
+    readonly empty?: FriendsEmptyOption
+  } = {},
 ): ReactNode {
   const vm = selectFriendsTab(s, local)
   const id = options.mealId ?? vm.days[0]?.entries[0]?.id
   const page = options.page ?? (id ? meal(s, local, id) : null)
   return (
     <Spread
-      left={<FriendsScreen vm={vm} />}
+      left={<FriendsScreen vm={vm} empty={options.empty} />}
       right={page ?? <SampleFriendMealPage state={s} />}
       selected={page ? id : undefined}
     />
@@ -394,6 +401,103 @@ export const entries: readonly GalleryEntry[] = [
     wide: (s) => friendsSpread(s, firstUseFriendsLocal),
     render: (s) => (
       <FriendsScreen vm={selectFriendsTab(s, firstUseFriendsLocal)} />
+    ),
+  },
+  {
+    id: 'friends-empty-a',
+    area: 'friends',
+    title: '友だち (0人) a. 見本',
+    note: '人の印と罫線の約束をやめ、返ってくるもの (スタンプとメッセージ)・見えるもの・見えないもの・つながり方を1段落にまとめる。文字が大きいときは、ボタンを段落の前に出し、小さな画面でも最初の画面に入れる。ボタンの下に、シェアを待つときと同じ友だちの食事の見本 (架空の友だち そら) を薄く並べて紙に溶かす。押せない',
+    tab: 'friends',
+    fresh: true,
+    state: allSeen,
+    variants: ['light', 'dark', 'large'],
+    wide: (s) =>
+      friendsSpread(s, firstUseFriendsLocal, { empty: { type: 'sample' } }),
+    render: (s) => (
+      <FriendsScreen
+        vm={selectFriendsTab(s, firstUseFriendsLocal)}
+        empty={{ type: 'sample' }}
+      />
+    ),
+  },
+  {
+    id: 'friends-empty-b',
+    area: 'friends',
+    title: '友だち (0人) b. 友だちの印',
+    note: '文と2つのボタンは a と同じ。上に、友だちの印を、押される前の枠 (捺印欄) で置く。しるしのまだの枠と同じく、外の線と帯だけを細い実線で引き、帯に「友だち」、日付の段は空ける。朱と日付は、友だちになったときに、2 人の半分がそろって刷られる (会った日)。見本は出さない',
+    tab: 'friends',
+    fresh: true,
+    state: allSeen,
+    variants: ['light', 'dark', 'large'],
+    wide: (s) =>
+      friendsSpread(s, firstUseFriendsLocal, {
+        empty: { type: 'seal' },
+      }),
+    render: (s) => (
+      <FriendsScreen
+        vm={selectFriendsTab(s, firstUseFriendsLocal)}
+        empty={{ type: 'seal' }}
+      />
+    ),
+  },
+  {
+    id: 'qr-scan-done-b',
+    area: 'friends',
+    title: 'QR コードを読み取る (はじめての友だち) b. 友だちの印がそろう',
+    note: '2つの人の印の代わりに、朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。ほかは、はじめての友だちと同じ。カメラはいつも暗いので、明暗は分けない',
+    lightStatus: true,
+    fresh: true,
+    variants: ['light', 'large'],
+    wide: (s) => (
+      <QrScanSpread
+        vm={selectQrScan('done', true, {})}
+        onClose={noop}
+        seal={selectFriendSeal(s)}
+        animate={false}
+      />
+    ),
+    render: (s) => (
+      <QrScanScreen
+        vm={selectQrScan('done', true, {})}
+        seal={selectFriendSeal(s)}
+        animate={false}
+      />
+    ),
+  },
+  {
+    id: 'qr-show-connected-b',
+    area: 'friends',
+    title: 'QR コードを見せる (読み取られた) b. 友だちの印がそろう',
+    note: '2つの人の印の代わりに、朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。ほかは、読み取られたときと同じ',
+    variants: ['light', 'dark', 'large'],
+    wide: (s) => (
+      <QrShowSpread
+        vm={selectQrShow(
+          initialFriendsLocal,
+          'gallery-qr',
+          120,
+          mockNewFriend,
+          {},
+        )}
+        onClose={noop}
+        seal={selectFriendSeal(s)}
+        animate={false}
+      />
+    ),
+    render: (s) => (
+      <QrShowScreen
+        vm={selectQrShow(
+          initialFriendsLocal,
+          'gallery-qr',
+          120,
+          mockNewFriend,
+          {},
+        )}
+        onClose={noop}
+        seal={selectFriendSeal(s)}
+        animate={false}
+      />
     ),
   },
   {

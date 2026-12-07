@@ -54,6 +54,8 @@ export type TopCardVM =
       readonly itemId: string
       readonly question: string
       readonly note: string
+      /** Under the question, only before the first answer: who sees the answers. */
+      readonly aside?: string
       readonly thumb: ThumbVM
     }
   | {
@@ -251,7 +253,11 @@ export interface KindPageVM {
     readonly reason: string
   }[]
   readonly ranking: readonly RankTierVM[]
-  readonly stamps: readonly (StampVM & { readonly title: string })[]
+  /** Pressed stamps, with their stage in words for VoiceOver (10回目), as the stamp's own is short. */
+  readonly stamps: readonly (StampVM & {
+    readonly title: string
+    readonly words: string
+  })[]
   readonly records: readonly RecordLineVM[]
 }
 
