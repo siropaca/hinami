@@ -44,6 +44,11 @@ export interface AlbumPageProps extends AlbumPageHandlers {
    * recto.
    */
   readonly side?: 'recto' | 'verso'
+  /**
+   * Height at the page's foot that its words and buttons keep clear of, for a turning corner's
+   * touch area (the page number stays where it is).
+   */
+  readonly footClear?: number
 }
 
 /**
@@ -133,6 +138,7 @@ function CoverBody({
   page,
   width,
   height,
+  footClear = 0,
   onSaveWords,
 }: AlbumPageProps & {
   readonly page: Extract<AlbumPageVM, { type: 'cover' }>
@@ -157,6 +163,7 @@ function CoverBody({
         contentContainerStyle={{
           padding: s('space6'),
           paddingTop: s('space8'),
+          paddingBottom: Math.max(s('space6'), footClear),
           gap: s('space6'),
           minHeight: height,
         }}
@@ -239,6 +246,7 @@ function Leaf({
   width,
   height,
   side = 'recto',
+  footClear = 0,
   onSaveWords,
   onHidePage,
   onRestorePages,
@@ -251,7 +259,7 @@ function Leaf({
   // Above the page's heading: the top margin, the running head and the space under it.
   const head = s('space4') + lineHeightOf('caption2', scale) + s('space6')
   // The first row ends above the page number and the bottom margin.
-  const foot = s('space8')
+  const foot = Math.max(s('space8'), footClear)
   return (
     <View
       style={{
@@ -283,7 +291,7 @@ function Leaf({
           paddingLeft: verso ? s('space5') : s('space4'),
           paddingRight: verso ? s('space4') : s('space5'),
           paddingTop: s('space4'),
-          paddingBottom: s('space8'),
+          paddingBottom: foot,
           minHeight: height,
         }}
         showsVerticalScrollIndicator={false}

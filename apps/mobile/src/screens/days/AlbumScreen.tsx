@@ -3,13 +3,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, PanResponder, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { GlassIconButton } from '../../components/Controls'
-import { Glass } from '../../components/Glass'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { bottomEdge } from '../../components/Screen'
-import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
+import {
+  type AlbumTurnStyle,
+  albumPlace,
+  capsuleRow,
+  cornerTouch,
+  dotsHeight,
+  nextLabel,
+  PageDots,
+  TurnCapsule,
+  TurnCorner,
+} from './AlbumTurn'
 import type { AlbumVM } from './types'
 
 /** A page turns in this long (quiet motion, no vibration). */
@@ -97,19 +105,23 @@ export interface AlbumScreenProps extends AlbumPageHandlers {
   /** Page to open at (0 is the cover). */
   readonly initialPage?: number
   readonly onClose?: () => void
+  /** How the pages are turned besides swiping (the glass capsule unless given). */
+  readonly turn?: AlbumTurnStyle
 }
 
 /**
  * 季節と年のアルバム, opened over everything: a bound book on the desk. It opens on its ink cloth
- * cover; swiping (or the buttons below) turns the cover and then the pages around the stitched
- * spine, as a real album's leaves turn: the lifted page casts a growing shadow on the binding
- * side of the page below and darkens a little near edge-on. The page number is printed once, at
+ * cover; swiping (or the control `turn` picks: the glass capsule below, the folded corners, or
+ * the page dots) turns the cover and then the pages around the stitched spine, as a real album's
+ * leaves turn: the lifted page casts a growing shadow on the binding side of the page below and
+ * darkens a little near edge-on. The page number is printed once, at
  * the foot of each page on the fore-edge side. With Reduce Motion the pages cross-fade instead.
  */
 export function AlbumScreen({
   vm,
   initialPage = 0,
   onClose,
+  turn = 'glass',
   ...handlers
 }: AlbumScreenProps) {
   const { colors, reduceMotion } = useTheme()
@@ -176,15 +188,35 @@ export function AlbumScreen({
   )
 
   const top = insets.top + navBarHeight + s('space2')
-  const bottomBar = 56
   const edge = bottomEdge(insets.bottom)
-  const bottom = edge + bottomBar + s('space3')
-  const current = vm.pages[page]
+  // corner: the page reaches the bottom edge; dots: just above the dots; else above the capsule.
+  const bottom =
+    turn === 'corner'
+      ? edge
+      : turn === 'dots'
+        ? edge + dotsHeight + s('space1')
+        : edge + capsuleRow + s('space3')
+  const place = albumPlace(vm, page)
+  const kind = vm.pages[page]?.type
+  const ends = kind === 'cover' || kind === 'colophon'
+  // With only the corners to see, the turns are also actions of the page itself.
+  const actions =
+    turn === 'corner'
+      ? [
+          ...(page > 0 ? [{ name: 'previous', label: '前のページ' }] : []),
+          ...(page < n - 1 ? [{ name: 'next', label: nextLabel(page) }] : []),
+        ]
+      : undefined
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
       <View
         {...pan.panHandlers}
         accessibilityLabel={`${vm.title}、${n}ページのうち${page + 1}ページ目`}
+        accessibilityActions={actions}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'previous') turnTo(page - 1)
+          if (e.nativeEvent.actionName === 'next') turnTo(page + 1)
+        }}
         onLayout={(e) =>
           setSize({
             w: Math.round(e.nativeEvent.layout.width),
@@ -256,8 +288,25 @@ export function AlbumScreen({
                     folio={i}
                     width={size.w}
                     height={size.h}
+                    footClear={turn === 'corner' ? cornerTouch : undefined}
                     {...handlers}
                   />
+                  {turn === 'corner' && i > 0 ? (
+                    <TurnCorner
+                      at="left"
+                      quiet
+                      label="前のページ"
+                      onPress={() => turnTo(i - 1)}
+                    />
+                  ) : null}
+                  {turn === 'corner' && i < n - 1 ? (
+                    <TurnCorner
+                      at="right"
+                      label={nextLabel(i)}
+                      onCloth={pg.type === 'cover'}
+                      onPress={() => turnTo(i + 1)}
+                    />
+                  ) : null}
                   {reduceMotion ? null : (
                     <TurnShade pos={pos} index={i} width={size.w} />
                   )}
@@ -267,59 +316,39 @@ export function AlbumScreen({
           : null}
       </View>
       <NavBar onClose={onClose} />
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: edge + s('space1'),
-          height: bottomBar,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Glass
+      {turn === 'corner' ? null : (
+        <View
+          pointerEvents="box-none"
           style={{
-            height: 48,
-            borderRadius: 24,
-            flexDirection: 'row',
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: turn === 'dots' ? edge : edge + s('space1'),
+            height: turn === 'dots' ? dotsHeight : capsuleRow,
             alignItems: 'center',
-            paddingHorizontal: 4,
-            gap: s('space2'),
+            justifyContent: 'center',
           }}
         >
-          <View style={{ opacity: page === 0 ? 0.35 : 1 }}>
-            <GlassIconButton
-              icon="back"
-              label="前のページ"
-              size={40}
-              onPress={page === 0 ? undefined : () => turnTo(page - 1)}
+          {turn === 'dots' ? (
+            <PageDots
+              count={n}
+              index={page}
+              value={place.spoken}
+              onTurn={turnTo}
             />
-          </View>
-          <View style={{ minWidth: 56, alignItems: 'center' }}>
-            {/* The page number is printed once, on the page itself; here only the ends. */}
-            {current?.type === 'cover' || current?.type === 'colophon' ? (
-              <Text
-                variant="caption"
-                color="inkSecondary"
-                numberOfLines={1}
-                maxScale={1.3}
-              >
-                {current.type === 'cover' ? '表紙' : 'あとがき'}
-              </Text>
-            ) : null}
-          </View>
-          <View style={{ opacity: page === n - 1 ? 0.35 : 1 }}>
-            <GlassIconButton
-              icon="forward"
-              label={page === 0 ? 'アルバムを開く' : '次のページ'}
-              size={40}
-              onPress={page === n - 1 ? undefined : () => turnTo(page + 1)}
+          ) : (
+            // The page number is printed once, on the page itself; the glass capsule names only
+            // the ends, the capsule option always says where the reader is.
+            <TurnCapsule
+              page={page}
+              count={n}
+              middle={turn === 'capsule' || ends ? place.short : undefined}
+              spoken={place.spoken}
+              onTurn={turnTo}
             />
-          </View>
-        </Glass>
-      </View>
+          )}
+        </View>
+      )}
     </View>
   )
 }

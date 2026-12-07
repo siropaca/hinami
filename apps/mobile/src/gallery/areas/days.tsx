@@ -16,6 +16,7 @@ import { initialState, type MockState } from '../../mock/store'
 import { DaysScreen } from '../../screens/DaysScreen'
 import { AlbumScreen } from '../../screens/days/AlbumScreen'
 import { AlbumSpread } from '../../screens/days/AlbumSpread'
+import type { AlbumTurnStyle } from '../../screens/days/AlbumTurn'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
 import { DaySheet } from '../../screens/days/DaySheet'
 import { MapScreen } from '../../screens/days/MapScreen'
@@ -88,9 +89,15 @@ function pageOf(vm: AlbumVM | undefined, id: string): number {
  * @param s - Mock state (with the season records).
  * @param id - Album id.
  * @param page - Page id.
+ * @param turn - How the pages are turned (the glass capsule unless given).
  * @returns The album screen.
  */
-function albumAt(s: MockState, id: string, page: string) {
+function albumAt(
+  s: MockState,
+  id: string,
+  page: string,
+  turn?: AlbumTurnStyle,
+) {
   const vm = selectAlbum(s, id)
   return vm ? (
     <AlbumScreen
@@ -98,6 +105,7 @@ function albumAt(s: MockState, id: string, page: string) {
       vm={vm}
       initialPage={pageOf(vm, page)}
       onClose={() => undefined}
+      turn={turn}
     />
   ) : null
 }
@@ -107,9 +115,15 @@ function albumAt(s: MockState, id: string, page: string) {
  * @param s - Mock state (with the season records).
  * @param id - Album id.
  * @param page - Page id.
+ * @param turn - How the pages are turned (the round glass buttons unless given).
  * @returns The album spread.
  */
-function albumSpreadAt(s: MockState, id: string, page: string) {
+function albumSpreadAt(
+  s: MockState,
+  id: string,
+  page: string,
+  turn?: AlbumTurnStyle,
+) {
   const vm = selectAlbum(s, id)
   return vm ? (
     <AlbumSpread
@@ -117,6 +131,7 @@ function albumSpreadAt(s: MockState, id: string, page: string) {
       vm={vm}
       initialPage={pageOf(vm, page)}
       onClose={() => undefined}
+      turn={turn}
     />
   ) : null
 }
@@ -474,6 +489,44 @@ const viewEntries: readonly GalleryEntry[] = [
       render: (s) => albumAt(s, '2026-autumn', page),
     }),
   ),
+  {
+    id: 'album-turn-a',
+    area: 'days',
+    title: 'アルバムのめくり方 a. 角をめくる',
+    note: '下のガラスをなくし、ページを画面の下まで伸ばす。めくるのはスワイプが先で、小口の下の角を少し折り上げた形が次のページ、綴じ側の控えめな角が前のページ。ページ番号はそのまま',
+    variants: ['light', 'dark', 'large'],
+    state: rich,
+    wide: (s) => albumSpreadAt(s, '2026-autumn', 'returned', 'corner'),
+    render: (s) => albumAt(s, '2026-autumn', 'returned', 'corner'),
+  },
+  {
+    id: 'album-turn-a-cover',
+    area: 'days',
+    title: 'アルバムのめくり方 a. 角をめくる (表紙)',
+    note: '表紙の角は、布の下の紙をのぞかせる (布と同じく明暗で替えない)。押すとアルバムが開く',
+    variants: ['light', 'dark', 'large'],
+    state: rich,
+    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover', 'corner'),
+    render: (s) => albumAt(s, '2026-autumn', 'cover', 'corner'),
+  },
+  {
+    id: 'album-turn-b',
+    area: 'days',
+    title: 'アルバムのめくり方 b. ページの点',
+    note: 'ガラスを置かず、ページの下に OS と同じページの点を並べる。いまのページは墨、ほかは罫の色。点の左右を押すと前後にめくる',
+    variants: ['light', 'dark', 'large'],
+    state: rich,
+    render: (s) => albumAt(s, '2026-autumn', 'returned', 'dots'),
+  },
+  {
+    id: 'album-turn-c',
+    area: 'days',
+    title: 'アルバムのめくり方 c. いまの形に、何ページ目かを足す',
+    note: 'いまのガラスの帯のまま、真ん中にいつも場所を出す。端は表紙とあとがき、間はページの下に刷った番号と同じ数で「2 / 7」 (表紙は数えない)',
+    variants: ['light', 'dark', 'large'],
+    state: rich,
+    render: (s) => albumAt(s, '2026-autumn', 'returned', 'capsule'),
+  },
   {
     id: 'album-summer',
     area: 'days',

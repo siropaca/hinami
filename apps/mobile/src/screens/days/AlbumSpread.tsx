@@ -15,6 +15,12 @@ import { Spread } from '../../components/Spread'
 import { useSpace, useTheme } from '../../theme/theme'
 import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
 import { AlbumScreen } from './AlbumScreen'
+import {
+  type AlbumTurnStyle,
+  cornerTouch,
+  nextLabel,
+  TurnCorner,
+} from './AlbumTurn'
 import type { AlbumVM } from './types'
 
 /**
@@ -53,6 +59,13 @@ export interface AlbumSpreadProps extends AlbumPageHandlers {
   /** Page to open at (0 is the cover): the spread that holds it opens. */
   readonly initialPage?: number
   readonly onClose?: () => void
+  /**
+   * How the pages are turned (the round glass buttons unless given). corner: each page's outer
+   * bottom corner is folded up, 前のページ on the left page and 次のページ on the right, and the
+   * pages reach the bottom edge. The page dots and the capsule have no spread yet, so they keep the
+   * buttons.
+   */
+  readonly turn?: AlbumTurnStyle
 }
 
 /** Height of the row of turning buttons under the pages. */
@@ -62,8 +75,8 @@ const turnRow = 56
  * 季節と年のアルバム on a screen opened like a book (iPhone Duo, open): the album lies open on the
  * desk with a page on either side of the fold, and the fold is its binding, with a gutter's soft
  * shadow. The two pages are the same size and meet at the binding. Closed, the cover lies alone on
- * the right page; the pages then turn two at a time. 前のページ is under the left page and
- * 次のページ under the right page, where a hand turns them. The turning motion of a spread is not
+ * the right page; the pages then turn two at a time. 前のページ is under (or, with the corners, at
+ * the outer bottom corner of) the left page and 次のページ the right page, where a hand turns them. The turning motion of a spread is not
  * designed yet: the spreads change in place. On any other screen it is the one-page AlbumScreen.
  */
 export function AlbumSpread(props: AlbumSpreadProps) {
@@ -82,6 +95,7 @@ function OpenAlbum({
   onClose,
   foldStart,
   foldWidth,
+  turn = 'glass',
   ...handlers
 }: AlbumSpreadProps & {
   readonly foldStart: number
@@ -103,7 +117,8 @@ function OpenAlbum({
   const rightPage = right === undefined ? undefined : vm.pages[right]
   const top = insets.top + navBarHeight + s('space2')
   const edge = bottomEdge(insets.bottom)
-  const bottom = edge + turnRow + s('space3')
+  const corner = turn === 'corner'
+  const bottom = corner ? edge : edge + turnRow + s('space3')
   const height = frame.height - top - bottom
   const end = band ? band.left : frame.width
   const rightX = foldStart + foldWidth
@@ -113,9 +128,23 @@ function OpenAlbum({
     .filter((p): p is number => p !== undefined)
     .map((p) => p + 1)
     .join('・')
+  const canBack = leftPage !== undefined
+  const canOn = rightPage !== undefined && spread < lastSpread
+  // With only the corners to see, the turns are also actions of the spread itself.
+  const actions = corner
+    ? [
+        ...(canBack ? [{ name: 'previous', label: '前のページ' }] : []),
+        ...(canOn ? [{ name: 'next', label: nextLabel(spread) }] : []),
+      ]
+    : undefined
   return (
     <View
       accessibilityLabel={`${vm.title}、${n}ページのうち${label}ページ目`}
+      accessibilityActions={actions}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'previous') setSpread(spread - 1)
+        if (e.nativeEvent.actionName === 'next') setSpread(spread + 1)
+      }}
       style={{ flex: 1, backgroundColor: colors.surface }}
     >
       <Spread
@@ -128,8 +157,17 @@ function OpenAlbum({
             width={width}
             height={height}
             edge={edge}
+            corner={
+              corner && canBack ? (
+                <TurnCorner
+                  at="left"
+                  label="前のページ"
+                  onPress={() => setSpread(spread - 1)}
+                />
+              ) : undefined
+            }
             turn={
-              leftPage === undefined ? undefined : (
+              corner || leftPage === undefined ? undefined : (
                 <GlassIconButton
                   icon="back"
                   label="前のページ"
@@ -147,6 +185,7 @@ function OpenAlbum({
                 width={width}
                 height={height}
                 side="verso"
+                footClear={corner ? cornerTouch : undefined}
                 {...handlers}
               />
             )}
@@ -160,8 +199,18 @@ function OpenAlbum({
             width={width}
             height={height}
             edge={edge}
+            corner={
+              corner && canOn ? (
+                <TurnCorner
+                  at="right"
+                  label={nextLabel(spread)}
+                  onCloth={rightPage?.type === 'cover'}
+                  onPress={() => setSpread(spread + 1)}
+                />
+              ) : undefined
+            }
             turn={
-              rightPage === undefined ? undefined : (
+              corner || rightPage === undefined ? undefined : (
                 <View style={{ opacity: spread === lastSpread ? 0.35 : 1 }}>
                   <GlassIconButton
                     icon="forward"
@@ -184,6 +233,7 @@ function OpenAlbum({
                 folio={right}
                 width={width}
                 height={height}
+                footClear={corner ? cornerTouch : undefined}
                 {...handlers}
               />
             )}
@@ -196,7 +246,8 @@ function OpenAlbum({
 }
 
 /**
- * One side of the open album: the leaf against the binding, and its turning button under it.
+ * One side of the open album: the leaf against the binding, and its turning button under it (or
+ * its folded corner on it).
  * @returns The page's side of the book.
  */
 function LeafSlot({
@@ -206,6 +257,7 @@ function LeafSlot({
   height,
   edge,
   turn,
+  corner,
   children,
 }: {
   /** start: the leaf at the page's left edge (the right page); end: at its right edge. */
@@ -215,6 +267,8 @@ function LeafSlot({
   readonly height: number
   readonly edge: number
   readonly turn?: ReactNode
+  /** A folded corner drawn on the leaf (placed in a box the size of the leaf). */
+  readonly corner?: ReactNode
   readonly children: ReactNode
 }) {
   const s = useSpace()
@@ -225,6 +279,7 @@ function LeafSlot({
       {children ? (
         <FadeIn style={{ position: 'absolute', left: x, top, width, height }}>
           {children}
+          {corner}
         </FadeIn>
       ) : null}
       {turn ? (
