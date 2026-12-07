@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import type { ReactNode } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { Wordmark } from '../components/Logo'
 import {
@@ -30,6 +31,39 @@ const variantLabel: Readonly<Record<GalleryVariant, string>> = {
 
 // The largest accessibility size (AX5) is not guaranteed, so it is not drawn (作り手の判断).
 const allVariants: readonly GalleryVariant[] = ['light', 'dark', 'large']
+
+/** The variants shown when ?v= is not given: both papers, without the larger text. */
+const defaultVariants: readonly GalleryVariant[] = ['light', 'dark']
+
+/** The sizes the frames can be drawn at. */
+const zooms: readonly number[] = [0.45, 0.62, 0.8, 1]
+
+/** The iPhones of one size class, then the iPhone Duo in its three postures. */
+const iphoneKeys: readonly DeviceKey[] = ['standard', 'se', 'max']
+const duoKeys: readonly DeviceKey[] = ['duo', 'duoOpen', 'duoTall']
+
+/** Device names as chips: the iPhone Duo's postures sit under its name, so they drop it. */
+const deviceChipLabel: Readonly<Record<DeviceKey, string>> = {
+  standard: 'iPhone 17',
+  se: 'iPhone SE',
+  max: 'iPhone 17 Pro Max',
+  duo: '閉じた外の画面',
+  duoOpen: '開いた内の画面・横 (見開き)',
+  duoTall: '開いた内の画面・縦',
+}
+
+/**
+ * Reads ?v= into the variants to draw, in the gallery's order. Takes `all` or a comma list;
+ * anything else (or nothing valid) falls back to both papers.
+ * @param v - The ?v= parameter.
+ * @returns Variants to draw, never empty.
+ */
+function variantsOf(v: string | undefined): readonly GalleryVariant[] {
+  if (v === 'all') return allVariants
+  const picked = (v ?? '').split(',')
+  const shown = allVariants.filter((x) => picked.includes(x))
+  return shown.length > 0 ? shown : defaultVariants
+}
 
 /**
  * Whether the device is the iPhone Duo opened like a book, where entries draw their spread.
@@ -184,25 +218,39 @@ function Chip({
   label,
   on,
   onPress,
+  count,
+  check,
 }: {
   readonly label: string
   readonly on: boolean
   readonly onPress: () => void
+  /** How many entries it holds, drawn quieter than the label. */
+  readonly count?: number
+  /** One of several that can be on together: a check mark shows which are. */
+  readonly check?: boolean
 }) {
   const { colors } = useTheme()
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="link"
+      accessibilityRole={check ? 'checkbox' : 'link'}
+      accessibilityState={check ? { checked: on } : { selected: on }}
       style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
         paddingHorizontal: 14,
         height: 34,
         borderRadius: 17,
         borderWidth: 1,
         borderColor: on ? colors.gold : colors.rule,
-        justifyContent: 'center',
       }}
     >
+      {check ? (
+        <Text variant="footnote" color={on ? 'gold' : 'rule'}>
+          {on ? '✓' : '○'}
+        </Text>
+      ) : null}
       <Text
         variant="footnote"
         color={on ? 'gold' : 'inkSecondary'}
@@ -210,17 +258,99 @@ function Chip({
       >
         {label}
       </Text>
+      {count !== undefined ? (
+        <Text variant="caption" color={on ? 'gold' : 'inkSecondary'}>
+          {count}
+        </Text>
+      ) : null}
     </Pressable>
   )
 }
 
 /**
- * The gallery of every screen: each screen in light and dark paper, with larger text and the
- * largest text, drawn from the same components as the app. ?area= picks an area, ?zoom= the size
- * (80% unless given), ?v= the papers (light and dark unless given; all for the larger text too),
+ * One row of the filters: what it picks on the left, the chips on the right.
+ * @returns Filter row.
+ */
+function FilterRow({
+  label,
+  hint,
+  children,
+}: {
+  readonly label: string
+  /** A quiet line after the chips (how they are picked). */
+  readonly hint?: string
+  readonly children: ReactNode
+}) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 16 }}>
+      <View style={{ width: 88, height: 34, justifyContent: 'center' }}>
+        <Text variant="footnote" style={{ fontWeight: '600' }}>
+          {label}
+        </Text>
+      </View>
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
+        {children}
+        {hint ? (
+          <Text
+            variant="caption"
+            color="inkSecondary"
+            style={{ marginLeft: 4 }}
+          >
+            {hint}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
+/**
+ * Chips that belong together inside a row (the iPhone Duo's postures), under a quiet name so
+ * they wrap as one.
+ * @returns Chip group.
+ */
+function ChipGroup({
+  label,
+  children,
+}: {
+  readonly label?: string
+  readonly children: ReactNode
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 8,
+        marginRight: 12,
+      }}
+    >
+      {label ? (
+        <Text variant="caption" color="inkSecondary">
+          {label}
+        </Text>
+      ) : null}
+      {children}
+    </View>
+  )
+}
+
+/**
+ * The gallery of every screen: each screen in light and dark paper and with larger text, drawn
+ * from the same components as the app. The filters sit in labelled rows: ?area= picks the screens,
  * ?device= the iPhone (standard, se for the smallest screen, max for the widest, duo for the
  * iPhone Duo closed, duoOpen for it opened like a book, where entries draw their spread, and
- * duoTall for it open and upright).
+ * duoTall for it open and upright), ?v= the papers and the text size as a comma list (light,dark
+ * unless given; all for every one), ?zoom= the size (80% unless given).
  */
 export function GalleryPage() {
   const params = useLocalSearchParams<{
@@ -237,11 +367,8 @@ export function GalleryPage() {
   const area = (
     areas.includes(params.area as GalleryArea) ? params.area : areas[0]
   ) as GalleryArea
-  // Opens at 80%, light and dark only; ?v=all adds the larger text.
   const zoom = Math.min(1, Math.max(0.3, Number(params.zoom ?? '0.8')))
-  const shown = params.v ?? 'light,dark'
-  const only =
-    shown === 'all' ? undefined : (shown.split(',') as GalleryVariant[])
+  const shown = variantsOf(params.v)
   const deviceKey: DeviceKey =
     params.device && params.device in devices
       ? (params.device as DeviceKey)
@@ -261,12 +388,27 @@ export function GalleryPage() {
       device: params.device,
       ...next,
     })
+  // Turns one variant on or off; the last one shown stays on.
+  const toggle = (v: GalleryVariant) => {
+    const next = shown.includes(v)
+      ? shown.filter((x) => x !== v)
+      : allVariants.filter((x) => x === v || shown.includes(x))
+    if (next.length > 0) go({ v: next.join(',') })
+  }
+  const deviceChip = (k: DeviceKey) => (
+    <Chip
+      key={k}
+      label={deviceChipLabel[k]}
+      on={k === deviceKey}
+      onPress={() => go({ device: k })}
+    />
+  )
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.paper }}
       contentContainerStyle={{ padding: 32, gap: 28 }}
     >
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 16 }}>
           <Wordmark height={26} />
           <Text variant="title">全画面</Text>
@@ -274,50 +416,43 @@ export function GalleryPage() {
             {`${galleryEntries.length} の画面と状態 · 同じ部品をアプリと共有`}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {areas.map((a) => (
-            <Chip
-              key={a}
-              label={`${areaTitles[a]} ${galleryEntries.filter((e) => e.area === a).length}`}
-              on={a === area}
-              onPress={() => go({ area: a })}
-            />
-          ))}
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {['0.45', '0.62', '0.8', '1'].map((z) => (
-            <Chip
-              key={z}
-              label={`${Math.round(Number(z) * 100)}%`}
-              on={Number(z) === zoom}
-              onPress={() => go({ zoom: z })}
-            />
-          ))}
-          <View style={{ width: 16 }} />
-          <Chip
-            label="3 通り"
-            on={shown === 'all'}
-            onPress={() => go({ v: 'all' })}
-          />
-          <Chip
-            label="明暗だけ"
-            on={shown === 'light,dark'}
-            onPress={() => go({ v: 'light,dark' })}
-          />
-          <Chip
-            label="明るいだけ"
-            on={shown === 'light'}
-            onPress={() => go({ v: 'light' })}
-          />
-          <View style={{ width: 16 }} />
-          {(Object.keys(devices) as DeviceKey[]).map((k) => (
-            <Chip
-              key={k}
-              label={devices[k].name}
-              on={k === deviceKey}
-              onPress={() => go({ device: k })}
-            />
-          ))}
+        <View style={{ gap: 10 }}>
+          <FilterRow label="画面">
+            {areas.map((a) => (
+              <Chip
+                key={a}
+                label={areaTitles[a]}
+                count={galleryEntries.filter((e) => e.area === a).length}
+                on={a === area}
+                onPress={() => go({ area: a })}
+              />
+            ))}
+          </FilterRow>
+          <FilterRow label="端末">
+            <ChipGroup>{iphoneKeys.map(deviceChip)}</ChipGroup>
+            <ChipGroup label="iPhone Duo">{duoKeys.map(deviceChip)}</ChipGroup>
+          </FilterRow>
+          <FilterRow label="紙面と文字" hint="いくつでも重ねて選べます">
+            {allVariants.map((v) => (
+              <Chip
+                key={v}
+                check
+                label={variantLabel[v]}
+                on={shown.includes(v)}
+                onPress={() => toggle(v)}
+              />
+            ))}
+          </FilterRow>
+          <FilterRow label="縮尺">
+            {zooms.map((z) => (
+              <Chip
+                key={z}
+                label={`${Math.round(z * 100)}%`}
+                on={z === zoom}
+                onPress={() => go({ zoom: String(z) })}
+              />
+            ))}
+          </FilterRow>
         </View>
       </View>
       {entries.map((e) => (
@@ -341,7 +476,7 @@ export function GalleryPage() {
             </Text>
           ) : null}
           <ScrollView horizontal contentContainerStyle={{ gap: 24 }}>
-            {(only ?? e.variants ?? allVariants)
+            {shown
               .filter((v) => !e.variants || e.variants.includes(v))
               .map((v) => (
                 <Frame
