@@ -14,7 +14,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 - 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。全画面のデザインは、モックで一通り作った
 - 6 つの視点のレビューを受け、作り手の判断を反映した ([`docs/reviews/2026-11-27-review.md`](docs/reviews/2026-11-27-review.md))
 - 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))
-- サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの気持ちと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。技術の確認 ([`docs/open-questions.md`](docs/open-questions.md) の「技術」) は、デザインを渡したあと、エンジニアの段で行う
+- サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの好みと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。技術の確認 ([`docs/open-questions.md`](docs/open-questions.md) の「技術」) は、デザインを渡したあと、エンジニアの段で行う
 - 最初の関門 (PHASE 1): 作り手自身が 4 週間使い、このまま使い続けたいと思えること。数えずに、作り手の手応えで決める。友だちの機能まで入れ、家族とも使う。SwiftUI の iOS のアプリを TestFlight で使う ([ADR-0002](docs/adr/0002-phase1-on-testflight.md)、[ADR-0004](docs/adr/0004-native-per-platform.md))
 
 ## ドキュメントマップ
@@ -26,7 +26,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 | 画面の全体図 (すべての画面と、つながりを 1 枚で)      | [`docs/ux/screen-map.html`](docs/ux/screen-map.html)              |
 | 画面の流れ (UX)。入口は「記録の流れ」                 | [`docs/ux/recording.md`](docs/ux/recording.md)                    |
 | 続けたくなる仕組み (しるし)                           | [`docs/ux/achievements.md`](docs/ux/achievements.md)              |
-| 気持ちと比べる (ランキング)                           | [`docs/ux/compare.md`](docs/ux/compare.md)                        |
+| 好みと比べる (ランキング)                             | [`docs/ux/compare.md`](docs/ux/compare.md)                        |
 | 種類の一覧                                            | [`docs/ux/kinds.md`](docs/ux/kinds.md)                            |
 | 最初のチュートリアルとアカウント                      | [`docs/ux/onboarding.md`](docs/ux/onboarding.md)                  |
 | 画面の構成 (タブ、いまの食事の帯、好み)               | [`docs/ux/navigation.md`](docs/ux/navigation.md)                  |
@@ -97,6 +97,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 - 名前の由来の「日次」の字は、アプリとサービス (画面、読み上げ、ロゴの組、通知、ストア、サイト) で使わない。ほとんどの人が「にちじ」と読み、「ひなみ」と読めないため。読みを添えるときは「ひなみ」と書く (作り手の判断。2026-12-02)
 - 写真のない品を名前で組んだ四角を、設計では「札」と呼ぶが、画面には出さない。利用者には「写真の代わりに、名前が並びます」のように、何が起きるかで伝える。写真の枠に名前が入るのを見れば伝わり、新しい呼び名を覚えてもらわなくて済むため (作り手の判断。2026-12-05)。店の値札のような、実物の札はこの限りではない
 - アルバムを作ることを、設計では「綴じる」と呼ぶが、画面と読み上げには出さない。「6月から8月を作成しました」「作成日」のように言う。「綴じる」はほとんどの人に伝わりにくいため (作り手の指摘。2026-12-07)。好みの種類の並びも、綴じた本や綴じる前の紙に見立てない
+- 品に付ける 4 段 (大好き · 好き · ふつう · 合わなかった) は「好み」と呼ぶ。「好みを付ける」「好みがまだの品」「好みの1問」のように言い、「気持ち」とは言わない。付けたものが好みのタブに集まる材料になり、言葉がそろうため (作り手の指摘。2026-12-07)
 - 利用者に伝える言葉 (帯の知らせ、ヒント、空の画面の案内、確認、通知、しるしの条件、好みのことば) は、いつもユーザーフレンドリーにする。です・ます調で、やわらかく書く
 - 体言止めにしない。冷たく、AI が書いたように聞こえるため (作り手の判断。2026-11-28)
 - 問いの文 (見出し、確かめ、欄の案内) は、全角の「？」で終える。「いかがでしたか？」「通知を受け取りますか？」。「？」のない問いは、問いかけより独り言に読めるため (作り手の指摘。2026-12-06)

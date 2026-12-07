@@ -186,8 +186,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'parts-feeling-rank',
     area: 'parts',
-    title: '気持ちのボタンと順位',
-    note: '気持ちは行の幅いっぱいに割り付ける。順位は「1位」。決まった順位は金、途中は薄い墨で同率、まだは番号なし',
+    title: '好みのボタンと順位',
+    note: '好みの4つのボタンは行の幅いっぱいに割り付ける。順位は「1位」。決まった順位は金、途中は薄い墨で同率、まだは番号なし',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="答える所 (行の幅いっぱい)">
@@ -200,7 +200,7 @@ export const entries: readonly GalleryEntry[] = [
             <FeelingRow value="like" />
           </View>
         </Row>
-        <Row label="詳細に置く、選んだ気持ち">
+        <Row label="詳細に置く、選んだ好み">
           <FeelingStamp feeling="love" pressed static />
           <FeelingStamp feeling="notForMe" pressed static />
         </Row>

@@ -13,7 +13,7 @@ import { PendingScreen } from '../../screens/taste/PendingScreen'
 /** How long the pressed stamp stays before the next item (the ink fills, then a breath). */
 const advanceMs = quietMotion.stampInkMs + 420
 
-/** 気持ちがまだの品 (modal): the kind's items of the last 7 days, one after another. */
+/** 好みがまだの品 (modal): the kind's items of the last 7 days, one after another. */
 export default function PendingRoute() {
   const { kind } = useLocalSearchParams<{ kind: string }>()
   const router = useRouter()

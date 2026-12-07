@@ -1065,7 +1065,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm-second',
     area: 'record',
     title: '残すときの画面 (同じ食事 · 2品目、前にも)',
-    note: '前の品の店が最初から入る。同じ名前を前にも残していれば、時期と気持ちと何度目か',
+    note: '前の品の店が最初から入る。同じ名前を前にも残していれば、時期と好みと何度目か',
     variants: ['light', 'dark'],
     state: second,
     wide: (s) => {
@@ -1770,7 +1770,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'push',
     title: 'プッシュ通知',
-    note: 'アプリを閉じている間のことだけ送る (友だちの新しい食事、反応、友だちになった、運営からのお知らせ)。気持ちの1問としるしは送らない',
+    note: 'アプリを閉じている間のことだけ送る (友だちの新しい食事、反応、友だちになった、運営からのお知らせ)。好みの1問としるしは送らない',
     variants: ['light', 'large'],
     render: () => <NotificationsStandIn list={pushes} />,
   },

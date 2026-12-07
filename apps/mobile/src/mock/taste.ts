@@ -1,5 +1,5 @@
 /**
- * View models behind 好み: しるしの一覧 and its sheets, 比べる (the binary insertion), 気持ちがまだの品,
+ * View models behind 好み: しるしの一覧 and its sheets, 比べる (the binary insertion), 好みがまだの品,
  * and the shelf order. Pure functions of MockState; the store and the screens stay untouched.
  */
 import { stampTilt } from '@hinami/design'
@@ -853,7 +853,7 @@ export function compareSettledDemo(state: MockState): CompareVM | undefined {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 気持ちがまだの品
+// 好みがまだの品
 
 /**
  * The items of a kind still waiting for a feeling (the last 7 days, newest first).
@@ -866,7 +866,7 @@ export function pendingQueue(state: MockState, kindId: string): string[] {
 }
 
 /**
- * Builds one question of 気持ちがまだの品.
+ * Builds one question of 好みがまだの品.
  * @param state - Mock state.
  * @param kindId - Kind.
  * @param itemId - The item asked about.
@@ -893,7 +893,7 @@ export function selectPendingQuestion(
 }
 
 /**
- * Builds the end of 気持ちがまだの品: what was answered, and whether 比べる has work now.
+ * Builds the end of 好みがまだの品: what was answered, and whether 比べる has work now.
  * @param state - Mock state (after the answers).
  * @param kindId - Kind.
  * @param answered - Items answered in this sitting.
@@ -925,7 +925,7 @@ export function selectPendingDone(
 }
 
 /**
- * The gallery's end of 気持ちがまだの品 for コーヒー: both cups of ブレンド answered.
+ * The gallery's end of 好みがまだの品 for コーヒー: both cups of ブレンド answered.
  * @param state - Mock state.
  * @returns State and the answers.
  */

@@ -716,7 +716,7 @@ export function selectDeleteAccount(
     0,
   )
   const feelingLine = [
-    feelings > 0 ? `${feelings}品の気持ち` : undefined,
+    feelings > 0 ? `${feelings}品の好み` : undefined,
     rankedKinds > 0 ? `${rankedKinds}つの種類の順位` : undefined,
   ]
     .filter(Boolean)
@@ -727,7 +727,7 @@ export function selectDeleteAccount(
       value: `${mock.items.length}品、${mock.meals.length}回の食事`,
     },
     ...(photoCount > 0 ? [{ label: '写真', value: `${photoCount}枚` }] : []),
-    ...(feelingLine ? [{ label: '気持ちと順位', value: feelingLine }] : []),
+    ...(feelingLine ? [{ label: '好みと順位', value: feelingLine }] : []),
     ...(stamps > 0 ? [{ label: 'しるし', value: `${stamps}個` }] : []),
     ...(settings.name !== undefined
       ? [
@@ -801,7 +801,7 @@ export function selectWelcome(): WelcomeVM {
     },
     lines: [
       '撮るだけで、口にしたものが一品ずつ残ります。',
-      '気持ちを残すと、自分の順位ができていきます。',
+      '好みを残すと、自分の順位ができていきます。',
       '使うほど、好みを誰よりも知る一冊になります。',
     ],
   }

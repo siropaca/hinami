@@ -137,7 +137,7 @@ export function FriendsScreen({
             <View style={{ marginTop: s('space6') }}>
               <Rule style={{ marginBottom: s('space6') }} />
               <Text variant="footnote" color="inkSecondary">
-                ここには、友だちがシェアした食事だけが並びます。気持ちや順位、場所は、お互いに見えません。
+                ここには、友だちがシェアした食事だけが並びます。好みや順位、場所は、お互いに見えません。
               </Text>
             </View>
           )}
@@ -337,7 +337,7 @@ const sealFrameSize = { regular: 88, large: 64, spread: 144 } as const
 
 /** What friends see, what comes back and how to connect, before the first friend. */
 const emptyParagraph =
-  'スタンプやメッセージも送り合えます。友だちに見えるのは、シェアした食事の写真とメモだけで、気持ちや順位、場所は見せません。会っているときに、片方が QR コードを見せて、もう片方が読み取ると、その場で友だちになります。'
+  'スタンプやメッセージも送り合えます。友だちに見えるのは、シェアした食事の写真とメモだけで、好みや順位、場所は見せません。会っているときに、片方が QR コードを見せて、もう片方が読み取ると、その場で友だちになります。'
 
 /**
  * What 友だち says before the first friend: one paragraph on what comes back, what friends see and

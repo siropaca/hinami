@@ -49,7 +49,7 @@ export function FeelingPick({
       </View>
     ) : (
       <TextLink variant="footnote" onPress={() => setOpen(true)}>
-        気持ちを付ける
+        好みを付ける
       </TextLink>
     )
   }

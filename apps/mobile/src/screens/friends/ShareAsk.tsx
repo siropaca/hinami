@@ -52,7 +52,7 @@ export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
         これから残す食事を、友だちにも見せますか？
       </Text>
       <Text variant="footnote" color="inkSecondary" align="center">
-        見せるのは、品の写真とメモだけです。気持ちや順位、場所は見せません。設定から、いつでも変えられます。
+        見せるのは、品の写真とメモだけです。好みや順位、場所は見せません。設定から、いつでも変えられます。
       </Text>
       <View
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}

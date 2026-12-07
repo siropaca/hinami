@@ -112,12 +112,12 @@ function Done({
   const scale = useTextScale()
   const stacked = scale >= 1.3
   const any = vm.answered.length > 0
-  const heading = any ? '気持ちを付けました' : 'いま付ける品はありません'
+  const heading = any ? '好みを付けました' : 'いま付ける品はありません'
   const body = any
-    ? '付けた品は、自分の順位のその気持ちの段に入りました。'
+    ? '付けた品は、自分の順位のその好みの段に入りました。'
     : vm.skipped
       ? 'あとにした品は、残してから7日のあいだ、このページから続けて付けられます。'
-      : 'この7日に残した品には、どれも気持ちが付いています。'
+      : 'この7日に残した品には、どれも好みが付いています。'
   return (
     <View style={{ flex: 1 }}>
       <FadeIn style={{ gap: s('space2') }}>
@@ -193,7 +193,7 @@ function Done({
 }
 
 /**
- * 気持ちがまだの品: the kind's items from the last 7 days, answered one after another. No counts
+ * 好みがまだの品: the kind's items from the last 7 days, answered one after another. No counts
  * are shown, so nothing piles up as a duty; skipping leaves an item on the page for its 7 days.
  */
 export function PendingScreen({
@@ -231,7 +231,7 @@ export function PendingScreen({
             color="inkSecondary"
             style={{ flexShrink: 1 }}
           >
-            {`${vm.kindName} · 気持ちがまだの品`}
+            {`${vm.kindName} · 好みがまだの品`}
           </Text>
           {vm.type === 'question' ? (
             <HeadAction

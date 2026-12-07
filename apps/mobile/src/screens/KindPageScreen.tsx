@@ -213,7 +213,7 @@ export function RankingWaiting() {
         </View>
       ))}
       <Text variant="footnote" color="inkSecondary">
-        気持ちを付けると、ここに順位が並びます。大好きや好きの品どうしを比べると、1位が決まります。
+        好みを付けると、ここに順位が並びます。大好きや好きの品どうしを比べると、1位が決まります。
       </Text>
     </View>
   )
@@ -377,7 +377,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
               ))}
             </View>
             <View style={{ flex: 1 }}>
-              <Text variant="name">気持ちがまだの品</Text>
+              <Text variant="name">好みがまだの品</Text>
               <Text variant="caption" color="inkSecondary">
                 この 7 日に残した品です
               </Text>

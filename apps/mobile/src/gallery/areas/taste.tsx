@@ -154,7 +154,7 @@ function shelfOrder(s: MockState): string[] {
   return selectTaste(s).kinds.map((k) => k.kindId)
 }
 
-/** The end of 気持ちがまだの品 for コーヒー: both cups of ブレンド answered. */
+/** The end of 好みがまだの品 for コーヒー: both cups of ブレンド answered. */
 const coffeeDone = pendingDoneDemo(initialState)
 
 /** Gallery entries of 好み, the kind page, and the record details. */
@@ -172,7 +172,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kind-page',
     area: 'taste',
     title: '種類のページ (コーヒー)',
-    note: '表紙 · 細かい種類 · 気持ちがまだの品 · まえがき · 次に試す · 自分の順位 · このページのしるし · すべての記録',
+    note: '表紙 · 細かい種類 · 好みがまだの品 · まえがき · 次に試す · 自分の順位 · このページのしるし · すべての記録',
     tab: 'taste',
     wide: (s) =>
       tasteSpread(s, {
@@ -233,7 +233,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal',
     area: 'taste',
     title: '食事の詳細',
-    note: '記録を見返すページはここ 1 つ。1 行目に「いつ」、題名に店、その下に地域。品は撮ったままの比率で切らずに見せ、名前の右に品の「…」、気持ち (押すと付け直せる)、前にも。写真を押すと大きく見る。順位は出さない',
+    note: '記録を見返すページはここ 1 つ。1 行目に「いつ」、題名に店、その下に地域。品は撮ったままの比率で切らずに見せ、名前の右に品の「…」、好み (押すと付け直せる)、前にも。写真を押すと大きく見る。順位は出さない',
     tab: 'days',
     wide: (s) => daysSpread(s, { mealId: 'm-1128-kuraya' }),
     render: (s) => {
@@ -501,7 +501,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'compare-empty',
     area: 'taste',
     title: '比べる (比べる品がない)',
-    note: 'フレンチは1品だけ。同じ気持ちの品が2つ以上になると比べられる、と伝える',
+    note: 'フレンチは1品だけ。好みが同じ品が2つ以上になると比べられる、と伝える',
     fresh: true,
     variants: ['light', 'dark'],
     wide: (s) => (
@@ -511,12 +511,12 @@ export const entries: readonly GalleryEntry[] = [
       <CompareScreen onClose={noop} vm={selectCompareStart(s, 'french')} />
     ),
   },
-  // ----- 気持ちがまだの品 -----
+  // ----- 好みがまだの品 -----
   {
     id: 'kp-pending',
     area: 'taste',
-    title: '気持ちがまだの品 (続けて付ける)',
-    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、いかがでしたか？」を行の終わりまで詰めて組み、4つの気持ちは行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
+    title: '好みがまだの品 (続けて付ける)',
+    note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、いかがでしたか？」を行の終わりまで詰めて組み、好みの4つのボタンは行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
     wide: (s) => {
       const first = pendingQueue(s, 'coffee')[0]
       return first ? (
@@ -539,7 +539,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'kp-pending-slip',
     area: 'taste',
-    title: '気持ちがまだの品 (写真のない品、長い名前)',
+    title: '好みがまだの品 (写真のない品、長い名前)',
     note: '写真のない品は札で。長い名前も札の中で折り返す',
     state: longNamesState,
     wide: (s) => (
@@ -558,8 +558,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'kp-pending-done',
     area: 'taste',
-    title: '気持ちがまだの品 (付け終えた)',
-    note: '付けた気持ちを並べ、比べられる品ができたら「続けて比べる」へ',
+    title: '好みがまだの品 (付け終えた)',
+    note: '付けた好みを並べ、比べられる品ができたら「続けて比べる」へ',
     state: () => coffeeDone.state,
     wide: (s) => (
       <PendingSpread

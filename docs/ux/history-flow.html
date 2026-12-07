@@ -9,7 +9,7 @@
   <body>
     <main>
       <h1>記録のタブ (履歴と検索) — ワイヤーフレーム</h1>
-      <p class="status">状態: 合意 (2026-11-26)。2026-11-27 に、マップをこのタブに移した。2026-11-28 に、食事の詳細に食事の気持ち・食事の写真・品を足す・思い出に出さないを足し、品の画面を描いた。決まりの本文は <a href="history.md">history.md</a> <strong>2026-11-29 に画面の構造を改めた</strong> (タブを 日々 · 好み · 友だち · 検索 にし、＋ とトーストを「いまの食事」の帯とシートにした)。この図のタブ、＋、トーストは前の形のまま。今の構造は <a href="navigation.md">navigation.md</a> と <a href="screen-map.html">screen-map.html</a>。画面は全画面のデザインの段で描き直す。</p>
+      <p class="status">状態: 合意 (2026-11-26)。2026-11-27 に、マップをこのタブに移した。2026-11-28 に、食事の詳細に食事の好み・食事の写真・品を足す・思い出に出さないを足し、品の画面を描いた。決まりの本文は <a href="history.md">history.md</a> <strong>2026-11-29 に画面の構造を改めた</strong> (タブを 日々 · 好み · 友だち · 検索 にし、＋ とトーストを「いまの食事」の帯とシートにした)。この図のタブ、＋、トーストは前の形のまま。今の構造は <a href="navigation.md">navigation.md</a> と <a href="screen-map.html">screen-map.html</a>。画面は全画面のデザインの段で描き直す。</p>
 
       <p class="lead">
         記録のタブ 1 つで、カレンダーと検索とマップを兼ねる (タブの名前ははじめ「履歴」だった)。絞っていないときはカレンダー、種類か言葉で絞ったら食事単位の一覧に切り替える。カレンダー・一覧とマップは、上の切り替えで行き来する。
@@ -186,7 +186,7 @@
               <div class="kv"><span class="k">場所</span><span class="chip">鮨 はやし ▾</span></div>
               <div class="kv"><span class="k">シェア</span><span class="chip">友だち ▾</span></div>
               <div class="kv"><span class="k">メモ</span><span class="hl">父の誕生日。4 人で</span></div>
-              <div class="kv"><span class="k">気持ち</span><span class="chip">大好き ▾</span></div>
+              <div class="kv"><span class="k">好み</span><span class="chip">大好き ▾</span></div>
               <div class="kv"><span class="k">写真</span><span class="hl">のれん 1 枚 ›</span></div>
               <div class="sh">品</div>
               <div class="it tap" data-tap="2"><div class="ph"></div><div class="body"><span class="chip">日本酒 ▾</span><span class="hl">獺祭 純米大吟醸 45</span></div></div>
@@ -199,11 +199,11 @@
             <ol class="notes">
               <li>出す要素だけを決めた。写真の大きさや並べ方は、デザインのフェーズで決める (<a href="history.md">history.md</a>)</li>
               <li>品は撮った順に並ぶ。品をタップすると、確認カードと同じ形で直せる。品を消すのもそこから</li>
-              <li>「この食事」は食事全体のもの。気持ちは食事全体の気持ち (コースやおまかせなど)、写真は品にしていない食事の写真 (のれん、メニューなど)</li>
+              <li>「この食事」は食事全体のもの。好みは食事全体の好み (コースやおまかせなど)、写真は品にしていない食事の写真 (のれん、メニューなど)</li>
               <li>「品を足す」で、写真なしでも、写真から選んでも、この食事に品を足せる</li>
               <li>右上の … から、思い出に出さない・食事を消す (<a href="memory-flow.html">memory-flow.html</a> の D)。シェアは友だちがいるときだけ、反応は届いたときだけ出す (<a href="connect-flow.html">connect-flow.html</a>)</li>
               <li>場所は食事ごとにまとめて直す。選んだ場所は、同じ食事の品すべてに入る</li>
-              <li>食事全体の気持ち (大好き / 好き / ふつう / 合わなかった) も付けられる。コースやおまかせなど、食事全体で覚えておきたいとき。付けなくてよい</li>
+              <li>食事全体の好み (大好き / 好き / ふつう / 合わなかった) も付けられる。コースやおまかせなど、食事全体で覚えておきたいとき。付けなくてよい</li>
               <li>店が決まっていない食事は、場所に「道玄坂 · 候補 3 件」と出し、タップで確認カードと同じ候補から選ぶ</li>
             </ol>
           </div>
@@ -215,7 +215,7 @@
               <div class="ph" style="height: 130px"><span>写真</span></div>
               <span class="link" style="align-self: flex-start; padding: 2px 0">＋ 名前を読む写真を足す</span>
               <div class="chips"><span class="chip">日本酒 ▾</span><span class="hint">AI が判定</span></div>
-              <div class="kv"><span class="k">気持ち</span><span class="chip">大好き ▾</span></div>
+              <div class="kv"><span class="k">好み</span><span class="chip">大好き ▾</span></div>
               <div class="memo">獺祭 純米大吟醸 45</div>
               <div class="hint">前にも · 2025/3 · 大好き (3 度目) ›</div>
               <div class="hint">一緒に写っているもの</div>
@@ -225,7 +225,7 @@
             </div>
             <ol class="notes">
               <li>確認カードと同じ形。保存したあとに直すのはここから</li>
-              <li>気持ちは、ホームで聞かれなかった品にも、ここで付けられる (<a href="compare.md">compare.md</a>)</li>
+              <li>好みは、ホームで聞かれなかった品にも、ここで付けられる (<a href="compare.md">compare.md</a>)</li>
               <li>前にも記録した品なら「前にも」を出す (<a href="memory-flow.html">memory-flow.html</a>)。一緒に写っているものは、タップで品になる</li>
               <li>買ってきた品なら、場所の欄で買った店を選べる (<a href="recording-flow.html">recording-flow.html</a> の G)</li>
               <li>右上の … から、まとめる (前の品に、1 品に)、品にしない (食事の写真に戻す)、品を消す</li>

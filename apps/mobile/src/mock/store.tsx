@@ -169,7 +169,7 @@ export function reducer(state: MockState, action: MockAction): MockState {
   switch (action.type) {
     case 'setFeeling': {
       const item = state.items.find((i) => i.id === action.itemId)
-      // A re-rated item moves to its new tier as not compared yet (compare.md 「気持ちを付け直す」),
+      // A re-rated item moves to its new tier as not compared yet (compare.md 「好みを付け直す」),
       // so it leaves the order and the pending places of the tier it was in.
       const old = item?.feeling
       const kind = item?.kindId

@@ -666,8 +666,8 @@ function EmptySpread({
                 </Text>
                 <Text variant="body" color="inkSecondary">
                   {done
-                    ? `${vm.kindName}の順位が整いました。気持ちを付けた品が増えたら、また比べられます。`
-                    : `同じ気持ちの${vm.kindName}が2品以上あると、どちらが好きかを比べて、順番を決められます。`}
+                    ? `${vm.kindName}の順位が整いました。好みを付けた品が増えたら、また比べられます。`
+                    : `好みが同じ${vm.kindName}が2品以上あると、どちらが好きかを比べて、順番を決められます。`}
                 </Text>
               </HeadingGroup>
             </FadeIn>

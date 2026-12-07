@@ -142,7 +142,7 @@ export function BottomBar({
 
 /**
  * The height a part was given by the layout. Screens that must show everything at once (比べる,
- * 気持ちがまだの品, a page of the album) give a part the room that is left and fit their photos
+ * 好みがまだの品, a page of the album) give a part the room that is left and fit their photos
  * into it, instead of guessing the height of the words around them.
  * @returns The height (0 until laid out) and the handler to put on the part's onLayout.
  */

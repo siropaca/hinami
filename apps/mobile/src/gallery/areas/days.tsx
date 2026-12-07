@@ -31,7 +31,7 @@ import type { GalleryEntry } from '../types'
 import { daysSpread, mealPage, newestMealId } from '../wide'
 
 const cardTitle: Readonly<Record<TopCardVM['type'], string>> = {
-  feeling: 'カード: 気持ちの1問',
+  feeling: 'カード: 好みの1問',
   notice: 'カード: 運営からのお知らせ',
   lateAchievements: 'カード: あとから獲得したしるし',
   best: 'カード: ランキングが替わりました',
@@ -663,7 +663,7 @@ export const entries: readonly GalleryEntry[] = [
       id: `card-${card.type}`,
       area: 'days',
       title: cardTitle[card.type],
-      note: 'いちばん上のカード。順は 気持ち → お知らせ → さかのぼったしるし → ランキングが替わった → アルバム → 毎年の楽しみ',
+      note: 'いちばん上のカード。順は 好みの1問 → お知らせ → さかのぼったしるし → ランキングが替わった → アルバム → 毎年の楽しみ',
       tab: 'days',
       variants: ['light', 'dark', 'large'],
       wide: (s) =>
@@ -674,8 +674,8 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'card-feeling-first',
     area: 'days',
-    title: 'カード: はじめての気持ちの1問',
-    note: 'まだどの品にも気持ちがないときだけ、問いの下に「回答は、あなたにだけ見えます。」と1行添える。家族や友だちと使う人が、「合わなかった」を見られるかと迷わないように。1度答えたら出さない',
+    title: 'カード: はじめての好みの1問',
+    note: 'まだどの品にも好みがないときだけ、問いの下に「回答は、あなたにだけ見えます。」と1行添える。家族や友だちと使う人が、「合わなかった」を見られるかと迷わないように。1度答えたら出さない',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: (s) => ({

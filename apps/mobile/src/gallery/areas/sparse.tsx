@@ -65,7 +65,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'kind-page-sparse',
     area: 'taste',
-    title: '種類のページ (2品、気持ちはまだ)',
+    title: '種類のページ (2品、好みはまだ)',
     note: '表紙は「最近の一品」。順位は罫の見本で場所を残し、どうすれば並ぶかを 1 文で伝える',
     tab: 'taste',
     state: (s) =>

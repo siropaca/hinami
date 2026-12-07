@@ -621,7 +621,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'friend-meal',
     area: 'friends',
     title: '友だちの食事',
-    note: '品ごとに撮ったままの写真とメモ。場所・種類・気持ちは見せない。下に、ふたりにだけ見えることを添えて、スタンプとメッセージ。スタンプはふつうの絵文字。いつも同じ代表の4つを並べ、右の「ほかのスタンプ」でシートを開く。何度でも送れる',
+    note: '品ごとに撮ったままの写真とメモ。場所・種類・好みは見せない。下に、ふたりにだけ見えることを添えて、スタンプとメッセージ。スタンプはふつうの絵文字。いつも同じ代表の4つを並べ、右の「ほかのスタンプ」でシートを開く。何度でも送れる',
     tab: 'friends',
     wide: (s) => friendsSpread(s, initialFriendsLocal, { mealId: 'fm-3' }),
     render: (s) => meal(s, initialFriendsLocal, 'fm-3'),

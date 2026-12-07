@@ -23,7 +23,7 @@ import type { PendingScreenProps } from './PendingScreen'
 import type { PendingVM } from './types'
 
 /*
- * 気持ちがまだの品 on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面):
+ * 好みがまだの品 on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面):
  * what is shown on the left page (the item's print, or the answered prints at the end) and what
  * is answered on the right page (the question and the four feeling stamps stacked under the right
  * thumb, or the way on). Nothing is placed on the fold. The iPhone layout (PendingScreen) is not
@@ -47,7 +47,7 @@ function usePageTop(): number {
 }
 
 /**
- * A page of paper with the running head (柱) at its top: the kind and 気持ちがまだの品 on the
+ * A page of paper with the running head (柱) at its top: the kind and 好みがまだの品 on the
  * left page, あとで on the right.
  * @returns Page.
  */
@@ -108,7 +108,7 @@ function PrintPage({
     <Page
       head={
         <Text variant="caption" color="inkSecondary">
-          {`${vm.kindName} · 気持ちがまだの品`}
+          {`${vm.kindName} · 好みがまだの品`}
         </Text>
       }
     >
@@ -238,7 +238,7 @@ function AnsweredPage({
     <Page
       head={
         <Text variant="caption" color="inkSecondary">
-          {`${vm.kindName} · 気持ちがまだの品`}
+          {`${vm.kindName} · 好みがまだの品`}
         </Text>
       }
     >
@@ -310,12 +310,12 @@ function WayOnPage({
 }) {
   const s = useSpace()
   const any = vm.answered.length > 0
-  const heading = any ? '気持ちを付けました' : 'いま付ける品はありません'
+  const heading = any ? '好みを付けました' : 'いま付ける品はありません'
   const body = any
-    ? '付けた品は、自分の順位のその気持ちの段に入りました。'
+    ? '付けた品は、自分の順位のその好みの段に入りました。'
     : vm.skipped
       ? 'あとにした品は、残してから7日のあいだ、このページから続けて付けられます。'
-      : 'この7日に残した品には、どれも気持ちが付いています。'
+      : 'この7日に残した品には、どれも好みが付いています。'
   return (
     <Page>
       <FadeIn style={{ gap: s('space2') }}>
@@ -353,7 +353,7 @@ function WayOnPage({
 }
 
 /**
- * 気持ちがまだの品 laid across the spread, covering both pages: the print on the left page, the
+ * 好みがまだの品 laid across the spread, covering both pages: the print on the left page, the
  * question and the four stamps on the right, × at the top of the side band. Only drawn on a
  * screen opened like a book.
  */

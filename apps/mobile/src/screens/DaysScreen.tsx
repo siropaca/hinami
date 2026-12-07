@@ -183,7 +183,7 @@ export interface TopCardHandlers {
 /** How long a card put away for good stays as a one-line undo (ms). */
 const undoMs = 4000
 
-/** The single card at the top of 日々 (気持ちの1問, お知らせ, アルバム ...). */
+/** The single card at the top of 日々 (好みの1問, お知らせ, アルバム ...). */
 export function TopCard({
   card,
   onFeeling,

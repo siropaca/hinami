@@ -1,5 +1,5 @@
 /**
- * View models of the screens behind 好み: しるしの一覧 and its sheets, 比べる, 気持ちがまだの品,
+ * View models of the screens behind 好み: しるしの一覧 and its sheets, 比べる, 好みがまだの品,
  * and the shelf order (並べ替え, 自分で並べる).
  */
 import type { Feeling, Rank } from '@hinami/domain'
@@ -147,7 +147,7 @@ export type CompareVM =
       readonly reason: 'nothing' | 'done'
     }
 
-/** 気持ちがまだの品, one item after another (no counts shown). */
+/** 好みがまだの品, one item after another (no counts shown). */
 export type PendingVM =
   | {
       readonly type: 'question'
