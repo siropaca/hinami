@@ -78,15 +78,15 @@ export function AchievementCard({
  */
 const printRibbonEdge = -3
 
-/** The side of a print of a kind kept only once, under the list. */
-const singlePrint = 72
+/** Columns of the kinds kept only once, under the list (more and smaller than the list's). */
+const singleColumns = 4
 
 /**
- * One kind on 好み: the print of いまのいちばん, then the kind's name and the best item's name (or
- * how many were kept). Plain prints like those on 日々, with no cloth book or title slip: the
- * shelf of bound books read as an album the kinds were put into, which did not come across
- * (作り手の指摘). On the left page of a spread, the kind open on the right page carries the
- * selection ribbon.
+ * One kind on 好み: the print of いまのいちばん, then the kind's name and how many were kept. Plain
+ * prints like those on 日々, with no cloth book or title slip: the shelf of bound books read as
+ * an album the kinds were put into, which did not come across. The list says how many, not which
+ * is best: the cover already is, and the page tells the order (作り手の指摘). On the left page of
+ * a spread, the kind open on the right page carries the selection ribbon.
  */
 export function KindTile({
   tile,
@@ -103,7 +103,7 @@ export function KindTile({
     <PressableScale
       onPress={() => onPress?.(tile.kindId)}
       accessibilityRole="button"
-      accessibilityLabel={`${tile.name}のページ${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
+      accessibilityLabel={`${tile.name}のページ、${tile.count}品`}
       {...selectedA11y(selected)}
       style={{ width: size, gap: s('space2') }}
     >
@@ -111,12 +111,20 @@ export function KindTile({
         <ItemThumb t={tile.cover} size={size} showKind={false} />
         <SelectionRibbon selected={selected} edge={printRibbonEdge} rise={0} />
       </View>
-      <View>
-        <Text variant="nameSmall" numberOfLines={1}>
+      {/* The count follows the name, and drops under it whole when the line is too narrow. */}
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'baseline',
+          columnGap: s('space2'),
+        }}
+      >
+        <Text variant="nameSmall" numberOfLines={1} style={{ maxWidth: size }}>
           {tile.name}
         </Text>
-        <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-          {tile.bestName ?? `${tile.count}品`}
+        <Text variant="caption" color="inkSecondary" style={{ flexShrink: 0 }}>
+          {`${tile.count}品`}
         </Text>
       </View>
     </PressableScale>
@@ -126,25 +134,36 @@ export function KindTile({
 /**
  * Kinds kept only once, under the list: small prints with the kind's name, not pressable yet (a
  * page with one item has nothing to rank). The second record of the same kind moves it up into
- * the list. Said in plain words, without the loose sheets waiting to be bound (作り手の指摘).
+ * the list. Said in plain words, without the loose sheets waiting to be bound. The prints span
+ * the page from margin to margin like the list above, not huddled on the left (作り手の指摘).
  */
 export function SingleKinds({ kinds }: { readonly kinds: TasteVM['singles'] }) {
   const s = useSpace()
+  const width = useContentWidth()
+  const scale = useTextScale()
+  const gap = s('space3')
+  const columns = gridColumns(scale >= 1.6 ? 3 : singleColumns, width)
+  const size = Math.floor((width - gap * (columns - 1)) / columns)
   if (kinds.length === 0) return null
   return (
     <View style={{ gap: s('space3') }}>
       <SectionHeading title="まだ1品の種類" />
       <View
-        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space3') }}
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          columnGap: gap,
+          rowGap: s('space4'),
+        }}
       >
         {kinds.map((k) => (
           <View
             key={k.kindId}
             accessible
             accessibilityLabel={`${k.name}、1品`}
-            style={{ width: singlePrint, gap: s('space1') }}
+            style={{ width: size, gap: s('space1') }}
           >
-            <ItemThumb t={k.thumb} size={singlePrint} />
+            <ItemThumb t={k.thumb} size={size} />
             <Text variant="caption" numberOfLines={1}>
               {k.name}
             </Text>

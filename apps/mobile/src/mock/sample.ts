@@ -53,31 +53,19 @@ export const sampleMeals: readonly MealRowVM[] = [
 export const sampleDayLabel =
   '手打ちうどん 白波のかけうどんとおにぎり、家のトーストとカフェラテと果物'
 
-/** Sample books on 好み: kinds the same person keeps, each with the cover they like best. */
+/**
+ * Sample kinds on 好み: kinds the same person keeps, each with the cover they like best and how
+ * many they have kept.
+ */
 export const sampleShelf: readonly {
   readonly kindId: string
   readonly name: string
   readonly cover: ThumbVM
-  readonly bestName: string
+  readonly count: number
 }[] = [
-  {
-    kindId: 'sample-coffee',
-    name: 'コーヒー',
-    cover: prints.latte,
-    bestName: 'カフェラテ',
-  },
-  {
-    kindId: 'sample-udon',
-    name: 'うどん',
-    cover: prints.udon,
-    bestName: 'かけうどん',
-  },
-  {
-    kindId: 'sample-sake',
-    name: '日本酒',
-    cover: prints.sake,
-    bestName: '純米吟醸',
-  },
+  { kindId: 'sample-coffee', name: 'コーヒー', cover: prints.latte, count: 14 },
+  { kindId: 'sample-udon', name: 'うどん', cover: prints.udon, count: 8 },
+  { kindId: 'sample-sake', name: '日本酒', cover: prints.sake, count: 5 },
 ]
 
 /** What VoiceOver reads for the sample shelf, after 見本. */

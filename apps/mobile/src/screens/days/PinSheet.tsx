@@ -1,13 +1,13 @@
 import { printGap } from '@hinami/design'
 import { useState } from 'react'
-import { Pressable, ScrollView, View, type ViewStyle } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { mealRowColumns, Rule, useContentWidth } from '../../components/Screen'
 import { useChromeBottomSpace } from '../../components/TabBarStandIn'
-import { Text } from '../../components/Text'
+import { lineHeightOf, Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import type { PinMealVM, PinSheetVM } from './types'
 
@@ -28,8 +28,9 @@ export interface PinSheetProps {
 /**
  * その場所の食事: the place, then the days eaten there, newest first, each as in 日々 (the day,
  * the time and the prints). The place is the title, so rows carry the day instead of the shop.
- * Under the title, ここで残す starts a record at the place (on a visit again, or one that was
- * not kept at the time).
+ * Beside the title, ここで残す starts a record at the place (on a visit again, or one that was
+ * not kept at the time): a text button on the right, where the ways on to another screen go, so
+ * the sheet stays about the meals at the place (作り手の指摘).
  */
 export function PinSheet({
   vm,
@@ -40,6 +41,7 @@ export function PinSheet({
 }: PinSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
+  const scale = useTextScale()
   const chrome = useChromeBottomSpace()
   const screenContent = useContentWidth()
   const [width, setWidth] = useState(screenContent)
@@ -56,9 +58,17 @@ export function PinSheet({
       }}
     >
       <View style={{ gap: s('space1') }}>
-        <Text variant="title" accessibilityRole="header">
-          {vm.title}
-        </Text>
+        <View style={{ flexDirection: 'row', gap: s('space4') }}>
+          <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
+            {vm.title}
+          </Text>
+          {vm.recordAt ? (
+            <RecordHere
+              onPress={onRecordHere}
+              height={lineHeightOf('title', scale)}
+            />
+          ) : null}
+        </View>
         <Text variant="footnote" color="inkSecondary">
           {vm.note}
         </Text>
@@ -78,9 +88,6 @@ export function PinSheet({
           </Text>
         </View>
       ) : null}
-      {vm.recordAt ? (
-        <RecordHere onPress={onRecordHere} style={{ marginTop: s('space4') }} />
-      ) : null}
       <Rule style={{ marginTop: s('space5'), marginBottom: s('space5') }} />
       <View style={{ gap: s('space6') }}>
         {vm.meals.map((m, i) => (
@@ -99,44 +106,32 @@ export function PinSheet({
 }
 
 /**
- * ここで残す: a quiet capsule (a hairline frame with ink words and the camera), as the other
- * quiet buttons. Gold stays for the strip's camera: the sheet is for looking back at the place,
- * and the way to keep a meal here sits under its title without outshining it (作り手の指摘).
+ * ここで残す: a text button level with the title's first line, as the other ways on (すべて見る,
+ * 並べ替え). Its touch area reaches 44pt even when the line is shorter.
  */
 function RecordHere({
   onPress,
-  style,
+  height,
 }: {
   readonly onPress?: () => void
-  readonly style?: ViewStyle
+  /** The height of the title's first line, so the words sit level with it. */
+  readonly height: number
 }) {
-  const { colors } = useTheme()
-  const s = useSpace()
+  const slop = Math.max(0, Math.ceil((44 - height) / 2))
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="ここで残す"
       accessibilityHint="カメラが開きます。残したものは、この場所の食事に入ります"
-      style={({ pressed }) => [
-        {
-          alignSelf: 'flex-start',
-          minHeight: 44,
-          paddingLeft: s('space3') + 2,
-          paddingRight: s('space4'),
-          borderRadius: 22,
-          borderWidth: 1,
-          borderColor: colors.rule,
-          backgroundColor: pressed ? colors.surface : 'transparent',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s('space2'),
-        },
-        style,
-      ]}
+      hitSlop={{ top: slop, bottom: slop, left: 8, right: 8 }}
+      style={({ pressed }) => ({
+        height,
+        justifyContent: 'center',
+        opacity: pressed ? 0.6 : 1,
+      })}
     >
-      <Icon name="camera" size={18} color="ink" />
-      <Text variant="subhead" color="ink" style={{ fontWeight: '500' }}>
+      <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
         ここで残す
       </Text>
     </Pressable>

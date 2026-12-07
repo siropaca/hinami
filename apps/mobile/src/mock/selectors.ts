@@ -564,7 +564,7 @@ export function selectTaste(state: MockState): TasteVM {
     sample:
       state.meals.length === 0
         ? {
-            shelf: sampleShelf.map((b) => ({ ...b, count: 0 })),
+            shelf: sampleShelf,
             label: sampleShelfLabel,
           }
         : undefined,
