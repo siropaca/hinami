@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Text } from '../../components/Text'
+import { useControlMaxWidth } from '../../components/widePage'
 import { useTheme } from '../../theme/theme'
 
 /**
@@ -38,6 +39,7 @@ export function GoogleMark({ size = 18 }: { readonly size?: number }) {
 export function GoogleButton({ onPress }: { readonly onPress?: () => void }) {
   const { appearance } = useTheme()
   const light = appearance === 'light'
+  const maxWidth = useControlMaxWidth()
   return (
     <Pressable
       onPress={onPress}
@@ -45,6 +47,7 @@ export function GoogleButton({ onPress }: { readonly onPress?: () => void }) {
       accessibilityLabel="Google で続ける"
       style={({ pressed }) => ({
         minHeight: 52,
+        maxWidth,
         borderRadius: 26,
         borderWidth: 1,
         borderColor: light ? '#747775' : '#8E918F',

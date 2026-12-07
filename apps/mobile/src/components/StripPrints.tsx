@@ -21,6 +21,18 @@ const stampGap = 8
 /** The stamp is pressed this long after the print has landed. */
 const stampAfterMs = 80
 
+/**
+ * Width the prints take at the head of the strip, so the strip can tell what fits beside them.
+ * @param prints - Prints shown.
+ * @param stamped - The date stamp is pressed beside them (after a keep).
+ * @returns Points.
+ */
+export function stripPrintsWidth(prints: number, stamped: boolean): number {
+  const row = prints > 0 ? prints * (stripPrintSize + printGap) - printGap : 0
+  if (!stamped) return row
+  return row + (prints > 0 ? stampGap : 0) + stampSize.stampStrip
+}
+
 /** Props of StripPrints. */
 export interface StripPrintsProps {
   /** Newest first. After a keep, the first is the print that has just landed. */

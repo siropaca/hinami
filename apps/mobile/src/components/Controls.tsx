@@ -6,6 +6,7 @@ import { Glass } from './Glass'
 import { Icon } from './Icon'
 import { useAnimatedTo } from './Motion'
 import { Text } from './Text'
+import { useControlMaxWidth } from './widePage'
 
 /** A round glass button with an icon (navigation bar buttons). */
 export function GlassIconButton({
@@ -151,8 +152,9 @@ export function ButtonStack({
   readonly onSecondary?: () => void
 }) {
   const s = useSpace()
+  const maxWidth = useControlMaxWidth()
   return (
-    <View style={{ alignSelf: 'stretch', gap: s(buttonStackGap) }}>
+    <View style={{ alignSelf: 'stretch', maxWidth, gap: s(buttonStackGap) }}>
       {children}
       {secondary ? (
         <SecondaryButton label={secondary} onPress={onSecondary} />
@@ -284,6 +286,7 @@ export function PrimaryButton({
   readonly disabled?: boolean
 }) {
   const { colors } = useTheme()
+  const maxWidth = useControlMaxWidth()
   return (
     <Pressable
       onPress={onPress}
@@ -292,6 +295,7 @@ export function PrimaryButton({
       accessibilityState={{ disabled }}
       style={({ pressed }) => ({
         minHeight: 52,
+        maxWidth,
         paddingVertical: 12,
         borderRadius: 26,
         // Pressing is ink, as a pressed feeling stamp: gold stays for the camera and selection.
@@ -324,6 +328,7 @@ export function DestructiveButton({
   readonly disabled?: boolean
 }) {
   const { colors } = useTheme()
+  const maxWidth = useControlMaxWidth()
   return (
     <Pressable
       onPress={onPress}
@@ -332,6 +337,7 @@ export function DestructiveButton({
       accessibilityState={{ disabled }}
       style={({ pressed }) => ({
         minHeight: 52,
+        maxWidth,
         paddingVertical: 12,
         borderRadius: 26,
         borderWidth: 1,
@@ -360,12 +366,14 @@ export function SecondaryButton({
   readonly onPress?: () => void
 }) {
   const { colors } = useTheme()
+  const maxWidth = useControlMaxWidth()
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => ({
         minHeight: 52,
+        maxWidth,
         paddingVertical: 12,
         borderRadius: 26,
         borderWidth: 1,

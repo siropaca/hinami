@@ -1,5 +1,5 @@
 import { quietMotion, radius, screenMargin } from '@hinami/design'
-import { useEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, View } from 'react-native'
 import {
   useSafeAreaFrame,
@@ -9,11 +9,13 @@ import { GlassIconButton } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
-import { TopEdge } from '../../components/Screen'
+import { navBarHeight } from '../../components/NavBar'
+import { useFold } from '../../components/PhoneFrame'
+import { TabHeader, TopEdge } from '../../components/Screen'
 import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { DaysHeader, type DaysView } from '../DaysScreen'
+import { type DaysView, DaysWordmark, daysToolbar } from '../DaysScreen'
 import { MapStandIn } from './MapStandIn'
 import {
   centerOf,
@@ -39,16 +41,33 @@ export interface MapScreenProps {
   readonly onCamera?: (c: MapCamera) => void
   /** Opens the sheet of one place (or of places that stay together at the closest zoom). */
   readonly onOpenPlaces?: (keys: readonly string[]) => void
-  /** The pin whose sheet is open. */
+  /** The pin whose sheet is open (or whose meals lie under the fold). */
   readonly selectedKey?: string
+  /**
+   * The chosen place's meals. On a screen with a fold across it (the iPhone Duo held upright)
+   * the map stays above the fold and they are drawn under it, instead of the place's sheet.
+   */
+  readonly places?: ReactNode
   readonly onView?: (v: DaysView) => void
   readonly onSettings?: () => void
 }
 
 /**
+ * The place laid beside the map before one is chosen: the place eaten at last.
+ * @param vm - The map.
+ * @returns The place's key, or undefined when there are no places.
+ */
+export function latestPlaceKey(vm: MapVM): string | undefined {
+  return [...vm.places].sort((a, b) => b.latestAt.localeCompare(a.latestAt))[0]
+    ?.key
+}
+
+/**
  * 日々, the 地図 view: every meal's place as a pin with its newest print, on a quiet paper map.
  * It opens around the current location; near pins gather as the map zooms out, and a gathered
- * pin zooms in when tapped. Not filtered (history.md "マップ").
+ * pin zooms in when tapped. Not filtered (history.md "マップ"). On the iPhone Duo held upright
+ * the map fills the half above the fold, and the chosen place's meals the half under it, as the
+ * calendar and its day (direction.md "広い画面").
  */
 export function MapScreen({
   vm,
@@ -56,6 +75,7 @@ export function MapScreen({
   onCamera,
   onOpenPlaces,
   selectedKey,
+  places,
   onView,
   onSettings,
 }: MapScreenProps) {
@@ -63,10 +83,13 @@ export function MapScreen({
   const insets = useSafeAreaInsets()
   const chromeSpace = useChromeBottomSpace()
   const frame = useSafeAreaFrame()
+  const fold = useFold()
   const s = useSpace()
   const cam = camera ?? vm.openCamera
+  const folded = fold?.axis === 'horizontal' ? fold : undefined
   const w = frame.width
-  const h = frame.height
+  // Above the fold, the map ends at it; the strip and the tab bar are over the lower half.
+  const h = folded ? folded.start : frame.height
   const pins = useMemo(
     () => clusterPins(vm.places, cam, w, h),
     [vm.places, cam, w, h],
@@ -100,9 +123,13 @@ export function MapScreen({
     })
   }
   const zoomKey = cam.kmWide.toFixed(2)
-  return (
+  const map = (
     <View
-      style={{ flex: 1, backgroundColor: colors.paper, overflow: 'hidden' }}
+      style={
+        folded
+          ? { height: h, overflow: 'hidden' }
+          : { flex: 1, overflow: 'hidden' }
+      }
       {...pan.panHandlers}
     >
       <Animated.View
@@ -134,17 +161,40 @@ export function MapScreen({
             ))}
         </View>
       </Animated.View>
-      <TopEdge height={insets.top + 52 + s('space6')} />
+    </View>
+  )
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: colors.paper, overflow: 'hidden' }}
+    >
+      {map}
+      {folded ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: folded.start + folded.width,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
+        >
+          {places}
+        </View>
+      ) : null}
+      <TopEdge height={insets.top + navBarHeight + s('space6')} />
+      <TabHeader
+        header={<DaysWordmark />}
+        toolbar={daysToolbar({ view: 'map', onView, onSettings })}
+      />
       <View
         pointerEvents="box-none"
         style={{
           position: 'absolute',
-          top: insets.top,
+          top: insets.top + navBarHeight,
           left: screenMargin,
           right: screenMargin,
         }}
       >
-        <DaysHeader view="map" onView={onView} onSettings={onSettings} />
         <View
           pointerEvents="box-none"
           style={{
@@ -169,7 +219,7 @@ export function MapScreen({
       </View>
       {vm.places.length === 0 ? (
         <SparseNote
-          bottom={chromeSpace - 8}
+          bottom={folded ? frame.height - h + s('space3') : chromeSpace - 8}
           text="記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。"
         />
       ) : null}

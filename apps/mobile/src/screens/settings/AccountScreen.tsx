@@ -17,6 +17,8 @@ import type { AccountVM, DeleteAccountVM } from './types'
 export interface AccountScreenProps {
   readonly vm?: AccountVM
   readonly onBack?: () => void
+  /** Closes 設定 where it covers the screen (iPhone Duo, open like a book), beside back. */
+  readonly onClose?: () => void
   readonly onSignOut?: () => void
   readonly onDelete?: () => void
   readonly onSignIn?: () => void
@@ -32,6 +34,7 @@ export interface AccountScreenProps {
 export function AccountScreen({
   vm,
   onBack,
+  onClose,
   onSignOut,
   onDelete,
   onSignIn,
@@ -46,6 +49,7 @@ export function AccountScreen({
         title="アカウント"
         lead="サインインしていません。記録は、サインインしたアカウントに残ります。"
         onBack={onBack}
+        onClose={onClose}
       >
         <GoogleButton onPress={() => onSignIn?.()} />
       </SettingsPage>
@@ -56,6 +60,7 @@ export function AccountScreen({
     <SettingsPage
       title="アカウント"
       onBack={onBack}
+      onClose={onClose}
       overlay={
         confirmingSignOut ? (
           <OsAlert
@@ -120,6 +125,7 @@ export function AccountScreen({
       </SettingsGroup>
       <SettingsGroup>
         <SettingRow
+          id="deleteAccount"
           label="アカウントを削除"
           note="記録と写真を、すべて消します。"
           destructive
@@ -192,6 +198,41 @@ export function DeleteAccountScreen({
         <DestructiveButton label="アカウントを削除する" onPress={onDelete} />
       </ButtonStack>
     </SettingsPage>
+  )
+}
+
+/**
+ * The left page beside アカウントを削除しました on a spread (iPhone Duo, open like a book): what is
+ * still there after everything went (the photos kept on the device), as アカウントを削除 said
+ * before. The next thing worth knowing, in place of a frontispiece (direction.md "広い画面"). When
+ * nothing stays, the page is left as plain paper.
+ */
+export function AccountDeletedStaysPage({
+  stays,
+}: {
+  readonly stays: DeleteAccountVM['stays']
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.paper,
+        justifyContent: 'center',
+        padding: s('space5'),
+      }}
+    >
+      {stays.length > 0 ? (
+        <FadeIn index={1}>
+          <SettingsGroup title="残っているもの">
+            {stays.map((st) => (
+              <SettingRow key={st.label} label={st.label} note={st.note} />
+            ))}
+          </SettingsGroup>
+        </FadeIn>
+      ) : null}
+    </View>
   )
 }
 

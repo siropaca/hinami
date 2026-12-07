@@ -5,7 +5,8 @@ import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { gridColumns, Rule, useContentWidth } from '../../components/Screen'
+import { mealRowColumns, Rule, useContentWidth } from '../../components/Screen'
+import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import type { PinMealVM, PinSheetVM } from './types'
@@ -17,6 +18,11 @@ export interface PinSheetProps {
   readonly onChooseShop?: (mealId: string) => void
   /** ここで残す: opens the camera, and what is kept goes to a meal at this place. */
   readonly onRecordHere?: () => void
+  /**
+   * The place laid under the map, not over it (under the fold of the iPhone Duo held upright):
+   * its foot clears the strip and the tab bar.
+   */
+  readonly beside?: boolean
 }
 
 /**
@@ -30,9 +36,11 @@ export function PinSheet({
   onOpenMeal,
   onChooseShop,
   onRecordHere,
+  beside,
 }: PinSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
+  const chrome = useChromeBottomSpace()
   const screenContent = useContentWidth()
   const [width, setWidth] = useState(screenContent)
   return (
@@ -44,7 +52,7 @@ export function PinSheet({
       contentContainerStyle={{
         paddingHorizontal: s('space5'),
         paddingTop: s('space6'),
-        paddingBottom: s('space10'),
+        paddingBottom: beside ? chrome + s('space6') : s('space10'),
       }}
     >
       <View style={{ gap: s('space1') }}>
@@ -148,7 +156,7 @@ function PinMeal({
   const s = useSpace()
   const scale = useTextScale()
   const gap = s(printGap)
-  const columns = gridColumns(3, width)
+  const columns = mealRowColumns(width)
   const size = Math.floor((width - gap * (columns - 1)) / columns)
   const stacked = scale >= 1.3
   return (

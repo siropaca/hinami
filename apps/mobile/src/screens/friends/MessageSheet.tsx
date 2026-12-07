@@ -21,6 +21,10 @@ export interface MessageSheetProps {
   readonly onReportStart?: () => void
   readonly onReport?: (reason: ReportReason) => void
   readonly onBlock?: () => void
+  /**
+   * Close: × at the top right of the sheet. Left out where the sheet is laid on a page of a
+   * spread, whose × is in the side band.
+   */
   readonly onClose?: () => void
   /** Start at the report's step (the gallery). */
   readonly initialReport?: ReportStep
@@ -80,12 +84,14 @@ export function MessageSheet({
         <View style={{ flex: 1 }}>
           <ReportSubject vm={vm.report} />
         </View>
-        <GlassIconButton
-          icon="close"
-          label="閉じる"
-          onPress={onClose}
-          size={38}
-        />
+        {onClose ? (
+          <GlassIconButton
+            icon="close"
+            label="閉じる"
+            onPress={onClose}
+            size={38}
+          />
+        ) : null}
       </View>
       <View>
         <Rule />

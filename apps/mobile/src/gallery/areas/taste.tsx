@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SheetFrame } from '../../components/Sheet'
-import { Frontispiece, SheetPage, Spread } from '../../components/Spread'
+import { SheetPage, Spread } from '../../components/Spread'
 import { photos } from '../../mock/photos'
-import { selectKindPage, selectMeal, selectTaste } from '../../mock/selectors'
+import {
+  selectDays,
+  selectKindPage,
+  selectMeal,
+  selectTaste,
+} from '../../mock/selectors'
 import { initialState, type MockState } from '../../mock/store'
 import {
   compareDemoState,
@@ -25,6 +30,7 @@ import {
   selectTasteSorted,
   selectTierSheet,
 } from '../../mock/taste'
+import { DaysScreen } from '../../screens/DaysScreen'
 import { ItemActionsSheet } from '../../screens/ItemActionsSheet'
 import { KindPageScreen } from '../../screens/KindPageScreen'
 import { MealScreen } from '../../screens/MealScreen'
@@ -37,10 +43,12 @@ import {
 import { AchievementsScreen } from '../../screens/taste/AchievementsScreen'
 import { ArrangeScreen } from '../../screens/taste/ArrangeScreen'
 import { CompareScreen } from '../../screens/taste/CompareScreen'
+import { CompareSpread } from '../../screens/taste/CompareSpread'
 import { PendingScreen } from '../../screens/taste/PendingScreen'
+import { PendingSpread } from '../../screens/taste/PendingSpread'
 import { SortSheet } from '../../screens/taste/SortSheet'
 import type { GalleryEntry } from '../types'
-import { daysSpread, sheetOver, tasteSpread } from '../wide'
+import { daysSpread, sheetBeside, tasteSpread } from '../wide'
 
 /** Draws the navigation buttons in frames (the gallery does not navigate). */
 const noop = () => undefined
@@ -78,35 +86,63 @@ function achievementsBehind(s: MockState): ReactNode {
 }
 
 /**
- * しるし on the book: the list on the left page and a stamp's frames on the right page, as a page
- * rather than a sheet. The first stamp that has stages opens unless another page is given.
+ * しるし on the book: the list on the left page and the frames of the stamp open on the right
+ * page, as the page of the list's item (direction.md "広い画面": 設定、しるし), with the
+ * selection ribbon at its stamp. Nothing chosen, the first stamp with stages opens (on a
+ * newcomer's list too: its frames wait empty); the 47 frames of the prefectures are the last
+ * resort, as their frame is always on the list.
  * @param s - Mock state.
- * @param open - What the right page holds (段ごとの枠, 都道府県の 47 の枠).
+ * @param id - The stamp open (the first with stages unless given).
  * @returns The spread.
  */
-function achievementsSpread(s: MockState, open?: ReactNode): ReactNode {
-  const first = selectAchievementList(s)
-    .groups.flatMap((g) => g.tiles)
-    .find((t) => t.opens === 'tiers')
-  const tiers = first ? selectTierSheet(s, first.id) : undefined
-  const page = open ?? (tiers ? <TierSheet vm={tiers} /> : undefined)
+function achievementsSpread(s: MockState, id?: string): ReactNode {
+  const tiles = selectAchievementList(s).groups.flatMap((g) => g.tiles)
+  const open =
+    tiles.find((t) => t.id === id) ??
+    tiles.find((t) => t.opens === 'tiers' && selectTierSheet(s, t.id)) ??
+    tiles.find((t) => t.opens === 'prefectures')
+  const tiers =
+    open?.opens === 'tiers' ? selectTierSheet(s, open.id) : undefined
   return (
     <Spread
       left={achievementsBehind(s)}
-      right={page ? <SheetPage>{page}</SheetPage> : <Frontispiece />}
+      selected={open?.id}
+      right={
+        <SheetPage>
+          {tiers ? (
+            <TierSheet vm={tiers} />
+          ) : (
+            <PrefectureSheet vm={selectPrefectureSheet(s)} />
+          )}
+        </SheetPage>
+      }
     />
   )
 }
 
 /**
- * 段ごとの枠 of a stamp on the right page of しるし.
+ * 都道府県の 47 の枠 on the right page of しるし.
  * @param s - Mock state.
- * @param id - The stamp.
  * @returns The spread.
  */
-function tierSpread(s: MockState, id: string): ReactNode {
-  const vm = selectTierSheet(s, id)
-  return achievementsSpread(s, vm ? <TierSheet vm={vm} /> : undefined)
+function prefectureSpread(s: MockState): ReactNode {
+  const tile = selectAchievementList(s)
+    .groups.flatMap((g) => g.tiles)
+    .find((t) => t.opens === 'prefectures')
+  return achievementsSpread(s, tile?.id)
+}
+
+/**
+ * The last meal of 日々 open with a sheet on its right page (品の「…」).
+ * @param s - Mock state.
+ * @param sheet - The sheet's content.
+ * @returns The spread.
+ */
+function overMealSpread(s: MockState, sheet: ReactNode): ReactNode {
+  return sheetBeside(<DaysScreen vm={selectDays(s)} />, sheet, {
+    selected: 'm-1128-kuraya',
+    withChrome: true,
+  })
 }
 
 /**
@@ -140,6 +176,7 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'taste',
     wide: (s) =>
       tasteSpread(s, {
+        kindId: 'coffee',
         page: (
           <KindPageScreen
             vm={selectKindPage(s, 'coffee')}
@@ -162,6 +199,7 @@ export const entries: readonly GalleryEntry[] = [
     wide: (s) => {
       const vm = selectKindPage(s, 'ramen')
       return tasteSpread(s, {
+        kindId: 'ramen',
         page: (
           <KindPageScreen
             vm={{
@@ -247,11 +285,9 @@ export const entries: readonly GalleryEntry[] = [
     title: '品の「…」',
     note: '食事の詳細で、品の名前の右の「…」から。直す、前の品にまとめる (2 品目から)、1 品にまとめる (2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
     tab: 'days',
-    wideTab: null,
     wide: (s) =>
-      sheetOver(
-        daysSpread(s, { mealId: 'm-1128-kuraya' }),
-        0.5,
+      overMealSpread(
+        s,
         <ItemActionsSheet
           title={selectMeal(s, 'm-1128-kuraya')?.items[1]?.name ?? '品'}
           onMerge={noop}
@@ -321,7 +357,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '段ごとの枠 (ラーメン)',
     note: '段の順 (低い段から)。獲得した段は日付、次の段は朱の輪と「いま9回」、その先は空いた枠。まだの段の条件は「〜記録したときに獲得できます」と節目で書く',
     wideTab: 'taste',
-    wide: (s) => tierSpread(s, 'kind-ramen'),
+    wide: (s) => achievementsSpread(s, 'kind-ramen'),
     render: (s) => {
       const vm = selectTierSheet(s, 'kind-ramen')
       return (
@@ -338,7 +374,7 @@ export const entries: readonly GalleryEntry[] = [
     note: 'しるしには「同じ店」とだけ入れ、店の名前はしるしの下の文字に出す。長い店名も折り返して読める',
     state: longNamesState,
     wideTab: 'taste',
-    wide: (s) => tierSpread(s, 'same-shop'),
+    wide: (s) => achievementsSpread(s, 'same-shop'),
     render: (s) => {
       const vm = selectTierSheet(s, 'same-shop')
       return (
@@ -354,7 +390,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '段ごとの枠 (日本酒、銘柄で数える)',
     note: '酒は回数ではなく、別々の銘柄の数で数える。輪も分数も出さず、枠と「〜銘柄記録したときに獲得できます」だけ',
     wideTab: 'taste',
-    wide: (s) => tierSpread(s, 'kind-sake'),
+    wide: (s) => achievementsSpread(s, 'kind-sake'),
     render: (s) => {
       const vm = selectTierSheet(s, 'kind-sake')
       return (
@@ -373,7 +409,7 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark', 'large'],
     state: dayOneState,
     wideTab: 'taste',
-    wide: (s) => tierSpread(s, 'kind-coffee'),
+    wide: (s) => achievementsSpread(s, 'kind-coffee'),
     render: (s) => {
       const vm = selectTierSheet(s, 'kind-coffee')
       return (
@@ -389,8 +425,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '都道府県の 47 の枠',
     note: '北から、地方ごとに。最初の土地 (東京都) は「はじまり」、京都府は「はじめて」で獲得してある',
     wideTab: 'taste',
-    wide: (s) =>
-      achievementsSpread(s, <PrefectureSheet vm={selectPrefectureSheet(s)} />),
+    wide: (s) => prefectureSpread(s),
     render: (s) => (
       <SheetOver behind={achievementsBehind(s)} detent={0.7}>
         <PrefectureSheet vm={selectPrefectureSheet(s)} />
@@ -406,8 +441,7 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     state: dayOneState,
     wideTab: 'taste',
-    wide: (s) =>
-      achievementsSpread(s, <PrefectureSheet vm={selectPrefectureSheet(s)} />),
+    wide: (s) => prefectureSpread(s),
     render: (s) => (
       <SheetOver behind={achievementsBehind(s)} detent={0.7}>
         <PrefectureSheet vm={selectPrefectureSheet(s)} />
@@ -421,6 +455,14 @@ export const entries: readonly GalleryEntry[] = [
     title: '比べる (2択)',
     note: '大きな2枚を上下に、親指の届く所へ。置いている品 (上) は動かさず、相手 (下) だけが替わる。「あと2問ほど」を薄く添える。順位が決まるまで金は出さない。長い品名と店名',
     state: compareDemoState,
+    // On the book: the moment after the right page (the opponent) was pressed.
+    wide: (s) => (
+      <CompareSpread
+        onClose={noop}
+        vm={selectCompareStart(s, 'ramen')}
+        chosen="opponent"
+      />
+    ),
     render: (s) => (
       <CompareScreen onClose={noop} vm={selectCompareStart(s, 'ramen')} />
     ),
@@ -430,6 +472,10 @@ export const entries: readonly GalleryEntry[] = [
     area: 'taste',
     title: '比べる · 順位が決まった',
     note: '薄い仮の順位 (2位) の上に、金の順位を箔押しのように押す (押す動きの金の重さ)。触れた瞬間にごく軽く1回振動する (iOS)。墨のボタンは1つ',
+    wide: (s) => {
+      const vm = compareSettledDemo(s)
+      return vm ? <CompareSpread onClose={noop} vm={vm} /> : null
+    },
     render: (s) => {
       const vm = compareSettledDemo(s)
       return vm ? <CompareScreen onClose={noop} vm={vm} /> : null
@@ -442,6 +488,9 @@ export const entries: readonly GalleryEntry[] = [
     note: '一度も比べていない段。最初の1問で、2品とも順位が決まる',
     variants: ['light', 'dark', 'large'],
     state: compareTwoState,
+    wide: (s) => (
+      <CompareSpread onClose={noop} vm={selectCompareStart(s, 'sake')} />
+    ),
     render: (s) => (
       <CompareScreen onClose={noop} vm={selectCompareStart(s, 'sake')} />
     ),
@@ -453,6 +502,9 @@ export const entries: readonly GalleryEntry[] = [
     note: 'フレンチは1品だけ。同じ気持ちの品が2つ以上になると比べられる、と伝える',
     fresh: true,
     variants: ['light', 'dark'],
+    wide: (s) => (
+      <CompareSpread onClose={noop} vm={selectCompareStart(s, 'french')} />
+    ),
     render: (s) => (
       <CompareScreen onClose={noop} vm={selectCompareStart(s, 'french')} />
     ),
@@ -463,6 +515,15 @@ export const entries: readonly GalleryEntry[] = [
     area: 'taste',
     title: '気持ちがまだの品 (続けて付ける)',
     note: 'この7日の品を1品ずつ。件数は出さない。問いは「{品名}は、いかがでしたか？」を行の終わりまで詰めて組み、4つの気持ちは行の幅いっぱいに割り付ける。押すと印が墨で反転し、次の品へ',
+    wide: (s) => {
+      const first = pendingQueue(s, 'coffee')[0]
+      return first ? (
+        <PendingSpread
+          onClose={noop}
+          vm={selectPendingQuestion(s, 'coffee', first)}
+        />
+      ) : null
+    },
     render: (s) => {
       const first = pendingQueue(s, 'coffee')[0]
       return first ? (
@@ -479,6 +540,12 @@ export const entries: readonly GalleryEntry[] = [
     title: '気持ちがまだの品 (写真のない品、長い名前)',
     note: '写真のない品は札で。長い名前も札の中で折り返す',
     state: longNamesState,
+    wide: (s) => (
+      <PendingSpread
+        onClose={noop}
+        vm={selectPendingQuestion(s, 'coffee', 'm-1125-yuge-i1', 'love')}
+      />
+    ),
     render: (s) => (
       <PendingScreen
         onClose={noop}
@@ -492,6 +559,12 @@ export const entries: readonly GalleryEntry[] = [
     title: '気持ちがまだの品 (付け終えた)',
     note: '付けた気持ちを並べ、比べられる品ができたら「続けて比べる」へ',
     state: () => coffeeDone.state,
+    wide: (s) => (
+      <PendingSpread
+        onClose={noop}
+        vm={selectPendingDone(s, 'coffee', coffeeDone.answered, false)}
+      />
+    ),
     render: (s) => (
       <PendingScreen
         onClose={noop}
@@ -508,6 +581,7 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'taste',
     wide: (s) =>
       tasteSpread(s, {
+        kindId: 'ramen',
         page: (
           <KindPageScreen
             vm={selectKindPageView(s, 'ramen', '醤油')}
@@ -529,6 +603,7 @@ export const entries: readonly GalleryEntry[] = [
     wide: (s) => {
       const vm = selectKindPage(s, 'ramen')
       return tasteSpread(s, {
+        kindId: 'ramen',
         page: (
           <KindPageScreen
             rankingOpen
@@ -566,13 +641,12 @@ export const entries: readonly GalleryEntry[] = [
     area: 'taste',
     title: '好み · 並べ替え',
     note: '好きが多い順 · 記録が多い順 · 新しい順 · 自分で並べる',
+    wideTab: 'taste',
     wide: (s) =>
-      sheetOver(
-        tasteSpread(s, {
-          taste: <TasteScreen vm={selectTasteSorted(s, 'liked')} />,
-        }),
-        0.5,
+      sheetBeside(
+        <TasteScreen vm={selectTasteSorted(s, 'liked')} />,
         <SortSheet vm={selectSortSheet('liked')} />,
+        { selected: selectTaste(s).kinds[0]?.kindId, withChrome: true },
       ),
     render: (s) => (
       <SheetOver
@@ -588,6 +662,19 @@ export const entries: readonly GalleryEntry[] = [
     area: 'taste',
     title: '好み · 自分で並べる',
     note: '右端のつまみを押したまま動かして並べ替える。読み上げでは「上へ」「下へ」で動かす',
+    // On the book: the shelf being arranged stays on the left page, the list to arrange is
+    // the right page (直す画面 as 開いた項目).
+    wide: (s) => (
+      <Spread
+        left={<TasteScreen vm={selectTaste(s)} />}
+        right={
+          <ArrangeScreen
+            rows={selectArrangeRows(s, shelfOrder(s))}
+            likedOrder={shelfOrder(s)}
+          />
+        }
+      />
+    ),
     render: (s) => (
       <ArrangeScreen
         rows={selectArrangeRows(s, shelfOrder(s))}

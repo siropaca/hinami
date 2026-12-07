@@ -1,13 +1,19 @@
 import { capsuleInset, quietMotion, stampSize } from '@hinami/design'
-import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, View } from 'react-native'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Animated,
+  Easing,
+  type LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { StripVM } from '../screens/types'
 import { useTheme } from '../theme/theme'
 import { Icon } from './Icon'
 import { Press } from './Motion'
 import { AchievementStamp } from './Stamp'
-import { StripPrints } from './StripPrints'
+import { StripPrints, stripPrintsWidth } from './StripPrints'
 import { Text } from './Text'
 
 /** Where the OS put the strip: above the tab bar, or inline in the minimized tab bar. */
@@ -26,6 +32,95 @@ export interface StripProps {
 
 /** The OS fixes the strip's height, so its text grows only this far (it stays one line per row). */
 const stripTextCap = 1.25
+
+/** Size of the gold camera button in the strip above the tab bar. */
+const cameraSize = 42
+
+/** Gap between the prints and the words, and between the words and the camera. */
+const stripGap = 10
+
+/** Inset at the right of the strip, beside the camera. */
+const stripRightInset = 6
+
+/** What the strip keeps when its words do not all fit beside the prints. */
+interface StripFit {
+  /** Prints shown (1 or 2). */
+  readonly prints: number
+  /** The time stays beside the place's name. */
+  readonly time: boolean
+}
+
+/** Everything, before the strip is measured. */
+const fullFit: StripFit = { prints: 2, time: true }
+
+/**
+ * What the strip keeps when its content does not fit (a narrow strip, as on the iPhone Duo's
+ * outer screen, or large text): the prints from the second go first, then the time. The place's
+ * name, the best clue to which meal it is, is cut only after both (navigation.md "いまの食事の
+ * 帯").
+ * @param room - Width for the prints and the words.
+ * @param thumbs - Prints there are.
+ * @param stamped - The date stamp stands beside the prints (after a keep).
+ * @param words - Width of the words, with the time or without it.
+ * @returns What to show.
+ */
+function fitStrip(
+  room: number,
+  thumbs: number,
+  stamped: boolean,
+  words: (time: boolean) => number,
+): StripFit {
+  const fits = (prints: number, time: boolean) =>
+    stripPrintsWidth(Math.min(prints, thumbs), stamped) +
+      stripGap +
+      words(time) <=
+    room
+  if (room <= 0 || fits(2, true)) return fullFit
+  if (fits(1, true)) return { prints: 1, time: true }
+  return { prints: 1, time: false }
+}
+
+/**
+ * The width a part was laid out at, rounded up (0 until laid out).
+ * @returns The width and the handler to put on the part's onLayout.
+ */
+function useLaidOutWidth(): readonly [number, (e: LayoutChangeEvent) => void] {
+  const [width, setWidth] = useState(0)
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const w = Math.ceil(e.nativeEvent.layout.width)
+    setWidth((prev) => (prev === w ? prev : w))
+  }, [])
+  return [width, onLayout]
+}
+
+/**
+ * Words drawn unseen at their natural width, to measure what the strip can hold. Hidden from
+ * touch and from VoiceOver.
+ * @returns Unseen layer.
+ */
+function Unseen({ children }: { readonly children: ReactNode }) {
+  // A clip of no size around a wide layer: the words lay out at their own width, and the layer
+  // widens nothing around the strip.
+  return (
+    <View
+      pointerEvents="none"
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 0,
+        height: 0,
+        overflow: 'hidden',
+        opacity: 0,
+      }}
+    >
+      <View style={{ width: 1000, alignItems: 'flex-start' }}>{children}</View>
+    </View>
+  )
+}
 
 /**
  * Fades the text in when the strip's content changes.
@@ -183,20 +278,55 @@ export function Strip({
   onStampTouch,
 }: StripProps) {
   const inline = placement === 'inline'
+  const [rowWidth, onRow] = useLaidOutWidth()
+  const [labelWidth, onLabel] = useLaidOutWidth()
+  const [titleWidth, onTitle] = useLaidOutWidth()
+  const [whenWidth, onWhen] = useLaidOutWidth()
+  const [keptWidth, onKept] = useLaidOutWidth()
+  // What is left for the prints and the words once the insets, the camera and its gap are taken.
+  const room =
+    rowWidth > 0
+      ? rowWidth -
+        capsuleInset.regular -
+        stripRightInset -
+        cameraSize -
+        stripGap
+      : 0
   let lead: React.ReactNode = null
   let body: React.ReactNode = null
+  let unseen: React.ReactNode = null
   let key: string = vm.type
   let a11y = ''
   if (vm.type === 'idle') {
     key = `idle-${vm.title}-${vm.when}`
     a11y = `${vm.label}、${vm.title}、${vm.when}`
+    const fit = inline
+      ? fullFit
+      : fitStrip(room, vm.thumbs.length, false, (time) =>
+          Math.max(labelWidth, titleWidth + (time ? 6 + whenWidth : 0)),
+        )
     lead = (
       <StripPrints
         prints={vm.thumbs}
-        visible={inline ? 1 : 2}
+        visible={inline ? 1 : fit.prints}
         anchor={!inline}
       />
     )
+    if (!inline) {
+      unseen = (
+        <Unseen>
+          <Text maxScale={stripTextCap} variant="caption2" onLayout={onLabel}>
+            {vm.label}
+          </Text>
+          <Text maxScale={stripTextCap} variant="name" bold onLayout={onTitle}>
+            {vm.title}
+          </Text>
+          <Text maxScale={stripTextCap} variant="caption" onLayout={onWhen}>
+            {vm.when}
+          </Text>
+        </Unseen>
+      )
+    }
     body = inline ? (
       <Text maxScale={stripTextCap} variant="footnote" numberOfLines={1}>
         {vm.title}
@@ -211,7 +341,7 @@ export function Strip({
         >
           {vm.label}
         </Text>
-        {/* Only the place is cut: the time stays whole beside it. */}
+        {/* Only the place is cut, and only once the time has gone (fitStrip). */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
           <Text
             maxScale={stripTextCap}
@@ -222,27 +352,32 @@ export function Strip({
           >
             {vm.title}
           </Text>
-          <Text
-            maxScale={stripTextCap}
-            variant="caption"
-            color="inkSecondary"
-            numberOfLines={1}
-            style={{ marginLeft: 6, flexShrink: 0 }}
-          >
-            {vm.when}
-          </Text>
+          {fit.time ? (
+            <Text
+              maxScale={stripTextCap}
+              variant="caption"
+              color="inkSecondary"
+              numberOfLines={1}
+              style={{ marginLeft: 6, flexShrink: 0 }}
+            >
+              {vm.when}
+            </Text>
+          ) : null}
         </View>
       </>
     )
   } else if (vm.type === 'kept') {
     key = `kept-${vm.stampDate}-${vm.thumbs.length}-${vm.title}`
     a11y = `残しました、${vm.title}`
+    const fit = inline
+      ? fullFit
+      : fitStrip(room, vm.thumbs.length, true, () => keptWidth)
     // The new print lands first, the earlier ones shift aside, and the ink date stamp is
     // pressed beside it.
     lead = (
       <StripPrints
         prints={vm.thumbs}
-        visible={inline ? 1 : 2}
+        visible={inline ? 1 : fit.prints}
         anchor={!inline}
         kept={{
           date: vm.stampDate,
@@ -251,8 +386,16 @@ export function Strip({
         }}
       />
     )
-    body = (
-      <Text maxScale={stripTextCap} variant="subhead" numberOfLines={1}>
+    const words = (
+      lines?: number,
+      onLayout?: (e: LayoutChangeEvent) => void,
+    ) => (
+      <Text
+        maxScale={stripTextCap}
+        variant="subhead"
+        numberOfLines={lines}
+        onLayout={onLayout}
+      >
         <Text maxScale={stripTextCap} variant="name" bold>
           {vm.count && vm.count > 1
             ? `${vm.count}件を残しました`
@@ -265,6 +408,8 @@ export function Strip({
         )}
       </Text>
     )
+    body = words(1)
+    if (!inline) unseen = <Unseen>{words(undefined, onKept)}</Unseen>
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`
     a11y = `しるしを獲得しました、${vm.title}`
@@ -334,15 +479,17 @@ export function Strip({
   }
   return (
     <View
+      onLayout={onRow}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        gap: stripGap,
         paddingLeft: capsuleInset[inline ? 'inline' : 'regular'],
-        paddingRight: inline ? 4 : 6,
+        paddingRight: inline ? 4 : stripRightInset,
         height: '100%',
       }}
     >
+      {unseen}
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -353,7 +500,7 @@ export function Strip({
           flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 10,
+          gap: stripGap,
           minWidth: 0,
         }}
       >
@@ -363,7 +510,7 @@ export function Strip({
       <CameraButton
         onPress={onCamera}
         onLongPress={onCameraLong}
-        size={inline ? 34 : 42}
+        size={inline ? 34 : cameraSize}
       />
     </View>
   )

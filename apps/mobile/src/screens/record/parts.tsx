@@ -19,7 +19,7 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
-import { bottomEdge, Rule } from '../../components/Screen'
+import { BottomBar, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import {
   fontOf,
@@ -139,10 +139,16 @@ export function CardBar({
   onClose,
   left,
   center,
+  closable = true,
 }: {
   readonly onClose?: () => void
   readonly left?: ReactNode
   readonly center?: ReactNode
+  /**
+   * Draw ×. Off on a spread (iPhone Duo, open like a book), where the OS moves × into the side
+   * band (AnswerPage draws it there).
+   */
+  readonly closable?: boolean
 }) {
   const insets = useSafeAreaInsets()
   return (
@@ -159,7 +165,9 @@ export function CardBar({
       <View style={{ minWidth: 44 }}>{left}</View>
       <View style={{ flex: 1, alignItems: 'center' }}>{center}</View>
       <View style={{ minWidth: 44, alignItems: 'flex-end' }}>
-        <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
+        {closable ? (
+          <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
+        ) : null}
       </View>
     </View>
   )
@@ -180,27 +188,15 @@ export function CardFooter({
   readonly disabled?: boolean
   readonly note?: string
 }) {
-  const { colors } = useTheme()
-  const insets = useSafeAreaInsets()
-  const s = useSpace()
   return (
-    <View
-      style={{
-        paddingHorizontal: 20,
-        paddingTop: s('space3'),
-        paddingBottom: bottomEdge(insets.bottom) + 4,
-        backgroundColor: colors.paper,
-        gap: s('space2'),
-        boxShadow: `0 -16px 16px ${colors.paper}`,
-      }}
-    >
+    <BottomBar>
       {note ? (
         <Text variant="caption" color="inkSecondary" align="center">
           {note}
         </Text>
       ) : null}
       <PrimaryButton label={label} onPress={onPress} disabled={disabled} />
-    </View>
+    </BottomBar>
   )
 }
 

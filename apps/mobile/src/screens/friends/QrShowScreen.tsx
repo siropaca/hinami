@@ -1,15 +1,17 @@
 import { paletteFor, quietMotion, radius } from '@hinami/design'
-import { useEffect, useRef } from 'react'
-import { Animated, Easing, Pressable, View } from 'react-native'
+import { type ReactNode, useEffect, useRef } from 'react'
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   ButtonStack,
   PrimaryButton,
   SecondaryButton,
 } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar, navBarHeight, useNavBarSpace } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
-import { Screen, useContentWidth } from '../../components/Screen'
+import { bottomEdge, Screen, useContentWidth } from '../../components/Screen'
+import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { QrCode } from './QrCode'
@@ -55,12 +57,8 @@ export function QrShowScreen({
   animate = true,
   onCodePress,
 }: QrShowScreenProps) {
-  const { colors, highContrast } = useTheme()
   const s = useSpace()
-  const scale = useTextScale()
   const width = useContentWidth()
-  const card = Math.min(width, 300)
-  const light = paletteFor('light', highContrast)
   return (
     <View style={{ flex: 1 }}>
       <NavBar onClose={onClose} />
@@ -79,65 +77,19 @@ export function QrShowScreen({
           />
         ) : (
           <View style={{ alignItems: 'center' }}>
-            <View
-              style={{
-                flexDirection: scale >= 1.3 ? 'column' : 'row',
-                alignItems: 'center',
-                gap: s('space3'),
-              }}
-            >
-              <PersonMark size={40} />
-              <Text
-                variant="title"
-                align="center"
-                accessibilityRole="header"
-                accessibilityLabel={`${vm.myName}の QR コード`}
-              >
-                {vm.myName}
-              </Text>
-            </View>
-            <Pressable
-              onPress={onCodePress}
-              disabled={!onCodePress}
-              accessible={false}
-              style={{
-                marginTop: s('space6'),
-                padding: s('space3'),
-                backgroundColor: light.paper,
-                borderRadius: radius.radiusSlip,
-                borderWidth: 1,
-                borderColor: colors.rule,
-              }}
-            >
-              <QrCode
-                seed={vm.seed}
-                size={card - s('space3') * 2}
-                animate={animate}
-              />
-            </Pressable>
-            <TimeLeft
-              width={card}
-              remaining={vm.remainingSec}
-              total={vm.totalSec}
+            <CodeCard
+              vm={vm}
+              card={Math.min(width, 300)}
               animate={animate}
+              onCodePress={onCodePress}
             />
-            <Text
-              variant="caption"
-              color="inkSecondary"
-              align="center"
-              style={{ marginTop: s('space2'), fontVariant: ['tabular-nums'] }}
-              accessibilityLiveRegion="none"
-            >
-              {`あと${clock(vm.remainingSec)}で、新しい QR コードに替わります`}
-            </Text>
             <Text
               variant="body"
               color="inkSecondary"
               align="center"
               style={{ marginTop: s('space6') }}
             >
-              会っている友だちに、HINAMI
-              で読み取ってもらってください。読み取った人が「友だちになる」を押すと、その場で友だちになります。
+              {howToRead}
             </Text>
             <View
               style={{
@@ -154,6 +106,227 @@ export function QrShowScreen({
           </View>
         )}
       </Screen>
+    </View>
+  )
+}
+
+/** How the code is read, said under it (or beside it on a spread). */
+const howToRead =
+  '会っている友だちに、HINAMI で読み取ってもらってください。読み取った人が「友だちになる」を押すと、その場で友だちになります。'
+
+/**
+ * The code with the user's name over it, the time left under it, and when it changes.
+ * @returns The code, centered in its column.
+ */
+function CodeCard({
+  vm,
+  card,
+  animate,
+  onCodePress,
+}: {
+  readonly vm: QrShowVM
+  /** Width of the paper the code is printed on. */
+  readonly card: number
+  readonly animate: boolean
+  readonly onCodePress?: () => void
+}) {
+  const { colors, highContrast } = useTheme()
+  const s = useSpace()
+  const scale = useTextScale()
+  const light = paletteFor('light', highContrast)
+  return (
+    <>
+      <View
+        style={{
+          flexDirection: scale >= 1.3 ? 'column' : 'row',
+          alignItems: 'center',
+          gap: s('space3'),
+        }}
+      >
+        <PersonMark size={40} />
+        <Text
+          variant="title"
+          align="center"
+          accessibilityRole="header"
+          accessibilityLabel={`${vm.myName}の QR コード`}
+        >
+          {vm.myName}
+        </Text>
+      </View>
+      <Pressable
+        onPress={onCodePress}
+        disabled={!onCodePress}
+        accessible={false}
+        style={{
+          marginTop: s('space6'),
+          padding: s('space3'),
+          backgroundColor: light.paper,
+          borderRadius: radius.radiusSlip,
+          borderWidth: 1,
+          borderColor: colors.rule,
+        }}
+      >
+        <QrCode
+          seed={vm.seed}
+          size={card - s('space3') * 2}
+          animate={animate}
+        />
+      </Pressable>
+      <TimeLeft
+        width={card}
+        remaining={vm.remainingSec}
+        total={vm.totalSec}
+        animate={animate}
+      />
+      <Text
+        variant="caption"
+        color="inkSecondary"
+        align="center"
+        style={{ marginTop: s('space2'), fontVariant: ['tabular-nums'] }}
+        accessibilityLiveRegion="none"
+      >
+        {`あと${clock(vm.remainingSec)}で、新しい QR コードに替わります`}
+      </Text>
+    </>
+  )
+}
+
+/** The largest the code's paper grows on a page of a spread. */
+const spreadCardMax = 360
+
+/**
+ * QR コードを見せる on the iPhone Duo opened like a book (direction.md "広い画面"): the code large
+ * on the left page, to be held out to the friend; on the right page what to do and the way to
+ * become the one who reads, at the foot of the page. Once read, the two marks meeting are the
+ * left page, and what changes, the question after becoming friends and the buttons are the right
+ * page. × is the first button of the side band.
+ */
+export function QrShowSpread({
+  vm,
+  onClose,
+  onScan,
+  onShowAgain,
+  onShare,
+  animate = true,
+  onCodePress,
+}: QrShowScreenProps) {
+  return (
+    <Spread
+      left={
+        <SpreadPage centered>
+          {vm.connected ? (
+            <ConnectedMarks name={vm.connected.name} />
+          ) : (
+            <SpreadCode vm={vm} animate={animate} onCodePress={onCodePress} />
+          )}
+        </SpreadPage>
+      }
+      right={
+        <View style={{ flex: 1 }}>
+          <NavBar onClose={onClose} />
+          {vm.connected ? (
+            <ConnectedAnswer
+              vm={vm}
+              onClose={onClose}
+              onShowAgain={onShowAgain}
+              onShare={onShare}
+            />
+          ) : (
+            <SpreadPage
+              foot={
+                <SecondaryButton label="読み取る側になる" onPress={onScan} />
+              }
+            >
+              <Text variant="title" accessibilityRole="header">
+                QR コードを見せる
+              </Text>
+              <Text variant="body" color="inkSecondary">
+                {howToRead}
+              </Text>
+              <Text variant="footnote" color="inkSecondary">
+                {'QR コードは見せるたびに変わり、5 分で切れます。'}
+              </Text>
+            </SpreadPage>
+          )}
+        </View>
+      }
+    />
+  )
+}
+
+/**
+ * A page of the QR spread: the words in a column under the navigation row (or in the middle of
+ * the page), and what is pressed at its foot.
+ * @returns Page.
+ */
+function SpreadPage({
+  children,
+  foot,
+  centered,
+}: {
+  readonly children: ReactNode
+  readonly foot?: ReactNode
+  /** Set the column in the middle of the page (the code, the marks). */
+  readonly centered?: boolean
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const navSpace = useNavBarSpace()
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: insets.top + navSpace + s('space2'),
+          paddingHorizontal: s('space5'),
+          paddingBottom: s('space6'),
+          gap: s('space4'),
+          alignItems: centered ? 'center' : undefined,
+          justifyContent: centered ? 'center' : undefined,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+      {foot ? (
+        <View
+          style={{
+            paddingHorizontal: s('space5'),
+            paddingTop: s('space3'),
+            paddingBottom: bottomEdge(insets.bottom),
+          }}
+        >
+          {foot}
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
+/**
+ * The code at the size of the left page of a spread.
+ * @returns Code.
+ */
+function SpreadCode({
+  vm,
+  animate,
+  onCodePress,
+}: {
+  readonly vm: QrShowVM
+  readonly animate: boolean
+  readonly onCodePress?: () => void
+}) {
+  const width = useContentWidth()
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <CodeCard
+        vm={vm}
+        card={Math.min(width, spreadCardMax)}
+        animate={animate}
+        onCodePress={onCodePress}
+      />
     </View>
   )
 }
@@ -258,9 +431,7 @@ function Connected({
           {`${friend.name}さんと友だちになりました`}
         </Text>
         <Text variant="body" color="inkSecondary" align="center">
-          {ask
-            ? `${friend.name}さんがシェアした食事が、友だちのタブに届くようになります。`
-            : `${friend.name}さんがシェアした食事が、友だちのタブに届くようになります。あなたの食事は、「友だち」を選んだものだけが見えます。`}
+          {connectedNote(friend.name, ask !== undefined)}
         </Text>
       </FadeIn>
       {ask ? (
@@ -282,15 +453,110 @@ function Connected({
           index={5}
           style={{ marginTop: s('space8'), alignSelf: 'stretch' }}
         >
-          <ButtonStack
-            secondary="続けて QR コードを表示"
-            onSecondary={onShowAgain}
-          >
-            <PrimaryButton label="閉じる" onPress={onClose} />
-          </ButtonStack>
+          <ConnectedButtons onClose={onClose} onShowAgain={onShowAgain} />
         </FadeIn>
       )}
     </View>
+  )
+}
+
+/**
+ * What changes once someone read the code.
+ * @param name - The new friend.
+ * @param asking - The question about the meals kept from now on follows.
+ * @returns The sentence.
+ */
+function connectedNote(name: string, asking: boolean): string {
+  return asking
+    ? `${name}さんがシェアした食事が、友だちのタブに届くようになります。`
+    : `${name}さんがシェアした食事が、友だちのタブに届くようになります。あなたの食事は、「友だち」を選んだものだけが見えます。`
+}
+
+/**
+ * The way on after someone read the code: close, or show a fresh code for the next person.
+ * @returns Buttons.
+ */
+function ConnectedButtons({
+  onClose,
+  onShowAgain,
+}: {
+  readonly onClose?: () => void
+  readonly onShowAgain?: () => void
+}) {
+  return (
+    <ButtonStack secondary="続けて QR コードを表示" onSecondary={onShowAgain}>
+      <PrimaryButton label="閉じる" onPress={onClose} />
+    </ButtonStack>
+  )
+}
+
+/**
+ * The left page once the code was read, on a spread: the two marks meeting, large, and who.
+ * @returns Marks and the heading.
+ */
+function ConnectedMarks({ name }: { readonly name: string }) {
+  const s = useSpace()
+  return (
+    <View style={{ alignItems: 'center', gap: s('space6') }}>
+      <MarksMeet size={112} />
+      <FadeIn index={3}>
+        <Text variant="title" align="center" accessibilityRole="header">
+          {`${name}さんと友だちになりました`}
+        </Text>
+      </FadeIn>
+    </View>
+  )
+}
+
+/**
+ * The right page once the code was read, on a spread: what changes, the question about the meals
+ * kept from now on (when sharing is still 自分だけ), and the buttons at the foot after the answer.
+ * @returns Page.
+ */
+function ConnectedAnswer({
+  vm,
+  onClose,
+  onShowAgain,
+  onShare,
+}: {
+  readonly vm: QrShowVM
+  readonly onClose?: () => void
+  readonly onShowAgain?: () => void
+  readonly onShare?: (choice: ShareChoice) => void
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const friend = vm.connected
+  if (!friend) return null
+  const ask = vm.shareAsk
+  const waiting = ask !== undefined && ask.answer === undefined
+  return (
+    <SpreadPage
+      foot={
+        waiting ? undefined : (
+          <ConnectedButtons onClose={onClose} onShowAgain={onShowAgain} />
+        )
+      }
+    >
+      <FadeIn index={3}>
+        <Text variant="body" color="inkSecondary">
+          {connectedNote(friend.name, ask !== undefined)}
+        </Text>
+      </FadeIn>
+      {ask ? (
+        <FadeIn
+          index={4}
+          style={{
+            marginTop: s('space4'),
+            paddingTop: s('space6'),
+            borderTopWidth: 1,
+            borderTopColor: colors.rule,
+          }}
+        >
+          <ShareAsk vm={ask} onAnswer={onShare} />
+        </FadeIn>
+      ) : null}
+    </SpreadPage>
   )
 }
 

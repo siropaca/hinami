@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import { useSpace, useTheme } from '../theme/theme'
 import { Text } from './Text'
+import { useControlMaxWidth } from './widePage'
 
 /** Props of FeelingStamp. */
 export interface FeelingStampProps {
@@ -150,6 +151,8 @@ export interface FeelingRowProps {
  */
 export function FeelingRow({ value, onChange }: FeelingRowProps) {
   const s = useSpace()
+  // On a page wider than any iPhone the four stop at a width, so each keeps a stamp's shape.
+  const maxWidth = useControlMaxWidth()
   return (
     <View
       accessibilityRole="radiogroup"
@@ -157,6 +160,7 @@ export function FeelingRow({ value, onChange }: FeelingRowProps) {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: s(feelingStamp.gap),
+        maxWidth,
       }}
     >
       {feelingOrder.map((f) => (

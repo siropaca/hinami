@@ -35,6 +35,13 @@ const squareMax = 300
 const squareMin = 128
 
 /**
+ * From this content width the two prints stand side by side whatever the height (the iPhone Duo
+ * held upright): stacked, the page's width is left over while the prints stay small
+ * (direction.md "広い画面").
+ */
+const sideBySideWidth = 600
+
+/**
  * The prints never shrink below this to make room (only the largest text sizes, which are not
  * guaranteed, scroll then).
  */
@@ -72,7 +79,8 @@ interface StageFit {
  * the answers, so both prints and every answer are in the first view without scrolling (小さな
  * 画面の決まり). The words are given the most lines they may take, so the print being placed
  * keeps its size whichever opponent comes. Stacked prints shrink to the room; below squareMin
- * they go side by side, when that gives a larger print.
+ * they go side by side, when that gives a larger print. On a page as wide as sideBySideWidth they
+ * are always side by side.
  * @param room - Height of the stage, its padding taken off.
  * @param width - Width of the content.
  * @param words - Height the words under one print may take.
@@ -90,8 +98,13 @@ function fitStage(
     width,
     Math.floor((room - gap - words * 2) / 2),
   )
-  const sideSize = Math.min(Math.floor((width - gap) / 2), room - words)
-  const stacked = stackSize >= Math.min(squareMin, sideSize)
+  const sideSize = Math.min(
+    squareMax,
+    Math.floor((width - gap) / 2),
+    room - words,
+  )
+  const stacked =
+    width < sideBySideWidth && stackSize >= Math.min(squareMin, sideSize)
   return {
     size: Math.max(printMin, Math.floor(stacked ? stackSize : sideSize)),
     stacked,
@@ -330,7 +343,7 @@ function Question({
 }
 
 /** One line of the tier after a place is decided; the new item's rank is pressed in gold. */
-function SettledRow({
+export function SettledRow({
   row,
   from,
   index,

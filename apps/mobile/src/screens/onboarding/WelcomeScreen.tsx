@@ -53,6 +53,58 @@ export function DrawnRule({ delay }: { readonly delay: number }) {
   )
 }
 
+/**
+ * The title of ようこそ: the symbol drawing itself, then the name and the tagline.
+ * @returns The title, read as one header.
+ */
+function WelcomeTitle({
+  symbolSize,
+  wordmarkHeight,
+}: {
+  readonly symbolSize: number
+  readonly wordmarkHeight: number
+}) {
+  const s = useSpace()
+  return (
+    <View
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={`ひなみ、${tagline}`}
+      style={{ alignItems: 'center', gap: s('space4') }}
+    >
+      <DrawnSymbol size={symbolSize} />
+      <FadeIn delay={beat.wordmark}>
+        <Wordmark height={wordmarkHeight} />
+      </FadeIn>
+      <FadeIn delay={beat.name}>
+        <Tagline spacing={3} />
+      </FadeIn>
+    </View>
+  )
+}
+
+/**
+ * The frontispiece of the first spread (iPhone Duo, open like a book): the title of ようこそ alone
+ * in the middle of the left page, the plate and the chopsticks drawing themselves larger than on
+ * an iPhone. The only frontispiece in the app (direction.md "広い画面"); the right page is
+ * ようこそ without its title (WelcomeScreen titleBeside).
+ */
+export function WelcomeFrontispiece() {
+  const { colors } = useTheme()
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.paper,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <WelcomeTitle symbolSize={120} wordmarkHeight={34} />
+    </View>
+  )
+}
+
 /** Props of WelcomeScreen. */
 export interface WelcomeScreenProps {
   readonly vm: WelcomeVM
@@ -63,6 +115,11 @@ export interface WelcomeScreenProps {
   /** The OS asks before opening the Google sign-in sheet (the mock draws a stand-in). */
   readonly signingIn?: boolean
   readonly onSignInAnswer?: (go: boolean) => void
+  /**
+   * The title stands on the frontispiece beside this page (iPhone Duo, open like a book), so the
+   * page starts with the album page and does not repeat the logo.
+   */
+  readonly titleBeside?: boolean
 }
 
 /**
@@ -82,6 +139,7 @@ export function WelcomeScreen({
   onPrivacy,
   signingIn,
   onSignInAnswer,
+  titleBeside,
 }: WelcomeScreenProps) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -105,21 +163,15 @@ export function WelcomeScreen({
           paddingHorizontal: screenMargin,
         }}
       >
+        {titleBeside ? null : (
+          <WelcomeTitle symbolSize={84} wordmarkHeight={30} />
+        )}
         <View
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={`ひなみ、${tagline}`}
-          style={{ alignItems: 'center', gap: s('space4') }}
+          style={{
+            marginTop: titleBeside ? 0 : s('space10'),
+            gap: s('space3'),
+          }}
         >
-          <DrawnSymbol size={84} />
-          <FadeIn delay={beat.wordmark}>
-            <Wordmark height={30} />
-          </FadeIn>
-          <FadeIn delay={beat.name}>
-            <Tagline spacing={3} />
-          </FadeIn>
-        </View>
-        <View style={{ marginTop: s('space10'), gap: s('space3') }}>
           <DrawnRule delay={beat.rule} />
           <FadeIn delay={beat.page}>
             <View style={{ gap: 2, paddingTop: s('space2') }}>

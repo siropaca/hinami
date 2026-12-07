@@ -1,6 +1,6 @@
-import { photo as photoRatio, quietMotion } from '@hinami/design'
+import { photo as photoRatio, quietMotion, screenMargin } from '@hinami/design'
 import { Image } from 'expo-image'
-import { useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import {
   Animated,
   Easing,
@@ -17,19 +17,25 @@ import Svg, { Path } from 'react-native-svg'
 import { GlassIconButton, PrimaryButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
+import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
+import { NavBar } from '../../components/NavBar'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
+import { PhotoCorners } from '../../components/PhotoCorners'
 import { bottomEdge, HeadingGroup, placeFinder } from '../../components/Screen'
+import { Spread } from '../../components/Spread'
 import { DateStamp } from '../../components/Stamp'
 import { stripPrintSize } from '../../components/StripPrints'
 import {
   measureInWindow,
   measureStripPrint,
+  type WindowBox,
 } from '../../components/stripAnchor'
 import { stripFrame, stripHeight } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
-import { useTheme } from '../../theme/theme'
+import { useSpace, useTheme } from '../../theme/theme'
+import type { ThumbVM } from '../types'
 import { DarkTheme, JoinPill } from './parts'
 import type { CameraVM } from './types'
 
@@ -348,6 +354,36 @@ function Shutter({
 }
 
 /**
+ * The flash switch on glass.
+ * @returns Switch.
+ */
+function FlashButton({
+  on,
+  onToggle,
+}: {
+  readonly on: boolean
+  readonly onToggle: () => void
+}) {
+  return (
+    <Glass interactive style={{ width: 44, height: 44, borderRadius: 22 }}>
+      <Pressable
+        onPress={onToggle}
+        accessibilityRole="switch"
+        accessibilityLabel="フラッシュ"
+        accessibilityState={{ checked: on }}
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon name="flash" size={20} color={on ? 'gold' : 'ink'} />
+      </Pressable>
+    </Glass>
+  )
+}
+
+/**
  * Shown in place of the viewfinder when the camera is not allowed: what still works, and the
  * way to the OS settings (settings.md: the permission lives in the OS settings).
  * @returns Notice.
@@ -572,24 +608,7 @@ function CameraBody({
         }}
       >
         {vm.mode === 'item' ? (
-          <Glass
-            interactive
-            style={{ width: 44, height: 44, borderRadius: 22 }}
-          >
-            <Pressable
-              onPress={() => setFlash((f) => !f)}
-              accessibilityRole="switch"
-              accessibilityLabel="フラッシュ"
-              accessibilityState={{ checked: flash }}
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="flash" size={20} color={flash ? 'gold' : 'ink'} />
-            </Pressable>
-          </Glass>
+          <FlashButton on={flash} onToggle={() => setFlash((f) => !f)} />
         ) : (
           <View style={{ width: 44 }} />
         )}
@@ -775,6 +794,463 @@ function CameraBody({
           />
         )}
       </Animated.View>
+    </View>
+  )
+}
+
+/* ------------------------------------------------------------------ spread */
+
+/** Columns of prints on the camera's page. */
+const pageColumns = 3
+
+/**
+ * HINAMI's camera across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * what is shown on the left page, what answers on the right. The 3:4 viewfinder fills the left
+ * page (455×607pt at most); the right page is today's meal opened as a page (the day, the place)
+ * where every shot is pasted as a square print, and the shutter is at its bottom right, under the
+ * right thumb when the device is held like a book. The flight that ends in the strip's first
+ * print on an iPhone ends here in the page's next place, so the page is seen filling as the shots
+ * are taken, and the camera stays open for the next. Nothing lies on the fold. Always dark.
+ * @returns Camera spread.
+ */
+export function CameraSpread(props: CameraScreenProps) {
+  return (
+    <DarkTheme>
+      <CameraSpreadBody {...props} />
+    </DarkTheme>
+  )
+}
+
+/**
+ * The camera spread drawn inside the dark theme.
+ * @returns Spread with the flying shot over it.
+ */
+function CameraSpreadBody({
+  vm,
+  onClose,
+  onShutter,
+  onLibrary,
+  onNoPhoto,
+  onSettings,
+}: CameraScreenProps) {
+  const { colors, reduceMotion } = useTheme()
+  const [flash, setFlash] = useState(false)
+  const [zoom, setZoom] = useState<1 | 2>(1)
+  const [busy, setBusy] = useState(false)
+  const [shots, setShots] = useState<readonly ThumbVM[]>([])
+  const [flight, setFlight] = useState<
+    { readonly from: WindowBox; readonly to: WindowBox } | undefined
+  >()
+  const root = useRef<HostInstance>(null)
+  const finder = useRef<HostInstance>(null)
+  const slot = useRef<HostInstance>(null)
+  const blink = useRef(new Animated.Value(0)).current
+  const travel = useRef(new Animated.Value(0)).current
+  const prints = [...(vm.page?.prints ?? []), ...shots]
+
+  /** Pastes the shot on the page and lets the camera take the next. */
+  function land() {
+    setShots((list) => [
+      ...list,
+      { itemId: `shot-${list.length + 1}`, photo: vm.preview },
+    ])
+    setFlight(undefined)
+    setBusy(false)
+    onShutter?.()
+  }
+
+  const shoot = () => {
+    if (busy || vm.permission === 'denied') return
+    setBusy(true)
+    Animated.sequence([
+      Animated.timing(blink, {
+        toValue: 1,
+        duration: 50,
+        useNativeDriver: true,
+      }),
+      Animated.timing(blink, {
+        toValue: 0,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start()
+    if (reduceMotion) {
+      land()
+      return
+    }
+    Promise.all([
+      measureInWindow(root.current),
+      measureInWindow(finder.current),
+      measureInWindow(slot.current),
+    ]).then(([r, f, t]) => {
+      if (!r || !f || !t) {
+        land()
+        return
+      }
+      const at = (b: WindowBox): WindowBox => ({
+        x: b.x - r.x,
+        y: b.y - r.y,
+        width: b.width,
+        height: b.height,
+      })
+      travel.setValue(0)
+      setFlight({ from: at(f), to: at(t) })
+      Animated.timing(travel, {
+        toValue: 1,
+        duration: 520,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: false,
+      }).start(land)
+    })
+  }
+
+  return (
+    <View
+      ref={root}
+      collapsable={false}
+      // The fold between the pages is the same dark paper, never a black gap.
+      style={{ flex: 1, backgroundColor: colors.paper }}
+    >
+      <Spread
+        left={
+          <FinderPage
+            vm={vm}
+            finderRef={finder}
+            zoom={zoom}
+            onZoom={setZoom}
+            flash={flash}
+            onFlash={() => setFlash((f) => !f)}
+            blink={blink}
+            onSettings={onSettings}
+          />
+        }
+        right={
+          <ShotsPage
+            vm={vm}
+            prints={prints}
+            slotRef={slot}
+            onClose={onClose}
+            onLibrary={onLibrary}
+            onNoPhoto={onNoPhoto}
+            onShoot={shoot}
+          />
+        }
+      />
+      {flight ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            overflow: 'hidden',
+            left: travel.interpolate({
+              inputRange: [0, 1],
+              outputRange: [flight.from.x, flight.to.x],
+            }),
+            top: travel.interpolate({
+              inputRange: [0, 1],
+              outputRange: [flight.from.y, flight.to.y],
+            }),
+            width: travel.interpolate({
+              inputRange: [0, 1],
+              outputRange: [flight.from.width, flight.to.width],
+            }),
+            // Trimmed to a square on the way, cut and never squeezed (as on an iPhone).
+            height: travel.interpolate({
+              inputRange: [0, 0.7, 1],
+              outputRange: [
+                flight.from.height,
+                flight.from.width,
+                flight.to.height,
+              ],
+            }),
+          }}
+        >
+          <Image
+            source={photoUri(vm.preview, flight.from.width, flight.from.height)}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            accessible={false}
+          />
+        </Animated.View>
+      ) : null}
+    </View>
+  )
+}
+
+/**
+ * The left page of the camera spread: the 3:4 viewfinder across the page's width, in the middle
+ * of its height, with the album corners, the flash at its top left and 1× · 2× at its foot (or,
+ * for a name photo, the frame drawn in and its hint).
+ * @returns Page.
+ */
+function FinderPage({
+  vm,
+  finderRef,
+  zoom,
+  onZoom,
+  flash,
+  onFlash,
+  blink,
+  onSettings,
+}: {
+  readonly vm: CameraVM
+  readonly finderRef: RefObject<HostInstance | null>
+  readonly zoom: 1 | 2
+  readonly onZoom: (z: 1 | 2) => void
+  readonly flash: boolean
+  readonly onFlash: () => void
+  readonly blink: Animated.Value
+  readonly onSettings?: () => void
+}) {
+  const { colors, reduceMotion } = useTheme()
+  const frame = useSafeAreaFrame()
+  const insets = useSafeAreaInsets()
+  const zoomV = useRef(new Animated.Value(zoom)).current
+  useEffect(() => {
+    Animated.timing(zoomV, {
+      toValue: zoom,
+      duration: reduceMotion ? 0 : quietMotion.slideMs,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [zoom, reduceMotion, zoomV])
+  const room = frame.height - insets.top - insets.bottom
+  // The finder spans the page's width; only a page too short for it would narrow it.
+  const vfH = Math.min(frame.width / photoRatio.photoCapture, room)
+  const vfW = vfH * photoRatio.photoCapture
+  const top = insets.top + (room - vfH) / 2
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View
+        ref={finderRef}
+        collapsable={false}
+        style={{
+          position: 'absolute',
+          top,
+          left: (frame.width - vfW) / 2,
+          width: vfW,
+          height: vfH,
+          overflow: 'hidden',
+          backgroundColor: colors.surface,
+        }}
+      >
+        {vm.permission === 'denied' ? (
+          <CameraDenied onSettings={onSettings} />
+        ) : (
+          <>
+            <Animated.View
+              style={{
+                position: 'absolute',
+                inset: 0,
+                transform: [{ scale: zoomV }],
+              }}
+            >
+              <Image
+                source={photoUri(vm.preview, vfW, vfH)}
+                style={{ width: vfW, height: vfH }}
+                contentFit="cover"
+                transition={160}
+                accessible
+                accessibilityLabel="カメラのプレビュー"
+              />
+            </Animated.View>
+            {vm.mode === 'namePhoto' ? (
+              <AlbumCorners
+                width={vfW}
+                height={vfH}
+                insetX={vfW * 0.16}
+                insetY={vfH * 0.24}
+                arm={26}
+                dim
+              />
+            ) : (
+              <AlbumCorners width={vfW} height={vfH} />
+            )}
+            <Animated.View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundColor: colors.ink,
+                opacity: blink.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, 0.55],
+                }),
+              }}
+            />
+            {vm.mode === 'item' ? (
+              <View style={{ position: 'absolute', top: 16, left: 16 }}>
+                <FlashButton on={flash} onToggle={onFlash} />
+              </View>
+            ) : null}
+            <View
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 16,
+                alignItems: 'center',
+              }}
+            >
+              {vm.mode === 'namePhoto' ? (
+                <Glass
+                  style={{
+                    borderRadius: 18,
+                    paddingHorizontal: 14,
+                    paddingVertical: 8,
+                  }}
+                >
+                  <Text
+                    variant="footnote"
+                    align="center"
+                    maxFontSizeMultiplier={1.3}
+                  >
+                    ラベル・札・包装を枠に入れてください
+                  </Text>
+                </Glass>
+              ) : (
+                <ZoomPill zoom={zoom} onZoom={onZoom} />
+              )}
+            </View>
+          </>
+        )}
+      </View>
+    </View>
+  )
+}
+
+/**
+ * The right page of the camera spread: the meal the shots join, opened as a page (the day, the
+ * place, the prints pasted so far and the place where the next one lands), × at its top right,
+ * and the shutter at its bottom right with 写真から and 写真なし before it.
+ * @returns Page.
+ */
+function ShotsPage({
+  vm,
+  prints,
+  slotRef,
+  onClose,
+  onLibrary,
+  onNoPhoto,
+  onShoot,
+}: {
+  readonly vm: CameraVM
+  readonly prints: readonly ThumbVM[]
+  readonly slotRef: RefObject<HostInstance | null>
+  readonly onClose?: () => void
+  readonly onLibrary?: () => void
+  readonly onNoPhoto?: () => void
+  readonly onShoot: () => void
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const frame = useSafeAreaFrame()
+  const insets = useSafeAreaInsets()
+  const page = vm.page
+  const edge = bottomEdge(insets.bottom)
+  const width = frame.width - screenMargin * 2
+  const gap = s('space2')
+  const size = Math.floor((width - gap * (pageColumns - 1)) / pageColumns)
+  const named = vm.mode === 'namePhoto'
+  const title = page?.title ?? page?.label ?? vm.join.label
+  const note = named
+    ? 'ラベルや札、包装を撮ると、名前の候補が出ます。品は1つのままです。'
+    : page?.title
+      ? [page.label, page.note].filter(Boolean).join(' · ')
+      : '撮ると、ここから新しい食事になります。'
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <NavBar onClose={onClose} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + s('space4'),
+          paddingHorizontal: screenMargin,
+          paddingBottom: edge + shutterSize + shutterRoom * 2,
+          gap: s('space5'),
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: s('space3'),
+          }}
+        >
+          <View style={{ flex: 1, gap: s('space1') }}>
+            <Text variant="caption" color="inkSecondary">
+              {named ? page?.label : page?.day}
+            </Text>
+            <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+              {title}
+            </Text>
+            <Text variant="footnote" color="inkSecondary">
+              {note}
+            </Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+          {prints.map((t) => (
+            <ItemThumb key={t.itemId} t={t} size={size} />
+          ))}
+          <View
+            ref={slotRef}
+            collapsable={false}
+            accessible
+            accessibilityLabel={
+              named ? '名前を読む写真が入る場所' : '次の写真が貼られる場所'
+            }
+          >
+            <PhotoCorners size={size}>
+              <Icon
+                name={named ? 'labelScan' : 'camera'}
+                size={20}
+                color="inkSecondary"
+              />
+            </PhotoCorners>
+          </View>
+        </View>
+      </ScrollView>
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: edge,
+          paddingHorizontal: screenMargin,
+          paddingTop: shutterRoom,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s('space2'),
+          backgroundColor: colors.paper,
+          boxShadow: `0 -16px 16px ${colors.paper}`,
+        }}
+      >
+        {vm.locked ? null : (
+          <SideButton
+            icon="photos"
+            label="写真から"
+            hint="端末の写真から選んで残します"
+            onPress={onLibrary}
+          />
+        )}
+        {vm.locked || named ? null : (
+          <SideButton
+            icon="edit"
+            label="写真なし"
+            hint="名前か種類を入れて残します"
+            onPress={onNoPhoto}
+          />
+        )}
+        <View style={{ flex: 1 }} />
+        <Shutter
+          label={named ? '名前を読む写真を撮る' : '撮って残す'}
+          onPress={onShoot}
+          disabled={vm.permission === 'denied'}
+        />
+      </View>
     </View>
   )
 }

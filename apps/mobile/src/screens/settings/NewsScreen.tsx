@@ -5,12 +5,17 @@ import { Icon } from '../../components/Icon'
 import { SymbolMark, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../../components/Ribbon'
 import { Rule, Screen } from '../../components/Screen'
 import { AchievementStamp } from '../../components/Stamp'
 import { Text } from '../../components/Text'
 import { UnreadDot } from '../../components/Unread'
 import { useSpace, useTheme } from '../../theme/theme'
-import { EmptyLine, SettingsPage } from './parts'
+import { EmptyLine, rowBleed, rowRibbonEdge, SettingsPage } from './parts'
 import type { NewsEntryVM, NewsVM, NoticeVM } from './types'
 
 /**
@@ -27,6 +32,7 @@ export function NewsRow({
   const { colors } = useTheme()
   const s = useSpace()
   const unread = entry.type === 'notice' && entry.unread
+  const selected = useSpreadSelected(entry.id)
   return (
     <Pressable
       onPress={onPress}
@@ -34,12 +40,13 @@ export function NewsRow({
       accessibilityLabel={[unread ? '未読' : undefined, entry.date, entry.title]
         .filter(Boolean)
         .join('、')}
+      {...selectedA11y(selected)}
       style={({ pressed }) => ({
         flexDirection: 'row',
         gap: s('space3'),
         paddingVertical: s('space4'),
-        marginHorizontal: -8,
-        paddingHorizontal: 8,
+        marginHorizontal: -rowBleed,
+        paddingHorizontal: rowBleed,
         borderRadius: 6,
         backgroundColor: pressed ? colors.surface : 'transparent',
       })}
@@ -80,6 +87,7 @@ export function NewsRow({
       <View style={{ justifyContent: 'center' }}>
         <Icon name="forward" size={14} color="inkSecondary" />
       </View>
+      <SelectionRibbon selected={selected} edge={rowRibbonEdge} />
     </Pressable>
   )
 }
@@ -88,6 +96,8 @@ export function NewsRow({
 export interface NewsScreenProps {
   readonly vm: NewsVM
   readonly onBack?: () => void
+  /** Closes 設定 where it covers the screen (iPhone Duo, open like a book), beside back. */
+  readonly onClose?: () => void
   readonly onOpen?: (entry: NewsEntryVM) => void
 }
 
@@ -95,9 +105,9 @@ export interface NewsScreenProps {
  * お知らせ: HINAMI's notices, shown once as a card on 日々 and kept here to read again, and the
  * achievements unlocked afterwards, newest first. Friends' activity is not here (it has 友だち).
  */
-export function NewsScreen({ vm, onBack, onOpen }: NewsScreenProps) {
+export function NewsScreen({ vm, onBack, onClose, onOpen }: NewsScreenProps) {
   return (
-    <SettingsPage title="お知らせ" onBack={onBack}>
+    <SettingsPage title="お知らせ" onBack={onBack} onClose={onClose}>
       {vm.entries.length === 0 ? (
         <EmptyLine text="まだお知らせはありません。HINAMI からのお知らせは、届いたときに日々のいちばん上でお見せし、ここでいつでも読み返せます。" />
       ) : (

@@ -4,6 +4,11 @@ import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { FadeIn, PressableScale } from '../components/Motion'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../components/Ribbon'
 import { Sample } from '../components/Sample'
 import { gridColumns, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
@@ -77,8 +82,16 @@ const book = {
 } as const
 
 /**
+ * Where the selection ribbon lies on a book: inside its fore edge, on the cloth beside the print,
+ * the way a bookmark's ribbon runs down the book and hangs out at its foot (the ribbon's edge is
+ * measured out to the binding, so a negative one lies inside the book).
+ */
+const bookRibbonEdge = -3
+
+/**
  * One kind page on the shelf, bound as a small cloth book: the print of いまのいちばん set into
  * the cover and a paper title slip (題簽) with the kind's name. The best item's name sits under it.
+ * On the left page of a spread, the book open on the right page carries the selection ribbon.
  */
 export function KindTile({
   tile,
@@ -98,67 +111,76 @@ export function KindTile({
   const slipH = Math.round(w * 0.26)
   const h = pad + print + pad * 0.8 + slipH + pad
   const f = Math.max(11, Math.round(w * 0.105))
+  const selected = useSpreadSelected(tile.kindId)
   return (
     <PressableScale
       onPress={() => onPress?.(tile.kindId)}
       accessibilityRole="button"
       accessibilityLabel={`${tile.name}のページ${tile.bestName ? `、いちばんは${tile.bestName}` : ''}`}
+      {...selectedA11y(selected)}
       style={{ width: w, gap: s('space2') }}
     >
-      <View
-        style={{
-          width: w,
-          height: h,
-          borderRadius: 3,
-          backgroundColor: book.cloth,
-          borderWidth: 0.5,
-          borderColor: book.clothEdge,
-          flexDirection: 'row',
-          overflow: 'hidden',
-        }}
-      >
-        <View style={{ width: spine, backgroundColor: book.spine }} />
+      <View>
         <View
           style={{
-            flex: 1,
-            padding: pad,
-            paddingBottom: 0,
-            alignItems: 'center',
+            width: w,
+            height: h,
+            borderRadius: 3,
+            backgroundColor: book.cloth,
+            borderWidth: 0.5,
+            borderColor: book.clothEdge,
+            flexDirection: 'row',
+            overflow: 'hidden',
           }}
         >
-          <View
-            style={{ padding: 2, backgroundColor: book.slip, borderRadius: 1 }}
-          >
-            <ItemThumb t={tile.cover} size={print - 4} showKind={false} />
-          </View>
+          <View style={{ width: spine, backgroundColor: book.spine }} />
           <View
             style={{
-              marginTop: Math.round(pad * 0.8),
-              width: '78%',
-              height: slipH,
-              backgroundColor: book.slip,
-              borderRadius: 1,
+              flex: 1,
+              padding: pad,
+              paddingBottom: 0,
               alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 0.5,
-              borderColor: book.foil,
             }}
           >
-            <RNText
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              allowFontScaling={false}
+            <View
               style={{
-                ...fontOf('minchoBold', platform),
-                fontSize: f,
-                color: book.slipInk,
-                letterSpacing: f * 0.08,
+                padding: 2,
+                backgroundColor: book.slip,
+                borderRadius: 1,
               }}
             >
-              {tile.name}
-            </RNText>
+              <ItemThumb t={tile.cover} size={print - 4} showKind={false} />
+            </View>
+            <View
+              style={{
+                marginTop: Math.round(pad * 0.8),
+                width: '78%',
+                height: slipH,
+                backgroundColor: book.slip,
+                borderRadius: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 0.5,
+                borderColor: book.foil,
+              }}
+            >
+              <RNText
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                allowFontScaling={false}
+                style={{
+                  ...fontOf('minchoBold', platform),
+                  fontSize: f,
+                  color: book.slipInk,
+                  letterSpacing: f * 0.08,
+                }}
+              >
+                {tile.name}
+              </RNText>
+            </View>
           </View>
         </View>
+        <SelectionRibbon selected={selected} edge={bookRibbonEdge} rise={0} />
       </View>
       <Text variant="caption" color="inkSecondary" numberOfLines={1}>
         {tile.bestName ?? `${tile.count}品`}

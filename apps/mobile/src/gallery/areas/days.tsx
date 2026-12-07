@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
+import { useFold } from '../../components/PhoneFrame'
 import { SheetFrame } from '../../components/Sheet'
-import { Frontispiece, SheetPage, Spread } from '../../components/Spread'
+import { SheetPage, Spread } from '../../components/Spread'
 import {
   albumCard,
   selectAlbum,
@@ -17,14 +19,17 @@ import { DaysScreen } from '../../screens/DaysScreen'
 import { AlbumScreen } from '../../screens/days/AlbumScreen'
 import { AlbumSpread } from '../../screens/days/AlbumSpread'
 import type { AlbumTurnStyle } from '../../screens/days/AlbumTurn'
-import { CalendarScreen } from '../../screens/days/CalendarScreen'
+import {
+  CalendarScreen,
+  newestKeptDay,
+} from '../../screens/days/CalendarScreen'
 import { DaySheet } from '../../screens/days/DaySheet'
-import { MapScreen } from '../../screens/days/MapScreen'
+import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { AlbumVM, MapCamera } from '../../screens/days/types'
 import type { TopCardVM } from '../../screens/types'
 import type { GalleryEntry } from '../types'
-import { daysSpread } from '../wide'
+import { daysSpread, mealPage, newestMealId } from '../wide'
 
 const cardTitle: Readonly<Record<TopCardVM['type'], string>> = {
   feeling: 'カード: 気持ちの1問',
@@ -84,19 +89,26 @@ function pageOf(vm: AlbumVM | undefined, id: string): number {
   return Math.max(0, vm?.pages.findIndex((p) => p.id === id) ?? 0)
 }
 
+/** How a gallery album is drawn: how its pages turn, and whether it opens for the first time. */
+interface AlbumOptions {
+  readonly turn?: AlbumTurnStyle
+  readonly firstOpen?: boolean
+}
+
 /**
  * Draws an album at one of its pages.
  * @param s - Mock state (with the season records).
  * @param id - Album id.
  * @param page - Page id.
- * @param turn - How the pages are turned (the glass capsule unless given).
+ * @param options - How the pages are turned (the glass capsule unless given), and whether the album
+ *   opens for the first time.
  * @returns The album screen.
  */
 function albumAt(
   s: MockState,
   id: string,
   page: string,
-  turn?: AlbumTurnStyle,
+  options: AlbumOptions = {},
 ) {
   const vm = selectAlbum(s, id)
   return vm ? (
@@ -105,7 +117,8 @@ function albumAt(
       vm={vm}
       initialPage={pageOf(vm, page)}
       onClose={() => undefined}
-      turn={turn}
+      turn={options.turn}
+      firstOpen={options.firstOpen}
     />
   ) : null
 }
@@ -115,14 +128,15 @@ function albumAt(
  * @param s - Mock state (with the season records).
  * @param id - Album id.
  * @param page - Page id.
- * @param turn - How the pages are turned (the round glass buttons unless given).
+ * @param options - How the pages are turned (the round glass buttons unless given), and whether
+ *   the album opens for the first time.
  * @returns The album spread.
  */
 function albumSpreadAt(
   s: MockState,
   id: string,
   page: string,
-  turn?: AlbumTurnStyle,
+  options: AlbumOptions = {},
 ) {
   const vm = selectAlbum(s, id)
   return vm ? (
@@ -131,14 +145,17 @@ function albumSpreadAt(
       vm={vm}
       initialPage={pageOf(vm, page)}
       onClose={() => undefined}
-      turn={turn}
+      turn={options.turn}
+      firstOpen={options.firstOpen}
     />
   ) : null
 }
 
 /**
- * 暦 with a day's meals on the right page: the day given, or the newest day with records in the
- * month shown (the cover when the month has none).
+ * 暦 with a day's meals on the right page: the day given, or the newest day with records, ringed
+ * on the calendar as a chosen day is (newestKeptDay). Before any record the right page is the
+ * faint sample meal, as beside 日々 (mealPage): the frontispiece is only for the first spread of
+ * all.
  * @param s - Mock state.
  * @param monthId - The month (this month unless given).
  * @param dayId - The day open.
@@ -146,14 +163,11 @@ function albumSpreadAt(
  */
 function calendarSpread(s: MockState, monthId?: string, dayId?: string) {
   const vm = selectCalendar(s)
-  const month = monthId
-    ? vm.months.find((m) => m.id === monthId)
-    : vm.months[vm.months.length - 1]
-  const day =
-    dayId ?? [...(month?.days ?? [])].reverse().find((d) => d.kept)?.id
+  const day = dayId ?? newestKeptDay(vm, monthId)
   const sheet = day ? selectDaySheet(s, day) : undefined
   return (
     <Spread
+      selected={sheet ? day : undefined}
       left={<CalendarScreen vm={vm} monthId={monthId} />}
       right={
         sheet ? (
@@ -161,7 +175,7 @@ function calendarSpread(s: MockState, monthId?: string, dayId?: string) {
             <DaySheet vm={sheet} />
           </SheetPage>
         ) : (
-          <Frontispiece />
+          mealPage(s)
         )
       }
     />
@@ -169,7 +183,9 @@ function calendarSpread(s: MockState, monthId?: string, dayId?: string) {
 }
 
 /**
- * 地図 with a pin's meals on the right page: the pin given, or the place eaten at last.
+ * 地図 with a pin's meals on the right page: the pin given, or the place eaten at last, its pin
+ * gold as a chosen pin is. Before any record the right page is the faint sample meal, as beside
+ * 日々 (mealPage): the frontispiece is only for the first spread of all.
  * @param s - Mock state.
  * @param options - Where the map is, and the pin chosen.
  * @returns The spread.
@@ -179,24 +195,72 @@ function mapSpread(
   options: { readonly camera?: MapCamera; readonly key?: string } = {},
 ) {
   const vm = selectMap(s)
-  const key =
-    options.key ??
-    [...vm.places].sort((a, b) => b.latestAt.localeCompare(a.latestAt))[0]?.key
+  const key = options.key ?? latestPlaceKey(vm)
   const sheet = key ? selectPinSheet(s, [key]) : undefined
   return (
     <Spread
-      left={<MapScreen vm={vm} camera={options.camera} selectedKey={key} />}
+      left={
+        <MapScreen
+          vm={vm}
+          camera={options.camera}
+          selectedKey={sheet ? key : undefined}
+        />
+      }
       right={
         sheet ? (
           <SheetPage>
             <PinSheet vm={sheet} />
           </SheetPage>
         ) : (
-          <Frontispiece />
+          mealPage(s)
         )
       }
     />
   )
+}
+
+/**
+ * 地図 on one screen. On the iPhone Duo held upright the chosen place's meals lie under the
+ * fold, its pin gold on the map: the place given, or the place eaten at last.
+ * @param s - Mock state.
+ * @param options - Where the map is, and the pin chosen.
+ * @returns The map.
+ */
+function mapAt(
+  s: MockState,
+  options: { readonly camera?: MapCamera; readonly key?: string } = {},
+) {
+  const vm = selectMap(s)
+  const key = options.key ?? latestPlaceKey(vm)
+  const sheet = key ? selectPinSheet(s, [key]) : undefined
+  return (
+    <OnFold
+      folded={
+        <MapScreen
+          vm={vm}
+          camera={options.camera}
+          selectedKey={sheet ? key : undefined}
+          places={sheet ? <PinSheet vm={sheet} beside /> : undefined}
+        />
+      }
+      unfolded={<MapScreen vm={vm} camera={options.camera} />}
+    />
+  )
+}
+
+/**
+ * One of two screens, by whether a fold crosses the screen (the iPhone Duo held upright), where
+ * what an iPhone opens as a sheet lies under the fold instead.
+ * @returns The screen for the device.
+ */
+function OnFold({
+  folded,
+  unfolded,
+}: {
+  readonly folded: ReactNode
+  readonly unfolded: ReactNode
+}) {
+  return useFold()?.axis === 'horizontal' ? folded : unfolded
 }
 
 /**
@@ -224,7 +288,8 @@ function daySheetOver(s: MockState, id: string) {
 }
 
 /**
- * The pin sheet of a place, open over the map with its pin chosen.
+ * The pin sheet of a place, open over the map with its pin chosen (under the fold on the iPhone
+ * Duo held upright).
  * @param s - Mock state (with the season records).
  * @param key - Place key.
  * @param center - Where the map is.
@@ -238,7 +303,7 @@ function sheetOver(
   detent: number,
 ) {
   const vm = selectPinSheet(s, [key])
-  return (
+  const over = (
     <View style={{ flex: 1 }}>
       <MapScreen
         vm={selectMap(s)}
@@ -255,6 +320,12 @@ function sheetOver(
         </View>
       ) : null}
     </View>
+  )
+  return (
+    <OnFold
+      folded={mapAt(s, { camera: { center, kmWide: 2.4 }, key })}
+      unfolded={over}
+    />
   )
 }
 
@@ -337,7 +408,7 @@ const viewEntries: readonly GalleryEntry[] = [
     area: 'days',
     fresh: true,
     title: '暦 (0件)',
-    note: '日付だけの月。今日は細い金の輪。文も見本も置かない (暦は本物の日付の升で、どこに並ぶかは升が伝える)',
+    note: '日付だけの月。今日は細い金の輪。暦には文も見本も置かない (暦は本物の日付の升で、どこに並ぶかは升が伝える)。Duo の見開きでは、右の頁に日々の 0 件と同じ薄い見本の食事を置く',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: (s) => ({ ...s, meals: [], items: [] }),
@@ -363,7 +434,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     state: rich,
     wide: (s) => mapSpread(s),
-    render: (s) => <MapScreen vm={selectMap(s)} />,
+    render: (s) => mapAt(s),
   },
   {
     id: 'map-street',
@@ -377,12 +448,10 @@ const viewEntries: readonly GalleryEntry[] = [
       mapSpread(s, {
         camera: { center: { lat: 35.7045, lng: 139.5975 }, kmWide: 2.4 },
       }),
-    render: (s) => (
-      <MapScreen
-        vm={selectMap(s)}
-        camera={{ center: { lat: 35.7045, lng: 139.5975 }, kmWide: 2.4 }}
-      />
-    ),
+    render: (s) =>
+      mapAt(s, {
+        camera: { center: { lat: 35.7045, lng: 139.5975 }, kmWide: 2.4 },
+      }),
   },
   {
     id: 'map-all',
@@ -393,10 +462,7 @@ const viewEntries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     state: rich,
     wide: (s) => mapSpread(s, { camera: selectMap(s).allCamera }),
-    render: (s) => {
-      const vm = selectMap(s)
-      return <MapScreen vm={vm} camera={vm.allCamera} />
-    },
+    render: (s) => mapAt(s, { camera: selectMap(s).allCamera }),
   },
   {
     id: 'map-sparse',
@@ -408,7 +474,7 @@ const viewEntries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     state: keep(['m-1129-yuge']),
     wide: (s) => mapSpread(s),
-    render: (s) => <MapScreen vm={selectMap(s)} />,
+    render: (s) => mapAt(s),
   },
   {
     id: 'map-empty',
@@ -420,7 +486,7 @@ const viewEntries: readonly GalleryEntry[] = [
     variants: ['light'],
     state: (s) => ({ ...s, meals: [], items: [] }),
     wide: (s) => mapSpread(s),
-    render: (s) => <MapScreen vm={selectMap(s)} />,
+    render: (s) => mapAt(s),
   },
   {
     id: 'pin-sheet',
@@ -492,40 +558,59 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'album-turn-a',
     area: 'days',
-    title: 'アルバムのめくり方 a. 角をめくる',
-    note: '下のガラスをなくし、ページを画面の下まで伸ばす。めくるのはスワイプが先で、小口の下の角を少し折り上げた形が次のページ、綴じ側の控えめな角が前のページ。ページ番号はそのまま',
+    title: 'アルバムのめくり方 a. ページの角をめくる',
+    note: '下のボタンをなくし、ページを画面の下まで伸ばす。めくるのはスワイプが先で、小口の下の角がめくれて次のページの紙がのぞく。残りのページと読んだページは、左右の紙の縁で見せる。左の余白と綴じ目は前のページのボタン',
     variants: ['light', 'dark', 'large'],
     state: rich,
-    wide: (s) => albumSpreadAt(s, '2026-autumn', 'returned', 'corner'),
-    render: (s) => albumAt(s, '2026-autumn', 'returned', 'corner'),
+    wide: (s) =>
+      albumSpreadAt(s, '2026-autumn', 'returned', { turn: 'corner' }),
+    render: (s) => albumAt(s, '2026-autumn', 'returned', { turn: 'corner' }),
   },
   {
     id: 'album-turn-a-cover',
     area: 'days',
-    title: 'アルバムのめくり方 a. 角をめくる (表紙)',
-    note: '表紙の角は、布の下の紙をのぞかせる (布と同じく明暗で替えない)。押すとアルバムが開く',
+    title: 'アルバムのめくり方 a. ページの角をめくる (表紙)',
+    note: '表紙の角は、布の下の明るい紙をのぞかせる。はじめて開いたときだけ、角が一度めくれて戻る (動きを減らす設定では動かさない。ここは戻ったあとの形)',
     variants: ['light', 'dark', 'large'],
     state: rich,
-    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover', 'corner'),
-    render: (s) => albumAt(s, '2026-autumn', 'cover', 'corner'),
+    wide: (s) =>
+      albumSpreadAt(s, '2026-autumn', 'cover', {
+        turn: 'corner',
+        firstOpen: true,
+      }),
+    render: (s) =>
+      albumAt(s, '2026-autumn', 'cover', { turn: 'corner', firstOpen: true }),
+  },
+  {
+    id: 'album-turn-a-last',
+    area: 'days',
+    title: 'アルバムのめくり方 a. ページの角をめくる (あとがき)',
+    note: '最後のページには角を置かず、小口に墨の布の裏表紙の縁をのぞかせて、ここで終わることを伝える',
+    variants: ['light', 'dark', 'large'],
+    state: rich,
+    wide: (s) =>
+      albumSpreadAt(s, '2026-autumn', 'colophon', { turn: 'corner' }),
+    render: (s) => albumAt(s, '2026-autumn', 'colophon', { turn: 'corner' }),
   },
   {
     id: 'album-turn-b',
     area: 'days',
-    title: 'アルバムのめくり方 b. ページの点',
-    note: 'ガラスを置かず、ページの下に OS と同じページの点を並べる。いまのページは墨、ほかは罫の色。点の左右を押すと前後にめくる',
+    title: 'アルバムのめくり方 b. 左右の下にボタンを分ける',
+    note: 'ガラスの帯をやめ、丸いボタンを左下 (前のページ) と右下 (次のページ) に分けて置く。めくる先がないほうは出さない。ページ番号はページに 1 回だけ',
     variants: ['light', 'dark', 'large'],
     state: rich,
-    render: (s) => albumAt(s, '2026-autumn', 'returned', 'dots'),
+    wide: (s) => albumSpreadAt(s, '2026-autumn', 'returned', { turn: 'split' }),
+    render: (s) => albumAt(s, '2026-autumn', 'returned', { turn: 'split' }),
   },
   {
-    id: 'album-turn-c',
+    id: 'album-turn-b-cover',
     area: 'days',
-    title: 'アルバムのめくり方 c. いまの形に、何ページ目かを足す',
-    note: 'いまのガラスの帯のまま、真ん中にいつも場所を出す。端は表紙とあとがき、間はページの下に刷った番号と同じ数で「2 / 7」 (表紙は数えない)',
+    title: 'アルバムのめくり方 b. 左右の下にボタンを分ける (表紙)',
+    note: '表紙では前のページのボタンを出さず、右下のボタンは「アルバムを開く」',
     variants: ['light', 'dark', 'large'],
     state: rich,
-    render: (s) => albumAt(s, '2026-autumn', 'returned', 'capsule'),
+    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover', { turn: 'split' }),
+    render: (s) => albumAt(s, '2026-autumn', 'cover', { turn: 'split' }),
   },
   {
     id: 'album-summer',
@@ -597,6 +682,24 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'days',
     wide: (s) => daysSpread(s),
     render: (s) => <DaysScreen vm={selectDays(s)} />,
+  },
+  {
+    id: 'days-view-menu',
+    area: 'days',
+    title: '日々 (見方のメニュー · iPhone Duo)',
+    note: 'iPhone Duo では、上の段のボタンを右の縦の帯へ移す。日 · 暦 · 地図 は、いまの見方の記号を 1 つの丸いボタンにし、押すとメニューで 3 つから選ぶ (OS のツールバーのメニューと同じ)。ほかの端末では、上の段の 3 つの切り替えのまま',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    // The menu opens over the right page, so the left page is in front.
+    wide: (s) => (
+      <Spread
+        front="left"
+        left={<DaysScreen vm={selectDays(s)} viewMenuOpen />}
+        right={mealPage(s)}
+        selected={newestMealId(s)}
+      />
+    ),
+    render: (s) => <DaysScreen vm={selectDays(s)} viewMenuOpen />,
   },
   ...cards.map(
     (card): GalleryEntry => ({

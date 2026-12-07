@@ -30,6 +30,11 @@ export type SettingsSwitch = 'keepPhotos' | 'sendToAI' | 'improve'
 export interface SettingsScreenProps {
   readonly vm: SettingsVM
   readonly onBack?: () => void
+  /**
+   * Closes 設定 where it covers the screen instead of being pushed (iPhone Duo, open like a book:
+   * it covers both pages, so × at the top of the side band in place of back).
+   */
+  readonly onClose?: () => void
   readonly onOpen?: (link: SettingsLink) => void
   readonly onSwitch?: (key: SettingsSwitch, on: boolean) => void
   /** Show the rows that exist only in the mock (replaying the first screens). */
@@ -79,14 +84,20 @@ export function Colophon({ version }: { readonly version: string }) {
 export function SettingsScreen({
   vm,
   onBack,
+  onClose,
   onOpen,
   onSwitch,
   mockRows,
 }: SettingsScreenProps) {
   return (
-    <SettingsPage title="設定" onBack={onBack}>
+    <SettingsPage
+      title="設定"
+      onBack={onClose ? undefined : onBack}
+      onClose={onClose}
+    >
       <SettingsGroup>
         <SettingRow
+          id="news"
           label="お知らせ"
           value={
             vm.unreadNews > 0 ? `新しいお知らせ${vm.unreadNews}件` : undefined
@@ -95,6 +106,7 @@ export function SettingsScreen({
           onPress={() => onOpen?.('news')}
         />
         <SettingRow
+          id="notifications"
           label="通知"
           value={vm.notifications}
           onPress={() => onOpen?.('notifications')}
@@ -108,6 +120,7 @@ export function SettingsScreen({
           onChange={(on) => onSwitch?.('keepPhotos', on)}
         />
         <SettingRow
+          id="homes"
           label="覚えた家"
           value={countText(vm.homes, 'か所')}
           onPress={() => onOpen?.('homes')}
@@ -115,11 +128,13 @@ export function SettingsScreen({
       </SettingsGroup>
       <SettingsGroup title="好みと思い出">
         <SettingRow
+          id="notInTaste"
           label="好みに入れない"
           value={countText(vm.notInTaste, '件')}
           onPress={() => onOpen?.('notInTaste')}
         />
         <SettingRow
+          id="notInMemories"
           label="思い出に出さない"
           value={countText(vm.notInMemories, '件')}
           onPress={() => onOpen?.('notInMemories')}
@@ -145,16 +160,19 @@ export function SettingsScreen({
       {vm.friends ? (
         <SettingsGroup title="友だち">
           <SettingRow
+            id="name"
             label="名前"
             value={vm.friends.name}
             onPress={() => onOpen?.('name')}
           />
           <SettingRow
+            id="share"
             label="はじめの見せ方"
             value={vm.friends.shareDefault}
             onPress={() => onOpen?.('share')}
           />
           <SettingRow
+            id="blocked"
             label="ブロックした人"
             value={countText(vm.friends.blocked, '人')}
             onPress={() => onOpen?.('blocked')}
@@ -163,6 +181,7 @@ export function SettingsScreen({
       ) : null}
       <SettingsGroup title="アカウント">
         <SettingRow
+          id="account"
           label="アカウント"
           value={vm.account}
           onPress={() => onOpen?.('account')}
@@ -170,16 +189,26 @@ export function SettingsScreen({
       </SettingsGroup>
       <SettingsGroup title="HINAMI について">
         <SettingRow
+          id="contact"
           label="お問い合わせ"
           note="不具合やご意見も、こちらからどうぞ。"
           onPress={() => onOpen?.('contact')}
         />
-        <SettingRow label="利用規約" onPress={() => onOpen?.('terms')} />
         <SettingRow
+          id="terms"
+          label="利用規約"
+          onPress={() => onOpen?.('terms')}
+        />
+        <SettingRow
+          id="privacy"
           label="プライバシーポリシー"
           onPress={() => onOpen?.('privacy')}
         />
-        <SettingRow label="ライセンス" onPress={() => onOpen?.('licenses')} />
+        <SettingRow
+          id="licenses"
+          label="ライセンス"
+          onPress={() => onOpen?.('licenses')}
+        />
       </SettingsGroup>
       {mockRows ? (
         <SettingsGroup
@@ -187,6 +216,7 @@ export function SettingsScreen({
           footnote="画面を確かめるための行で、アプリには出しません。"
         >
           <SettingRow
+            id="replayOnboarding"
             label="はじめての画面を見る（モック）"
             onPress={() => onOpen?.('replayOnboarding')}
           />

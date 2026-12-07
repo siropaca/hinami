@@ -55,42 +55,78 @@ export function AppIconMark({ size }: { readonly size: number }) {
 export function SampleNotification({
   title,
   body,
+  large = false,
 }: {
   readonly title: string
   readonly body: string
+  /** Drawn larger, alone on the left page of a spread (iPhone Duo, open like a book). */
+  readonly large?: boolean
 }) {
   const s = useSpace()
+  const textVariant = large ? 'body' : 'footnote'
   return (
     <Glass
       accessible
       accessibilityLabel={`届く通知の例。${title}。${body}`}
       style={{
-        borderRadius: 24,
-        padding: s('space3') + 2,
+        borderRadius: large ? 30 : 24,
+        padding: large ? s('space4') + 2 : s('space3') + 2,
         flexDirection: 'row',
         gap: s('space3'),
         alignItems: 'center',
       }}
     >
-      <AppIconMark size={38} />
-      <View style={{ flex: 1, gap: 1 }}>
+      <AppIconMark size={large ? 52 : 38} />
+      <View style={{ flex: 1, gap: large ? 2 : 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
           <Text
-            variant="footnote"
+            variant={textVariant}
             style={{ flex: 1, fontWeight: '600' }}
             numberOfLines={2}
           >
             {title}
           </Text>
-          <Text variant="caption" color="inkSecondary">
+          <Text variant={large ? 'footnote' : 'caption'} color="inkSecondary">
             今
           </Text>
         </View>
-        <Text variant="footnote" color="inkSecondary">
+        <Text variant={textVariant} color="inkSecondary">
           {body}
         </Text>
       </View>
     </Glass>
+  )
+}
+
+/**
+ * The left page of 通知のお願い on a spread (iPhone Duo, open like a book): the notification that
+ * would arrive, drawn large in the middle of the page, so it is seen before the question on the
+ * right page (direction.md "広い画面").
+ */
+export function NotifSamplePage({ vm }: { readonly vm: NotifVM }) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.paper,
+        justifyContent: 'center',
+        paddingHorizontal: screenMargin,
+        gap: s('space3'),
+      }}
+    >
+      <Text variant="footnote" color="inkSecondary" align="center">
+        届く通知の例
+      </Text>
+      <FadeIn delay={120}>
+        <SampleNotification
+          title={vm.sample.title}
+          body={vm.sample.body}
+          large
+        />
+      </FadeIn>
+    </View>
   )
 }
 
@@ -103,6 +139,11 @@ export interface NotifScreenProps {
   /** The OS prompt is showing (only after 受け取る; the mock draws a stand-in). */
   readonly asking?: boolean
   readonly onAnswer?: (allow: boolean) => void
+  /**
+   * The example notification is on the left page beside this one (NotifSamplePage), so it is
+   * left out here.
+   */
+  readonly sampleBeside?: boolean
 }
 
 /**
@@ -117,6 +158,7 @@ export function NotifScreen({
   onPromo,
   asking,
   onAnswer,
+  sampleBeside,
 }: NotifScreenProps) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -143,9 +185,11 @@ export function NotifScreen({
           HINAMI
           から通知を送るのは、次のときだけです。記録をうながす通知は送りません。
         </Text>
-        <FadeIn delay={120} style={{ marginTop: s('space6') }}>
-          <SampleNotification title={vm.sample.title} body={vm.sample.body} />
-        </FadeIn>
+        {sampleBeside ? null : (
+          <FadeIn delay={120} style={{ marginTop: s('space6') }}>
+            <SampleNotification title={vm.sample.title} body={vm.sample.body} />
+          </FadeIn>
+        )}
         <View style={{ marginTop: s('space6') }}>
           {vm.lines.map((l, i) => (
             <Fragment key={l.title}>

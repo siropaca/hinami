@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { SheetFrame } from '../../components/Sheet'
 import { Spread } from '../../components/Spread'
@@ -38,7 +39,7 @@ import {
 } from '../../screens/settings/SettingsListScreen'
 import { SettingsScreen } from '../../screens/settings/SettingsScreen'
 import type { GalleryEntry } from '../types'
-import { besideList, sheetOver } from '../wide'
+import { besideList, sheetBeside } from '../wide'
 
 /** Stands in for navigation in the gallery, so the back button is drawn. */
 function noop(): void {}
@@ -88,7 +89,9 @@ function oneMeal(s: MockState): MockState {
 }
 
 /**
- * 設定 as the left page of a spread (iPhone Duo, open like a book), beside what it opened.
+ * 設定 as the left page of a spread (iPhone Duo, open like a book), beside what it opened. It
+ * covers both pages (direction.md "広い画面"), so × at the top of the side band closes it in
+ * place of back, and the bars are hidden.
  * @param s - Mock state.
  * @param settings - Settings state.
  * @returns The list.
@@ -96,7 +99,7 @@ function oneMeal(s: MockState): MockState {
 function settingsList(s: MockState, settings: SettingsState) {
   return (
     <SettingsScreen
-      onBack={noop}
+      onClose={noop}
       vm={selectSettings(s, settings, version)}
       mockRows={settings === initialSettings}
     />
@@ -114,8 +117,61 @@ function settingsSpread(s: MockState, settings: SettingsState) {
     <Spread
       left={settingsList(s, settings)}
       right={<NewsScreen vm={selectNews(s, settings)} />}
+      selected="news"
     />
   )
+}
+
+/**
+ * アカウントを削除 on the book: アカウント, where it was opened, on the left page (its back
+ * returns to 設定, its × closes 設定), the ribbon at the row.
+ * @param page - アカウントを削除, the right page.
+ * @returns The spread.
+ */
+function deleteAccountSpread(page: ReactNode): ReactNode {
+  return (
+    <Spread
+      left={
+        <AccountScreen
+          onBack={noop}
+          onClose={noop}
+          vm={selectAccount(initialSettings)}
+        />
+      }
+      right={page}
+      selected="deleteAccount"
+    />
+  )
+}
+
+/**
+ * The row of 設定 each screen is opened from: on the book, the ribbon marks it on the left page.
+ * Keyed by the gallery entry.
+ */
+const openedFrom: Readonly<Record<string, string>> = {
+  news: 'news',
+  'news-one': 'news',
+  'news-empty': 'news',
+  'settings-notifications': 'notifications',
+  'settings-notifications-later': 'notifications',
+  'settings-notifications-asking': 'notifications',
+  'settings-notifications-denied': 'notifications',
+  'settings-sub': 'notInTaste',
+  'settings-sub-taste-empty': 'notInTaste',
+  'settings-sub-homes': 'homes',
+  'settings-sub-memories': 'notInMemories',
+  'settings-sub-empty': 'notInMemories',
+  'settings-sub-blocked': 'blocked',
+  'settings-name': 'name',
+  'settings-share': 'share',
+  'settings-contact': 'contact',
+  'settings-contact-filled': 'contact',
+  'settings-contact-images-full': 'contact',
+  'settings-contact-sent': 'contact',
+  'settings-licenses': 'licenses',
+  account: 'account',
+  'account-signed-out': 'account',
+  'account-signout': 'account',
 }
 
 /** Screens of 設定 and お知らせ. */
@@ -196,9 +252,14 @@ const screens: readonly GalleryEntry[] = [
       return (
         <Spread
           left={
-            <NewsScreen onBack={noop} vm={selectNews(s, initialSettings)} />
+            <NewsScreen
+              onBack={noop}
+              onClose={noop}
+              vm={selectNews(s, initialSettings)}
+            />
           }
           right={vm ? <NoticeScreen vm={vm} /> : null}
+          selected="n-1"
         />
       )
     },
@@ -282,15 +343,11 @@ const screens: readonly GalleryEntry[] = [
     title: '好みに入れない · 期間を足す',
     note: 'シート (タブバーの上に開く)。はじめとおわりは OS の日付の選び方 (モックは閉じた形)',
     variants: ['light', 'dark', 'large'],
+    // On the book, 好みに入れない, where the sheet was opened, moves to the left page and the
+    // sheet is laid on the right page. The side band holds only the sheet's × while it is open.
     wide: (s) =>
-      sheetOver(
-        <Spread
-          left={settingsList(s, initialSettings)}
-          right={
-            <SettingsListScreen vm={selectNotInTaste(s, initialSettings)} />
-          }
-        />,
-        0.5,
+      sheetBeside(
+        <SettingsListScreen vm={selectNotInTaste(s, initialSettings)} />,
         <AddPeriodSheet from="2026年11月16日" to="2026年11月22日" />,
       ),
     render: (s) => (
@@ -500,6 +557,13 @@ const screens: readonly GalleryEntry[] = [
     title: 'アカウントを削除',
     note: '消えるものを記録から数えて見せ、残るもの (端末の写真) も書く。墨だけで、赤や急かす言葉を使わない',
     tab: 'days',
+    wide: (s) =>
+      deleteAccountSpread(
+        <DeleteAccountScreen
+          onBack={noop}
+          vm={selectDeleteAccount(s, initialSettings)}
+        />,
+      ),
     render: (s) => (
       <DeleteAccountScreen
         onBack={noop}
@@ -516,6 +580,13 @@ const screens: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: oneMeal,
+    wide: (s) =>
+      deleteAccountSpread(
+        <DeleteAccountScreen
+          onBack={noop}
+          vm={selectDeleteAccount(s, { ...early, keepPhotos: false })}
+        />,
+      ),
     render: (s) => (
       <DeleteAccountScreen
         onBack={noop}
@@ -530,6 +601,14 @@ const screens: readonly GalleryEntry[] = [
     note: 'OS の確かめでもう一度。アプリでは OS の Alert (削除は OS の赤)',
     tab: 'days',
     variants: ['light', 'dark'],
+    wide: (s) =>
+      deleteAccountSpread(
+        <DeleteAccountScreen
+          onBack={noop}
+          vm={selectDeleteAccount(s, initialSettings)}
+          confirming
+        />,
+      ),
     render: (s) => (
       <DeleteAccountScreen
         onBack={noop}
@@ -541,11 +620,17 @@ const screens: readonly GalleryEntry[] = [
 ]
 
 /**
- * Gallery entries of 設定 and お知らせ. On the book, a screen opened from 設定 is the right page
- * beside it (a newcomer's 設定 for the newcomer's screens).
+ * Gallery entries of 設定 and お知らせ. On the book, 設定 covers both pages without the bars, and a
+ * screen opened from it is the right page beside it, the ribbon at its row (a newcomer's 設定 for
+ * the newcomer's screens).
  */
-export const entries: readonly GalleryEntry[] = screens.map((e) =>
-  e.wide
+export const entries: readonly GalleryEntry[] = screens.map((e) => ({
+  ...(e.wide
     ? e
-    : besideList(e, (s) => settingsList(s, e.fresh ? early : initialSettings)),
-)
+    : besideList(
+        e,
+        (s) => settingsList(s, e.fresh ? early : initialSettings),
+        openedFrom[e.id],
+      )),
+  wideTab: null,
+}))

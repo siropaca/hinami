@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
+import { useSafeAreaFrame } from 'react-native-safe-area-context'
+import { Sample } from '../../components/Sample'
+import { Screen } from '../../components/Screen'
 import { largeDetent, SheetFrame } from '../../components/Sheet'
-import { Frontispiece, Spread } from '../../components/Spread'
+import { Spread } from '../../components/Spread'
+import { Text } from '../../components/Text'
 import { friends } from '../../mock/data'
 import {
   type FriendsAction,
@@ -19,6 +23,7 @@ import {
   selectQrScan,
   selectQrShow,
   selectReport,
+  selectSampleFriendMeal,
   selectThread,
   selectThreads,
   selectUnfriend,
@@ -26,11 +31,14 @@ import {
 import type { MockState } from '../../mock/store'
 import { FriendListScreen } from '../../screens/friends/FriendListScreen'
 import { FriendMealScreen } from '../../screens/friends/FriendMealScreen'
-import { FriendsScreen } from '../../screens/friends/FriendsScreen'
+import {
+  FriendsScreen,
+  friendListSelection,
+} from '../../screens/friends/FriendsScreen'
 import { MessageSheet } from '../../screens/friends/MessageSheet'
-import { NameScreen } from '../../screens/friends/NameScreen'
-import { QrScanScreen } from '../../screens/friends/QrScanScreen'
-import { QrShowScreen } from '../../screens/friends/QrShowScreen'
+import { NameScreen, NameSpread } from '../../screens/friends/NameScreen'
+import { QrScanScreen, QrScanSpread } from '../../screens/friends/QrScanScreen'
+import { QrShowScreen, QrShowSpread } from '../../screens/friends/QrShowScreen'
 import { ReportSheet } from '../../screens/friends/ReportSheet'
 import { StampSheet } from '../../screens/friends/StampSheet'
 import { ThreadScreen } from '../../screens/friends/ThreadScreen'
@@ -40,7 +48,7 @@ import {
   type UnfriendStep,
 } from '../../screens/friends/UnfriendSheet'
 import type { GalleryEntry } from '../types'
-import { coverSpread, sheetOver } from '../wide'
+import { sheetBeside } from '../wide'
 
 /** Handlers for the gallery's still frames, so the navigation buttons are drawn. */
 const noop = () => undefined
@@ -158,8 +166,28 @@ function meal(s: MockState, local: FriendsLocal, id: string) {
 }
 
 /**
+ * The right page beside 友だち before anything is shared (no friend yet, or a friend who has not
+ * shared): a friend's meal as it will be, drawn faint with the same made-up friend as the feed's
+ * sample, melting into the paper. It cannot be pressed; VoiceOver reads it as one sample.
+ * @returns Page.
+ */
+function SampleFriendMealPage({ state }: { readonly state: MockState }) {
+  const frame = useSafeAreaFrame()
+  const vm = selectSampleFriendMeal(state)
+  const names = vm.prints.map((p) => p.name).filter(Boolean)
+  return (
+    <Sample label={`${vm.name}の${names.join('と')}`}>
+      <View style={{ height: frame.height }}>
+        <FriendMealScreen vm={vm} />
+      </View>
+    </Sample>
+  )
+}
+
+/**
  * 友だち on the book: the feed on the left page and a friend's meal on the right page (the newest
- * shared meal unless given). The cover when nothing is shared yet.
+ * shared meal unless given), with the ribbon at that meal. Before anything is shared, the right
+ * page is a friend's sample meal.
  * @param s - Mock state.
  * @param local - Area state.
  * @param options - The meal open, or the right page itself.
@@ -172,19 +200,35 @@ function friendsSpread(
 ): ReactNode {
   const vm = selectFriendsTab(s, local)
   const id = options.mealId ?? vm.days[0]?.entries[0]?.id
+  const page = options.page ?? (id ? meal(s, local, id) : null)
   return (
     <Spread
       left={<FriendsScreen vm={vm} />}
-      right={
-        options.page ?? (id ? meal(s, local, id) : null) ?? <Frontispiece />
-      }
+      right={page ?? <SampleFriendMealPage state={s} />}
+      selected={page ? id : undefined}
     />
   )
 }
 
 /**
- * メッセージ on the book: the threads on the left page and a thread on the right page (the newest
- * unless given), its composer at the bottom of the page.
+ * The right page of メッセージ with no thread yet: where an exchange will be read.
+ * @returns Page.
+ */
+function NoThreadPage() {
+  return (
+    <Screen bar withChrome={false}>
+      <Text variant="body" color="inkSecondary">
+        友だちの食事にスタンプやメッセージを送ると、ここでやりとりを読めます。
+      </Text>
+    </Screen>
+  )
+}
+
+/**
+ * メッセージ on the book: a full-screen cover over both pages (direction.md "広い画面"), the
+ * threads on the left page and a thread on the right page (the newest unless given), its composer
+ * at the bottom of the page and the ribbon at its row. The bars are hidden, as in a thread on an
+ * iPhone, and × at the top of the side band closes the cover, in place of back.
  * @param s - Mock state.
  * @param local - Area state.
  * @param friendId - The thread open.
@@ -195,18 +239,19 @@ function threadsSpread(
   local: FriendsLocal,
   friendId?: string,
 ): ReactNode {
-  const vm = selectThreads(s, local)
-  const id = friendId ?? vm.rows[0]?.friendId
+  const open = friendId ?? selectThreads(s, local).rows[0]?.friendId
+  const page = open ? thread(s, local, open) : null
   return (
     <Spread
-      left={<ThreadsScreen vm={vm} onBack={noop} />}
-      right={(id ? thread(s, local, id) : null) ?? <Frontispiece />}
+      left={<ThreadsScreen vm={selectThreads(s, local)} onClose={noop} />}
+      right={page ?? <NoThreadPage />}
+      selected={page ? open : undefined}
     />
   )
 }
 
 /**
- * 友だちの一覧 on the right page beside 友だち.
+ * 友だちの一覧 on the right page beside 友だち, the 「N人」 line marked by the ribbon.
  * @param s - Mock state.
  * @param local - Area state.
  * @returns The spread.
@@ -216,6 +261,7 @@ function friendListSpread(s: MockState, local: FriendsLocal): ReactNode {
     <Spread
       left={<FriendsScreen vm={selectFriendsTab(s, local)} />}
       right={<FriendListScreen vm={selectFriendList(s, local)} onBack={noop} />}
+      selected={friendListSelection}
     />
   )
 }
@@ -244,17 +290,60 @@ function unfriend(s: MockState, step: UnfriendStep) {
 }
 
 /**
- * The unfriend sheet over the friend list, on the book.
+ * The unfriend sheet on the book: laid on the right page over the friend list, 友だち on the left
+ * page as it was.
  * @param s - Mock state.
  * @param step - Step of the sheet.
  * @returns The spread with the sheet.
  */
 function unfriendSpread(s: MockState, step: UnfriendStep): ReactNode {
   const vm = selectUnfriend(s, initialFriendsLocal, 'f-kenji')
-  return sheetOver(
-    friendListSpread(s, initialFriendsLocal),
-    0.56,
+  return sheetBeside(
+    <FriendsScreen vm={selectFriendsTab(s, initialFriendsLocal)} />,
     vm ? <UnfriendSheet vm={vm} initialStep={step} /> : null,
+    { selected: friendListSelection, withChrome: true },
+  )
+}
+
+/**
+ * A sheet opened from a friend's meal, on the book: laid on the right page over the meal, 友だち
+ * on the left page as it was, the ribbon at that meal.
+ * @param s - Mock state.
+ * @param mealId - The meal it was opened from.
+ * @param sheet - The sheet's content, without its own ×.
+ * @returns The spread with the sheet.
+ */
+function mealSheetSpread(
+  s: MockState,
+  mealId: string,
+  sheet: ReactNode,
+): ReactNode {
+  return sheetBeside(
+    <FriendsScreen vm={selectFriendsTab(s, initialFriendsLocal)} />,
+    sheet,
+    { selected: mealId, withChrome: true },
+  )
+}
+
+/**
+ * A sheet opened from a message, on the book: laid on the right page over the thread, the threads
+ * on the left page as they were, the ribbon at the thread (メッセージ covers both pages, so no
+ * bars). While the sheet is laid on, the side band holds only the sheet's ×: the cover's × comes
+ * back once the sheet is closed, as a cover cannot be closed from under its sheet on an iPhone.
+ * @param s - Mock state.
+ * @param friendId - The thread it was opened from.
+ * @param sheet - The sheet's content, without its own ×.
+ * @returns The spread with the sheet.
+ */
+function threadSheetSpread(
+  s: MockState,
+  friendId: string,
+  sheet: ReactNode,
+): ReactNode {
+  return sheetBeside(
+    <ThreadsScreen vm={selectThreads(s, initialFriendsLocal)} />,
+    sheet,
+    { selected: friendId },
   )
 }
 
@@ -313,10 +402,9 @@ export const entries: readonly GalleryEntry[] = [
     title: '名前を決める',
     note: '友だちの機能をはじめて使うときだけ、QR の手前で。友だちの画面での見え方を、自分の最後の食事を一覧の本物の行に入れて、その場で見せる',
     fresh: true,
-    wide: (s) =>
-      coverSpread(
-        <NameScreen value="" onClose={noop} preview={selectNamePreview(s)} />,
-      ),
+    wide: (s) => (
+      <NameSpread value="" onClose={noop} preview={selectNamePreview(s)} />
+    ),
     render: (s) => (
       <NameScreen value="" onClose={noop} preview={selectNamePreview(s)} />
     ),
@@ -328,14 +416,13 @@ export const entries: readonly GalleryEntry[] = [
     note: '長い名前 (12文字まで)。入力欄は1行のまま (名前は短いので広げない)。プレビューは折り返して収まる',
     fresh: true,
     variants: ['light', 'dark'],
-    wide: (s) =>
-      coverSpread(
-        <NameScreen
-          value={mockLongNamedFriend.name}
-          onClose={noop}
-          preview={selectNamePreview(s)}
-        />,
-      ),
+    wide: (s) => (
+      <NameSpread
+        value={mockLongNamedFriend.name}
+        onClose={noop}
+        preview={selectNamePreview(s)}
+      />
+    ),
     render: (s) => (
       <NameScreen
         value={mockLongNamedFriend.name}
@@ -349,14 +436,13 @@ export const entries: readonly GalleryEntry[] = [
     area: 'friends',
     title: 'QR コードを見せる',
     note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から',
-    wide: () =>
-      coverSpread(
-        <QrShowScreen
-          vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
-          animate={false}
-          onClose={noop}
-        />,
-      ),
+    wide: () => (
+      <QrShowSpread
+        vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
+        animate={false}
+        onClose={noop}
+      />
+    ),
     render: () => (
       <QrShowScreen
         vm={selectQrShow(initialFriendsLocal, 'gallery-qr', 272)}
@@ -371,19 +457,18 @@ export const entries: readonly GalleryEntry[] = [
     title: 'QR コードを見せる (読み取られた)',
     note: '相手が「友だちになる」を押すと、その場で知らせる。2つの印が寄り添う。シェアの既定が「自分だけ」なら、これから残す食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「閉じる」は出さない)',
     variants: ['light', 'dark', 'large'],
-    wide: () =>
-      coverSpread(
-        <QrShowScreen
-          vm={selectQrShow(
-            initialFriendsLocal,
-            'gallery-qr',
-            120,
-            mockNewFriend,
-            {},
-          )}
-          onClose={noop}
-        />,
-      ),
+    wide: () => (
+      <QrShowSpread
+        vm={selectQrShow(
+          initialFriendsLocal,
+          'gallery-qr',
+          120,
+          mockNewFriend,
+          {},
+        )}
+        onClose={noop}
+      />
+    ),
     render: () => (
       <QrShowScreen
         vm={selectQrShow(
@@ -403,19 +488,20 @@ export const entries: readonly GalleryEntry[] = [
     title: 'QR コードを見せる (読み取られた · 見せると答えた)',
     note: '答えは1文で返し、「閉じる」と、その下に控えめなボタンで「続けて QR コードを表示」を出す。既定は設定の「友だち」になる',
     variants: ['light', 'dark'],
-    wide: () =>
-      coverSpread(
-        <QrShowScreen
-          vm={selectQrShow(
-            initialFriendsLocal,
-            'gallery-qr',
-            120,
-            mockNewFriend,
-            { answer: 'friends' },
-          )}
-          onClose={noop}
-        />,
-      ),
+    wide: () => (
+      <QrShowSpread
+        vm={selectQrShow(
+          initialFriendsLocal,
+          'gallery-qr',
+          120,
+          mockNewFriend,
+          {
+            answer: 'friends',
+          },
+        )}
+        onClose={noop}
+      />
+    ),
     render: () => (
       <QrShowScreen
         vm={selectQrShow(
@@ -436,6 +522,9 @@ export const entries: readonly GalleryEntry[] = [
     note: 'カメラはいつも暗い。閉じるは右上。読み取る側からも、自分のコードを見せる側に移れる',
     lightStatus: true,
     variants: ['light', 'large'],
+    wide: () => (
+      <QrScanSpread vm={selectQrScan('scanning', false)} onClose={noop} />
+    ),
     render: () => <QrScanScreen vm={selectQrScan('scanning', false)} />,
   },
   {
@@ -445,6 +534,9 @@ export const entries: readonly GalleryEntry[] = [
     note: '「はるかさんと友だちになりますか？」。枠は金に変わって、コードに寄る',
     lightStatus: true,
     variants: ['light', 'large'],
+    wide: () => (
+      <QrScanSpread vm={selectQrScan('found', false)} onClose={noop} />
+    ),
     render: () => <QrScanScreen vm={selectQrScan('found', false)} />,
   },
   {
@@ -455,6 +547,9 @@ export const entries: readonly GalleryEntry[] = [
     lightStatus: true,
     fresh: true,
     variants: ['light', 'large'],
+    wide: () => (
+      <QrScanSpread vm={selectQrScan('done', true, {})} onClose={noop} />
+    ),
     render: () => <QrScanScreen vm={selectQrScan('done', true, {})} />,
   },
   {
@@ -465,6 +560,12 @@ export const entries: readonly GalleryEntry[] = [
     lightStatus: true,
     fresh: true,
     variants: ['light'],
+    wide: () => (
+      <QrScanSpread
+        vm={selectQrScan('done', true, { answer: 'self' })}
+        onClose={noop}
+      />
+    ),
     render: () => (
       <QrScanScreen
         vm={selectQrScan('done', true, {
@@ -480,6 +581,9 @@ export const entries: readonly GalleryEntry[] = [
     note: 'スクリーンショットが回ってきたときなど',
     lightStatus: true,
     variants: ['light'],
+    wide: () => (
+      <QrScanSpread vm={selectQrScan('expired', false)} onClose={noop} />
+    ),
     render: () => <QrScanScreen vm={selectQrScan('expired', false)} />,
   },
   {
@@ -540,12 +644,8 @@ export const entries: readonly GalleryEntry[] = [
     title: 'ほかのスタンプ',
     note: 'ほかの SNS と同じく、基本の絵文字をすべて選べる (アプリは絵文字のライブラリから。モックは一部)。名前で探せ、上のタブで群へ飛ぶ。選ぶと、その絵文字に印が押されて送り、シートが下りる',
     variants: ['light', 'dark', 'large'],
-    wide: (s) =>
-      sheetOver(
-        friendsSpread(s, initialFriendsLocal, { mealId: 'fm-3' }),
-        largeDetent,
-        <StampSheet onClose={noop} />,
-      ),
+    wideTab: 'friends',
+    wide: (s) => mealSheetSpread(s, 'fm-3', <StampSheet />),
     render: (s) => (
       <WithSheet
         behind={meal(s, initialFriendsLocal, 'fm-3')}
@@ -561,12 +661,9 @@ export const entries: readonly GalleryEntry[] = [
     title: 'ほかのスタンプ (名前で探す)',
     note: 'カタカナとひらがなは、どちらで打っても見つかる',
     variants: ['light'],
+    wideTab: 'friends',
     wide: (s) =>
-      sheetOver(
-        friendsSpread(s, initialFriendsLocal, { mealId: 'fm-3' }),
-        largeDetent,
-        <StampSheet initialQuery="はーと" onClose={noop} />,
-      ),
+      mealSheetSpread(s, 'fm-3', <StampSheet initialQuery="はーと" />),
     render: (s) => (
       <WithSheet
         behind={meal(s, initialFriendsLocal, 'fm-3')}
@@ -592,14 +689,15 @@ export const entries: readonly GalleryEntry[] = [
     title: '通報 (友だちの食事)',
     note: '理由を選んで送る。通報したものは自分から見えなくなり、運営に届く。相手には知らせない',
     variants: ['light', 'dark', 'large'],
+    wideTab: 'friends',
     wide: (s) => {
       const vm = selectReport(s, initialFriendsLocal, {
         type: 'meal',
         id: 'fm-2',
       })
-      return sheetOver(
-        friendsSpread(s, initialFriendsLocal, { mealId: 'fm-2' }),
-        0.78,
+      return mealSheetSpread(
+        s,
+        'fm-2',
         vm ? <ReportSheet vm={vm} initialReason="photo" /> : null,
       )
     },
@@ -610,7 +708,9 @@ export const entries: readonly GalleryEntry[] = [
       })
       return (
         <WithSheet behind={meal(s, initialFriendsLocal, 'fm-2')} detent={0.78}>
-          {vm ? <ReportSheet vm={vm} initialReason="photo" /> : null}
+          {vm ? (
+            <ReportSheet vm={vm} initialReason="photo" onClose={noop} />
+          ) : null}
         </WithSheet>
       )
     },
@@ -623,10 +723,10 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     wide: (s) => {
       const vm = selectMessageSheet(s, initialFriendsLocal, 'msg-c5')
-      return sheetOver(
-        threadsSpread(s, initialFriendsLocal, 'f-chinatsu'),
-        0.4,
-        vm ? <MessageSheet vm={vm} onClose={noop} /> : null,
+      return threadSheetSpread(
+        s,
+        'f-chinatsu',
+        vm ? <MessageSheet vm={vm} /> : null,
       )
     },
     render: (s) => {
@@ -649,12 +749,10 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     wide: (s) => {
       const vm = selectMessageSheet(s, initialFriendsLocal, 'msg-c5')
-      return sheetOver(
-        threadsSpread(s, initialFriendsLocal, 'f-chinatsu'),
-        0.78,
-        vm ? (
-          <MessageSheet vm={vm} initialReport="reason" onClose={noop} />
-        ) : null,
+      return threadSheetSpread(
+        s,
+        'f-chinatsu',
+        vm ? <MessageSheet vm={vm} initialReport="reason" /> : null,
       )
     },
     render: (s) => {
@@ -677,14 +775,15 @@ export const entries: readonly GalleryEntry[] = [
     title: '通報 (送ったあと)',
     note: 'お礼と、続けてブロックする道',
     variants: ['light', 'dark'],
+    wideTab: 'friends',
     wide: (s) => {
       const vm = selectReport(s, initialFriendsLocal, {
         type: 'meal',
         id: 'fm-2',
       })
-      return sheetOver(
-        friendsSpread(s, initialFriendsLocal, { mealId: 'fm-2' }),
-        0.78,
+      return mealSheetSpread(
+        s,
+        'fm-2',
         vm ? <ReportSheet vm={vm} initialStep="done" /> : null,
       )
     },
@@ -695,7 +794,9 @@ export const entries: readonly GalleryEntry[] = [
       })
       return (
         <WithSheet behind={meal(s, initialFriendsLocal, 'fm-2')} detent={0.78}>
-          {vm ? <ReportSheet vm={vm} initialStep="done" /> : null}
+          {vm ? (
+            <ReportSheet vm={vm} initialStep="done" onClose={noop} />
+          ) : null}
         </WithSheet>
       )
     },
@@ -780,6 +881,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '友だちをやめる・ブロック',
     note: '2つの道と、その意味。どちらも相手には知らせない',
     variants: ['light', 'dark', 'large'],
+    wideTab: 'friends',
     wide: (s) => unfriendSpread(s, 'choose'),
     render: (s) => unfriend(s, 'choose'),
   },
@@ -789,6 +891,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '友だちをやめる・ブロック (ブロックの確認)',
     note: '何が起きるか、どこで解除できるかを書いて 1 度だけ確かめる',
     variants: ['light', 'dark'],
+    wideTab: 'friends',
     wide: (s) => unfriendSpread(s, 'block'),
     render: (s) => unfriend(s, 'block'),
   },

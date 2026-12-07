@@ -1,5 +1,12 @@
 import { bottomEdgeMin, screenMargin } from '@hinami/design'
-import { type ReactNode, type Ref, useCallback, useId, useState } from 'react'
+import {
+  Children,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useId,
+  useState,
+} from 'react'
 import {
   type LayoutChangeEvent,
   ScrollView,
@@ -14,7 +21,8 @@ import {
 } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
-import { navBarHeight, useNavBarSpace } from './NavBar'
+import { navBarHeight, SideBandButtons, useNavBarSpace } from './NavBar'
+import { useSideBand } from './PhoneFrame'
 import { useChromeBottomSpace } from './TabBarStandIn'
 import { compactMaxWidth } from './widePage'
 
@@ -54,6 +62,23 @@ export function gridColumns(base: number, contentWidth: number): number {
   return Math.max(base, even)
 }
 
+/** Columns of the even grid a meal's row of prints sits on, on a page wider than any iPhone. */
+const wideMealRowColumns = 4
+
+/**
+ * How many columns a meal's row of prints (日々, その日の記録, その場所の食事) is set on. On an
+ * iPhone, and on a page of a spread, its three prints fill the row. On a page wider than any
+ * iPhone they sit on the page's even grid of four, the shelf's (direction.md "広い画面"), at a
+ * print's size rather than spread out or shrunk.
+ * @param contentWidth - Width between the margins.
+ * @returns Columns.
+ */
+export function mealRowColumns(contentWidth: number): number {
+  return contentWidth + screenMargin * 2 > compactMaxWidth
+    ? wideMealRowColumns
+    : 3
+}
+
 /**
  * How many columns a grid of prints takes on this page (see gridColumns).
  * @param base - Columns on an iPhone.
@@ -82,6 +107,40 @@ export function useBottomEdge(): number {
 }
 
 /**
+ * What is fixed to the bottom of a screen or a sheet (完了, 品を足す and 直す, 消す and やめる),
+ * on paper that fades in above it so the rows can scroll under, with bottomEdge below it. Put it
+ * under a flexing scroll: whatever the detent and the text size, it stays at the bottom edge and
+ * the rows above scroll instead of pushing it out (小さな画面の決まり).
+ * @returns The fixed bar.
+ */
+export function BottomBar({
+  children,
+  inset = screenMargin,
+}: {
+  readonly children: ReactNode
+  /** Side margins (the sheet's own, which grow with the text). */
+  readonly inset?: number
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const edge = useBottomEdge()
+  return (
+    <View
+      style={{
+        paddingHorizontal: inset,
+        paddingTop: s('space3'),
+        paddingBottom: edge + s('space1'),
+        backgroundColor: colors.paper,
+        gap: s('space2'),
+        boxShadow: `0 -16px 16px ${colors.paper}`,
+      }}
+    >
+      {children}
+    </View>
+  )
+}
+
+/**
  * The height a part was given by the layout. Screens that must show everything at once (比べる,
  * 気持ちがまだの品, a page of the album) give a part the room that is left and fit their photos
  * into it, instead of guessing the height of the words around them.
@@ -97,6 +156,32 @@ export function useLaidOutHeight(): readonly [
     setHeight((prev) => (prev === h ? prev : h))
   }, [])
   return [height, onLayout]
+}
+
+/**
+ * The least a first photo shrinks to: about a print of 日々 on an iPhone, so opening a record
+ * never shows it smaller than the list did. Below it, the name is left under the strip.
+ */
+const leadPhotoMin = 120
+
+/**
+ * The height the first photo of a page that opens one thing (食事の詳細, the cover of 種類のページ)
+ * may take, so the name under it shows above the strip on the first screen (direction.md "写真").
+ * The photo keeps its ratio and is never cut: it shrinks, and the paper fills its sides. By this
+ * rule rather than per device: the iPhone Duo held upright and the iPhone SE at large text had
+ * the photo alone fill the first screen.
+ * @param top - From the top of the screen to the photo, as it lies on the first screen.
+ * @param under - Height of what must show under the photo (the gap and the name).
+ * @returns The height, or undefined until both are laid out.
+ */
+export function useLeadPhotoRoom(
+  top: number | undefined,
+  under: number,
+): number | undefined {
+  const frame = useSafeAreaFrame()
+  const bottom = useChromeBottomSpace()
+  if (top === undefined || under <= 0) return undefined
+  return Math.max(leadPhotoMin, Math.floor(frame.height - bottom - top - under))
 }
 
 /** Where a 3:4 viewfinder goes, and whether the bar above it lies on the photo. */
@@ -149,6 +234,12 @@ export interface ScreenProps extends ScrollViewProps {
    */
   readonly header?: ReactNode
   /**
+   * The buttons of the header row (日々の見方と設定, 友だちのメッセージと QR, 検索の地図), at its
+   * right. They are the navigation bar's buttons: on a screen with the side band (iPhone Duo) the
+   * OS moves them there, while the header (the wordmark) stays on the page.
+   */
+  readonly toolbar?: readonly ReactNode[]
+  /**
    * A NavBar (back, close) floats above the page: the page starts under it, and the paper covers
    * what passes under the bar, as under a header row.
    */
@@ -167,6 +258,7 @@ export function Screen({
   topSpace = 0,
   contentStyle,
   header,
+  toolbar,
   bar = false,
   ref,
   ...rest
@@ -175,10 +267,12 @@ export function Screen({
   const insets = useSafeAreaInsets()
   const navSpace = useNavBarSpace()
   const chromeSpace = useChromeBottomSpace()
-  // A header row stays at the top of the page; a NavBar's buttons may go to the side band.
-  const barBottom =
-    insets.top + (header !== undefined ? navBarHeight : navSpace)
-  const fixedTop = header !== undefined || bar
+  const buttons = toolbar ?? []
+  // A header row stays at the top of the page, also when its buttons went to the side band, so
+  // every tab's large title starts on the same line; a NavBar's row may go to the band.
+  const row = header !== undefined || buttons.length > 0
+  const barBottom = insets.top + (row ? navBarHeight : navSpace)
+  const fixedTop = row || bar
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
@@ -198,24 +292,54 @@ export function Screen({
         {children}
       </ScrollView>
       {fixedTop ? <BarEdge height={barBottom} /> : null}
-      {header ? (
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: 'absolute',
-            top: insets.top,
-            left: screenMargin,
-            right: screenMargin,
-            height: navBarHeight,
-            justifyContent: 'center',
-            zIndex: 20,
-          }}
-        >
-          {header}
-        </View>
-      ) : null}
+      {row ? <TabHeader header={header} toolbar={buttons} /> : null}
       {fixedTop ? null : <TopEdge height={insets.top + 10} />}
     </View>
+  )
+}
+
+/**
+ * A tab's header row, fixed at the top of the page: what stays on the page (the wordmark) at the
+ * left and the toolbar's buttons at the right. On a screen with the side band (iPhone Duo) the
+ * buttons are stacked in the band instead, as the OS moves a toolbar there; the row keeps its
+ * room. Draw it at the page's origin (a direct child of the page's root).
+ * @returns The row, and the buttons in the band.
+ */
+export function TabHeader({
+  header,
+  toolbar = [],
+}: {
+  readonly header?: ReactNode
+  readonly toolbar?: readonly ReactNode[]
+}) {
+  const insets = useSafeAreaInsets()
+  const band = useSideBand()
+  const buttons = Children.toArray(toolbar)
+  return (
+    <>
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          top: insets.top,
+          left: screenMargin,
+          right: screenMargin,
+          height: navBarHeight,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          zIndex: 20,
+        }}
+      >
+        <View pointerEvents="box-none" style={{ flex: 1 }}>
+          {header}
+        </View>
+        {band ? null : buttons}
+      </View>
+      {band && buttons.length > 0 ? (
+        <SideBandButtons>{buttons}</SideBandButtons>
+      ) : null}
+    </>
   )
 }
 

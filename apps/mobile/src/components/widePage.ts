@@ -1,4 +1,4 @@
-import { createContext } from 'react'
+import { createContext, useContext } from 'react'
 
 /**
  * The widest page the compact (iPhone) layout is drawn on: the iPhone Duo's closed outer screen
@@ -19,3 +19,18 @@ export const readableChars = 36
  * so the iPhone layouts and the gallery's own words are never touched.
  */
 export const ReadableMeasureContext = createContext(false)
+
+/**
+ * The widest a row of answers (the four feeling stamps) or a full-width button grows on a page
+ * wider than any iPhone (direction.md "広い画面"): over the 629pt of the iPhone Duo held upright,
+ * each stamp stretched to about 150pt and its proportions broke, and 送る ran 630pt.
+ */
+export const controlMaxWidth = 480
+
+/**
+ * How wide a row of answers or a full-width button may grow on this page.
+ * @returns controlMaxWidth on a page wider than any iPhone, otherwise undefined (no limit).
+ */
+export function useControlMaxWidth(): number | undefined {
+  return useContext(ReadableMeasureContext) ? controlMaxWidth : undefined
+}

@@ -15,6 +15,7 @@ import {
   shortDay,
 } from '@hinami/domain'
 import type {
+  CameraPageVM,
   CameraVM,
   CloseDialogVM,
   ConfirmVM,
@@ -602,6 +603,46 @@ export function selectJoin(state: MockState, place?: Place): JoinVM {
 }
 
 /**
+ * Today's day heading for the camera's page: 今日 · 11月29日 日曜日.
+ * @param state - Mock state.
+ * @returns Heading.
+ */
+function todayLine(state: MockState): string {
+  const t = dayOf(new Date(state.now))
+  return `今日 · ${dayNote(t, t)}`
+}
+
+/**
+ * The page the shots are pasted on beside the viewfinder (a spread): the meal the next shot
+ * joins, with every print it holds so far, or a new meal's empty page.
+ * @param state - Mock state.
+ * @param place - The place chosen before the camera opened.
+ * @returns The page.
+ */
+function cameraPage(state: MockState, place?: Place): CameraPageVM {
+  const current = currentMeal(state)
+  const day = todayLine(state)
+  if (!current || (place && !samePlace(current.place, place)))
+    return {
+      label: '新しい食事',
+      day,
+      title: place ? placeName(place) : undefined,
+      note: place?.type === 'shop' ? place.area : undefined,
+      prints: [],
+    }
+  const area = current.place.type === 'shop' ? current.place.area : undefined
+  return {
+    label: 'いまの食事',
+    day,
+    title: placeTitle(current),
+    note: [area, `${clockTime(new Date(current.at))}から`]
+      .filter(Boolean)
+      .join(' · '),
+    prints: itemsOf(state, current).map(thumbOf),
+  }
+}
+
+/**
  * Builds the camera.
  * @param state - Mock state.
  * @param opts - Permission, the lock screen, or the name photo of an item.
@@ -639,6 +680,7 @@ export function selectCamera(
     permission,
     locked: opts.locked,
     keptStamp: opts.lockedKept ? stampDate(new Date(state.now)) : undefined,
+    page: opts.locked ? undefined : cameraPage(state, opts.place),
   }
 }
 
@@ -1397,12 +1439,19 @@ export function selectNamePhotoCamera(
   if (target.type === 'item') {
     const item = state.items.find((i) => i.id === target.itemId)
     const memo = edit.memo ?? item?.name ?? ''
-    return selectCamera(state, {
-      namePhotoOf: {
-        name: memo.split('\n')[0] || kindLabel(edit.kindId ?? item?.kindId),
-        kindId: edit.kindId ?? item?.kindId,
-      },
+    const name = memo.split('\n')[0] || kindLabel(edit.kindId ?? item?.kindId)
+    const camera = selectCamera(state, {
+      namePhotoOf: { name, kindId: edit.kindId ?? item?.kindId },
     })
+    return {
+      ...camera,
+      page: {
+        label: '名前を読む写真',
+        day: todayLine(state),
+        title: name,
+        prints: item ? [thumbOf(item)] : [],
+      },
+    }
   }
   const lib =
     target.type === 'picked'

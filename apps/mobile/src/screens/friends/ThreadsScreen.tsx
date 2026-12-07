@@ -2,6 +2,11 @@ import { View } from 'react-native'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../../components/Ribbon'
 import { HeadingGroup, Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { UnreadDot } from '../../components/Unread'
@@ -12,6 +17,12 @@ import type { ThreadRowVM, ThreadsVM } from './types'
 export interface ThreadsScreenProps {
   readonly vm: ThreadsVM
   readonly onBack?: () => void
+  /**
+   * Close, in place of back: on the iPhone Duo opened like a book, メッセージ takes both pages as
+   * a full-screen cover (the threads and the thread open beside them), closed by × at the top
+   * right (direction.md "広い画面").
+   */
+  readonly onClose?: () => void
   readonly onOpen?: (friendId: string) => void
 }
 
@@ -19,11 +30,16 @@ export interface ThreadsScreenProps {
  * メッセージ: one thread per friend, the newest exchange first. A thread is seen only by the two
  * people in it; other friends never see its count or its words.
  */
-export function ThreadsScreen({ vm, onBack, onOpen }: ThreadsScreenProps) {
+export function ThreadsScreen({
+  vm,
+  onBack,
+  onClose,
+  onOpen,
+}: ThreadsScreenProps) {
   const s = useSpace()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} />
+      <NavBar onBack={onBack} onClose={onClose} />
       <Screen bar topSpace={s('space2')}>
         <Text variant="titleLarge" accessibilityRole="header">
           メッセージ
@@ -72,11 +88,13 @@ function ThreadRow({
   const s = useSpace()
   const scale = useTextScale()
   const stacked = scale >= 1.3
+  const selected = useSpreadSelected(row.friendId)
   return (
     <PressableScale
       onPress={() => onOpen?.(row.friendId)}
       accessibilityRole="button"
       accessibilityLabel={row.a11yLabel}
+      {...selectedA11y(selected)}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -116,6 +134,7 @@ function ThreadRow({
       <View style={{ width: 10, alignItems: 'flex-end' }}>
         {row.unread ? <UnreadDot /> : null}
       </View>
+      <SelectionRibbon selected={selected} rise={0} />
     </PressableScale>
   )
 }

@@ -1,5 +1,5 @@
 import type { FriendPrintVM } from '../screens/friends/types'
-import type { MealRowVM, ThumbVM } from '../screens/types'
+import type { KindPageVM, MealRowVM, ThumbVM } from '../screens/types'
 import { photo } from './photos'
 
 /*
@@ -82,6 +82,67 @@ export const sampleShelf: readonly {
 
 /** What VoiceOver reads for the sample shelf, after 見本. */
 export const sampleShelfLabel = 'コーヒー、うどん、日本酒のページ'
+
+/** The morning blend of the sample person, kept at home (only on the sample kind page). */
+const blend: ThumbVM = { itemId: 'sample-blend', photo: photo('coffee') }
+
+/**
+ * The sample shelf's first book opened (コーヒー): the kind page as it will read, drawn faint on
+ * the right page beside 好み before the first record (direction.md "広い画面"). Its best item is
+ * the book's cover on the shelf (カフェラテ); the ranking holds the two coffees of the sample day.
+ */
+export const sampleKindPage: KindPageVM = {
+  kindId: 'sample-coffee',
+  name: 'コーヒー',
+  count: 2,
+  cover: {
+    itemId: prints.latte.itemId,
+    photo: prints.latte.photo,
+    name: 'カフェラテ',
+    place: '珈琲 ほとり',
+    since: '11/22',
+    label: 'いまのいちばん',
+  },
+  subKinds: [],
+  pending: [],
+  next: [],
+  ranking: [
+    {
+      feeling: 'love',
+      label: '大好き',
+      entries: [
+        {
+          itemId: prints.latte.itemId,
+          rank: { state: 'decided', value: 1 },
+          name: 'カフェラテ',
+          place: '珈琲 ほとり',
+          date: '11/22',
+          thumb: prints.latte,
+        },
+      ],
+    },
+    {
+      feeling: 'like',
+      label: '好き',
+      entries: [
+        {
+          itemId: blend.itemId,
+          rank: { state: 'decided', value: 1 },
+          name: 'ブレンド',
+          place: '家',
+          date: '11/20',
+          thumb: blend,
+        },
+      ],
+    },
+  ],
+  stamps: [],
+  records: [],
+}
+
+/** What VoiceOver reads for the sample kind page, after 見本. */
+export const sampleKindPageLabel =
+  'コーヒーのページ、いまのいちばんはカフェラテ'
 
 /**
  * Prints of a friend's sample meal: each item's photo and the name the friend wrote under it.

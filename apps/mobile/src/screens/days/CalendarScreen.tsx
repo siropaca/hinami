@@ -1,13 +1,14 @@
 import { quietMotion, textStyles, unitGap } from '@hinami/design'
-import { useEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, Pressable, View } from 'react-native'
 import { GlassIconButton } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
+import { selectedA11y, useSpreadSelected } from '../../components/Ribbon'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { DaysHeader, type DaysView } from '../DaysScreen'
+import { type DaysView, DaysWordmark, daysToolbar } from '../DaysScreen'
 import { AlbumEntrance } from './AlbumEntrance'
 import type { CalendarDayVM, CalendarVM, MonthVM } from './types'
 
@@ -27,6 +28,25 @@ export interface CalendarScreenProps {
   readonly onOpenAlbum?: (id: string) => void
   readonly onView?: (v: DaysView) => void
   readonly onSettings?: () => void
+}
+
+/**
+ * The day laid beside the calendar before one is chosen: the newest day with records in the
+ * month shown, or, when the month has none yet, the newest day with records of all.
+ * @param vm - The calendar.
+ * @param monthId - The month shown (this month unless given).
+ * @returns The day's id, or undefined when nothing has been kept.
+ */
+export function newestKeptDay(
+  vm: CalendarVM,
+  monthId?: string,
+): string | undefined {
+  const month = monthId
+    ? vm.months.find((m) => m.id === monthId)
+    : vm.months[vm.months.length - 1]
+  const newest = (days: readonly CalendarDayVM[]) =>
+    [...days].reverse().find((d) => d.kept)?.id
+  return newest(month?.days ?? []) ?? newest(vm.months.flatMap((m) => m.days))
 }
 
 /**
@@ -70,12 +90,9 @@ export function CalendarScreen({
   )
   if (!month) return null
   const list = scale >= 2
+  const toolbar = daysToolbar({ view: 'calendar', onView, onSettings })
   return (
-    <Screen
-      header={
-        <DaysHeader view="calendar" onView={onView} onSettings={onSettings} />
-      }
-    >
+    <Screen header={<DaysWordmark />} toolbar={toolbar}>
       <View style={{ height: s('space4') }} />
       <MonthHeader
         month={month}
@@ -292,10 +309,15 @@ function MonthGrid({
   )
 }
 
+/** Width of the ink ring around the date open on the other page of a spread. */
+const selectedRing = 1.5
+
 /**
  * One day: its date numeral, then its print. A day without records draws no frame, only the
  * numeral in pale ink, before the first record too (a calendar shows every date). Today carries
- * a thin gold ring around its numeral. No counts.
+ * a thin gold ring around its numeral. The day open on the other page of a spread (iPhone Duo)
+ * carries an ink ring, around today's gold one when it is today: gold stays for today, and the
+ * ring tells which day the other page shows. No counts.
  */
 function DayCell({
   day,
@@ -309,6 +331,8 @@ function DayCell({
   const { colors } = useTheme()
   const scale = useTextScale()
   const lineH = Math.round(16 * Math.min(scale, 1.6))
+  // The day open on the right page is the one the spread says is chosen.
+  const selected = useSpreadSelected(day.id)
   const numeral = (
     <Text
       variant="caption2"
@@ -323,26 +347,47 @@ function DayCell({
       {String(day.d)}
     </Text>
   )
-  const date = day.today ? (
+  const ringed = (color: string, width: number, inner: ReactNode) => (
     <View
       style={{
         minWidth: lineH + 4,
         height: lineH + 4,
-        marginTop: -2,
-        marginLeft: -3,
         paddingHorizontal: 3,
         borderRadius: (lineH + 4) / 2,
-        borderWidth: 1,
-        borderColor: colors.gold,
+        borderWidth: width,
+        borderColor: color,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {numeral}
+      {inner}
     </View>
-  ) : (
-    <View style={{ paddingLeft: 1 }}>{numeral}</View>
   )
+  const today = day.today ? ringed(colors.gold, 1, numeral) : numeral
+  const date =
+    selected && day.today ? (
+      // The ink ring around today's gold one, a ring's width apart.
+      <View
+        style={{
+          marginTop: -2 - selectedRing * 2,
+          marginLeft: -3 - selectedRing * 2,
+          padding: selectedRing,
+          borderRadius: (lineH + 4) / 2 + selectedRing * 2,
+          borderWidth: selectedRing,
+          borderColor: colors.ink,
+        }}
+      >
+        {today}
+      </View>
+    ) : selected ? (
+      <View style={{ marginTop: -2, marginLeft: -3 }}>
+        {ringed(colors.ink, selectedRing, numeral)}
+      </View>
+    ) : day.today ? (
+      <View style={{ marginTop: -2, marginLeft: -3 }}>{today}</View>
+    ) : (
+      <View style={{ paddingLeft: 1 }}>{numeral}</View>
+    )
   const body = (
     <View style={{ width: size, gap: 3 }}>
       <View style={{ height: lineH, flexDirection: 'row' }}>{date}</View>
@@ -364,6 +409,7 @@ function DayCell({
       onPress={() => onOpen?.(day.id)}
       accessibilityRole="button"
       accessibilityLabel={day.a11yLabel}
+      {...selectedA11y(selected)}
       accessibilityHint="その日の記録を開きます"
       scaleTo={0.94}
     >

@@ -17,9 +17,12 @@ import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
 import { AlbumScreen } from './AlbumScreen'
 import {
   type AlbumTurnStyle,
-  cornerTouch,
+  albumPageLabel,
+  curlFolioInset,
+  curlTouch,
   nextLabel,
-  TurnCorner,
+  PageCurl,
+  PageEdges,
 } from './AlbumTurn'
 import type { AlbumVM } from './types'
 
@@ -60,12 +63,14 @@ export interface AlbumSpreadProps extends AlbumPageHandlers {
   readonly initialPage?: number
   readonly onClose?: () => void
   /**
-   * How the pages are turned (the round glass buttons unless given). corner: each page's outer
-   * bottom corner is folded up, 前のページ on the left page and 次のページ on the right, and the
-   * pages reach the bottom edge. The page dots and the capsule have no spread yet, so they keep the
-   * buttons.
+   * How the pages are turned (the round glass buttons under the pages unless given; split keeps
+   * them too). corner: each page's outer bottom corner curls, 前のページ on the left page and
+   * 次のページ on the right, the pages reach the bottom edge, and the pages read and the pages
+   * left show as paper edges at the book's outer edges. Nothing is put on the binding.
    */
   readonly turn?: AlbumTurnStyle
+  /** The album opens for the first time: with the corners, the cover's curl lifts once. */
+  readonly firstOpen?: boolean
 }
 
 /** Height of the row of turning buttons under the pages. */
@@ -76,8 +81,9 @@ const turnRow = 56
  * desk with a page on either side of the fold, and the fold is its binding, with a gutter's soft
  * shadow. The two pages are the same size and meet at the binding. Closed, the cover lies alone on
  * the right page; the pages then turn two at a time. 前のページ is under (or, with the corners, at
- * the outer bottom corner of) the left page and 次のページ the right page, where a hand turns them. The turning motion of a spread is not
- * designed yet: the spreads change in place. On any other screen it is the one-page AlbumScreen.
+ * the outer bottom corner of) the left page and 次のページ the right page, where a hand turns
+ * them. The turning motion of a spread is not designed yet: the spreads change in place. On any
+ * other screen it is the one-page AlbumScreen.
  */
 export function AlbumSpread(props: AlbumSpreadProps) {
   const fold = useFold()
@@ -96,6 +102,7 @@ function OpenAlbum({
   foldStart,
   foldWidth,
   turn = 'glass',
+  firstOpen,
   ...handlers
 }: AlbumSpreadProps & {
   readonly foldStart: number
@@ -124,13 +131,11 @@ function OpenAlbum({
   const rightX = foldStart + foldWidth
   // Both pages are as wide as the narrower side allows, so the book is even about its binding.
   const width = Math.min(foldStart - s('space3'), end - rightX - s('space3'))
-  const label = [left, right]
-    .filter((p): p is number => p !== undefined)
-    .map((p) => p + 1)
-    .join('・')
+  const shown = [left, right].filter((p): p is number => p !== undefined)
   const canBack = leftPage !== undefined
   const canOn = rightPage !== undefined && spread < lastSpread
-  // With only the corners to see, the turns are also actions of the spread itself.
+  // With the corners, the turns are also actions of the spread itself. In SwiftUI, also give it
+  // .accessibilityScrollAction, so VoiceOver's three-finger swipe turns it as well.
   const actions = corner
     ? [
         ...(canBack ? [{ name: 'previous', label: '前のページ' }] : []),
@@ -139,7 +144,7 @@ function OpenAlbum({
     : undefined
   return (
     <View
-      accessibilityLabel={`${vm.title}、${n}ページのうち${label}ページ目`}
+      accessibilityLabel={albumPageLabel(vm, shown)}
       accessibilityActions={actions}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'previous') setSpread(spread - 1)
@@ -157,9 +162,14 @@ function OpenAlbum({
             width={width}
             height={height}
             edge={edge}
+            under={
+              corner && left !== undefined ? (
+                <PageEdges side="left" count={left} />
+              ) : undefined
+            }
             corner={
               corner && canBack ? (
-                <TurnCorner
+                <PageCurl
                   at="left"
                   label="前のページ"
                   onPress={() => setSpread(spread - 1)}
@@ -185,7 +195,8 @@ function OpenAlbum({
                 width={width}
                 height={height}
                 side="verso"
-                footClear={corner ? cornerTouch : undefined}
+                footClear={corner ? curlTouch : undefined}
+                folioInset={corner ? curlFolioInset : undefined}
                 {...handlers}
               />
             )}
@@ -199,12 +210,22 @@ function OpenAlbum({
             width={width}
             height={height}
             edge={edge}
+            under={
+              corner && right !== undefined ? (
+                <PageEdges
+                  side="right"
+                  count={n - 1 - right}
+                  end={right === n - 1}
+                />
+              ) : undefined
+            }
             corner={
               corner && canOn ? (
-                <TurnCorner
+                <PageCurl
                   at="right"
                   label={nextLabel(spread)}
                   onCloth={rightPage?.type === 'cover'}
+                  lift={firstOpen && rightPage?.type === 'cover'}
                   onPress={() => setSpread(spread + 1)}
                 />
               ) : undefined
@@ -233,7 +254,8 @@ function OpenAlbum({
                 folio={right}
                 width={width}
                 height={height}
-                footClear={corner ? cornerTouch : undefined}
+                footClear={corner ? curlTouch : undefined}
+                folioInset={corner ? curlFolioInset : undefined}
                 {...handlers}
               />
             )}
@@ -247,7 +269,7 @@ function OpenAlbum({
 
 /**
  * One side of the open album: the leaf against the binding, and its turning button under it (or
- * its folded corner on it).
+ * its curling corner on it, and the edges of the pages under it).
  * @returns The page's side of the book.
  */
 function LeafSlot({
@@ -257,6 +279,7 @@ function LeafSlot({
   height,
   edge,
   turn,
+  under,
   corner,
   children,
 }: {
@@ -267,7 +290,9 @@ function LeafSlot({
   readonly height: number
   readonly edge: number
   readonly turn?: ReactNode
-  /** A folded corner drawn on the leaf (placed in a box the size of the leaf). */
+  /** Drawn under the leaf, in a box the size of the leaf (the edges of the pages under it). */
+  readonly under?: ReactNode
+  /** A curling corner drawn on the leaf (placed in a box the size of the leaf). */
   readonly corner?: ReactNode
   readonly children: ReactNode
 }) {
@@ -278,6 +303,7 @@ function LeafSlot({
     <View style={{ flex: 1 }}>
       {children ? (
         <FadeIn style={{ position: 'absolute', left: x, top, width, height }}>
+          {under}
           {children}
           {corner}
         </FadeIn>

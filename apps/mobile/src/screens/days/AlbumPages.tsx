@@ -46,9 +46,15 @@ export interface AlbumPageProps extends AlbumPageHandlers {
   readonly side?: 'recto' | 'verso'
   /**
    * Height at the page's foot that its words and buttons keep clear of, for a turning corner's
-   * touch area (the page number stays where it is).
+   * touch area (the page number stays where it is). Given, the foot is a fixed margin: when the
+   * page scrolls, its words scroll above it and never pass under the corner.
    */
   readonly footClear?: number
+  /**
+   * The page number's distance from the fore-edge (space5 unless given): beside a curl at the
+   * corner, it moves in past the curl's touch area.
+   */
+  readonly folioInset?: number
 }
 
 /**
@@ -247,6 +253,7 @@ function Leaf({
   height,
   side = 'recto',
   footClear = 0,
+  folioInset,
   onSaveWords,
   onHidePage,
   onRestorePages,
@@ -260,6 +267,8 @@ function Leaf({
   const head = s('space4') + lineHeightOf('caption2', scale) + s('space6')
   // The first row ends above the page number and the bottom margin.
   const foot = Math.max(s('space8'), footClear)
+  // With a corner to turn, the page's words scroll above the foot, not through it.
+  const fixedFoot = footClear > 0
   return (
     <View
       style={{
@@ -286,13 +295,13 @@ function Leaf({
         }}
       />
       <ScrollView
-        style={{ flex: 1 }}
+        style={{ flex: 1, marginBottom: fixedFoot ? foot : 0 }}
         contentContainerStyle={{
           paddingLeft: verso ? s('space5') : s('space4'),
           paddingRight: verso ? s('space4') : s('space5'),
           paddingTop: s('space4'),
-          paddingBottom: foot,
-          minHeight: height,
+          paddingBottom: fixedFoot ? 0 : foot,
+          minHeight: fixedFoot ? height - foot : height,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -347,7 +356,9 @@ function Leaf({
           importantForAccessibility="no"
           style={{
             position: 'absolute',
-            ...(verso ? { left: s('space5') } : { right: s('space5') }),
+            ...(verso
+              ? { left: folioInset ?? s('space5') }
+              : { right: folioInset ?? s('space5') }),
             bottom: s('space3'),
             fontSize: 15,
             lineHeight: 18,

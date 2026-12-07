@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { radius, screenMargin } from '@hinami/design'
 import { Children, Fragment, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
@@ -8,6 +8,11 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { NavBar } from '../../components/NavBar'
 import { useSideBand } from '../../components/PhoneFrame'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../../components/Ribbon'
 import { Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { UnreadDot } from '../../components/Unread'
@@ -111,6 +116,15 @@ export function SettingsGroup({
   )
 }
 
+/**
+ * How far a row's pressed tint reaches past the text into the page margin, so the text stays on
+ * the margin's line.
+ */
+export const rowBleed = 8
+
+/** From a row's right end to the page's edge: where the selection ribbon hangs. */
+export const rowRibbonEdge = screenMargin - rowBleed
+
 /** Props of SettingRow. */
 export interface SettingRowProps {
   readonly label: string
@@ -126,6 +140,11 @@ export interface SettingRowProps {
   readonly a11yLabel?: string
   /** Leads to something that cannot be undone (アカウントを削除): the label in shu. */
   readonly destructive?: boolean
+  /**
+   * What the row opens, as the left page of a spread knows it: the row open on the right page
+   * gets the selection ribbon.
+   */
+  readonly id?: string
 }
 
 /**
@@ -141,10 +160,12 @@ export function SettingRow({
   right,
   a11yLabel,
   destructive,
+  id,
 }: SettingRowProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const stacked = useTextScale() >= 1.3
+  const selected = useSpreadSelected(id)
   const valueText = value ? (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {unread ? <UnreadDot /> : null}
@@ -167,14 +188,15 @@ export function SettingRow({
       accessibilityLabel={
         a11yLabel ?? [label, value, note].filter(Boolean).join('、')
       }
+      {...selectedA11y(selected)}
       style={({ pressed }) => ({
         minHeight: 52,
         flexDirection: 'row',
         alignItems: 'center',
         gap: s('space3'),
         paddingVertical: s('space3'),
-        marginHorizontal: -8,
-        paddingHorizontal: 8,
+        marginHorizontal: -rowBleed,
+        paddingHorizontal: rowBleed,
         borderRadius: radius.radiusSlip,
         backgroundColor: pressed && onPress ? colors.surface : 'transparent',
       })}
@@ -197,6 +219,7 @@ export function SettingRow({
       {onPress && !right ? (
         <Icon name="forward" size={14} color="inkSecondary" />
       ) : null}
+      <SelectionRibbon selected={selected} edge={rowRibbonEdge} />
     </Pressable>
   )
 }
@@ -248,8 +271,8 @@ export function ChoiceRow({ label, note, selected, onPress }: ChoiceRowProps) {
         alignItems: 'center',
         gap: s('space3'),
         paddingVertical: s('space3'),
-        marginHorizontal: -8,
-        paddingHorizontal: 8,
+        marginHorizontal: -rowBleed,
+        paddingHorizontal: rowBleed,
         borderRadius: radius.radiusSlip,
         backgroundColor: pressed ? colors.surface : 'transparent',
       })}

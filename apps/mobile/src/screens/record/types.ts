@@ -25,6 +25,23 @@ export interface JoinVM {
   readonly thumbs: readonly ThumbVM[]
 }
 
+/**
+ * The page the shots are pasted on, when the camera opens across a spread (iPhone Duo, open like
+ * a book): today's meal as it builds up, a square print for each shot.
+ */
+export interface CameraPageVM {
+  /** What the next shot joins: いまの食事, 新しい食事, or 名前を読む写真. */
+  readonly label: string
+  /** The day heading: 今日 · 11月29日 日曜日. */
+  readonly day: string
+  /** The meal's place (喫茶 ゆげ), or the item the name photo is for. None for a new meal. */
+  readonly title?: string
+  /** The area and the time it began (西荻窪 · 9:10から). */
+  readonly note?: string
+  /** Prints already on the page, in the order they were kept. */
+  readonly prints: readonly ThumbVM[]
+}
+
 /** The camera. */
 export interface CameraVM {
   /** item: a record; namePhoto: the second photo of an item, to read its name. */
@@ -39,6 +56,8 @@ export interface CameraVM {
   readonly keptStamp?: string
   /** namePhoto: the item the label belongs to. */
   readonly forName?: string
+  /** The page the shots are pasted on, beside the viewfinder on a spread. */
+  readonly page?: CameraPageVM
 }
 
 /** Something else in the photo that can become an item. */

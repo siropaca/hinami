@@ -18,6 +18,7 @@ import {
   useBottomEdge,
   useScreenWidth,
 } from '../../components/Screen'
+import { Spread } from '../../components/Spread'
 import { lineHeightOf, Text } from '../../components/Text'
 import {
   ThemeProvider,
@@ -175,8 +176,7 @@ function BarShade({ height }: { readonly height: number }) {
  */
 function Finder({ vm, width, compactHeight, underBar = 0 }: FinderProps) {
   const photoH = Math.round((width * 4) / 3)
-  const result =
-    vm.phase === 'found' || vm.phase === 'none' || vm.phase === 'unreadable'
+  const result = hasResult(vm)
   const p = useAnimatedTo(vm.phase === 'aim' ? 0 : 1, 360)
   const r = vm.label
   // Narrowing keeps the label in the window: the crop centers on it, within the photo.
@@ -439,31 +439,37 @@ function WordChips({
   )
 }
 
-/** The answer under the narrowed viewfinder: found records, none yet, or not readable. */
-function LabelResult({
+/** Whether ラベルで探す has its answer (found records, none yet, or not readable). */
+function hasResult(vm: LabelSearchVM): boolean {
+  return (
+    vm.phase === 'found' || vm.phase === 'none' || vm.phase === 'unreadable'
+  )
+}
+
+/**
+ * How long the answer waits: what was found is laid after the words have appeared one by one.
+ * @param vm - ラベルで探す.
+ * @returns Milliseconds.
+ */
+function answerDelay(vm: LabelSearchVM): number {
+  return vm.phase === 'unreadable' ? 0 : vm.words.length * wordStepMs
+}
+
+/**
+ * The answer: the words read, then the records found, none yet, or not readable. Its parts are
+ * laid in the parent's column (the gap between them is the parent's).
+ * @returns Parts of the answer.
+ */
+function LabelAnswer({
   vm,
   onWord,
   onItem,
   onMeal,
-  onSearch,
-  onRetake,
 }: { readonly vm: LabelSearchVM } & LabelSearchHandlers) {
   const s = useSpace()
-  const edge = useBottomEdge()
-  const word = vm.selected ?? ''
-  // What was found is laid after the words have appeared one by one.
-  const after = vm.phase === 'unreadable' ? 0 : vm.words.length * wordStepMs
+  const after = answerDelay(vm)
   return (
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{
-        paddingHorizontal: 20,
-        paddingTop: s('space5'),
-        paddingBottom: edge + s('space6'),
-        gap: s('space6'),
-      }}
-      showsVerticalScrollIndicator={false}
-    >
+    <>
       {vm.phase !== 'unreadable' ? (
         <FadeIn>
           <WordChips words={vm.words} selected={vm.selected} onWord={onWord} />
@@ -510,27 +516,65 @@ function LabelResult({
           </HeadingGroup>
         </FadeIn>
       ) : null}
-      <FadeIn
-        index={2}
-        delay={after}
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          columnGap: s('space6'),
-          rowGap: s('space3'),
-        }}
+    </>
+  )
+}
+
+/**
+ * The ways on from the answer: take the photo again, or search by the word in 検索.
+ * @returns Links in a row.
+ */
+function LabelLinks({
+  vm,
+  onSearch,
+  onRetake,
+}: { readonly vm: LabelSearchVM } & LabelSearchHandlers) {
+  const s = useSpace()
+  const word = vm.selected ?? ''
+  return (
+    <FadeIn
+      index={2}
+      delay={answerDelay(vm)}
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        columnGap: s('space6'),
+        rowGap: s('space3'),
+      }}
+    >
+      <TextLink variant="subhead" onPress={onRetake} style={linkInRow}>
+        撮り直す
+      </TextLink>
+      <TextLink
+        variant="subhead"
+        onPress={() => onSearch?.(word)}
+        style={linkInRow}
       >
-        <TextLink variant="subhead" onPress={onRetake} style={linkInRow}>
-          撮り直す
-        </TextLink>
-        <TextLink
-          variant="subhead"
-          onPress={() => onSearch?.(word)}
-          style={linkInRow}
-        >
-          {word ? `「${word}」で探す` : '言葉で探す'}
-        </TextLink>
-      </FadeIn>
+        {word ? `「${word}」で探す` : '言葉で探す'}
+      </TextLink>
+    </FadeIn>
+  )
+}
+
+/** The answer under the narrowed viewfinder: found records, none yet, or not readable. */
+function LabelResult(
+  props: { readonly vm: LabelSearchVM } & LabelSearchHandlers,
+) {
+  const s = useSpace()
+  const edge = useBottomEdge()
+  return (
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{
+        paddingHorizontal: 20,
+        paddingTop: s('space5'),
+        paddingBottom: edge + s('space6'),
+        gap: s('space6'),
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <LabelAnswer {...props} />
+      <LabelLinks {...props} />
     </ScrollView>
   )
 }
@@ -573,8 +617,7 @@ function LabelSearchBody(props: LabelSearchScreenProps) {
   const scale = useTextScale()
   const s = useSpace()
   const edge = useBottomEdge()
-  const result =
-    vm.phase === 'found' || vm.phase === 'none' || vm.phase === 'unreadable'
+  const result = hasResult(vm)
   // The shutter, the promise under it and the bottom edge: on a short screen the finder moves
   // up under the bar so these keep their room, and keeps its full width (小さな画面の決まり).
   const aimRoom =
@@ -601,6 +644,140 @@ function LabelSearchBody(props: LabelSearchScreenProps) {
         }
       />
       {result ? <LabelResult {...props} /> : <AimControls {...props} />}
+    </View>
+  )
+}
+
+/**
+ * ラベルで探す on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面): the
+ * viewfinder on the left page at its full 3:4, and what was read on the right page, where the
+ * right thumb reaches: the words, the records with the same name, and the ways on at the foot of
+ * the page. Before the shutter, the right page says what will happen and holds the shutter at its
+ * foot. The viewfinder does not narrow (the answer has its own page). × is the first button of
+ * the side band, as on the closed Duo. Nothing lies on the fold. Always dark, as on an iPhone.
+ */
+export function LabelSearchSpread(props: LabelSearchScreenProps) {
+  const theme = useTheme()
+  return (
+    <ThemeProvider
+      appearance="dark"
+      highContrast={theme.highContrast}
+      textScale={theme.textScale}
+      reduceMotion={theme.reduceMotion}
+    >
+      <Spread
+        left={<LabelFinderPage vm={props.vm} />}
+        right={<LabelAnswerPage {...props} />}
+      />
+    </ThemeProvider>
+  )
+}
+
+/**
+ * The left page of ラベルで探す on a spread: the viewfinder across the page's width, in the middle
+ * of its height.
+ * @returns Page.
+ */
+function LabelFinderPage({ vm }: { readonly vm: LabelSearchVM }) {
+  const { colors } = useTheme()
+  const insets = useSafeAreaInsets()
+  const frame = useSafeAreaFrame()
+  const width = useScreenWidth()
+  const photoH = Math.round((width * 4) / 3)
+  const top = Math.max(
+    insets.top,
+    Math.round((frame.height - insets.bottom - photoH) / 2),
+  )
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View style={{ height: top }} />
+      <Finder vm={vm} width={width} compactHeight={photoH} />
+    </View>
+  )
+}
+
+/**
+ * The right page of ラベルで探す on a spread: the title, then what will happen and the shutter
+ * (before the shutter), or the answer and the ways on (after).
+ * @returns Page.
+ */
+function LabelAnswerPage(
+  props: { readonly vm: LabelSearchVM } & LabelSearchHandlers,
+) {
+  const { vm } = props
+  const { colors } = useTheme()
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const navSpace = useNavBarSpace()
+  const edge = useBottomEdge()
+  const result = hasResult(vm)
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <NavBar onClose={props.onClose ?? noop} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + navSpace + s('space2'),
+          paddingHorizontal: 20,
+          paddingBottom: s('space6'),
+          gap: s('space6'),
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text variant="title" accessibilityRole="header">
+          ラベルで探す
+        </Text>
+        {result ? (
+          <LabelAnswer {...props} />
+        ) : (
+          <Text variant="body" color="inkSecondary">
+            ラベルや袋の文字を読んで、同じ名前の記録を探します。前にも口にしたものかが、その場で分かります。
+          </Text>
+        )}
+      </ScrollView>
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingTop: s('space3'),
+          paddingBottom: edge,
+          gap: s('space3'),
+        }}
+      >
+        {result ? (
+          <LabelLinks {...props} />
+        ) : (
+          <>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingLeft: 4,
+                paddingRight: 8,
+              }}
+            >
+              <View style={{ width: 64, alignItems: 'center', gap: 4 }}>
+                <GlassIconButton
+                  icon="photos"
+                  label="写真から選んで探す"
+                  onPress={props.onLibrary}
+                  size={48}
+                />
+                <Text variant="caption2" maxScale={1.4}>
+                  写真から
+                </Text>
+              </View>
+              <Shutter
+                onPress={props.onShutter}
+                disabled={vm.phase === 'reading'}
+              />
+            </View>
+            <Text variant="caption" color="inkSecondary">
+              撮った写真は、記録に残りません。
+            </Text>
+          </>
+        )}
+      </View>
     </View>
   )
 }

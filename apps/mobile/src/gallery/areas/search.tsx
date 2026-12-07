@@ -1,6 +1,6 @@
 import type { Item, Meal } from '@hinami/domain'
 import type { ReactNode } from 'react'
-import { Frontispiece, Spread } from '../../components/Spread'
+import { Spread } from '../../components/Spread'
 import { Strip } from '../../components/Strip'
 import {
   type LabelRoutePhase,
@@ -11,14 +11,17 @@ import { selectKindPage, selectStrip } from '../../mock/selectors'
 import type { MockState } from '../../mock/store'
 import { selectKindPageView } from '../../mock/taste'
 import { KindPageScreen } from '../../screens/KindPageScreen'
-import { LabelSearchScreen } from '../../screens/search/LabelSearchScreen'
+import {
+  LabelSearchScreen,
+  LabelSearchSpread,
+} from '../../screens/search/LabelSearchScreen'
 import type { SearchFieldMode } from '../../screens/search/SearchField'
 import {
+  type SearchPagePart,
+  SearchRestPage,
   SearchScreen,
-  SearchStartPage,
-  type SearchStartPart,
 } from '../../screens/search/SearchScreen'
-import type { SearchPageVM } from '../../screens/search/types'
+import type { SearchResultsVM } from '../../screens/search/types'
 import type { GalleryEntry } from '../types'
 import { mealPage } from '../wide'
 
@@ -41,7 +44,7 @@ function search(
   options: {
     readonly recent?: readonly string[]
     readonly candidates?: readonly string[]
-    readonly startPart?: SearchStartPart
+    readonly part?: SearchPagePart
   } = {},
 ) {
   return (
@@ -51,51 +54,59 @@ function search(
       field={field}
       candidates={options.candidates}
       strip={field === 'tabBar' ? <Strip vm={selectStrip(s)} /> : undefined}
-      startPart={options.startPart}
+      part={options.part}
     />
   )
 }
 
 /**
- * What the right page holds beside 検索 on the book: before typing, the rest of the start page;
- * with results, the first result opened (the kind's page, or the meal of the first name or of
- * the first meal); with none, the cover.
+ * The result opened on the right page beside 検索 on the book, and its id for the ribbon: the
+ * kind's page, or the meal of the first name, or the first meal.
  * @param s - Mock state.
- * @param vm - The search page.
- * @returns The page.
+ * @param vm - The results.
+ * @returns The page and the selected id, or undefined when nothing can be opened.
  */
-function searchBeside(s: MockState, vm: SearchPageVM): ReactNode {
-  if (vm.type === 'start') return <SearchStartPage vm={vm} />
-  if (vm.type === 'none') return <Frontispiece />
+function openedResult(
+  s: MockState,
+  vm: SearchResultsVM,
+): { readonly page: ReactNode; readonly id: string } | undefined {
   const kind = vm.kinds[0]
   if (kind) {
-    return (
-      <KindPageScreen
-        vm={
-          kind.sub
-            ? selectKindPageView(s, kind.kindId, kind.sub)
-            : selectKindPage(s, kind.kindId)
-        }
-        sub={kind.sub}
-        onMore={noop}
-      />
-    )
+    return {
+      id: kind.kindId,
+      page: (
+        <KindPageScreen
+          vm={
+            kind.sub
+              ? selectKindPageView(s, kind.kindId, kind.sub)
+              : selectKindPage(s, kind.kindId)
+          }
+          sub={kind.sub}
+          onMore={noop}
+        />
+      ),
+    }
   }
   const name = vm.names[0]
   if (name) {
     const item = s.items.find((i) => i.id === name.itemId)
-    return mealPage(s, item?.mealId, name.itemId)
+    return { id: name.itemId, page: mealPage(s, item?.mealId, name.itemId) }
   }
   const meal = vm.months[0]?.meals[0]
-  return meal ? mealPage(s, meal.mealId) : <Frontispiece />
+  return meal ? { id: meal.mealId, page: mealPage(s, meal.mealId) } : undefined
 }
 
 /**
- * 検索 on the book: the field at the top right of the content area, the start page's first
- * section or the results on the left page, and beside them the rest or the first result.
+ * 検索 on the book (direction.md "広い画面"): the field at the top right of the content area, and
+ * on the left page the first section of the start page (recent words), the results, or what was
+ * not found. The right page holds the rest of the start page (the kinds recorded most, label
+ * search) until a result is opened: while typing (the keyboard up) it stays as it was before
+ * typing, so the page being read does not change with every key. A result opened (pressed, or the
+ * keyboard's search key) is the right page, with the ribbon at its row; when nothing matched, the
+ * right page offers the kinds to try and label search.
  * @param s - Mock state.
  * @param query - What is typed.
- * @param field - Keyboard up, or down.
+ * @param field - Keyboard up (typing), or down (the search was made).
  * @param options - Recent words and keyboard candidates.
  * @returns The spread.
  */
@@ -108,11 +119,20 @@ function searchSpread(
     readonly candidates?: readonly string[]
   } = {},
 ) {
+  const vm = selectSearchPage(s, query, options.recent)
+  const before = selectSearchPage(s, '', options.recent)
+  const opened =
+    vm.type === 'results' && field === 'tabBar'
+      ? openedResult(s, vm)
+      : undefined
+  const rest =
+    vm.type === 'none' ? vm : before.type === 'start' ? before : undefined
   return (
     <Spread
       front="left"
-      left={search(s, query, field, { ...options, startPart: 'first' })}
-      right={searchBeside(s, selectSearchPage(s, query, options.recent))}
+      left={search(s, query, field, { ...options, part: 'first' })}
+      right={opened?.page ?? (rest ? <SearchRestPage vm={rest} /> : null)}
+      selected={opened?.id}
     />
   )
 }
@@ -132,6 +152,17 @@ function label(
   word?: string,
 ) {
   return <LabelSearchScreen vm={selectLabelSearch(s, photoKey, phase, word)} />
+}
+
+/**
+ * ラベルで探す on the book: the viewfinder on the left page, what was read on the right page.
+ * @param s - Mock state.
+ * @param photoKey - Photo in the viewfinder.
+ * @param phase - Route phase.
+ * @returns The spread.
+ */
+function labelSpread(s: MockState, photoKey: string, phase: LabelRoutePhase) {
+  return <LabelSearchSpread vm={selectLabelSearch(s, photoKey, phase)} />
 }
 
 /**
@@ -321,6 +352,7 @@ export const entries: readonly GalleryEntry[] = [
     title: 'ラベルで探す',
     note: '検索欄の右の記号から。いつも暗い。枠の四隅はアルバムのフォトコーナー。ラベルを見つけると、金の角で寄っていく。撮った写真は残さない',
     lightStatus: true,
+    wide: (s) => labelSpread(s, 'sakeBottle', 'locked'),
     render: (s) => label(s, 'sakeBottle', 'locked'),
   },
   {
@@ -330,6 +362,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '往復する線は出さない。四隅のフォトコーナーが、ラベルを押さえるようにゆっくり締まる。読めたら、読めた言葉が1つずつ置かれる',
     lightStatus: true,
     variants: ['light', 'large'],
+    wide: (s) => labelSpread(s, 'sakeBottle', 'reading'),
     render: (s) => label(s, 'sakeBottle', 'reading'),
   },
   {
@@ -339,6 +372,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '撮ると窓が狭まり、読めた言葉が1つずつ置かれ、下に同じ名前の記録が出る。読めた文字を押して、探す言葉を替えられる。2タップで「前にも」が分かる',
     lightStatus: true,
     state: withLabelledSake,
+    wide: (s) => labelSpread(s, 'sakeBottle', 'result'),
     render: (s) => label(s, 'sakeBottle', 'result'),
   },
   {
@@ -347,6 +381,7 @@ export const entries: readonly GalleryEntry[] = [
     title: 'ラベルで探す (まだ記録がない)',
     note: '読めたが、同じ名前の記録はない。はじめての名前と、やわらかく伝える。写真から選んだときも同じ',
     lightStatus: true,
+    wide: (s) => labelSpread(s, 'wineLabel', 'result'),
     render: (s) => label(s, 'wineLabel', 'result'),
   },
   {
@@ -355,6 +390,7 @@ export const entries: readonly GalleryEntry[] = [
     title: 'ラベルで探す (読めなかった)',
     note: '筆で書いた器の文字。撮り直しの手がかり (正面から、明るいところで) と、縦書きや筆の文字は読めないことがあると正直に',
     lightStatus: true,
+    wide: (s) => labelSpread(s, 'sake', 'result'),
     render: (s) => label(s, 'sake', 'result'),
   },
 ]

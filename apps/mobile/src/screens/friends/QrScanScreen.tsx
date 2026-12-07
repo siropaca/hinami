@@ -14,8 +14,10 @@ import {
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
+import { NavBar, navBarHeight } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { bottomEdge, HeadingGroup } from '../../components/Screen'
+import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
 import {
   ThemeProvider,
@@ -63,26 +65,25 @@ export function QrScanScreen(props: QrScanScreenProps) {
   )
 }
 
+/** Size of the guide's square. */
+const guide = 248
+
 /**
- * The dark camera page and the card that rises when a code is read.
- * @returns The scan page.
+ * The camera stand-in: a dim room, a friend's phone held up with its code, and the guide's four
+ * corners, gold and closing in once the code is read. Fills the view it is in.
+ * @returns Camera view.
  */
-function ScanBody({
+function ScanView({
   vm,
-  onClose,
-  onBefriend,
-  onShare,
-  onRetry,
-  onShowMine,
-}: QrScanScreenProps) {
+  width,
+  height,
+}: {
+  readonly vm: QrScanVM
+  readonly width: number
+  readonly height: number
+}) {
   const { colors, highContrast, reduceMotion } = useTheme()
-  const s = useSpace()
-  const insets = useSafeAreaInsets()
-  const frame = useSafeAreaFrame()
   const locked = vm.phase !== 'scanning'
-  // Camera chrome stays compact like the OS camera; the card below follows the text size.
-  const cap = Math.min(useTextScale(), 1.3)
-  const guide = 248
   const lock = useRef(new Animated.Value(locked ? 1 : 0)).current
   useEffect(() => {
     Animated.timing(lock, {
@@ -96,14 +97,14 @@ function ScanBody({
     inputRange: [0, 1],
     outputRange: [1, 0.86],
   })
-  const centerY = Math.round(frame.height * 0.4)
+  const centerY = Math.round(height * 0.4)
   const light = paletteFor('light', highContrast)
   return (
-    <View style={{ flex: 1, backgroundColor: '#0B0A08' }}>
+    <>
       {/* The camera stand-in: a dim room, and a friend's phone held up with its code. */}
       <Svg
-        width={frame.width}
-        height={frame.height}
+        width={width}
+        height={height}
         style={{ position: 'absolute' }}
         aria-hidden
       >
@@ -114,14 +115,14 @@ function ScanBody({
             <Stop offset="1" stopColor="#080706" stopOpacity="1" />
           </RadialGradient>
         </Defs>
-        <Rect width={frame.width} height={frame.height} fill="url(#room)" />
+        <Rect width={width} height={height} fill="url(#room)" />
       </Svg>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{
           position: 'absolute',
-          left: (frame.width - 208) / 2,
+          left: (width - 208) / 2,
           top: centerY - 150,
           width: 208,
           height: 300,
@@ -150,7 +151,7 @@ function ScanBody({
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: (frame.width - guide) / 2,
+          left: (width - guide) / 2,
           top: centerY - guide / 2,
           width: guide,
           height: guide,
@@ -159,6 +160,58 @@ function ScanBody({
       >
         <Corners color={locked ? colors.gold : colors.ink} />
       </Animated.View>
+    </>
+  )
+}
+
+/**
+ * The way to show one's own code instead, on glass under the camera.
+ * @returns Button.
+ */
+function ShowMineButton({ onPress }: { readonly onPress?: () => void }) {
+  return (
+    <Glass interactive style={{ height: 48, borderRadius: 24 }}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          paddingHorizontal: 20,
+        }}
+      >
+        <Icon name="qr" size={19} color="ink" />
+        <Text variant="subhead" style={{ fontWeight: '500' }}>
+          自分の QR コードを見せる
+        </Text>
+      </Pressable>
+    </Glass>
+  )
+}
+
+/**
+ * The dark camera page and the card that rises when a code is read.
+ * @returns The scan page.
+ */
+function ScanBody({
+  vm,
+  onClose,
+  onBefriend,
+  onShare,
+  onRetry,
+  onShowMine,
+}: QrScanScreenProps) {
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const frame = useSafeAreaFrame()
+  const locked = vm.phase !== 'scanning'
+  // Camera chrome stays compact like the OS camera; the card below follows the text size.
+  const cap = Math.min(useTextScale(), 1.3)
+  return (
+    <View style={{ flex: 1, backgroundColor: '#0B0A08' }}>
+      <ScanView vm={vm} width={frame.width} height={frame.height} />
 
       {/* Top: what to do, and close on the right. */}
       <View
@@ -217,24 +270,7 @@ function ScanBody({
       >
         {vm.phase === 'scanning' ? (
           <View style={{ alignItems: 'center', paddingBottom: s('space4') }}>
-            <Glass interactive style={{ height: 48, borderRadius: 24 }}>
-              <Pressable
-                onPress={onShowMine}
-                accessibilityRole="button"
-                style={{
-                  flex: 1,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 8,
-                  paddingHorizontal: 20,
-                }}
-              >
-                <Icon name="qr" size={19} color="ink" />
-                <Text variant="subhead" style={{ fontWeight: '500' }}>
-                  自分の QR コードを見せる
-                </Text>
-              </Pressable>
-            </Glass>
+            <ShowMineButton onPress={onShowMine} />
           </View>
         ) : (
           <FadeIn key={vm.phase}>
@@ -256,6 +292,117 @@ function ScanBody({
               </ScrollView>
             </Glass>
           </FadeIn>
+        )}
+      </View>
+    </View>
+  )
+}
+
+/**
+ * QR コードを読み取る on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面):
+ * the camera on the left page, and on the right page what was read, where the right thumb
+ * reaches: the friend and the question, or what happened, with the buttons at the foot of the
+ * page. While aiming, the right page says what to do and keeps the way to show one's own code at
+ * its foot. × stays at the top right, as on an iPhone. Nothing lies on the fold. Always dark.
+ */
+export function QrScanSpread(props: QrScanScreenProps) {
+  const theme = useTheme()
+  return (
+    <ThemeProvider
+      appearance="dark"
+      highContrast={theme.highContrast}
+      textScale={theme.textScale}
+      reduceMotion={theme.reduceMotion}
+    >
+      <Spread
+        left={<ScanViewPage vm={props.vm} />}
+        right={<ScanAnswerPage {...props} />}
+      />
+    </ThemeProvider>
+  )
+}
+
+/**
+ * The left page of the scan on a spread: the camera across the whole page.
+ * @returns Page.
+ */
+function ScanViewPage({ vm }: { readonly vm: QrScanVM }) {
+  const frame = useSafeAreaFrame()
+  return (
+    <View style={{ flex: 1, backgroundColor: '#0B0A08' }}>
+      <ScanView vm={vm} width={frame.width} height={frame.height} />
+    </View>
+  )
+}
+
+/**
+ * The right page of the scan on a spread: × at the top right, the title and what to do, then what
+ * was read in the middle of the page, and the buttons at its foot.
+ * @returns Page.
+ */
+function ScanAnswerPage({
+  vm,
+  onClose,
+  onBefriend,
+  onShare,
+  onRetry,
+  onShowMine,
+}: QrScanScreenProps) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const locked = vm.phase !== 'scanning'
+  const handlers = { onClose, onBefriend, onShare, onRetry }
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <NavBar onClose={onClose} />
+      <View style={{ height: insets.top + navBarHeight }} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: s('space5'),
+          paddingBottom: s('space6'),
+          gap: s('space8'),
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <HeadingGroup>
+          <Text variant="title" accessibilityRole="header">
+            QR コードを読み取る
+          </Text>
+          <Text variant="body" color="inkSecondary">
+            {locked
+              ? '読み取りました。'
+              : '友だちの QR コードを、枠に合わせてください。会っている友だちに、HINAMI で見せてもらいます。'}
+          </Text>
+        </HeadingGroup>
+        {locked ? (
+          <FadeIn
+            key={vm.phase}
+            style={{
+              flexGrow: 1,
+              justifyContent: 'center',
+              gap: s('space3'),
+              alignItems: centered(vm) ? 'center' : undefined,
+            }}
+          >
+            <PhaseWords vm={vm} {...handlers} />
+          </FadeIn>
+        ) : null}
+      </ScrollView>
+      <View
+        style={{
+          paddingHorizontal: s('space5'),
+          paddingTop: s('space3'),
+          paddingBottom: bottomEdge(insets.bottom),
+          alignItems: locked ? undefined : 'center',
+        }}
+      >
+        {locked ? (
+          <PhaseActions vm={vm} {...handlers} />
+        ) : (
+          <ShowMineButton onPress={onShowMine} />
         )}
       </View>
     </View>
@@ -308,56 +455,80 @@ function Corners({ color }: { readonly color: string }) {
   )
 }
 
-/** What the card says at each step after a code is read. */
-function PhaseCard({
-  vm,
-  onClose,
-  onBefriend,
-  onShare,
-  onRetry,
-}: {
-  readonly vm: QrScanVM
+/** Handlers of the steps after a code is read. */
+interface PhaseHandlers {
   readonly onClose?: () => void
   readonly onBefriend?: () => void
   readonly onShare?: (choice: ShareChoice) => void
   readonly onRetry?: () => void
-}) {
+}
+
+/**
+ * Whether the step's words sit in the middle (the friend's mark above them) or at the start
+ * (the code is no longer valid).
+ * @param vm - The scan.
+ * @returns True to center.
+ */
+function centered(vm: QrScanVM): boolean {
+  return !(vm.phase === 'expired' || !vm.found)
+}
+
+/** What the card says at each step after a code is read: the words, then the buttons. */
+function PhaseCard({
+  vm,
+  ...handlers
+}: { readonly vm: QrScanVM } & PhaseHandlers) {
+  const s = useSpace()
+  return (
+    <View
+      style={{
+        gap: s('space3'),
+        alignItems: centered(vm) ? 'center' : undefined,
+      }}
+    >
+      <PhaseWords vm={vm} {...handlers} />
+      <PhaseActions vm={vm} {...handlers} />
+    </View>
+  )
+}
+
+/**
+ * The words of each step after a code is read (who, and what becoming friends means), laid in
+ * the parent's column.
+ * @returns Parts of the step.
+ */
+function PhaseWords({
+  vm,
+  onShare,
+}: { readonly vm: QrScanVM } & PhaseHandlers) {
   const { colors } = useTheme()
   const s = useSpace()
   const f = vm.found
   if (vm.phase === 'expired' || !f) {
     return (
-      <View style={{ gap: s('space3') }}>
-        <HeadingGroup>
-          <Text variant="heading">この QR コードは切れています</Text>
-          <Text variant="footnote" color="inkSecondary">
-            QR コードは見せるたびに変わり、5
-            分で切れます。もう一度、見せてもらってください。
-          </Text>
-        </HeadingGroup>
-        <View style={{ marginTop: s('space2') }}>
-          <PrimaryButton label="もう一度読み取る" onPress={onRetry} />
-        </View>
-      </View>
+      <HeadingGroup>
+        <Text variant="heading">この QR コードは切れています</Text>
+        <Text variant="footnote" color="inkSecondary">
+          QR コードは見せるたびに変わり、5
+          分で切れます。もう一度、見せてもらってください。
+        </Text>
+      </HeadingGroup>
     )
   }
   if (vm.phase === 'already') {
     return (
-      <View style={{ gap: s('space3'), alignItems: 'center' }}>
+      <>
         <PersonMark size={56} />
         <Text variant="heading" align="center">
           {`${f.name}さんとは、もう友だちです`}
         </Text>
-        <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
-          <PrimaryButton label="閉じる" onPress={onClose} />
-        </View>
-      </View>
+      </>
     )
   }
   if (vm.phase === 'done') {
     const ask = vm.shareAsk
     return (
-      <View style={{ gap: s('space3'), alignItems: 'center' }}>
+      <>
         <MarksMeet size={56} />
         <Text
           variant="heading"
@@ -386,16 +557,11 @@ function PhaseCard({
               : `${f.name}さんがシェアした食事が、友だちのタブに届くようになります。`}
           </Text>
         )}
-        {ask && !ask.answer ? null : (
-          <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
-            <PrimaryButton label="閉じる" onPress={onClose} />
-          </View>
-        )}
-      </View>
+      </>
     )
   }
   return (
-    <View style={{ gap: s('space3'), alignItems: 'center' }}>
+    <>
       <PersonMark size={56} />
       <HeadingGroup>
         <Text variant="heading" align="center">
@@ -410,11 +576,51 @@ function PhaseCard({
           友だちになると、お互いがシェアした食事が見えるようになります。
         </Text>
       </HeadingGroup>
-      <View style={{ alignSelf: 'stretch', marginTop: s('space2') }}>
-        <ButtonStack secondary="やめる" onSecondary={onClose}>
-          <PrimaryButton label="友だちになる" onPress={onBefriend} />
-        </ButtonStack>
+    </>
+  )
+}
+
+/**
+ * The buttons of each step after a code is read. While the question after becoming friends waits
+ * for its answer, there is none (閉じる comes after the answer).
+ * @returns Buttons, or nothing.
+ */
+function PhaseActions({
+  vm,
+  onClose,
+  onBefriend,
+  onRetry,
+}: { readonly vm: QrScanVM } & PhaseHandlers) {
+  const s = useSpace()
+  const f = vm.found
+  const stretch = { alignSelf: 'stretch', marginTop: s('space2') } as const
+  if (vm.phase === 'expired' || !f) {
+    return (
+      <View style={{ marginTop: s('space2') }}>
+        <PrimaryButton label="もう一度読み取る" onPress={onRetry} />
       </View>
+    )
+  }
+  if (vm.phase === 'already') {
+    return (
+      <View style={stretch}>
+        <PrimaryButton label="閉じる" onPress={onClose} />
+      </View>
+    )
+  }
+  if (vm.phase === 'done') {
+    const ask = vm.shareAsk
+    return ask && !ask.answer ? null : (
+      <View style={stretch}>
+        <PrimaryButton label="閉じる" onPress={onClose} />
+      </View>
+    )
+  }
+  return (
+    <View style={stretch}>
+      <ButtonStack secondary="やめる" onSecondary={onClose}>
+        <PrimaryButton label="友だちになる" onPress={onBefriend} />
+      </ButtonStack>
     </View>
   )
 }

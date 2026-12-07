@@ -7,8 +7,10 @@ import {
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
 import { SymbolMark, Tagline, tagline, Wordmark } from './Logo'
-import { useNavBarSpace } from './NavBar'
+import { NavBar, useNavBarSpace } from './NavBar'
 import { PageContext, type SideBand, useFold, useSideBand } from './PhoneFrame'
+import { SpreadSelectionContext } from './Ribbon'
+import { useChromeBottomSpace } from './TabBarStandIn'
 
 /** Where a book's binding is drawn on the fold, from the top and the bottom of the screen. */
 export interface BindingSpan {
@@ -34,6 +36,11 @@ export interface SpreadProps {
    * right of the content area, the keyboard across it).
    */
   readonly front?: 'left' | 'right'
+  /**
+   * What the left page has open on the right page (a meal, a kind, a friend, a row's id): it
+   * draws the selection ribbon at that row (SelectionRibbon).
+   */
+  readonly selected?: string
 }
 
 /**
@@ -45,7 +52,13 @@ export interface SpreadProps {
  * page's in the band, without a back button (the list it came from is the left page). On a screen
  * without a vertical fold only the left page is drawn.
  */
-export function Spread({ left, right, binding, front = 'right' }: SpreadProps) {
+export function Spread({
+  left,
+  right,
+  binding,
+  front = 'right',
+  selected,
+}: SpreadProps) {
   const frame = useSafeAreaFrame()
   const insets = useSafeAreaInsets()
   const band = useSideBand()
@@ -73,7 +86,11 @@ export function Spread({ left, right, binding, front = 'right' }: SpreadProps) {
         onButtons: setLeftButtons,
         barRoom: true,
       },
-      children: left,
+      children: (
+        <SpreadSelectionContext.Provider value={selected}>
+          {left}
+        </SpreadSelectionContext.Provider>
+      ),
     },
     {
       key: 'right',
@@ -210,8 +227,9 @@ function Gutter({
 
 /**
  * The HINAMI cover set as a frontispiece (扉): the symbol, the wordmark and the tagline in the
- * middle of a blank page. It stands on the left page across from a page that has no list to
- * open it from (はじめて), and on the right page when the list has nothing to open yet.
+ * middle of a blank page. The frontispiece belongs only to the first spread (direction.md
+ * "広い画面"), which draws its own with the symbol drawing itself (WelcomeFrontispiece); this one
+ * still stands on the right page of 暦 and 地図 when there is nothing to open yet.
  */
 export function Frontispiece() {
   const { colors } = useTheme()
@@ -254,6 +272,58 @@ export function SheetPage({ children }: { readonly children: ReactNode }) {
       }}
     >
       {children}
+    </View>
+  )
+}
+
+/** How far below the top of the right page the inserted paper's edge lies. */
+const insertTop = 14
+
+/**
+ * A sheet on a spread: it does not float over the fold but is laid on the right page as a paper
+ * inserted between the pages (direction.md "広い画面"), holding the iPhone sheet's content as it
+ * is. Its × goes to the side band, after the left page's buttons; the left page stays as it was,
+ * so what was chosen there stays in view and can still be pressed. SwiftUI's inspector takes this
+ * form (a column on a wide screen, a sheet on a narrow one). The paper's top edge lies a little
+ * below the page's, with a soft shadow, so it reads as laid on the page, not as the page itself.
+ * Only the OS's alerts float in the middle of the screen.
+ */
+export function InsertedSheet({
+  children,
+  onClose,
+  withChrome = false,
+}: {
+  readonly children: ReactNode
+  /** Closes the sheet: × in the side band (the sheet's own × is left out). */
+  readonly onClose?: () => void
+  /** Leave room at the bottom for the strip, which the OS keeps across both pages. */
+  readonly withChrome?: boolean
+}) {
+  const { colors, appearance } = useTheme()
+  const insets = useSafeAreaInsets()
+  const chromeSpace = useChromeBottomSpace()
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View
+        style={{
+          position: 'absolute',
+          top: insets.top + insertTop,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          paddingBottom: withChrome ? chromeSpace : insets.bottom,
+          backgroundColor: colors.paper,
+          borderTopWidth: 1,
+          borderTopColor: colors.rule,
+          boxShadow:
+            appearance === 'light'
+              ? '0 -6px 18px rgba(22,19,15,0.10)'
+              : '0 -6px 18px rgba(0,0,0,0.45)',
+        }}
+      >
+        {children}
+      </View>
+      <NavBar onClose={onClose} />
     </View>
   )
 }

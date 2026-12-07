@@ -8,7 +8,7 @@ import {
 } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { Rule } from '../../components/Screen'
+import { BottomBar, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { ChoiceRow } from './parts'
@@ -43,6 +43,10 @@ export interface ReportSheetProps {
   readonly onReport?: (reason: ReportReason) => void
   /** After reporting: go on to block the friend. */
   readonly onBlock?: () => void
+  /**
+   * Close: × at the top right of the sheet. Left out where the sheet is laid on a page of a
+   * spread, whose × is in the side band.
+   */
   readonly onClose?: () => void
   /** Start at a step (the gallery). */
   readonly initialStep?: ReportStep
@@ -69,57 +73,84 @@ export function ReportSheet({
   const [reason, setReason] = useState<ReportReason | undefined>(initialReason)
   const noun = vm.target.type === 'meal' ? '食事' : 'メッセージ'
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.paper }}
-      contentContainerStyle={{
-        padding: s('space5'),
-        paddingTop: s('space6'),
-        gap: s('space4'),
-      }}
-    >
-      {/* The title and, as on every sheet, 閉じる at the top right. */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s('space3'),
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: s('space5'),
+          paddingTop: s('space6'),
+          gap: s('space4'),
         }}
       >
-        <FadeIn key={step === 'done' ? 'done' : 'report'} style={{ flex: 1 }}>
-          <Text variant="title" accessibilityRole="header">
-            {step === 'done' ? '通報しました' : '通報する'}
-          </Text>
-        </FadeIn>
-        <GlassIconButton
-          icon="close"
-          label="閉じる"
-          onPress={onClose}
-          size={38}
-        />
-      </View>
+        {/* The title and, as on every sheet, 閉じる at the top right. */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: s('space3'),
+          }}
+        >
+          <FadeIn key={step === 'done' ? 'done' : 'report'} style={{ flex: 1 }}>
+            <Text variant="title" accessibilityRole="header">
+              {step === 'done' ? '通報しました' : '通報する'}
+            </Text>
+          </FadeIn>
+          {onClose ? (
+            <GlassIconButton
+              icon="close"
+              label="閉じる"
+              onPress={onClose}
+              size={38}
+            />
+          ) : null}
+        </View>
+        {step === 'reason' ? (
+          <FadeIn key="reason" style={{ gap: s('space4') }}>
+            <ReportSubject vm={vm} />
+            <Text variant="footnote" color="inkSecondary">
+              どれに当たりますか？
+            </Text>
+            <View>
+              <Rule />
+              {reportReasons.map((r) => (
+                <View key={r.key}>
+                  <ChoiceRow
+                    label={r.label}
+                    note={r.note}
+                    selected={reason === r.key}
+                    onPress={() => setReason(r.key)}
+                  />
+                  <Rule />
+                </View>
+              ))}
+            </View>
+            <Text variant="footnote" color="inkSecondary">
+              {`通報した${noun}は、あなたから見えなくなり、HINAMI に届きます。HINAMI が中身を確かめて対応します。${vm.name}さんに、あなたが通報したことは知らせません。`}
+            </Text>
+          </FadeIn>
+        ) : null}
+
+        {step === 'done' ? (
+          <FadeIn key="done" style={{ gap: s('space4') }}>
+            <Text variant="body" color="inkSecondary">
+              {`知らせてくださって、ありがとうございます。この${noun}は、もう表示しません。HINAMI が中身を確かめて、必要な対応をします。`}
+            </Text>
+            <View>
+              <Rule />
+              <ListRow
+                icon="block"
+                label={`${vm.name}さんをブロックする`}
+                destructive
+                onPress={onBlock}
+              />
+              <Rule />
+            </View>
+          </FadeIn>
+        ) : null}
+      </ScrollView>
       {step === 'reason' ? (
-        <FadeIn key="reason" style={{ gap: s('space4') }}>
-          <ReportSubject vm={vm} />
-          <Text variant="footnote" color="inkSecondary">
-            どれに当たりますか？
-          </Text>
-          <View>
-            <Rule />
-            {reportReasons.map((r) => (
-              <View key={r.key}>
-                <ChoiceRow
-                  label={r.label}
-                  note={r.note}
-                  selected={reason === r.key}
-                  onPress={() => setReason(r.key)}
-                />
-                <Rule />
-              </View>
-            ))}
-          </View>
-          <Text variant="footnote" color="inkSecondary">
-            {`通報した${noun}は、あなたから見えなくなり、HINAMI に届きます。HINAMI が中身を確かめて対応します。${vm.name}さんに、あなたが通報したことは知らせません。`}
-          </Text>
+        // Fixed to the sheet's bottom edge: the reasons scroll instead of pushing it out.
+        <BottomBar inset={s('space5')}>
           <DestructiveButton
             label="通報する"
             disabled={!reason}
@@ -129,27 +160,9 @@ export function ReportSheet({
               setStep('done')
             }}
           />
-        </FadeIn>
+        </BottomBar>
       ) : null}
-
-      {step === 'done' ? (
-        <FadeIn key="done" style={{ gap: s('space4') }}>
-          <Text variant="body" color="inkSecondary">
-            {`知らせてくださって、ありがとうございます。この${noun}は、もう表示しません。HINAMI が中身を確かめて、必要な対応をします。`}
-          </Text>
-          <View>
-            <Rule />
-            <ListRow
-              icon="block"
-              label={`${vm.name}さんをブロックする`}
-              destructive
-              onPress={onBlock}
-            />
-            <Rule />
-          </View>
-        </FadeIn>
-      ) : null}
-    </ScrollView>
+    </View>
   )
 }
 

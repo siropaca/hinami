@@ -1,4 +1,5 @@
 import {
+  type IconName,
   printGap,
   quietMotion,
   radius,
@@ -8,7 +9,7 @@ import {
 } from '@hinami/design'
 import type { Feeling } from '@hinami/domain'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { Animated, Easing, View } from 'react-native'
+import { Animated, Easing, Pressable, View } from 'react-native'
 import { CardRow, CardShell, CardWords } from '../components/Card'
 import {
   GlassIconButton,
@@ -16,11 +17,19 @@ import {
   TextLink,
 } from '../components/Controls'
 import { FeelingRow } from '../components/FeelingStamp'
+import { Glass } from '../components/Glass'
+import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
+import { useSideBand } from '../components/PhoneFrame'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../components/Ribbon'
 import { Sample } from '../components/Sample'
-import { gridColumns, Screen, useContentWidth } from '../components/Screen'
+import { mealRowColumns, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -30,34 +39,137 @@ import type { DaysVM, DayVM, MealRowVM, TopCardVM } from './types'
 /** The three ways to look at 日々. */
 export type DaysView = 'day' | 'calendar' | 'map'
 
-/** Header of 日々: the wordmark, the view switcher and settings. Fixed while the page scrolls. */
-export function DaysHeader({
-  view,
-  onView,
-  onSettings,
-}: {
+/** The three views of 日々, with their marks. */
+const daysViews: readonly { key: DaysView; icon: IconName; label: string }[] = [
+  { key: 'day', icon: 'viewDays', label: '日' },
+  { key: 'calendar', icon: 'calendar', label: '暦' },
+  { key: 'map', icon: 'map', label: '地図' },
+]
+
+/** What the header row of 日々 holds (日, 暦 and 地図 share it). */
+export interface DaysToolbarProps {
   readonly view: DaysView
   readonly onView?: (v: DaysView) => void
   readonly onSettings?: () => void
+  /** Draw the menu of the views open (the gallery shows it on the iPhone Duo). */
+  readonly viewMenuOpen?: boolean
+}
+
+/**
+ * The left of 日々's header row: the wordmark. It stays on the page when the buttons go to the
+ * side band (iPhone Duo).
+ * @returns The wordmark.
+ */
+export function DaysWordmark() {
+  return <Wordmark height={19} />
+}
+
+/**
+ * The buttons of 日々's header row: the view switch and settings. They are the navigation bar's
+ * buttons, so on the iPhone Duo the OS stacks them in the side band (direction.md "OS との分担").
+ * @param props - The view and its handlers.
+ * @returns The buttons, in order.
+ */
+export function daysToolbar(props: DaysToolbarProps): ReactNode[] {
+  return [
+    <DaysViewSwitch key="view" {...props} />,
+    <GlassIconButton
+      key="settings"
+      icon="settings"
+      label="設定"
+      onPress={props.onSettings}
+    />,
+  ]
+}
+
+/**
+ * 日 · 暦 · 地図: three segments in the header row. In the side band (iPhone Duo), where a
+ * button is one round mark, it is one button showing the view now, which opens a menu of the
+ * three, as a toolbar's menu does on iOS.
+ */
+function DaysViewSwitch({ view, onView, viewMenuOpen }: DaysToolbarProps) {
+  const band = useSideBand()
+  const [open, setOpen] = useState(viewMenuOpen ?? false)
+  if (!band) {
+    return <GlassSegments items={daysViews} value={view} onChange={onView} />
+  }
+  const now = daysViews.find((v) => v.key === view) ?? daysViews[0]
+  return (
+    <View>
+      <GlassIconButton
+        icon={now?.icon ?? 'viewDays'}
+        label={`見方、${now?.label ?? '日'}`}
+        onPress={() => setOpen((o) => !o)}
+      />
+      {open ? (
+        <ViewMenu
+          view={view}
+          onView={(v) => {
+            setOpen(false)
+            onView?.(v)
+          }}
+        />
+      ) : null}
+    </View>
+  )
+}
+
+/** Width of the menu of the views. */
+const viewMenuWidth = 168
+
+/**
+ * The menu of the views, opened from the button in the side band: a glass panel beside the
+ * button, over the page, with the view now checked (the OS draws it on iOS).
+ * @returns Menu.
+ */
+function ViewMenu({
+  view,
+  onView,
+}: {
+  readonly view: DaysView
+  readonly onView: (v: DaysView) => void
 }) {
   return (
-    <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 52 }}
+    <Glass
+      accessibilityRole="menu"
+      style={{
+        position: 'absolute',
+        top: 0,
+        right: 44 + 10,
+        width: viewMenuWidth,
+        borderRadius: 22,
+        paddingVertical: 6,
+        zIndex: 30,
+      }}
     >
-      <View style={{ flex: 1 }}>
-        <Wordmark height={19} />
-      </View>
-      <GlassSegments
-        items={[
-          { key: 'day', icon: 'viewDays', label: '日' },
-          { key: 'calendar', icon: 'calendar', label: '暦' },
-          { key: 'map', icon: 'map', label: '地図' },
-        ]}
-        value={view}
-        onChange={onView}
-      />
-      <GlassIconButton icon="settings" label="設定" onPress={onSettings} />
-    </View>
+      {daysViews.map((v) => {
+        const on = v.key === view
+        return (
+          <Pressable
+            key={v.key}
+            onPress={() => onView(v.key)}
+            accessibilityRole="menuitem"
+            accessibilityState={{ selected: on }}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              paddingHorizontal: 14,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <View style={{ width: 18, alignItems: 'center' }}>
+              {on ? <Icon name="check" size={15} color="ink" /> : null}
+            </View>
+            <Text variant="body" style={{ flex: 1 }}>
+              {v.label}
+            </Text>
+            <Icon name={v.icon} size={19} color="inkSecondary" />
+          </Pressable>
+        )
+      })}
+    </Glass>
   )
 }
 
@@ -253,16 +365,18 @@ export function MealRow({
   const scale = useTextScale()
   const width = useContentWidth()
   const gap = s(printGap)
-  const columns = gridColumns(3, width)
+  const columns = mealRowColumns(width)
   const size = Math.floor((width - gap * (columns - 1)) / columns)
   const stacked = scale >= 1.3
   const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more}品`
+  const selected = useSpreadSelected(meal.id)
   return (
     <View style={{ gap: s('space2') }}>
       <PressableScale
         onPress={() => onOpen?.(meal.id)}
         accessibilityRole="button"
         accessibilityLabel={label}
+        {...selectedA11y(selected)}
         scaleTo={0.985}
         style={{ gap: s('space2') }}
       >
@@ -308,6 +422,7 @@ export function MealRow({
       {meal.placeType === 'area' && meal.recent ? (
         <TextLink onPress={() => onChooseShop?.(meal.id)}>店を選ぶ</TextLink>
       ) : null}
+      <SelectionRibbon selected={selected} />
     </View>
   )
 }
@@ -453,6 +568,8 @@ export interface DaysScreenProps extends TopCardHandlers {
   readonly onSettings?: () => void
   readonly onOpenMeal?: (id: string) => void
   readonly onChooseShop?: (id: string) => void
+  /** Draw the menu of the views open (the gallery, on the iPhone Duo). */
+  readonly viewMenuOpen?: boolean
 }
 
 /** 日々, the 日 view: today back to the past in one line, with one card on top. */
@@ -461,13 +578,13 @@ export function DaysScreen(props: DaysScreenProps) {
   const { vm } = props
   return (
     <Screen
-      header={
-        <DaysHeader
-          view={props.view ?? 'day'}
-          onView={props.onView}
-          onSettings={props.onSettings}
-        />
-      }
+      header={<DaysWordmark />}
+      toolbar={daysToolbar({
+        view: props.view ?? 'day',
+        onView: props.onView,
+        onSettings: props.onSettings,
+        viewMenuOpen: props.viewMenuOpen,
+      })}
     >
       <View style={{ height: s('space4') }} />
       <CardSlot

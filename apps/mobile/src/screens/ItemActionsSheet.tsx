@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { ButtonStack, DestructiveButton, ListRow } from '../components/Controls'
-import { HeadingGroup, Rule } from '../components/Screen'
+import { BottomBar, HeadingGroup, Rule } from '../components/Screen'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
 
@@ -28,19 +28,24 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
   const [confirming, setConfirming] = useState(false)
   if (confirming) {
     return (
-      <View style={{ padding: s('space5'), gap: s('space4') }}>
-        <HeadingGroup>
-          <Text variant="heading">この品を消しますか？</Text>
-          <Text variant="body" color="inkSecondary">
-            写真と付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
-          </Text>
-        </HeadingGroup>
-        <ButtonStack
-          secondary="やめる"
-          onSecondary={() => setConfirming(false)}
-        >
-          <DestructiveButton label="消す" onPress={props.onDelete} />
-        </ButtonStack>
+      <View style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ padding: s('space5') }}>
+          <HeadingGroup>
+            <Text variant="heading">この品を消しますか？</Text>
+            <Text variant="body" color="inkSecondary">
+              写真と付けた気持ちも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
+            </Text>
+          </HeadingGroup>
+        </ScrollView>
+        {/* Fixed to the sheet's bottom edge, whatever the text size. */}
+        <BottomBar inset={s('space5')}>
+          <ButtonStack
+            secondary="やめる"
+            onSecondary={() => setConfirming(false)}
+          >
+            <DestructiveButton label="消す" onPress={props.onDelete} />
+          </ButtonStack>
+        </BottomBar>
       </View>
     )
   }

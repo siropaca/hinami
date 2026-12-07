@@ -9,9 +9,11 @@ import {
   TextInput,
   View,
 } from 'react-native'
+import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { Press } from '../../components/Motion'
+import { useSideBand } from '../../components/PhoneFrame'
 import { Text } from '../../components/Text'
 import { CountBadge } from '../../components/Unread'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -22,7 +24,11 @@ import type { ReactionStamp } from './reactions'
  * area needs one (the reaction seal on the own meal detail, for example), move it to components/.
  */
 
-/** A glass capsule with an icon, a short label and an optional count (control layer). */
+/**
+ * A glass capsule with an icon, a short label and an optional count (control layer). In the side
+ * band (iPhone Duo), where the OS stacks the toolbar's buttons as round marks, it is the round
+ * button with the count on its shoulder, and the label is read aloud only.
+ */
 export function GlassPill({
   icon,
   label,
@@ -37,14 +43,28 @@ export function GlassPill({
   readonly a11yLabel?: string
 }) {
   const scale = Math.min(useTextScale(), 1.25)
+  const band = useSideBand()
+  const spoken = a11yLabel ?? (count > 0 ? `${label}、未読 ${count}` : label)
+  if (band) {
+    return (
+      <View>
+        <GlassIconButton icon={icon} label={spoken} onPress={onPress} />
+        {count > 0 ? (
+          <CountBadge
+            count={count}
+            size="small"
+            style={{ position: 'absolute', top: -2, right: -4 }}
+          />
+        ) : null}
+      </View>
+    )
+  }
   return (
     <Glass interactive style={{ minHeight: 44, borderRadius: 22 }}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={
-          a11yLabel ?? (count > 0 ? `${label}、未読 ${count}` : label)
-        }
+        accessibilityLabel={spoken}
         style={{
           flex: 1,
           flexDirection: 'row',

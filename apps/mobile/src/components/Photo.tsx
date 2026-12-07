@@ -3,6 +3,7 @@ import type { Crop, Photo as PhotoData } from '@hinami/domain'
 import { Image } from 'expo-image'
 import { PixelRatio, View } from 'react-native'
 import { useTheme } from '../theme/theme'
+import { useSamplePrintStyle } from './Sample'
 
 /**
  * Builds the image URL for a photo at a pixel size. Mock photos are stored as
@@ -80,6 +81,7 @@ export interface OriginalPhotoProps {
 /** A photo in the ratio it was taken, never cut. Very long photos shrink to fit. */
 export function OriginalPhoto({ photo, width, maxHeight }: OriginalPhotoProps) {
   const { colors } = useTheme()
+  const sample = useSamplePrintStyle()
   const ratio = photo.width / photo.height
   let w = width
   let h = width / ratio
@@ -88,7 +90,7 @@ export function OriginalPhoto({ photo, width, maxHeight }: OriginalPhotoProps) {
     w = maxHeight * ratio
   }
   return (
-    <View style={{ width, alignItems: 'center' }}>
+    <View style={[{ width, alignItems: 'center' }, sample]}>
       <Image
         source={photoUri(photo, w, h)}
         style={{

@@ -3,6 +3,11 @@ import { View } from 'react-native'
 import { SectionHeading } from '../../components/Controls'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../../components/Ribbon'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
@@ -28,7 +33,17 @@ function ringDelay(index: number): number {
   )
 }
 
-/** One achievement: the stamp (pressed, ring, or "?"), its name, and the count or date in words. */
+/**
+ * Where the selection ribbon lies beside a stamp in the grid: a little past its right edge, on the
+ * fold side (measured out to the binding as SelectionRibbon does).
+ */
+const stampRibbonEdge = 17
+
+/**
+ * One achievement: the stamp (pressed, ring, or "?"), its name, and the count or date in words.
+ * On the left page of a spread, the one open on the right page carries the selection ribbon
+ * beside its stamp (at the row's end in rows).
+ */
 export function AchievementTile({
   tile,
   width,
@@ -54,6 +69,7 @@ export function AchievementTile({
     : width - stampSize.stampAchievement - s('space4')
   const perLine = Math.floor(textWidth / (textStyles.nameSmall.size * scale))
   const canOpen = tile.opens !== 'none'
+  const selected = useSpreadSelected(tile.id)
   const words = (
     <View
       style={{
@@ -95,6 +111,7 @@ export function AchievementTile({
         accessible
         accessibilityRole={canOpen ? 'button' : undefined}
         accessibilityLabel={tile.a11yLabel}
+        {...selectedA11y(selected)}
         accessibilityHint={
           canOpen
             ? tile.opens === 'prefectures'
@@ -108,13 +125,19 @@ export function AchievementTile({
             : { flexDirection: 'row', alignItems: 'center', gap: s('space4') }
         }
       >
-        <DrawnStamp
-          stamp={tile.stamp}
-          size={stampSize.stampAchievement}
-          delay={ringDelay(index)}
-        />
+        <View>
+          <DrawnStamp
+            stamp={tile.stamp}
+            size={stampSize.stampAchievement}
+            delay={ringDelay(index)}
+          />
+          {grid ? (
+            <SelectionRibbon selected={selected} edge={stampRibbonEdge} />
+          ) : null}
+        </View>
         {words}
       </PressableScale>
+      {grid ? null : <SelectionRibbon selected={selected} />}
     </FadeIn>
   )
 }

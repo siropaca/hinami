@@ -1,23 +1,28 @@
 import type { Feeling } from '@hinami/domain'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
+import { useFold } from '../../components/PhoneFrame'
 import {
   albumIdOfCard,
   selectCalendar,
   selectMap,
+  selectPinSheet,
   withSeasonRecords,
 } from '../../mock/days'
 import { selectDays } from '../../mock/selectors'
 import { useMockStore } from '../../mock/store'
 import { DaysScreen, type DaysView } from '../../screens/DaysScreen'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
-import { MapScreen } from '../../screens/days/MapScreen'
+import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
+import { PinSheet } from '../../screens/days/PinSheet'
 import type { MapCamera } from '../../screens/days/types'
 import type { TopCardVM } from '../../screens/types'
 
 /**
  * 日々 with its three views. The view (?view=calendar|map) and the month shown on 暦 (?month=)
- * live in the URL, so 暦 returns to the month it was on. A date on 暦 opens its sheet over it.
+ * live in the URL, so 暦 returns to the month it was on. A date on 暦 opens its sheet over it. A
+ * pin on 地図 opens its sheet; on the iPhone Duo held upright its meals lie under the fold instead
+ * (?pin=), the place eaten at last until one is chosen.
  */
 export default function DaysTabRoute() {
   const { state, dispatch } = useMockStore()
@@ -25,7 +30,9 @@ export default function DaysTabRoute() {
   const params = useLocalSearchParams<{
     view?: string
     month?: string
+    pin?: string
   }>()
+  const folded = useFold()?.axis === 'horizontal'
   const [camera, setCamera] = useState<MapCamera>()
   const s = withSeasonRecords(state)
   const view: DaysView =
@@ -91,19 +98,46 @@ export default function DaysTabRoute() {
     )
   }
   if (view === 'map') {
+    const map = selectMap(s)
+    const pin = folded ? (params.pin ?? latestPlaceKey(map)) : undefined
+    const places = pin
+      ? selectPinSheet(s, pin.split(',').filter(Boolean))
+      : undefined
     return (
       <MapScreen
-        vm={selectMap(s)}
+        vm={map}
         camera={camera}
         onCamera={setCamera}
         onOpenPlaces={(keys) =>
-          router.push({
-            pathname: '/pin/[keys]',
-            params: { keys: keys.join(',') },
-          })
+          folded
+            ? router.setParams({ pin: keys.join(',') })
+            : router.push({
+                pathname: '/pin/[keys]',
+                params: { keys: keys.join(',') },
+              })
         }
         onView={onView}
         onSettings={onSettings}
+        selectedKey={places ? pin : undefined}
+        places={
+          places ? (
+            <PinSheet
+              vm={places}
+              beside
+              onOpenMeal={onOpenMeal}
+              onChooseShop={onChooseShop}
+              onRecordHere={
+                places.recordAt
+                  ? () =>
+                      router.push({
+                        pathname: '/camera',
+                        params: { place: places.recordAt },
+                      })
+                  : undefined
+              }
+            />
+          ) : undefined
+        }
       />
     )
   }

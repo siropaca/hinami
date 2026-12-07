@@ -75,6 +75,7 @@ export const entries: readonly GalleryEntry[] = [
       }),
     wide: (s) =>
       tasteSpread(s, {
+        kindId: 'coffee',
         page: <KindPageScreen vm={selectKindPage(s, 'coffee')} onMore={noop} />,
       }),
     render: (s) => <KindPageScreen vm={selectKindPage(s, 'coffee')} />,

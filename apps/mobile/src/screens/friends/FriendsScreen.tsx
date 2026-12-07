@@ -8,6 +8,11 @@ import {
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { FreshRing, PersonMark } from '../../components/PersonMark'
+import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../../components/Ribbon'
 import { Sample } from '../../components/Sample'
 import {
   gridColumns,
@@ -33,6 +38,12 @@ export interface FriendsScreenProps {
 }
 
 /**
+ * The id the friend list goes by when it is open beside 友だち (the right page of a spread): the
+ * 「N人」 line beside the title gets the selection ribbon.
+ */
+export const friendListSelection = 'friend-list'
+
+/**
  * 友だち: the meals friends shared, by day, newest first, set like the pages of 日々 so a
  * friend's breakfast and a friend's dinner sit in the same album. A trial feature kept in
  * this one tab: messages and the friend list open from its header.
@@ -48,32 +59,26 @@ export function FriendsScreen({
   const s = useSpace()
   const scale = useTextScale()
   const none = vm.friendsCount === 0
+  const listOpen = useSpreadSelected(friendListSelection)
   return (
     <Screen
-      header={
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-            gap: 8,
-          }}
-        >
-          {none ? null : (
-            <GlassPill
-              icon="message"
-              label="メッセージ"
-              count={vm.unreadThreads}
-              onPress={onThreads}
-            />
-          )}
-          <GlassIconButton
-            icon="qr"
-            label="QR コードで友だちを足す"
-            onPress={onShowQr}
+      toolbar={[
+        none ? null : (
+          <GlassPill
+            key="messages"
+            icon="message"
+            label="メッセージ"
+            count={vm.unreadThreads}
+            onPress={onThreads}
           />
-        </View>
-      }
+        ),
+        <GlassIconButton
+          key="qr"
+          icon="qr"
+          label="QR コードで友だちを足す"
+          onPress={onShowQr}
+        />,
+      ]}
     >
       <View
         style={{
@@ -90,6 +95,7 @@ export function FriendsScreen({
             onPress={onFriendList}
             accessibilityRole="button"
             accessibilityLabel={`友だち${vm.friendsCount}人、一覧を開く`}
+            {...selectedA11y(listOpen)}
             hitSlop={8}
           >
             <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
@@ -97,6 +103,7 @@ export function FriendsScreen({
             </Text>
           </Pressable>
         )}
+        <SelectionRibbon selected={listOpen} />
       </View>
       {none ? (
         <FriendsEmpty onShowQr={onShowQr} onScanQr={onScanQr} />
@@ -193,11 +200,13 @@ export function FeedEntry({
   const size = Math.floor((width - gap * (columns - 1)) / columns)
   const ring = useAnimatedTo(entry.unseen ? 1 : 0, quietMotion.exitMs)
   const mark = Math.round(28 * Math.min(scale, 1.4))
+  const selected = useSpreadSelected(entry.id)
   return (
     <PressableScale
       onPress={() => onOpen?.(entry.id)}
       accessibilityRole="button"
       accessibilityLabel={entry.a11yLabel}
+      {...selectedA11y(selected)}
       style={{ gap: s('space2') }}
     >
       <View
@@ -259,6 +268,7 @@ export function FeedEntry({
           {`ほか${entry.more}品`}
         </Text>
       ) : null}
+      <SelectionRibbon selected={selected} />
     </PressableScale>
   )
 }

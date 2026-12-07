@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react'
+import { Children, type ReactNode, useEffect } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GlassIconButton } from './Controls'
@@ -28,6 +28,47 @@ const sideBandButtonGap = 12
 /** Size of a round glass button (GlassIconButton). */
 const buttonSize = 44
 
+/**
+ * The buttons the OS stacks in the side band (iPhone Duo, closed, and open like a book), under the
+ * time and the battery: a navigation row's (close, back, 「…」) and a tab's toolbar (日々の見方と
+ * 設定, 友だちのメッセージと QR, 検索の地図), which are made as the navigation bar's buttons and
+ * moved there by the OS (direction.md "OS との分担"). On a spread the right page's follow the left
+ * page's, so it tells the spread how many it holds. Draw it at the page's origin (a direct child
+ * of the page's root), as its place is measured from the page's edges.
+ * @returns The stacked buttons, or nothing on a screen without the band.
+ */
+export function SideBandButtons({
+  children,
+}: {
+  readonly children: ReactNode
+}) {
+  const band = useSideBand()
+  const count = Children.toArray(children).length
+  const report = band?.onButtons
+  useEffect(() => {
+    report?.(count)
+  }, [report, count])
+  if (!band) return null
+  return (
+    <View
+      pointerEvents="box-none"
+      style={{
+        position: 'absolute',
+        top:
+          sideBandButtonsTop +
+          (band.buttonsBefore ?? 0) * (buttonSize + sideBandButtonGap),
+        left: band.left,
+        width: band.width,
+        alignItems: 'center',
+        gap: sideBandButtonGap,
+        zIndex: 20,
+      }}
+    >
+      {children}
+    </View>
+  )
+}
+
 /** Props of NavBar. */
 export interface NavBarProps {
   readonly onBack?: () => void
@@ -54,30 +95,12 @@ export function NavBar({
   const insets = useSafeAreaInsets()
   const band = useSideBand()
   const onBack = band?.besideList ? undefined : back
-  const count = [onClose, onBack, right, onMore].filter(Boolean).length
-  const report = band?.onButtons
-  useEffect(() => {
-    report?.(count)
-  }, [report, count])
   if (band) {
-    // iPhone Duo: the OS stacks the buttons in the band at the right edge, under the status. On
-    // a spread the right page's buttons follow the left page's (the order is to be checked on
-    // the device). The inline title is not drawn there (to be checked on the device).
+    // iPhone Duo: the OS stacks the buttons in the band at the right edge, under the status (the
+    // order is to be checked on the device). The inline title is not drawn there (to be checked
+    // on the device).
     return (
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          top:
-            sideBandButtonsTop +
-            (band.buttonsBefore ?? 0) * (buttonSize + sideBandButtonGap),
-          left: band.left,
-          width: band.width,
-          alignItems: 'center',
-          gap: sideBandButtonGap,
-          zIndex: 20,
-        }}
-      >
+      <SideBandButtons>
         {onClose ? (
           <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
         ) : null}
@@ -88,7 +111,7 @@ export function NavBar({
         {onMore ? (
           <GlassIconButton icon="more" label="その他の操作" onPress={onMore} />
         ) : null}
-      </View>
+      </SideBandButtons>
     )
   }
   return (

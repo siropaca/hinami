@@ -14,6 +14,11 @@ import { useSideBand } from '../../components/PhoneFrame'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import {
+  SelectionRibbon,
+  selectedA11y,
+  useSpreadSelected,
+} from '../../components/Ribbon'
+import {
   gridColumns,
   HeadingGroup,
   Screen,
@@ -315,10 +320,12 @@ function KindsPlaceholder() {
 }
 
 /**
- * Which part of the start page to draw. On a spread (iPhone Duo, open like a book) the start page
- * is split: its first section on the left page under the title, the rest on the right page.
+ * Which part of the page before the results to draw (the start page, or the page when nothing
+ * matched). On a spread (iPhone Duo, open like a book) it is split: what is read as a list on the
+ * left page under the field (recent words, or what the index will hold; what was not found), the
+ * rest on the right page (the kinds and label search).
  */
-export type SearchStartPart = 'first' | 'rest'
+export type SearchPagePart = 'first' | 'rest'
 
 /**
  * 検索 before typing: words searched lately, the kinds recorded most, and label search. Before the
@@ -334,7 +341,7 @@ function SearchStart({
 }: {
   readonly vm: SearchStartVM
   /** Draw only this part (all of it unless given). */
-  readonly part?: SearchStartPart
+  readonly part?: SearchPagePart
 } & StartHandlers) {
   const s = useSpace()
   const label = <LabelCard onPress={onLabel} />
@@ -409,11 +416,15 @@ function SearchStart({
           },
           { key: 'label', node: label },
         ]
+  // On a spread the left page keeps only what is read as a list (recent words, or what the index
+  // will hold), so the kinds and label search stay on the right page whether or not there are
+  // recent words.
+  const first = (key: string) => key === 'recent' || key === 'index'
   const shown =
     part === 'first'
-      ? sections.slice(0, 1)
+      ? sections.filter((section) => first(section.key))
       : part === 'rest'
-        ? sections.slice(1)
+        ? sections.filter((section) => !first(section.key))
         : sections
   return (
     <View style={{ gap: s('space8') }}>
@@ -427,13 +438,15 @@ function SearchStart({
 }
 
 /**
- * The rest of the start page as the right page of a spread, beside the field and the first
- * section on the left page (iPhone Duo, open like a book).
+ * The rest of the page before the results as the right page of a spread, beside the field and
+ * the first section on the left page (iPhone Duo, open like a book): the kinds recorded most and
+ * label search, before typing and while typing (the right page changes only when a result is
+ * opened); the kinds to try and label search when nothing matched.
  */
-export function SearchStartPage({
+export function SearchRestPage({
   vm,
   ...handlers
-}: { readonly vm: SearchStartVM } & StartHandlers) {
+}: { readonly vm: SearchStartVM | SearchNoneVM } & StartHandlers) {
   const s = useSpace()
   const insets = useSafeAreaInsets()
   const band = useSideBand()
@@ -445,7 +458,16 @@ export function SearchStartPage({
         paddingBottom: fieldBottomSpace('tabBar', insets.bottom, band),
       }}
     >
-      <SearchStart vm={vm} part="rest" {...handlers} />
+      {vm.type === 'start' ? (
+        <SearchStart vm={vm} part="rest" {...handlers} />
+      ) : (
+        <SearchNone
+          vm={vm}
+          part="rest"
+          onLabel={handlers.onLabel}
+          onKindChip={handlers.onKindChip}
+        />
+      )}
     </Screen>
   )
 }
@@ -460,11 +482,13 @@ function KindHitCard({
 }) {
   const { colors } = useTheme()
   const s = useSpace()
+  const selected = useSpreadSelected(hit.kindId)
   return (
     <PressableScale
       onPress={() => onPress?.(hit.kindId, hit.sub)}
       accessibilityRole="button"
       accessibilityLabel={`${hit.kindName}のページ${hit.sub ? `、${hit.sub}で開きます` : ''}、${hit.note}`}
+      {...selectedA11y(selected)}
       style={{
         backgroundColor: colors.surface,
         borderRadius: radius.radiusSlip,
@@ -496,6 +520,7 @@ function KindHitCard({
         </Text>
       </View>
       <Icon name="forward" size={16} color="inkSecondary" />
+      <SelectionRibbon selected={selected} />
     </PressableScale>
   )
 }
@@ -511,11 +536,13 @@ export function NameRow({
   const s = useSpace()
   const scale = useTextScale()
   const size = scale >= 1.6 ? 64 : 56
+  const selected = useSpreadSelected(hit.itemId)
   return (
     <PressableScale
       onPress={() => onPress?.(hit.itemId)}
       accessibilityRole="button"
       accessibilityLabel={`${hit.name.text}、${hit.note}${hit.memo ? `、メモ ${hit.memo.text}` : ''}`}
+      {...selectedA11y(selected)}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -542,6 +569,7 @@ export function NameRow({
           />
         ) : null}
       </View>
+      <SelectionRibbon selected={selected} />
     </PressableScale>
   )
 }
@@ -562,12 +590,14 @@ function NameFeature({
   const s = useSpace()
   const width = useContentWidth()
   const size = Math.round(width * 0.56)
+  const selected = useSpreadSelected(hit.itemId)
   return (
     <View style={{ gap: s('space5') }}>
       <PressableScale
         onPress={() => onPress?.(hit.itemId)}
         accessibilityRole="button"
         accessibilityLabel={`${hit.name.text}、${hit.note}`}
+        {...selectedA11y(selected)}
         style={{ gap: s('space3') }}
       >
         <ItemThumb t={hit.thumb} size={size} showKind />
@@ -589,6 +619,7 @@ function NameFeature({
             />
           ) : null}
         </View>
+        <SelectionRibbon selected={selected} />
       </PressableScale>
       {hit.kindName ? (
         <Text variant="footnote" color="inkSecondary">
@@ -625,11 +656,13 @@ export function MealHitRow({
   const gap = s(printGap)
   const columns = gridColumns(4, width)
   const print = size ?? Math.floor((width - gap * (columns - 1)) / columns)
+  const selected = useSpreadSelected(meal.mealId)
   return (
     <PressableScale
       onPress={() => onPress?.(meal.mealId)}
       accessibilityRole="button"
       accessibilityLabel={meal.a11yLabel}
+      {...selectedA11y(selected)}
       style={{ gap: s('space2') }}
     >
       <View style={{ gap: 1 }}>
@@ -680,6 +713,7 @@ export function MealHitRow({
           >{`ほか${qty(meal.more, '品')}`}</Text>
         ) : null}
       </View>
+      <SelectionRibbon selected={selected} />
     </PressableScale>
   )
 }
@@ -811,20 +845,51 @@ function SearchResults({
   )
 }
 
-/** Nothing matched: say so, and offer ways to change the words. */
+/**
+ * Nothing matched: say so, and offer ways to change the words. On a spread the kinds to try and
+ * label search are the right page (part rest), what was not found stays under the field.
+ */
 function SearchNone({
   vm,
+  part,
   onClear,
   onLabel,
   onKindChip,
 }: {
   readonly vm: SearchNoneVM
+  /** Draw only this part (all of it unless given). */
+  readonly part?: SearchPagePart
   readonly onClear?: () => void
   readonly onLabel?: () => void
   readonly onKindChip?: (name: string) => void
 }) {
   const s = useSpace()
   const query = vm.query
+  if (part === 'rest') {
+    return (
+      <View style={{ gap: s('space8') }}>
+        {vm.kinds.length > 0 ? (
+          <FadeIn>
+            <SectionHeading title="種類から探す" />
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: s('space2'),
+              }}
+            >
+              {vm.kinds.map((k) => (
+                <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
+              ))}
+            </View>
+          </FadeIn>
+        ) : null}
+        <FadeIn index={1}>
+          <LabelCard onPress={onLabel} />
+        </FadeIn>
+      </View>
+    )
+  }
   return (
     <View style={{ gap: s('space10') }}>
       <FadeIn style={{ gap: s('space3'), paddingTop: s('space4') }}>
@@ -846,12 +911,14 @@ function SearchNone({
           <TextLink variant="subhead" onPress={onClear} style={linkInRow}>
             言葉を消す
           </TextLink>
-          <TextLink variant="subhead" onPress={onLabel} style={linkInRow}>
-            ラベルを撮って探す
-          </TextLink>
+          {part === 'first' ? null : (
+            <TextLink variant="subhead" onPress={onLabel} style={linkInRow}>
+              ラベルを撮って探す
+            </TextLink>
+          )}
         </View>
       </FadeIn>
-      {vm.kinds.length > 0 ? (
+      {part !== 'first' && vm.kinds.length > 0 ? (
         <FadeIn index={1}>
           <SectionHeading title="種類から探す" />
           <View
@@ -888,8 +955,11 @@ export interface SearchScreenProps extends StartHandlers, ResultHandlers {
   readonly strip?: ReactNode
   /** Put the cursor in the stand-in field when the screen opens (web). */
   readonly autoFocus?: boolean
-  /** Draw only this part of the start page (a spread's left page draws the first). */
-  readonly startPart?: SearchStartPart
+  /**
+   * Draw only this part of the start page or of the page when nothing matched (a spread's left
+   * page draws the first).
+   */
+  readonly part?: SearchPagePart
 }
 
 /**
@@ -916,21 +986,25 @@ export function SearchScreen(props: SearchScreenProps) {
           paddingBottom: fieldBottomSpace(field, insets.bottom, band, place),
         }}
         topSpace={hasMap ? 0 : 52}
-        header={
-          hasMap ? (
-            <View
-              style={{
-                alignItems: 'flex-end',
-                marginRight: besideField ? toolbarFieldWidth + s('space2') : 0,
-              }}
-            >
-              <GlassIconButton
-                icon="map"
-                label="この記録を地図で見る"
-                onPress={props.onMap}
-              />
-            </View>
-          ) : undefined
+        toolbar={
+          hasMap
+            ? [
+                <View
+                  key="map"
+                  style={{
+                    marginRight: besideField
+                      ? toolbarFieldWidth + s('space2')
+                      : 0,
+                  }}
+                >
+                  <GlassIconButton
+                    icon="map"
+                    label="この記録を地図で見る"
+                    onPress={props.onMap}
+                  />
+                </View>,
+              ]
+            : undefined
         }
       >
         <Text variant="titleLarge" accessibilityRole="header">
@@ -957,7 +1031,7 @@ export function SearchScreen(props: SearchScreenProps) {
         {vm.type === 'start' ? (
           <SearchStart
             vm={vm}
-            part={props.startPart}
+            part={props.part}
             onRecent={props.onRecent}
             onClearRecent={props.onClearRecent}
             onKindChip={props.onKindChip}
@@ -976,6 +1050,7 @@ export function SearchScreen(props: SearchScreenProps) {
         {vm.type === 'none' ? (
           <SearchNone
             vm={vm}
+            part={props.part}
             onClear={() => props.onQuery?.('')}
             onLabel={props.onLabel}
             onKindChip={props.onKindChip}

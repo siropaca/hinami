@@ -762,6 +762,32 @@ export function selectKindPage(
 }
 
 /**
+ * The sample meal as its detail page: the first meal of the sample day (lunch out), set on
+ * today. Drawn faint on the right page of 日々 before the first record (direction.md "広い画面"),
+ * with the same sample as 日々 itself. It is not data.
+ * @param state - Mock state.
+ * @returns The meal.
+ */
+export function selectSampleMeal(state: MockState): MealVM {
+  const meal = sampleMeals[0]
+  const t = today(state)
+  const at = `${state.now.slice(0, 10)}T${(meal?.time ?? '12:40').padStart(5, '0')}`
+  return {
+    id: meal?.id ?? 'sample',
+    when: `${dayHeading(t, t)} · ${dayNote(t, t)} · ${clockTime(new Date(at))}`,
+    title: meal?.title ?? '',
+    placeType: meal?.placeType ?? 'shop',
+    area: meal?.area,
+    items: (meal?.thumbs ?? []).map((th, i) => ({
+      id: th.itemId,
+      photo: th.photo,
+      name: meal?.names?.[i],
+    })),
+    mealPhotos: [],
+  }
+}
+
+/**
  * Builds the meal detail.
  * @param state - Mock state.
  * @param mealId - Meal.

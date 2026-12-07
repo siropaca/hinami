@@ -41,24 +41,36 @@ import {
 import type { MockState } from '../../mock/store'
 import { DaysScreen } from '../../screens/DaysScreen'
 import { MealSheet } from '../../screens/MealSheet'
-import { CameraScreen } from '../../screens/record/CameraScreen'
-import { ConfirmScreen } from '../../screens/record/ConfirmScreen'
+import { CameraScreen, CameraSpread } from '../../screens/record/CameraScreen'
+import {
+  ConfirmPhotoPage,
+  ConfirmScreen,
+  ConfirmSpread,
+} from '../../screens/record/ConfirmScreen'
 import { KindSheet } from '../../screens/record/KindSheet'
-import { MultiConfirmScreen } from '../../screens/record/MultiConfirmScreen'
-import { NoPhotoScreen } from '../../screens/record/NoPhotoScreen'
+import {
+  MultiConfirmScreen,
+  MultiConfirmSpread,
+} from '../../screens/record/MultiConfirmScreen'
+import {
+  NoPhotoScreen,
+  NoPhotoSlipPage,
+  NoPhotoSpread,
+} from '../../screens/record/NoPhotoScreen'
 import {
   ControlCenterStandIn,
   LockScreenStandIn,
   NotificationsStandIn,
 } from '../../screens/record/OsStandIns'
-import { PickerScreen } from '../../screens/record/PickerScreen'
+import { PickerScreen, PickerSpread } from '../../screens/record/PickerScreen'
 import { PlaceSheet } from '../../screens/record/PlaceSheet'
 import { CardFrame } from '../../screens/record/parts'
 import { SplitSheet } from '../../screens/record/SplitSheet'
+import type { ConfirmVM } from '../../screens/record/types'
 import type { StripVM } from '../../screens/types'
 import { ThemeProvider, useSpace, useTheme } from '../../theme/theme'
 import type { GalleryEntry } from '../types'
-import { daysSpread } from '../wide'
+import { daysSpread, sheetBeside } from '../wide'
 
 /** Stands in for navigation in the gallery, so the buttons and ▾ are drawn. */
 function noop(): void {}
@@ -189,6 +201,57 @@ function OverCard({
       </View>
     </View>
   )
+}
+
+/**
+ * いまの食事のシート on the book (iPhone Duo, open like a book): 日々 on the left page with the
+ * ribbon at the meal, the sheet laid on the right page as an inserted paper (pressing the strip
+ * opens today's meal there), the strip and the tab bar kept.
+ * @returns Spread with the sheet.
+ */
+function MealSheetBeside({
+  state,
+  mealId,
+  children,
+}: {
+  readonly state: MockState
+  readonly mealId?: string
+  readonly children: ReactNode
+}) {
+  return (
+    <View style={{ flex: 1 }}>
+      {sheetBeside(<DaysScreen vm={selectDays(state)} />, children, {
+        selected: mealId,
+        withChrome: true,
+      })}
+      <ChromeStandIn
+        strip={<Strip vm={selectStrip(state)} />}
+        badge={selectFriends(state).unseen}
+      />
+    </View>
+  )
+}
+
+/**
+ * A sheet opened from the confirm card, on the book: the card's photo page stays on the left
+ * page, the sheet is laid on the right page over the answers.
+ * @param vm - The card.
+ * @param sheet - The sheet's content, without its own ×.
+ * @returns Spread.
+ */
+function besideConfirm(vm: ConfirmVM | undefined, sheet: ReactNode): ReactNode {
+  return sheetBeside(vm ? <ConfirmPhotoPage vm={vm} /> : null, sheet)
+}
+
+/**
+ * A sheet opened from 写真なしで残す, on the book: the name in the photo's place stays on the left
+ * page, the sheet is laid on the right page over the fields.
+ * @param s - Mock state.
+ * @param sheet - The sheet's content, without its own ×.
+ * @returns Spread.
+ */
+function besideNoPhoto(s: MockState, sheet: ReactNode): ReactNode {
+  return sheetBeside(<NoPhotoSlipPage vm={selectNoPhoto(s, '')} />, sheet)
 }
 
 /* ------------------------------------------------------------------ strip boards */
@@ -629,6 +692,23 @@ const screens: readonly GalleryEntry[] = [
     title: 'いまの食事のシート (残した直後)',
     note: '帯を押すと開く。直す (残すときの画面)、前にも、獲得したしるし、品を足す。取り消すは、いまの食事の間だけここに出す',
     state: unlocked,
+    wide: (s) => {
+      const vm = selectMealSheet(s)
+      return (
+        <MealSheetBeside state={s} mealId={vm?.mealId}>
+          {vm ? (
+            <MealSheet
+              vm={vm}
+              onEdit={noop}
+              onAddItem={noop}
+              onUndo={noop}
+              onPrevious={noop}
+              onOpenMeal={noop}
+            />
+          ) : null}
+        </MealSheetBeside>
+      )
+    },
     render: (s) => {
       const vm = selectMealSheet(s)
       return (
@@ -652,6 +732,21 @@ const screens: readonly GalleryEntry[] = [
     area: 'record',
     title: 'いまの食事のシート (前の食事)',
     note: '時間が経ち、帯が「前の食事」に替わったあと。取り消すは出さず、食事の詳細から確かめて消す',
+    wide: (s) => {
+      const vm = selectMealSheet(s)
+      return (
+        <MealSheetBeside state={s} mealId={vm?.mealId}>
+          {vm ? (
+            <MealSheet
+              vm={vm}
+              onEdit={noop}
+              onAddItem={noop}
+              onOpenMeal={noop}
+            />
+          ) : null}
+        </MealSheetBeside>
+      )
+    },
     render: (s) => {
       const vm = selectMealSheet(s)
       return (
@@ -676,6 +771,16 @@ const screens: readonly GalleryEntry[] = [
     note: '記録が1つだけのとき。しるしも前にもまだないので、品と直す・品を足す・取り消すだけが静かに並ぶ',
     variants: ['light', 'dark', 'large'],
     state: firstEver,
+    wide: (s) => {
+      const vm = selectMealSheet(s)
+      return (
+        <MealSheetBeside state={s} mealId={vm?.mealId}>
+          {vm ? (
+            <MealSheet vm={vm} onEdit={noop} onAddItem={noop} onUndo={noop} />
+          ) : null}
+        </MealSheetBeside>
+      )
+    },
     render: (s) => {
       const vm = selectMealSheet(s)
       return (
@@ -694,6 +799,16 @@ const screens: readonly GalleryEntry[] = [
     note: '帯で切れた店名は、ここで全文を読む',
     variants: ['light', 'large'],
     state: (s) => withLongShop(second(s)),
+    wide: (s) => {
+      const vm = selectMealSheet(s)
+      return (
+        <MealSheetBeside state={s} mealId={vm?.mealId}>
+          {vm ? (
+            <MealSheet vm={vm} onEdit={noop} onAddItem={noop} onUndo={noop} />
+          ) : null}
+        </MealSheetBeside>
+      )
+    },
     render: (s) => {
       const vm = selectMealSheet(s)
       return (
@@ -712,6 +827,14 @@ const screens: readonly GalleryEntry[] = [
     id: 'camera',
     title: 'カメラ',
     note: 'いつも暗い。3:4 のファインダーに、アルバムの写真の角のような印。上にどの食事に入るか、左下に写真から、右下に写真なし、× は右上',
+    wide: (s) => (
+      <CameraSpread
+        vm={selectCamera(s)}
+        onClose={noop}
+        onLibrary={noop}
+        onNoPhoto={noop}
+      />
+    ),
     render: (s) => (
       <CameraScreen
         vm={selectCamera(s)}
@@ -727,6 +850,21 @@ const screens: readonly GalleryEntry[] = [
     title: 'カメラ (店のシートの「ここで残す」から)',
     note: '店を選んでから開いたとき。上の札に、その店の新しい食事に入ることを出す。いまの食事が同じ店なら、そこに入る',
     variants: ['light'],
+    wide: (s) => (
+      <CameraSpread
+        vm={selectCamera(s, {
+          place: {
+            type: 'shop',
+            shopId: 'hikari',
+            name: '麺屋 ひかり',
+            area: '荻窪',
+          },
+        })}
+        onClose={noop}
+        onLibrary={noop}
+        onNoPhoto={noop}
+      />
+    ),
     render: (s) => (
       <CameraScreen
         vm={selectCamera(s, {
@@ -750,6 +888,15 @@ const screens: readonly GalleryEntry[] = [
     note: '同じ食事が続くとき。上の帯と同じ札と店名で、どこに入るかを見せる',
     variants: ['light', 'large'],
     state: settled,
+    // Two prints already pasted on the page (the second record of the same meal).
+    wide: (s) => (
+      <CameraSpread
+        vm={selectCamera(play(s, [keepSecond]))}
+        onClose={noop}
+        onLibrary={noop}
+        onNoPhoto={noop}
+      />
+    ),
     render: (s) => (
       <CameraScreen
         vm={selectCamera(s)}
@@ -765,6 +912,15 @@ const screens: readonly GalleryEntry[] = [
     title: 'カメラ (許可がないとき)',
     note: '断ったあとに開いたとき。その場で OS の設定へ案内し、写真から・写真なしはそのまま使える',
     variants: ['light', 'large'],
+    wide: (s) => (
+      <CameraSpread
+        vm={selectCamera(s, { permission: 'denied' })}
+        onClose={noop}
+        onLibrary={noop}
+        onNoPhoto={noop}
+        onSettings={noop}
+      />
+    ),
     render: (s) => (
       <CameraScreen
         vm={selectCamera(s, { permission: 'denied' })}
@@ -782,6 +938,17 @@ const screens: readonly GalleryEntry[] = [
     note: '残すときの画面から。ラベル・札・包装の2枚目。枠の印を内側に寄せ、品は1つのまま',
     variants: ['light', 'large'],
     state: kept,
+    wide: (s) => (
+      <CameraSpread
+        vm={selectNamePhotoCamera(
+          s,
+          { type: 'item', itemId: lastKeptId(s) },
+          {},
+        )}
+        onClose={noop}
+        onLibrary={noop}
+      />
+    ),
     render: (s) => (
       <CameraScreen
         vm={selectNamePhotoCamera(
@@ -802,6 +969,13 @@ const screens: readonly GalleryEntry[] = [
     title: '写真の選択 (OS)',
     note: 'OS の画面の代わり (ボタンの位置は OS が決める)。HINAMI で残した写真は外して見せる。1枚なら残すときの画面、何枚もなら確認 (複数枚)',
     variants: ['light', 'dark'],
+    wide: (s) => (
+      <PickerSpread
+        vm={selectPicker(s, ['curry2', 'laksa'])}
+        onClose={noop}
+        onDone={noop}
+      />
+    ),
     render: (s) => (
       <OverCard state={s}>
         <PickerScreen
@@ -818,6 +992,20 @@ const screens: readonly GalleryEntry[] = [
     title: '残すときの画面 (撮って残した品)',
     note: 'シートの「直す」から。写真は撮ったまま、下にアルバムのような日時。名前を読む写真の空き枠、一緒に写っているもの、種類・場所・シェア、メモ',
     state: kept,
+    wide: (s) => {
+      const vm = selectConfirm(s, lastKeptId(s))
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+          onShare={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, lastKeptId(s))
       return vm ? (
@@ -842,6 +1030,20 @@ const screens: readonly GalleryEntry[] = [
     note: 'ビルの中など。店を決め打ちせず「道玄坂 · 候補4件」。券売機の写真から読めた名前を候補に出す',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
+    wide: (s) => {
+      const vm = selectConfirm(s, 'demo-ramen', { added: ['ビール'] })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+          onShare={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, 'demo-ramen', { added: ['ビール'] })
       return vm ? (
@@ -866,6 +1068,23 @@ const screens: readonly GalleryEntry[] = [
     note: '前の品の店が最初から入る。同じ名前を前にも残していれば、時期と気持ちと何度目か',
     variants: ['light', 'dark'],
     state: second,
+    wide: (s) => {
+      const vm = selectConfirm(s, lastKeptId(s), {
+        namePhoto: 'paperCup',
+      })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+          onShare={noop}
+          onPrevious={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, lastKeptId(s), {
         namePhoto: 'paperCup',
@@ -893,6 +1112,27 @@ const screens: readonly GalleryEntry[] = [
     note: '家の記録に、買った店を選んだあと。「買ってきた」を添え、食事は家のまま',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
+    wide: (s) => {
+      const vm = selectConfirm(s, 'demo-toast', {
+        place: {
+          type: 'shop',
+          shopId: 'komugi',
+          name: 'ベーカリー こむぎ堂',
+          bought: true,
+        },
+      })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+          onShare={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, 'demo-toast', {
         place: {
@@ -924,6 +1164,19 @@ const screens: readonly GalleryEntry[] = [
     note: '残した直後に開いたとき、電波がないとき。保存は先に済み、種類と店はあとからそっと入る',
     variants: ['light', 'dark'],
     state: kept,
+    wide: (s) => {
+      const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'offline' })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'offline' })
       return vm ? (
@@ -947,6 +1200,19 @@ const screens: readonly GalleryEntry[] = [
     note: '設定で止めた人の画面。写真は読み取らず、種類は自分で選ぶ。名前の候補も出さない。はじめての1品も、ようこそで同意を済ませているので、ふだんは撮ってすぐ読み取る',
     variants: ['light', 'dark'],
     state: aiOffShot,
+    wide: (s) => {
+      const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'off' })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, lastKeptId(s), {}, { ai: 'off' })
       return vm ? (
@@ -969,6 +1235,22 @@ const screens: readonly GalleryEntry[] = [
     title: '残すときの画面 (写真から1枚)',
     note: '写真を1枚選んだとき。写真の日時と場所を使う。残すまで記録にならず、× は確かめてからやめる',
     variants: ['light', 'dark', 'large'],
+    wide: (s) => {
+      const vm = selectPickedConfirm(s, 'curry2', {
+        memo: 'チキンとキーマのあいがけ',
+      })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+          onShare={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectPickedConfirm(s, 'curry2', {
         memo: 'チキンとキーマのあいがけ',
@@ -996,6 +1278,21 @@ const screens: readonly GalleryEntry[] = [
     note: '位置のない写真で、種類も判定できなかったとき。友だちもまだいない。空欄にせず、選べることと、選ばなくても残ることを書く',
     variants: ['light', 'dark'],
     state: freshStart,
+    wide: (s) => {
+      const vm = selectPickedConfirm(s, 'steak', {}, false, {
+        noFriends: true,
+      })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectPickedConfirm(s, 'steak', {}, false, {
         noFriends: true,
@@ -1021,6 +1318,23 @@ const screens: readonly GalleryEntry[] = [
     note: '撮って残した品は、ふだんはそのまま閉じる (記録は残る)。メモを書きかけたときだけ確かめる',
     variants: ['light', 'dark', 'large'],
     state: kept,
+    wide: (s) => {
+      const vm = selectConfirm(s, lastKeptId(s), {
+        memo: 'ジャムトースト\n苺のジャムが、少し酸っぱくて好き',
+      })
+      const dialog = closeDialogFor('kept', true)
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          dialog={dialog}
+          onClose={noop}
+          onDone={noop}
+          onKind={noop}
+          onPlace={noop}
+          onMeal={noop}
+        />
+      ) : null
+    },
     render: (s) => {
       const vm = selectConfirm(s, lastKeptId(s), {
         memo: 'ジャムトースト\n苺のジャムが、少し酸っぱくて好き',
@@ -1046,6 +1360,26 @@ const screens: readonly GalleryEntry[] = [
     area: 'record',
     title: '確認 (複数枚)',
     note: '写真を何枚も選んで追加したとき。日時と場所で食事ごとにまとめ、場所は食事ごとに、種類は一覧の中で直す。品を押すと残すときの画面',
+    wide: (s) => (
+      <MultiConfirmSpread
+        vm={selectMultiConfirm(
+          s,
+          ['curry2', 'laksa', 'cocktail', 'fruit', 'steak'],
+          {},
+          ['steak'],
+        )}
+        openKey="curry2"
+        open={selectPickedConfirm(s, 'curry2', {}, true)}
+        onClose={noop}
+        onKeep={noop}
+        onItem={noop}
+        onKind={noop}
+        onPlace={noop}
+        onToggle={noop}
+        onOpenKind={noop}
+        onOpenPlace={noop}
+      />
+    ),
     render: (s) => (
       <OverCard state={s}>
         <MultiConfirmScreen
@@ -1072,6 +1406,16 @@ const screens: readonly GalleryEntry[] = [
     area: 'record',
     title: '写真なしで残す',
     note: 'カメラのボタンの長押しから (カメラは開かない)。空いた写真の枠に、名前を入れるとその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで残せる',
+    wide: (s) => (
+      <NoPhotoSpread
+        vm={selectNoPhoto(s, '')}
+        onClose={noop}
+        onKeep={noop}
+        onKind={noop}
+        onPlace={noop}
+        onTime={noop}
+      />
+    ),
     render: (s) => (
       <OverCard state={s}>
         <NoPhotoScreen
@@ -1091,6 +1435,17 @@ const screens: readonly GalleryEntry[] = [
     title: '写真なしで残す (名前から種類と前にも)',
     note: '名前を入れると、AI が種類を推し、前にも残していれば「前にも」を出す',
     variants: ['light', 'dark'],
+    wide: (s) => (
+      <NoPhotoSpread
+        vm={selectNoPhoto(s, '而今 純米吟醸')}
+        onClose={noop}
+        onKeep={noop}
+        onKind={noop}
+        onPlace={noop}
+        onTime={noop}
+        onPrevious={noop}
+      />
+    ),
     render: (s) => (
       <OverCard state={s}>
         <NoPhotoScreen
@@ -1111,6 +1466,16 @@ const screens: readonly GalleryEntry[] = [
     title: '写真なしで残す (長い名前)',
     note: '長い名前も札に収める (札の文字を小さくして 3 行まで)',
     variants: ['light', 'large'],
+    wide: (s) => (
+      <NoPhotoSpread
+        vm={selectNoPhoto(s, longItemName)}
+        onClose={noop}
+        onKeep={noop}
+        onKind={noop}
+        onPlace={noop}
+        onTime={noop}
+      />
+    ),
     render: (s) => (
       <OverCard state={s}>
         <NoPhotoScreen
@@ -1132,6 +1497,20 @@ const screens: readonly GalleryEntry[] = [
     title: '場所を選ぶ',
     note: '「ここで食べた」と「買ってきたもの」に分ける。候補は近さ、行ったことがあるか、種類と業種が合うかで並ぶ',
     state: withRecordDemo,
+    wide: (s) =>
+      besideConfirm(
+        selectConfirm(s, 'demo-ramen', { added: ['ビール'] }),
+        <PlaceSheet
+          vm={selectPlaceSheet(
+            s,
+            { type: 'item', itemId: 'demo-ramen' },
+            {},
+            '',
+          )}
+          onChoose={noop}
+          onSearchBought={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
@@ -1155,6 +1534,20 @@ const screens: readonly GalleryEntry[] = [
     note: '家の記録は店の候補を出さない。買ってきたものには、家の近くの店を種類に合う順で',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
+    wide: (s) =>
+      besideConfirm(
+        selectConfirm(s, 'demo-toast'),
+        <PlaceSheet
+          vm={selectPlaceSheet(
+            s,
+            { type: 'item', itemId: 'demo-toast' },
+            {},
+            '',
+          )}
+          onChoose={noop}
+          onSearchBought={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
@@ -1177,6 +1570,21 @@ const screens: readonly GalleryEntry[] = [
     title: '場所を選ぶ (位置がない)',
     note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する',
     variants: ['light', 'dark'],
+    wide: (s) =>
+      besideConfirm(
+        selectPickedConfirm(s, 'steak'),
+        <PlaceSheet
+          vm={selectPlaceSheet(
+            s,
+            { type: 'picked', photoKey: 'steak' },
+            {},
+            '',
+          )}
+          onChoose={noop}
+          onSearchBought={noop}
+          onSettings={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
@@ -1200,6 +1608,19 @@ const screens: readonly GalleryEntry[] = [
     title: '種類を選ぶ',
     note: 'よく残す種類と、運営が持つ一覧 (大分類ごと)。一覧にないものは、各大分類の「その他」へ',
     state: kept,
+    wide: (s) =>
+      besideConfirm(
+        selectConfirm(s, lastKeptId(s)),
+        <KindSheet
+          vm={selectKindSheet(
+            s,
+            { type: 'item', itemId: lastKeptId(s) },
+            {},
+            '',
+          )}
+          onChoose={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
@@ -1221,6 +1642,14 @@ const screens: readonly GalleryEntry[] = [
     title: '種類を選ぶ (細かい種類で探す)',
     note: '「醤油」と打つと、細かい種類からラーメンが見つかる。順位は種類ごとに1つのまま',
     variants: ['light', 'dark'],
+    wide: (s) =>
+      besideNoPhoto(
+        s,
+        <KindSheet
+          vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '醤油')}
+          onChoose={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
@@ -1237,6 +1666,14 @@ const screens: readonly GalleryEntry[] = [
     title: '種類を選ぶ (一覧にない)',
     note: '一覧にない言葉のとき。新しい種類は作らず、近い大分類の「その他」に入れる',
     variants: ['light', 'large'],
+    wide: (s) =>
+      besideNoPhoto(
+        s,
+        <KindSheet
+          vm={selectKindSheet(s, { type: 'noPhoto' }, {}, 'ガレット')}
+          onChoose={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
@@ -1254,6 +1691,14 @@ const screens: readonly GalleryEntry[] = [
     note: 'まだよく残す種類がないとき。並ぶ時期をひと言で伝え、一覧はそのまま',
     variants: ['light', 'dark'],
     state: freshStart,
+    wide: (s) =>
+      besideNoPhoto(
+        s,
+        <KindSheet
+          vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '')}
+          onChoose={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
@@ -1271,6 +1716,14 @@ const screens: readonly GalleryEntry[] = [
     note: '残すときの画面の「同じ食事 · 2品目」から。家で朝と昼を食べたときなど、場所で分けられないとき',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
+    wide: (s) =>
+      besideConfirm(
+        selectConfirm(s, 'demo-pasta'),
+        <SplitSheet
+          vm={selectSplitSheet(s, { type: 'item', itemId: 'demo-pasta' }, {})}
+          onChoose={noop}
+        />,
+      ),
     render: (s) => (
       <OverSheet state={s} detent={0.46}>
         <SplitSheet
@@ -1323,28 +1776,7 @@ const screens: readonly GalleryEntry[] = [
   },
 ]
 
-/**
- * Frames that are already laid out for the book: the sheets over 日々 float in the middle there
- * (SheetFrame), over the spread that Behind draws. The confirm card (a page sheet) and the camera
- * have no layout for the book yet.
- */
-const onBook: ReadonlySet<string> = new Set([
-  'meal-sheet',
-  'meal-sheet-older',
-  'meal-sheet-first',
-  'meal-sheet-long',
-  'place-sheet',
-  'place-sheet-home',
-  'place-sheet-no-location',
-  'kind-sheet',
-  'kind-sheet-search',
-  'kind-sheet-none',
-  'kind-sheet-first',
-  'split-sheet',
-])
-
 /** Gallery entries of the record area. */
-export const entries: readonly GalleryEntry[] = screens.map((e) => {
-  if (e.id === 'kept') return { ...e, wide: (s: MockState) => daysSpread(s) }
-  return onBook.has(e.id) ? { ...e, wide: e.render } : e
-})
+export const entries: readonly GalleryEntry[] = screens.map((e) =>
+  e.id === 'kept' ? { ...e, wide: (s: MockState) => daysSpread(s) } : e,
+)

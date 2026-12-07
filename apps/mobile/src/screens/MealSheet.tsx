@@ -8,7 +8,7 @@ import {
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { PressableScale } from '../components/Motion'
-import { Rule } from '../components/Screen'
+import { BottomBar, Rule } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -96,120 +96,127 @@ export function MealSheet({
   const s = useSpace()
   const stacked = useTextScale() >= 1.3
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.paper }}
-      contentContainerStyle={{
-        padding: s('space5'),
-        paddingTop: s('space6'),
-        gap: s('space4'),
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          gap: s('space3'),
-        }}
-      >
-        <Pressable
-          onPress={() => onOpenMeal?.(vm.mealId)}
-          accessibilityRole="button"
-          accessibilityHint="食事の詳細を開きます"
-          style={{ flex: 1 }}
-        >
-          <Text variant="caption" color="inkSecondary">
-            {`${vm.label} · ${vm.count}品`}
-          </Text>
-          <Text variant="title" numberOfLines={2}>
-            {vm.title}
-          </Text>
-        </Pressable>
-        {onClose ? (
-          <GlassIconButton
-            icon="close"
-            label="閉じる"
-            onPress={onClose}
-            size={38}
-          />
-        ) : null}
-      </View>
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: s(printGap) }}
-      >
-        {vm.thumbs.map((t) => (
-          <PressableScale
-            key={t.itemId}
-            onPress={() => onEditItem?.(t.itemId)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t.name ?? ''}を直す`}
-          >
-            <ItemThumb t={t} size={96} />
-          </PressableScale>
-        ))}
-      </ScrollView>
-      {vm.canUndo ? (
-        <Pressable
-          onPress={onUndo}
-          accessibilityRole="button"
-          style={{ alignItems: 'flex-start', paddingVertical: s('space2') }}
-        >
-          <Text variant="footnote" color="inkSecondary">
-            この記録を取り消す
-          </Text>
-        </Pressable>
-      ) : null}
-      <View>
-        {vm.kindLine ? (
-          <SheetRow
-            lead={<Icon name="edit" size={leadIcon} color="inkSecondary" />}
-            title={vm.kindLine.title}
-            note={vm.kindLine.note}
-            onPress={onEdit}
-          />
-        ) : null}
-        {vm.previous ? (
-          <SheetRow
-            lead={<Icon name="previous" size={leadIcon} color="inkSecondary" />}
-            title={vm.previous.title}
-            note={vm.previous.note}
-            onPress={() => vm.previous && onPrevious?.(vm.previous.itemId)}
-          />
-        ) : null}
-        {vm.achievements.map((a) => (
-          <SheetRow
-            key={a.stamp.id}
-            lead={
-              <AchievementStamp
-                shape={a.stamp.shape}
-                size={leadWidth}
-                subject={a.stamp.subject}
-                date={a.stamp.date}
-                bottom={a.stamp.bottom}
-                tilt={a.stamp.tilt}
-              />
-            }
-            title={a.title}
-            note={a.condition}
-          />
-        ))}
-        <Rule />
-      </View>
-      {/* Side by side while the words fit on one line; above each other at large text. */}
-      <View
-        style={{
-          flexDirection: stacked ? 'column' : 'row',
-          gap: s('space3'),
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: s('space5'),
+          paddingTop: s('space6'),
+          gap: s('space4'),
         }}
       >
-        <View style={{ flex: stacked ? undefined : 1 }}>
-          <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: s('space3'),
+          }}
+        >
+          <Pressable
+            onPress={() => onOpenMeal?.(vm.mealId)}
+            accessibilityRole="button"
+            accessibilityHint="食事の詳細を開きます"
+            style={{ flex: 1 }}
+          >
+            <Text variant="caption" color="inkSecondary">
+              {`${vm.label} · ${vm.count}品`}
+            </Text>
+            <Text variant="title" numberOfLines={2}>
+              {vm.title}
+            </Text>
+          </Pressable>
+          {onClose ? (
+            <GlassIconButton
+              icon="close"
+              label="閉じる"
+              onPress={onClose}
+              size={38}
+            />
+          ) : null}
         </View>
-        <View style={{ flex: stacked ? undefined : 1 }}>
-          <SecondaryButton label="直す" icon="edit" onPress={onEdit} />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: s(printGap) }}
+        >
+          {vm.thumbs.map((t) => (
+            <PressableScale
+              key={t.itemId}
+              onPress={() => onEditItem?.(t.itemId)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t.name ?? ''}を直す`}
+            >
+              <ItemThumb t={t} size={96} />
+            </PressableScale>
+          ))}
+        </ScrollView>
+        {vm.canUndo ? (
+          <Pressable
+            onPress={onUndo}
+            accessibilityRole="button"
+            style={{ alignItems: 'flex-start', paddingVertical: s('space2') }}
+          >
+            <Text variant="footnote" color="inkSecondary">
+              この記録を取り消す
+            </Text>
+          </Pressable>
+        ) : null}
+        <View>
+          {vm.kindLine ? (
+            <SheetRow
+              lead={<Icon name="edit" size={leadIcon} color="inkSecondary" />}
+              title={vm.kindLine.title}
+              note={vm.kindLine.note}
+              onPress={onEdit}
+            />
+          ) : null}
+          {vm.previous ? (
+            <SheetRow
+              lead={
+                <Icon name="previous" size={leadIcon} color="inkSecondary" />
+              }
+              title={vm.previous.title}
+              note={vm.previous.note}
+              onPress={() => vm.previous && onPrevious?.(vm.previous.itemId)}
+            />
+          ) : null}
+          {vm.achievements.map((a) => (
+            <SheetRow
+              key={a.stamp.id}
+              lead={
+                <AchievementStamp
+                  shape={a.stamp.shape}
+                  size={leadWidth}
+                  subject={a.stamp.subject}
+                  date={a.stamp.date}
+                  bottom={a.stamp.bottom}
+                  tilt={a.stamp.tilt}
+                />
+              }
+              title={a.title}
+              note={a.condition}
+            />
+          ))}
+          <Rule />
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      {/* Fixed to the sheet's bottom edge: the rows scroll instead of pushing them out. Side by
+          side while the words fit on one line; above each other at large text. */}
+      <BottomBar inset={s('space5')}>
+        <View
+          style={{
+            flexDirection: stacked ? 'column' : 'row',
+            gap: s('space3'),
+          }}
+        >
+          <View style={{ flex: stacked ? undefined : 1 }}>
+            <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />
+          </View>
+          <View style={{ flex: stacked ? undefined : 1 }}>
+            <SecondaryButton label="直す" icon="edit" onPress={onEdit} />
+          </View>
+        </View>
+      </BottomBar>
+    </View>
   )
 }
