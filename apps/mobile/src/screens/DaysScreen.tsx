@@ -570,8 +570,6 @@ export interface DaysScreenProps extends TopCardHandlers {
   readonly onChooseShop?: (id: string) => void
   /** Draw the menu of the views open (the gallery, on the iPhone Duo). */
   readonly viewMenuOpen?: boolean
-  /** Draw the top card another way (the gallery's studies of the card). */
-  readonly renderCard?: (card: TopCardVM) => ReactNode
 }
 
 /** 日々, the 日 view: today back to the past in one line, with one card on top. */
@@ -593,17 +591,13 @@ export function DaysScreen(props: DaysScreenProps) {
         card={vm.card}
         render={(card) => (
           <View style={{ paddingBottom: s('space8') }}>
-            {props.renderCard ? (
-              props.renderCard(card)
-            ) : (
-              <TopCard
-                key={card.id}
-                card={card}
-                onFeeling={props.onFeeling}
-                onOpen={props.onOpen}
-                onClose={props.onClose}
-              />
-            )}
+            <TopCard
+              key={card.id}
+              card={card}
+              onFeeling={props.onFeeling}
+              onOpen={props.onOpen}
+              onClose={props.onClose}
+            />
           </View>
         )}
       />

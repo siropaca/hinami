@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import { useFold } from '../../components/PhoneFrame'
 import { SheetFrame } from '../../components/Sheet'
 import { SheetPage, Spread } from '../../components/Spread'
@@ -26,15 +26,7 @@ import { DaySheet } from '../../screens/days/DaySheet'
 import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { AlbumVM, MapCamera } from '../../screens/days/types'
-import { ItemActionsSheet } from '../../screens/ItemActionsSheet'
 import type { TopCardVM } from '../../screens/types'
-import {
-  type CardStudy,
-  CardStudySheet,
-  cardStudyName,
-  Receipt,
-  StudyCard,
-} from '../studies/TopCardStudies'
 import type { GalleryEntry } from '../types'
 import { daysSpread, mealPage, newestMealId } from '../wide'
 
@@ -52,117 +44,6 @@ const cards: readonly TopCardVM[] = [
   ...allTopCards(initialState),
   ...seasonalCards(initialState),
 ]
-
-/** What each study of the card does, in one line. */
-const cardStudyNote: Readonly<Record<CardStudy, string>> = {
-  a: '柱の右に 2 つの言葉を並べる。右端はいつも、いまは片付ける言葉 (あとで、閉じる)。その左に、もう出さない類の言葉 (好みに入れない、もう出さない)',
-  b: '柱の右は、いまと同じ「あとで」「閉じる」。もう出さない類は、カードの下に罫を引き、その下の右に置く。下の段がつくのは、2 つ目の片付け方を持つカードだけ',
-  c: 'カードには言葉を 1 つだけ置く。「あとで」「閉じる」を押すとカードが 1 行に畳み、そこで「好みに入れない」「もう出さない」か、取り消すを選べる。2 つ目の片付け方を持たないカードは、そのまま消える',
-  d: '推し。柱の右端には、どのカードも片付ける言葉 (あとで、閉じる) を置く。2 つ目の片付け方を持つカードだけ、その左に墨の薄い「…」を置く。好みの1問の「…」は、食事の詳細の品の「…」と同じ (直す、好みに入れない、この品を消す)。毎年の楽しみの「…」には「この楽しみは、もう出さない」',
-  e: 'カードを半券に見立てる。切り取り線の下の半券に、左にもう出さない類、右にいまは片付ける言葉を置く。どのカードにも半券がつく',
-}
-
-const studies: readonly CardStudy[] = ['a', 'b', 'c', 'd', 'e']
-
-/**
- * The question card of the mock records.
- * @returns The card.
- */
-function feelingCard(): TopCardVM {
-  const card = cards.find((c) => c.type === 'feeling')
-  if (!card) throw new Error('The mock records ask no question')
-  return card
-}
-
-/**
- * The name of the item the question asks about.
- * @returns The name.
- */
-function askedName(): string {
-  const card = feelingCard()
-  return card.type === 'feeling' ? (card.thumb.name ?? '品') : '品'
-}
-
-const cardStudyEntries: readonly GalleryEntry[] = [
-  ...studies.flatMap((x): GalleryEntry[] => [
-    {
-      id: `card-study-${x}`,
-      area: 'days',
-      title: `日々のカード ${x}. ${cardStudyName[x]}`,
-      note: cardStudyNote[x],
-      tab: 'days',
-      variants: ['light', 'dark', 'large'],
-      render: (s) => (
-        <DaysScreen
-          vm={{ ...selectDays(s), card: feelingCard() }}
-          renderCard={(card) => <StudyCard study={x} card={card} />}
-        />
-      ),
-    },
-    ...(x === 'd'
-      ? [
-          {
-            id: 'card-study-d-menu',
-            area: 'days',
-            title:
-              '日々のカード d. 「…」にまとめる (好みの1問の「…」を押したところ)',
-            note: '食事の詳細の品の「…」と同じシートを開く。名前の読み違いに気づくのはたいていこの問いなので、直すもここに置く。前の品にまとめる、1 品にまとめるは、食事の中の並びに関わるので、カードからは出さない',
-
-            variants: ['light', 'dark', 'large'],
-            render: (s) => (
-              <View style={{ flex: 1 }}>
-                <DaysScreen
-                  vm={{ ...selectDays(s), card: feelingCard() }}
-                  renderCard={(card) => <StudyCard study="d" card={card} />}
-                />
-                <View style={StyleSheet.absoluteFill}>
-                  <SheetFrame detent={0.5}>
-                    <ItemActionsSheet title={askedName()} />
-                  </SheetFrame>
-                </View>
-              </View>
-            ),
-          } satisfies GalleryEntry,
-        ]
-      : []),
-    {
-      id: `card-study-${x}-all`,
-      area: 'days',
-      title: `日々のカード ${x}. ${cardStudyName[x]} (ほかのカードと、片付けたあと)`,
-      note: '好みの1問と毎年の楽しみは、片付け方を 2 つ持つ。ランキングとはじめてのヒントは 1 つ。押したあとに残る 1 行も並べる',
-      variants: ['light', 'dark', 'large'],
-      render: () => <CardStudySheet study={x} cards={cards} />,
-    },
-  ]),
-  {
-    id: 'card-study-receipts',
-    area: 'days',
-    title: '日々のカード (片付けたあとの 1 行。どの案にも共通)',
-    note: '「好みに入れない」を押すと、4 つの印に墨の薄い細い斜線が引かれ (表の空欄に斜線を引いて、空けておいたことを示すように)、カードが 1 行に畳む。取り消すは、次に開くかスクロールするまで残し、時間では消さない。はじめての 1 度だけ、戻せる場所を添える。動きを減らす設定では斜線を引かない',
-    variants: ['light', 'dark', 'large'],
-    render: () => <CardStudySheetReceipts />,
-  },
-]
-
-/**
- * The lines left after a card is put away for good.
- * @returns The sheet.
- */
-function CardStudySheetReceipts() {
-  const name = askedName()
-  return (
-    <View style={{ padding: 16, paddingTop: 72, gap: 16 }}>
-      <StudyCard study="d" card={feelingCard()} struck />
-      <Receipt
-        text={`${name}は、好みに入れません。`}
-        links={['取り消す']}
-        footnote="あとから、設定の「好みに入れない」で戻せます。"
-      />
-      <Receipt text={`${name}は、好みに入れません。`} links={['取り消す']} />
-      <Receipt text="この楽しみは、もう出しません。" links={['取り消す']} />
-    </View>
-  )
-}
 
 /* ------------------------------------------------ 暦 · 地図 · アルバム (days views) */
 
@@ -790,7 +671,6 @@ export const entries: readonly GalleryEntry[] = [
       render: (s) => <DaysScreen vm={{ ...selectDays(s), card }} />,
     }),
   ),
-  ...cardStudyEntries,
   {
     id: 'card-feeling-first',
     area: 'days',
