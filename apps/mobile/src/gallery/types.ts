@@ -47,6 +47,18 @@ export interface GalleryEntry {
   readonly variants?: readonly GalleryVariant[]
   /** Draws the screen from the mock state. Must not depend on the router. */
   readonly render: (state: MockState) => ReactNode
+  /**
+   * Draws the screen opened like a book (iPhone Duo, open inner screen held sideways): usually a
+   * Spread of the tab's list and what it opened. Without it, the book draws `render` stretched
+   * and says that its spread is not designed yet.
+   */
+  readonly wide?: (state: MockState) => ReactNode
+  /**
+   * The tab whose bar and strip go with the spread, when it differs from `tab`: a sheet on an
+   * iPhone that is a page of the spread keeps the bars (その場所の食事 beside the map), and null
+   * hides them (the thread, which has its own composer at the bottom, hides them as on an iPhone).
+   */
+  readonly wideTab?: TabKey | null
   /** Change the mock state for this frame (empty states, a kept record ...). */
   readonly state?: (state: MockState) => MockState
 }

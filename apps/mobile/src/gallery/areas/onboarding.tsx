@@ -3,9 +3,10 @@ import { NotifScreen } from '../../screens/onboarding/NotifScreen'
 import { WelcomeScreen } from '../../screens/onboarding/WelcomeScreen'
 import { AccountDeletedScreen } from '../../screens/settings/AccountScreen'
 import type { GalleryEntry } from '../types'
+import { coverSpread } from '../wide'
 
-/** Gallery entries of はじめて開いたとき. The next steps (日々0件, the hint card) are in 日々. */
-export const entries: readonly GalleryEntry[] = [
+/** Screens of はじめて開いたとき. The next steps (日々0件, the hint card) are in 日々. */
+const screens: readonly GalleryEntry[] = [
   {
     id: 'welcome',
     area: 'onboarding',
@@ -56,3 +57,12 @@ export const entries: readonly GalleryEntry[] = [
     render: () => <AccountDeletedScreen />,
   },
 ]
+
+/**
+ * Gallery entries of はじめて開いたとき. Each page stands alone, so on the book it is the right
+ * page with the HINAMI cover on the left page.
+ */
+export const entries: readonly GalleryEntry[] = screens.map((e) => ({
+  ...e,
+  wide: (s) => coverSpread(e.render(s)),
+}))

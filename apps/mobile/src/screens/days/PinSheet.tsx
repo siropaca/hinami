@@ -5,7 +5,7 @@ import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { Rule, useContentWidth } from '../../components/Screen'
+import { gridColumns, Rule, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import type { PinMealVM, PinSheetVM } from './types'
@@ -148,7 +148,8 @@ function PinMeal({
   const s = useSpace()
   const scale = useTextScale()
   const gap = s(printGap)
-  const size = Math.floor((width - gap * 2) / 3)
+  const columns = gridColumns(3, width)
+  const size = Math.floor((width - gap * (columns - 1)) / columns)
   const stacked = scale >= 1.3
   return (
     <View style={{ gap: s('space2') }}>

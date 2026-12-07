@@ -1,10 +1,12 @@
 import { type ColorName, type TextStyleName, textStyles } from '@hinami/design'
+import { useContext } from 'react'
 import {
   Text as RNText,
   type TextProps as RNTextProps,
   type TextStyle,
 } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
+import { ReadableMeasureContext, readableChars } from './widePage'
 
 /** Props of Text. */
 export interface TextProps extends RNTextProps {
@@ -47,7 +49,9 @@ export function lineHeightOf(variant: TextStyleName, scale: number): number {
 
 /**
  * Text drawn from the type scale. Sizes follow the OS text size (and the theme's extra scale),
- * capped where the token says so (month numerals, ranks).
+ * capped where the token says so (month numerals, ranks). On a page wider than any iPhone, a
+ * line stops at the readable measure (about 36 characters) instead of running across the page;
+ * centered text stays centered at that measure.
  */
 export function Text({
   variant,
@@ -68,6 +72,13 @@ export function Text({
   const role = bold && token.font === 'mincho' ? 'minchoBold' : token.font
   const resolved =
     color in theme.colors ? theme.colors[color as ColorName] : color
+  const measured = useContext(ReadableMeasureContext)
+  const measure: TextStyle | null = measured
+    ? {
+        maxWidth: readableChars * token.size * scale,
+        alignSelf: align === 'center' ? 'center' : undefined,
+      }
+    : null
   return (
     <RNText
       maxFontSizeMultiplier={Number.isFinite(cap) ? cap : undefined}
@@ -92,6 +103,7 @@ export function Text({
               : undefined,
         },
         theme.platform === 'web' ? webLineRules : null,
+        measure,
         style,
       ]}
     />

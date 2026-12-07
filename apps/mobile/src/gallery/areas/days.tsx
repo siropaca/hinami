@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { SheetFrame } from '../../components/Sheet'
+import { Frontispiece, SheetPage, Spread } from '../../components/Spread'
 import {
   albumCard,
   selectAlbum,
@@ -14,13 +15,15 @@ import { allTopCards, seasonalCards, selectDays } from '../../mock/selectors'
 import { initialState, type MockState } from '../../mock/store'
 import { DaysScreen } from '../../screens/DaysScreen'
 import { AlbumScreen } from '../../screens/days/AlbumScreen'
+import { AlbumSpread } from '../../screens/days/AlbumSpread'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
 import { DaySheet } from '../../screens/days/DaySheet'
 import { MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
-import type { AlbumVM } from '../../screens/days/types'
+import type { AlbumVM, MapCamera } from '../../screens/days/types'
 import type { TopCardVM } from '../../screens/types'
 import type { GalleryEntry } from '../types'
+import { daysSpread } from '../wide'
 
 const cardTitle: Readonly<Record<TopCardVM['type'], string>> = {
   feeling: 'カード: 気持ちの1問',
@@ -97,6 +100,88 @@ function albumAt(s: MockState, id: string, page: string) {
       onClose={() => undefined}
     />
   ) : null
+}
+
+/**
+ * The album open like a book at the spread holding one of its pages.
+ * @param s - Mock state (with the season records).
+ * @param id - Album id.
+ * @param page - Page id.
+ * @returns The album spread.
+ */
+function albumSpreadAt(s: MockState, id: string, page: string) {
+  const vm = selectAlbum(s, id)
+  return vm ? (
+    <AlbumSpread
+      key={page}
+      vm={vm}
+      initialPage={pageOf(vm, page)}
+      onClose={() => undefined}
+    />
+  ) : null
+}
+
+/**
+ * 暦 with a day's meals on the right page: the day given, or the newest day with records in the
+ * month shown (the cover when the month has none).
+ * @param s - Mock state.
+ * @param monthId - The month (this month unless given).
+ * @param dayId - The day open.
+ * @returns The spread.
+ */
+function calendarSpread(s: MockState, monthId?: string, dayId?: string) {
+  const vm = selectCalendar(s)
+  const month = monthId
+    ? vm.months.find((m) => m.id === monthId)
+    : vm.months[vm.months.length - 1]
+  const day =
+    dayId ?? [...(month?.days ?? [])].reverse().find((d) => d.kept)?.id
+  const sheet = day ? selectDaySheet(s, day) : undefined
+  return (
+    <Spread
+      left={<CalendarScreen vm={vm} monthId={monthId} />}
+      right={
+        sheet ? (
+          <SheetPage>
+            <DaySheet vm={sheet} />
+          </SheetPage>
+        ) : (
+          <Frontispiece />
+        )
+      }
+    />
+  )
+}
+
+/**
+ * 地図 with a pin's meals on the right page: the pin given, or the place eaten at last.
+ * @param s - Mock state.
+ * @param options - Where the map is, and the pin chosen.
+ * @returns The spread.
+ */
+function mapSpread(
+  s: MockState,
+  options: { readonly camera?: MapCamera; readonly key?: string } = {},
+) {
+  const vm = selectMap(s)
+  const key =
+    options.key ??
+    [...vm.places].sort((a, b) => b.latestAt.localeCompare(a.latestAt))[0]?.key
+  const sheet = key ? selectPinSheet(s, [key]) : undefined
+  return (
+    <Spread
+      left={<MapScreen vm={vm} camera={options.camera} selectedKey={key} />}
+      right={
+        sheet ? (
+          <SheetPage>
+            <PinSheet vm={sheet} />
+          </SheetPage>
+        ) : (
+          <Frontispiece />
+        )
+      }
+    />
+  )
 }
 
 /**
@@ -197,6 +282,7 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '月ごとに、その日の一枚。件数も月の集計も出さない。記録のない日は枠を描かず、日付だけを薄い墨で。今日は細い金の輪。年も Cormorant。左右にめくって月を移る',
     tab: 'days',
     state: rich,
+    wide: (s) => calendarSpread(s),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
   },
   {
@@ -206,6 +292,7 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '季節の変わり目の月の頭に、終わった季節のアルバムの入口を置く。日々のカードと同じカードで、柱にアルバムの名、小さな閉じたアルバム (墨の布と金の題簽は明暗で替えない)、明朝の題、その下に写真',
     tab: 'days',
     state: rich,
+    wide: (s) => calendarSpread(s, '2026-09'),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} monthId="2026-09" />,
   },
   {
@@ -216,6 +303,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: december,
+    wide: (s) => calendarSpread(s),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
   },
   {
@@ -226,6 +314,7 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '空いた日は日付だけ。はじめの日より前も、日付を同じように置く。これから並ぶことは、日付の升が伝えるので文を添えない',
     tab: 'days',
     state: keep(['m-1129-yuge', 'm-1128-hikari']),
+    wide: (s) => calendarSpread(s),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
   },
   {
@@ -237,6 +326,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: (s) => ({ ...s, meals: [], items: [] }),
+    wide: (s) => calendarSpread(s),
     render: (s) => <CalendarScreen vm={selectCalendar(s)} />,
   },
   {
@@ -247,6 +337,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: rich,
+    wide: (s) => calendarSpread(s, '2026-11', '2026-11-22'),
     render: (s) => daySheetOver(s, '2026-11-22'),
   },
   {
@@ -256,6 +347,7 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '現在地のまわりで開く。ピンは最新の一枚を台紙に貼り、回数は台紙の下の余白に Cormorant の墨で書く (塗りの札にしない)。近いピンはまとまり、押すと近づく',
     tab: 'days',
     state: rich,
+    wide: (s) => mapSpread(s),
     render: (s) => <MapScreen vm={selectMap(s)} />,
   },
   {
@@ -266,6 +358,10 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark'],
     state: rich,
+    wide: (s) =>
+      mapSpread(s, {
+        camera: { center: { lat: 35.7045, lng: 139.5975 }, kmWide: 2.4 },
+      }),
     render: (s) => (
       <MapScreen
         vm={selectMap(s)}
@@ -281,6 +377,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark'],
     state: rich,
+    wide: (s) => mapSpread(s, { camera: selectMap(s).allCamera }),
     render: (s) => {
       const vm = selectMap(s)
       return <MapScreen vm={vm} camera={vm.allCamera} />
@@ -295,6 +392,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark'],
     state: keep(['m-1129-yuge']),
+    wide: (s) => mapSpread(s),
     render: (s) => <MapScreen vm={selectMap(s)} />,
   },
   {
@@ -306,6 +404,7 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light'],
     state: (s) => ({ ...s, meals: [], items: [] }),
+    wide: (s) => mapSpread(s),
     render: (s) => <MapScreen vm={selectMap(s)} />,
   },
   {
@@ -314,6 +413,12 @@ const viewEntries: readonly GalleryEntry[] = [
     title: 'その場所の食事 (喫茶 ゆげ)',
     note: 'ピンを押すと開くシート。題の下の金の「ここで残す」でカメラが開き、残したものはこの店の食事に入る。題が場所なので、行は日付から始める。押したピンは金の枠になる',
     state: rich,
+    wide: (s) =>
+      mapSpread(s, {
+        camera: { center: { lat: 35.7015, lng: 139.5985 }, kmWide: 2.4 },
+        key: 'shop-yuge',
+      }),
+    wideTab: 'days',
     render: (s) =>
       sheetOver(s, 'shop-yuge', { lat: 35.7015, lng: 139.5985 }, 0.56),
   },
@@ -324,6 +429,12 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '長い店名は題で折り返す。写真のない長い名前の品は札に収める',
     variants: ['light', 'dark', 'large'],
     state: rich,
+    wide: (s) =>
+      mapSpread(s, {
+        camera: { center: { lat: 35.699, lng: 139.5966 }, kmWide: 2.4 },
+        key: 'shop-maison',
+      }),
+    wideTab: 'days',
     render: (s) =>
       sheetOver(s, 'shop-maison', { lat: 35.699, lng: 139.5966 }, 0.62),
   },
@@ -334,6 +445,12 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '家は自分にだけ見えることを、鍵の記号と一文で添える',
     variants: ['light', 'dark'],
     state: rich,
+    wide: (s) =>
+      mapSpread(s, {
+        camera: { center: { lat: 35.706, lng: 139.5928 }, kmWide: 2.4 },
+        key: 'home',
+      }),
+    wideTab: 'days',
     render: (s) => sheetOver(s, 'home', { lat: 35.706, lng: 139.5928 }, 0.62),
   },
   {
@@ -342,6 +459,7 @@ const viewEntries: readonly GalleryEntry[] = [
     title: '2026 秋のアルバム (表紙)',
     note: '墨の布の表紙は明暗で替えない。四つ目綴じ、金の題簽 (書名の「2026」「秋」だけ)、その下に布へ書いた名前と月、表紙の一枚、自分の言葉。めくると綴じ目を軸に開き、下のページの綴じ目の側に影が育ち、めくるページは立つほど少し暗くなる',
     state: rich,
+    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover'),
     render: (s) => albumAt(s, '2026-autumn', 'cover'),
   },
   ...autumnPages.map(
@@ -352,6 +470,7 @@ const viewEntries: readonly GalleryEntry[] = [
       note,
       variants: ['light', 'dark', 'large'],
       state: rich,
+      wide: (s) => albumSpreadAt(s, '2026-autumn', page),
       render: (s) => albumAt(s, '2026-autumn', page),
     }),
   ),
@@ -362,6 +481,7 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '記録の少ない季節はページも少なく綴じる。表紙のひとことは、まだ書いていない形',
     variants: ['light', 'dark'],
     state: rich,
+    wide: (s) => albumSpreadAt(s, '2026-summer', 'cover'),
     render: (s) => albumAt(s, '2026-summer', 'cover'),
   },
   {
@@ -371,6 +491,7 @@ const viewEntries: readonly GalleryEntry[] = [
     note: '使い始めの季節は、ほとんどが「はじめて」になる',
     variants: ['light', 'dark'],
     state: rich,
+    wide: (s) => albumSpreadAt(s, '2026-summer', 'new'),
     render: (s) => albumAt(s, '2026-summer', 'new'),
   },
   {
@@ -381,6 +502,14 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: december,
+    wide: (s) =>
+      daysSpread(s, {
+        days: (
+          <DaysScreen
+            vm={{ ...selectDays(s), card: albumCard(s, '2026-autumn') }}
+          />
+        ),
+      }),
     render: (s) => {
       const card = albumCard(s, '2026-autumn')
       return <DaysScreen vm={{ ...selectDays(s), card }} />
@@ -394,6 +523,10 @@ const viewEntries: readonly GalleryEntry[] = [
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: rich,
+    wide: (s) =>
+      daysSpread(s, {
+        days: <DaysScreen vm={{ ...selectDays(s), card: yearlyCard(s) }} />,
+      }),
     render: (s) => {
       const card = yearlyCard(s)
       return <DaysScreen vm={{ ...selectDays(s), card }} />
@@ -409,6 +542,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '日々 (日)',
     note: '開いた画面。今日から過去へ 1 本で続く。いちばん上のカードは一度に1枚',
     tab: 'days',
+    wide: (s) => daysSpread(s),
     render: (s) => <DaysScreen vm={selectDays(s)} />,
   },
   ...cards.map(
@@ -419,6 +553,8 @@ export const entries: readonly GalleryEntry[] = [
       note: 'いちばん上のカード。順は 気持ち → お知らせ → さかのぼったしるし → ランキングが替わった → アルバム → 毎年の楽しみ',
       tab: 'days',
       variants: ['light', 'dark', 'large'],
+      wide: (s) =>
+        daysSpread(s, { days: <DaysScreen vm={{ ...selectDays(s), card }} /> }),
       render: (s) => <DaysScreen vm={{ ...selectDays(s), card }} />,
     }),
   ),
@@ -431,6 +567,7 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'days',
     fresh: true,
     state: (s) => ({ ...s, meals: [], items: [] }),
+    wide: (s) => daysSpread(s),
     render: (s) => <DaysScreen vm={selectDays(s)} />,
   },
   ...viewEntries,

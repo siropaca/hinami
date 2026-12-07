@@ -1,7 +1,12 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Animated, Platform, Pressable, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import { useTheme } from '../theme/theme'
+import { devices, PageContext, useSideBand } from './PhoneFrame'
+import { compactMaxWidth } from './widePage'
 
 /** Corner radius of sheets (the OS decides it on iOS; the stand-in matches iOS 26). */
 const sheetRadius = 34
@@ -73,11 +78,87 @@ export function SheetFrame({
 }
 
 /**
+ * On a screen wider than any iPhone (the iPhone Duo, open), the OS does not raise a sheet from
+ * the bottom edge: it floats in the middle at about an iPhone's size. The stand-in takes the
+ * iPhone 17's width and its height at the detent, so the sheet's contents lay out as on the phone,
+ * shrunk to fit the screen.
+ */
+const floatingSheet = {
+  width: devices.standard.width,
+  height: devices.standard.height,
+}
+
+/** Least room left around a floating sheet. */
+const floatingSheetMargin = 16
+
+/**
  * The web stand-in of the OS sheet: the screen behind dims while the sheet rises on a soft spring.
+ * On a wide screen it floats in the middle instead (see floatingSheet).
  * @returns Sheet over a dimmed backdrop.
  */
 function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
-  const { colors, appearance, reduceMotion } = useTheme()
+  const frame = useSafeAreaFrame()
+  if (frame.width > compactMaxWidth) {
+    return (
+      <FloatingSheet detent={detent} onClose={onClose}>
+        {children}
+      </FloatingSheet>
+    )
+  }
+  return (
+    <RisingSheet detent={detent} onClose={onClose}>
+      {children}
+    </RisingSheet>
+  )
+}
+
+/**
+ * The dimmed screen behind a sheet; pressing it closes the sheet. It reaches over the side band
+ * too (iPhone Duo), so the bars there wait under it like the rest of the screen.
+ * @returns Backdrop.
+ */
+function Backdrop({
+  opacity,
+  onClose,
+}: {
+  readonly opacity: Animated.Value
+  readonly onClose?: () => void
+}) {
+  const { appearance } = useTheme()
+  const frame = useSafeAreaFrame()
+  const band = useSideBand()
+  const overBand = band ? Math.max(0, band.left + band.width - frame.width) : 0
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: -overBand,
+        bottom: 0,
+        opacity,
+      }}
+    >
+      <Pressable
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel="閉じる"
+        style={{
+          flex: 1,
+          backgroundColor:
+            appearance === 'light' ? 'rgba(22,19,15,0.28)' : 'rgba(0,0,0,0.5)',
+        }}
+      />
+    </Animated.View>
+  )
+}
+
+/**
+ * Brings a sheet in on a soft spring (at once with Reduce Motion).
+ * @returns 0 to 1.
+ */
+function useSheetIn(): Animated.Value {
+  const { reduceMotion } = useTheme()
   const v = useRef(new Animated.Value(0)).current
   useEffect(() => {
     if (reduceMotion) {
@@ -92,6 +173,99 @@ function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
       mass: 1,
     }).start()
   }, [v, reduceMotion])
+  return v
+}
+
+/**
+ * The grabber at the top of a sheet.
+ * @returns Grabber.
+ */
+function Grabber() {
+  const { colors } = useTheme()
+  return (
+    <View style={{ alignItems: 'center', paddingTop: 6 }}>
+      <View
+        style={{
+          width: 36,
+          height: 5,
+          borderRadius: 3,
+          backgroundColor: colors.inkSecondary,
+          opacity: 0.4,
+        }}
+      />
+    </View>
+  )
+}
+
+/**
+ * A sheet floating in the middle of a wide screen, laid out as its own page of an iPhone's width.
+ * @returns Sheet over a dimmed backdrop.
+ */
+function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
+  const { colors } = useTheme()
+  const frame = useSafeAreaFrame()
+  const insets = useSafeAreaInsets()
+  const v = useSheetIn()
+  const room =
+    frame.height - insets.top - insets.bottom - floatingSheetMargin * 2
+  const width = Math.min(
+    floatingSheet.width,
+    frame.width - floatingSheetMargin * 2,
+  )
+  const height = Math.round(
+    Math.min(
+      room,
+      detent >= largeDetent ? room : detent * floatingSheet.height,
+    ),
+  )
+  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] })
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+      }}
+    >
+      <Backdrop opacity={v} onClose={onClose} />
+      <Animated.View
+        style={{
+          width,
+          height,
+          borderRadius: sheetRadius,
+          backgroundColor: colors.paper,
+          overflow: 'hidden',
+          boxShadow: '0 12px 40px rgba(0,0,0,0.22)',
+          opacity: v,
+          transform: [{ translateY }],
+        }}
+      >
+        <PageContext
+          layout={{
+            x: (frame.width - width) / 2,
+            width,
+            height,
+            top: 0,
+            bottom: 0,
+          }}
+        >
+          <Grabber />
+          <View style={{ flex: 1 }}>{children}</View>
+        </PageContext>
+      </Animated.View>
+    </View>
+  )
+}
+
+/**
+ * A sheet rising from the bottom edge, as on an iPhone.
+ * @returns Sheet over a dimmed backdrop.
+ */
+function RisingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
+  const { colors } = useTheme()
+  const v = useSheetIn()
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] })
   const insets = useSafeAreaInsets()
   // The large sheet stops under the status bar, as the OS's does.
@@ -104,29 +278,7 @@ function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
         paddingTop: large ? insets.top + largeSheetGap : 0,
       }}
     >
-      <Animated.View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          opacity: v,
-        }}
-      >
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="閉じる"
-          style={{
-            flex: 1,
-            backgroundColor:
-              appearance === 'light'
-                ? 'rgba(22,19,15,0.28)'
-                : 'rgba(0,0,0,0.5)',
-          }}
-        />
-      </Animated.View>
+      <Backdrop opacity={v} onClose={onClose} />
       <Animated.View
         style={{
           height: large ? undefined : `${Math.round(detent * 100)}%`,
@@ -140,17 +292,7 @@ function WebSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
           transform: [{ translateY }],
         }}
       >
-        <View style={{ alignItems: 'center', paddingTop: 6 }}>
-          <View
-            style={{
-              width: 36,
-              height: 5,
-              borderRadius: 3,
-              backgroundColor: colors.inkSecondary,
-              opacity: 0.4,
-            }}
-          />
-        </View>
+        <Grabber />
         <View style={{ flex: 1 }}>{children}</View>
       </Animated.View>
     </View>

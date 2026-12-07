@@ -1,11 +1,13 @@
 import { radius } from '@hinami/design'
 import { Children, Fragment, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
+import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import Svg, { Circle, Path } from 'react-native-svg'
 import { SectionHeading } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { NavBar } from '../../components/NavBar'
+import { useSideBand } from '../../components/PhoneFrame'
 import { Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { UnreadDot } from '../../components/Unread'
@@ -293,6 +295,11 @@ export function OsAlert({ title, message, actions }: OsAlertProps) {
   const { appearance, colors } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
+  // The OS centers an alert on the whole screen: past this page's edges on a spread, and over
+  // the side band (iPhone Duo).
+  const frame = useSafeAreaFrame()
+  const band = useSideBand()
+  const overBand = band ? Math.max(0, band.left + band.width - frame.width) : 0
   const stacked = actions.length > 2 || scale >= 1.3
   const quiet =
     appearance === 'light' ? 'rgba(22,19,15,0.07)' : 'rgba(255,255,255,0.10)'
@@ -302,8 +309,8 @@ export function OsAlert({ title, message, actions }: OsAlertProps) {
       style={{
         position: 'absolute',
         top: 0,
-        left: 0,
-        right: 0,
+        left: -frame.x,
+        right: -overBand,
         bottom: 0,
         zIndex: 60,
         alignItems: 'center',

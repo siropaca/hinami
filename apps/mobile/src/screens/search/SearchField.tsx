@@ -1,10 +1,14 @@
-import type { IconName } from '@hinami/design'
+import { type IconName, screenMargin } from '@hinami/design'
 import type { ReactNode } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
+import { navBarHeight } from '../../components/NavBar'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import {
   BottomChrome,
@@ -15,6 +19,7 @@ import {
   tabBarHeight,
 } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
+import { compactMaxWidth } from '../../components/widePage'
 import { fontOf, useTheme } from '../../theme/theme'
 
 /*
@@ -46,22 +51,46 @@ const fieldTextCap = 1.25
 export type SearchFieldMode = 'native' | 'tabBar' | 'keyboard' | 'aboveStrip'
 
 /**
+ * Where the OS puts the search field (measured on the iPhone Duo simulator, iOS 27.2). bottom:
+ * an iPhone, in the tab bar's place. title: the Duo closed (the bars in the side band), at the
+ * top of the page just under the large title, across the page. toolbar: the Duo open, at the top
+ * right of the content area beside the large title (on the book, above the right page), while
+ * the tab bar and the strip stay where they are.
+ */
+export type SearchFieldPlace = 'bottom' | 'title' | 'toolbar'
+
+/** Width of the field at the top right of a wide content area (measured, iOS 27.2). */
+export const toolbarFieldWidth = 240
+
+/**
+ * Where the search field goes on this screen (see SearchFieldPlace).
+ * @returns The place.
+ */
+export function useSearchFieldPlace(): SearchFieldPlace {
+  const band = useSideBand()
+  const frame = useSafeAreaFrame()
+  if (band) return band.content.width > compactMaxWidth ? 'toolbar' : 'title'
+  return frame.width > compactMaxWidth ? 'toolbar' : 'bottom'
+}
+
+/**
  * Space the content must leave at the bottom for the field (and the chrome around it).
  * @param mode - Where the field is.
  * @param bottomInset - Safe area bottom.
- * @param band - The side band, if the bars are there (iPhone Duo, closed).
+ * @param band - The side band, if the bars are there (iPhone Duo).
+ * @param place - Where the field goes; away from the bottom it takes no room there.
  * @returns Points to pad.
  */
 export function fieldBottomSpace(
   mode: SearchFieldMode,
   bottomInset: number,
   band?: SideBand,
+  place: SearchFieldPlace = 'bottom',
 ): number {
   const chrome = chromeBottomSpace(bottomInset, band)
-  if (mode === 'keyboard') return keyboardHeight + fieldHeight + 24
+  if (mode === 'keyboard')
+    return keyboardHeight + (place === 'bottom' ? fieldHeight : 0) + 24
   if (mode === 'aboveStrip') return chrome + fieldHeight + stripGap
-  // With the bars in the side band, the field takes a row of its own under the strip.
-  if (band) return chrome + tabBarHeight + stripGap
   return chrome
 }
 
@@ -264,6 +293,26 @@ export function SearchBar({
 }: SearchBarProps) {
   const insets = useSafeAreaInsets()
   const band = useSideBand()
+  const place = useSearchFieldPlace()
+  if (mode !== 'aboveStrip' && place !== 'bottom') {
+    // iPhone Duo: the field is at the top (under the title, drawn by the screen, or at the top
+    // right of the content area), and the tab bar keeps its place with search selected.
+    return (
+      <>
+        {place === 'toolbar' ? (
+          <ToolbarField {...field} focused={mode === 'keyboard'} />
+        ) : null}
+        {mode === 'keyboard' ? (
+          <KeyboardAcross candidates={candidates} />
+        ) : (
+          <BottomChrome
+            strip={strip ?? undefined}
+            tabs={{ active: 'search', onSelect: () => onLeave?.() }}
+          />
+        )}
+      </>
+    )
+  }
   if (mode === 'keyboard') {
     return (
       <View
@@ -308,21 +357,6 @@ export function SearchBar({
       </View>
     )
   }
-  if (band) {
-    // iPhone Duo, closed: the tabs stand upright in the band with search selected, and the
-    // field takes the bottom of the page under the strip (to be checked on the device).
-    return (
-      <BottomChrome
-        strip={strip ?? undefined}
-        tabs={{ active: 'search', onSelect: () => onLeave?.() }}
-        slot={
-          <View style={{ flexDirection: 'row' }}>
-            <SearchField {...field} />
-          </View>
-        }
-      />
-    )
-  }
   return (
     <BottomChrome
       strip={strip ?? undefined}
@@ -345,6 +379,61 @@ export function SearchBar({
         </View>
       }
     />
+  )
+}
+
+/**
+ * The search field at the top right of the content area (iPhone Duo, open), in the row of the
+ * navigation buttons. On the book it lies above the right page, which keeps that row free.
+ * @returns The field.
+ */
+function ToolbarField(props: SearchFieldProps) {
+  const insets = useSafeAreaInsets()
+  const band = useSideBand()
+  const frame = useSafeAreaFrame()
+  const content = band?.content ?? { left: 0, width: frame.width }
+  return (
+    <View
+      pointerEvents="box-none"
+      style={{
+        position: 'absolute',
+        top: insets.top + (navBarHeight - fieldHeight) / 2,
+        left: content.left + content.width - screenMargin - toolbarFieldWidth,
+        width: toolbarFieldWidth,
+        flexDirection: 'row',
+        zIndex: 30,
+      }}
+    >
+      <SearchField {...props} />
+    </View>
+  )
+}
+
+/**
+ * The keyboard across the bottom of the content area, when the field is at the top.
+ * @returns The keyboard.
+ */
+function KeyboardAcross({
+  candidates,
+}: {
+  readonly candidates?: readonly string[]
+}) {
+  const band = useSideBand()
+  const frame = useSafeAreaFrame()
+  const content = band?.content ?? { left: 0, width: frame.width }
+  return (
+    <View
+      pointerEvents="box-none"
+      style={{
+        position: 'absolute',
+        left: content.left,
+        width: content.width,
+        bottom: 0,
+        zIndex: 30,
+      }}
+    >
+      <KeyboardStandIn candidates={candidates} />
+    </View>
   )
 }
 

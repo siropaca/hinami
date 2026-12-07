@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GlassIconButton } from './Controls'
@@ -10,15 +10,23 @@ export const navBarHeight = 52
 
 /**
  * Room the navigation row takes at the top of the page: none when the OS puts the buttons in the
- * side band (iPhone Duo, closed), so the page starts higher there.
+ * side band (iPhone Duo), so the page starts higher there, except on the pages of a spread, which
+ * keep it so both pages start on the same line.
  * @returns Points.
  */
 export function useNavBarSpace(): number {
-  return useSideBand() ? 0 : navBarHeight
+  const band = useSideBand()
+  return band && !band.barRoom ? 0 : navBarHeight
 }
 
 /** Where the buttons start in the side band: under the time and the battery. */
 const sideBandButtonsTop = 172
+
+/** Gap between the buttons stacked in the side band. */
+const sideBandButtonGap = 12
+
+/** Size of a round glass button (GlassIconButton). */
+const buttonSize = 44
 
 /** Props of NavBar. */
 export interface NavBarProps {
@@ -34,23 +42,39 @@ export interface NavBarProps {
 /**
  * The iOS 26 navigation row: round glass buttons floating over the paper. Back is at the left,
  * close is always at the right (作り手の判断, 2026-11-29). Large titles are part of the page.
+ * Beside the list it came from (a spread's right page) there is no back button.
  */
-export function NavBar({ onBack, onClose, onMore, title, right }: NavBarProps) {
+export function NavBar({
+  onBack: back,
+  onClose,
+  onMore,
+  title,
+  right,
+}: NavBarProps) {
   const insets = useSafeAreaInsets()
   const band = useSideBand()
+  const onBack = band?.besideList ? undefined : back
+  const count = [onClose, onBack, right, onMore].filter(Boolean).length
+  const report = band?.onButtons
+  useEffect(() => {
+    report?.(count)
+  }, [report, count])
   if (band) {
-    // iPhone Duo, closed: the OS stacks the buttons in the band at the right edge, under the
-    // status. The inline title is not drawn there (to be checked on the device).
+    // iPhone Duo: the OS stacks the buttons in the band at the right edge, under the status. On
+    // a spread the right page's buttons follow the left page's (the order is to be checked on
+    // the device). The inline title is not drawn there (to be checked on the device).
     return (
       <View
         pointerEvents="box-none"
         style={{
           position: 'absolute',
-          top: sideBandButtonsTop,
-          left: band.pageWidth,
+          top:
+            sideBandButtonsTop +
+            (band.buttonsBefore ?? 0) * (buttonSize + sideBandButtonGap),
+          left: band.left,
           width: band.width,
           alignItems: 'center',
-          gap: 12,
+          gap: sideBandButtonGap,
           zIndex: 20,
         }}
       >

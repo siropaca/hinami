@@ -37,6 +37,13 @@ export interface AlbumPageProps extends AlbumPageHandlers {
   readonly folio: number
   readonly width: number
   readonly height: number
+  /**
+   * Which side of an open book the page lies on. recto (the default): a right-hand page, bound
+   * at its left edge, its number at the right. verso: a left-hand page of a spread, mirrored, so
+   * the stitch holes stay at the binding and the number at the fore-edge. The cover is always
+   * recto.
+   */
+  readonly side?: 'recto' | 'verso'
 }
 
 /**
@@ -231,6 +238,7 @@ function Leaf({
   folio,
   width,
   height,
+  side = 'recto',
   onSaveWords,
   onHidePage,
   onRestorePages,
@@ -238,6 +246,7 @@ function Leaf({
   const { colors } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
+  const verso = side === 'verso'
   const inner = width - spine - s('space4') - s('space5')
   // Above the page's heading: the top margin, the running head and the space under it.
   const head = s('space4') + lineHeightOf('caption2', scale) + s('space6')
@@ -250,15 +259,17 @@ function Leaf({
         height,
         backgroundColor: colors.paper,
         borderRadius: radius.radiusPhoto,
-        flexDirection: 'row',
+        flexDirection: verso ? 'row-reverse' : 'row',
         overflow: 'hidden',
       }}
     >
-      <Binding height={height} width={spine} tone="page" />
+      <View style={verso ? { transform: [{ scaleX: -1 }] } : undefined}>
+        <Binding height={height} width={spine} tone="page" />
+      </View>
       <View
         style={{
           position: 'absolute',
-          left: spine,
+          ...(verso ? { right: spine } : { left: spine }),
           top: 0,
           bottom: 0,
           width: 1,
@@ -269,8 +280,8 @@ function Leaf({
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingLeft: s('space4'),
-          paddingRight: s('space5'),
+          paddingLeft: verso ? s('space5') : s('space4'),
+          paddingRight: verso ? s('space4') : s('space5'),
           paddingTop: s('space4'),
           paddingBottom: s('space8'),
           minHeight: height,
@@ -328,7 +339,7 @@ function Leaf({
           importantForAccessibility="no"
           style={{
             position: 'absolute',
-            right: s('space5'),
+            ...(verso ? { left: s('space5') } : { right: s('space5') }),
             bottom: s('space3'),
             fontSize: 15,
             lineHeight: 18,

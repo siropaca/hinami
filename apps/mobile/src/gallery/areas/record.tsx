@@ -58,6 +58,7 @@ import { SplitSheet } from '../../screens/record/SplitSheet'
 import type { StripVM } from '../../screens/types'
 import { ThemeProvider, useSpace, useTheme } from '../../theme/theme'
 import type { GalleryEntry } from '../types'
+import { daysSpread } from '../wide'
 
 /** Stands in for navigation in the gallery, so the buttons and ▾ are drawn. */
 function noop(): void {}
@@ -130,13 +131,14 @@ function ChromeStandIn({
 }
 
 /**
- * 日々 with the strip and the tab bar: the screen behind cards and sheets.
+ * 日々 with the strip and the tab bar: the screen behind cards and sheets. On the iPhone Duo
+ * opened like a book it is the spread of 日々 and the newest meal.
  * @returns Screen.
  */
 function Behind({ state }: { readonly state: MockState }) {
   return (
     <View style={{ flex: 1 }}>
-      <DaysScreen vm={selectDays(state)} />
+      {daysSpread(state)}
       <ChromeStandIn
         strip={<Strip vm={selectStrip(state)} />}
         badge={selectFriends(state).unseen}
@@ -544,8 +546,8 @@ const cameraEntry = {
   lightStatus: true,
 } as const
 
-/** Gallery entries of the record area: the strip, the camera, the confirm card and the sheets. */
-export const entries: readonly GalleryEntry[] = [
+/** Screens of the record area: the strip, the camera, the confirm card and the sheets. */
+const screens: readonly GalleryEntry[] = [
   /* ---- strip ---- */
   {
     id: 'strip',
@@ -1320,3 +1322,29 @@ export const entries: readonly GalleryEntry[] = [
     render: () => <NotificationsStandIn list={pushes} />,
   },
 ]
+
+/**
+ * Frames that are already laid out for the book: the sheets over 日々 float in the middle there
+ * (SheetFrame), over the spread that Behind draws. The confirm card (a page sheet) and the camera
+ * have no layout for the book yet.
+ */
+const onBook: ReadonlySet<string> = new Set([
+  'meal-sheet',
+  'meal-sheet-older',
+  'meal-sheet-first',
+  'meal-sheet-long',
+  'place-sheet',
+  'place-sheet-home',
+  'place-sheet-no-location',
+  'kind-sheet',
+  'kind-sheet-search',
+  'kind-sheet-none',
+  'kind-sheet-first',
+  'split-sheet',
+])
+
+/** Gallery entries of the record area. */
+export const entries: readonly GalleryEntry[] = screens.map((e) => {
+  if (e.id === 'kept') return { ...e, wide: (s: MockState) => daysSpread(s) }
+  return onBook.has(e.id) ? { ...e, wide: e.render } : e
+})

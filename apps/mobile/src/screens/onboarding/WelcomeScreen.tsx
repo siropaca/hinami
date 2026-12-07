@@ -5,7 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tagline, tagline, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
 import { Thumb } from '../../components/Photo'
-import { bottomEdge, Rule, useContentWidth } from '../../components/Screen'
+import {
+  bottomEdge,
+  gridColumns,
+  Rule,
+  useContentWidth,
+} from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { OsAlert } from '../settings/parts'
@@ -83,7 +88,8 @@ export function WelcomeScreen({
   const insets = useSafeAreaInsets()
   const width = useContentWidth()
   const gap = s(printGap)
-  const size = Math.floor((width - gap * 2) / 3)
+  const columns = gridColumns(3, width)
+  const size = Math.floor((width - gap * (columns - 1)) / columns)
   const scale = useTextScale()
   /** Breaks a short name under a print at natural points (spaces, 「・」), never mid-word. */
   const lines = (text: string, fontSize: number) =>

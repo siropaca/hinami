@@ -16,6 +16,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
 import { navBarHeight, useNavBarSpace } from './NavBar'
 import { useChromeBottomSpace } from './TabBarStandIn'
+import { compactMaxWidth } from './widePage'
 
 /**
  * Width of the screen the component is drawn on (the device, not the browser window).
@@ -31,6 +32,35 @@ export function useScreenWidth(): number {
  */
 export function useContentWidth(): number {
   return useScreenWidth() - screenMargin * 2
+}
+
+/** Width of the page between the margins on the iPhone 17, the width the grids are drawn for. */
+const referenceContentWidth = 402 - screenMargin * 2
+
+/**
+ * How many columns a grid of prints takes. On an iPhone, and on a page of a spread, it is the
+ * grid's own count. On a page wider than any iPhone (the iPhone Duo's open inner screen held
+ * upright), the grid adds columns rather than drawing larger prints: about as many more as the
+ * extra width holds at the iPhone's print size, rounded to an even count (direction.md "広い画面").
+ * A lone print stays alone.
+ * @param base - Columns on an iPhone.
+ * @param contentWidth - Width of the page between the margins.
+ * @returns Columns.
+ */
+export function gridColumns(base: number, contentWidth: number): number {
+  if (base <= 1 || contentWidth + screenMargin * 2 <= compactMaxWidth)
+    return base
+  const even = Math.round((base * contentWidth) / referenceContentWidth / 2) * 2
+  return Math.max(base, even)
+}
+
+/**
+ * How many columns a grid of prints takes on this page (see gridColumns).
+ * @param base - Columns on an iPhone.
+ * @returns Columns.
+ */
+export function useGridColumns(base: number): number {
+  return gridColumns(base, useContentWidth())
 }
 
 /**

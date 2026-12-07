@@ -1,14 +1,18 @@
 import { bottomEdgeMin, type IconName } from '@hinami/design'
 import { type ReactNode, useState } from 'react'
 import { Animated, Pressable, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import { useTheme } from '../theme/theme'
 import { Glass } from './Glass'
 import { Icon } from './Icon'
 import { useAnimatedTo } from './Motion'
-import { type SideBand, useSideBand } from './PhoneFrame'
+import { type SideBand, type Span, useSideBand } from './PhoneFrame'
 import { Text } from './Text'
 import { CountBadge } from './Unread'
+import { compactMaxWidth } from './widePage'
 
 /** The four tabs. */
 export type TabKey = 'days' | 'taste' | 'friends' | 'search'
@@ -160,10 +164,27 @@ export const stripHeight = 54
 export const stripGap = 12
 
 /**
- * Width of the strip when the bars are in the side band (iPhone Duo, closed): the OS draws the
- * accessory about 290pt wide, centered in the page (measured on the device, ADR-0005).
+ * With the bars in the side band (iPhone Duo), the OS draws the strip this far in from each side
+ * of the content area, centered in it (measured on the simulator, iOS 27.2): 290pt wide on the
+ * closed outer screen (382 − 92), about 775pt on the open book, across both pages and the fold.
  */
-export const sideStripWidth = 290
+const sideStripInset = 46
+
+/** Height of the strip with the bars in the side band (measured, iOS 27.2). */
+export const sideStripHeight = 47
+
+/**
+ * With the bars in the side band, the strip and the upright tab bar end this far above the
+ * bottom edge, level with each other (measured, iOS 27.2).
+ */
+const sideBarsBottom = 25
+
+/**
+ * On a page wider than any iPhone with the bars at the bottom (the iPhone Duo's inner screen
+ * held upright), the tab bar is a capsule of about this width in the middle, and the strip above
+ * it is as wide (measured, iOS 27.2).
+ */
+export const wideBarWidth = 400
 
 /** Width of the tab bar capsule standing upright in the side band. */
 const sideTabBarWidth = 50
@@ -173,13 +194,37 @@ const sideTabHeight = 52
 
 /**
  * How far above the bottom edge the bars end: the iOS 26 tab bar sits 12pt into the safe area,
- * and never closer to the edge than bottomEdgeMin (phones with a home button have none).
+ * and never closer to the edge than bottomEdgeMin (phones with a home button have none). With
+ * the bars in the side band, they end where the OS puts them there.
  * @param bottomInset - Safe area bottom.
  * @param band - The side band, if the bars are there.
  * @returns Points from the bottom edge.
  */
 export function chromeBottom(bottomInset: number, band?: SideBand): number {
-  return band ? bottomInset : Math.max(bottomInset - 12, bottomEdgeMin)
+  return band ? sideBarsBottom : Math.max(bottomInset - 12, bottomEdgeMin)
+}
+
+/**
+ * Height of the strip capsule as the OS draws it here.
+ * @param band - The side band, if the bars are there.
+ * @returns Points.
+ */
+export function stripHeightIn(band?: SideBand): number {
+  return band ? sideStripHeight : stripHeight
+}
+
+/**
+ * The stretch of the page the tab bar and the strip take with the bars at the bottom: across the
+ * page, or, on a page wider than any iPhone, a capsule of wideBarWidth in the middle.
+ * @param pageWidth - Width of the page.
+ * @returns The span.
+ */
+export function bottomBarSpan(pageWidth: number): Span {
+  const width =
+    pageWidth > compactMaxWidth
+      ? Math.min(wideBarWidth, pageWidth - 32)
+      : pageWidth - 32
+  return { left: (pageWidth - width) / 2, width }
 }
 
 /** Where the strip sits in the page. */
@@ -191,8 +236,9 @@ export interface StripFrame {
 }
 
 /**
- * Where the strip sits: over the tab bar across the page, or, with the bars in the side band,
- * at the bottom of the page in the middle.
+ * Where the strip sits: over the tab bar (see bottomBarSpan), or, with the bars in the side band,
+ * at the bottom of the content area in the middle, sideStripInset in from each side. On the open
+ * book that is across both pages and the fold, as the OS draws it.
  * @param pageWidth - Width of the page.
  * @param bottomInset - Safe area bottom.
  * @param band - The side band, if the bars are there.
@@ -205,14 +251,15 @@ export function stripFrame(
 ): StripFrame {
   const bottom = chromeBottom(bottomInset, band)
   if (band) {
-    const width = Math.min(sideStripWidth, pageWidth - 32)
-    return { left: (pageWidth - width) / 2, width, bottom }
+    const { content } = band
+    return {
+      left: content.left + sideStripInset,
+      width: content.width - sideStripInset * 2,
+      bottom,
+    }
   }
-  return {
-    left: 16,
-    width: pageWidth - 32,
-    bottom: bottom + tabBarHeight + stripGap,
-  }
+  const span = bottomBarSpan(pageWidth)
+  return { ...span, bottom: bottom + tabBarHeight + stripGap }
 }
 
 /**
@@ -226,9 +273,8 @@ export function chromeBottomSpace(
   band?: SideBand,
 ): number {
   const bottom = chromeBottom(bottomInset, band)
-  return band
-    ? bottom + stripHeight + 16
-    : bottom + tabBarHeight + stripGap + stripHeight + 16
+  if (band) return bottom + sideStripHeight + 16
+  return bottom + tabBarHeight + stripGap + stripHeight + 16
 }
 
 /**
@@ -314,19 +360,17 @@ export interface BottomChromeProps {
   readonly strip?: ReactNode
   /** The tab bar. Leave out to draw none (the search screen draws its own row). */
   readonly tabs?: TabBarStandInProps
-  /**
-   * What takes the tab bar's slot at the bottom of the page instead (the search field). With
-   * the bars in the side band, it goes to the bottom of the page and the strip sits above it.
-   */
+  /** What takes the tab bar's slot at the bottom of the page instead (the search field). */
   readonly slot?: ReactNode
   /** Drawn just above the strip (a field that rides on the strip). */
   readonly children?: ReactNode
 }
 
 /**
- * The strip and the tab bar placed as the OS places them: stacked at the bottom of the screen,
- * or, on a screen with a side band (iPhone Duo, closed), the tab bar upright at the bottom of the
- * band and the strip at the bottom of the page in the middle. Stand-in for web and the gallery.
+ * The strip and the tab bar placed as the OS places them: stacked at the bottom of the screen
+ * (a capsule in the middle on a page wider than any iPhone), or, on a screen with a side band
+ * (iPhone Duo), the tab bar upright at the bottom of the band and the strip at the bottom of the
+ * content area in the middle. Stand-in for web and the gallery.
  * @returns Chrome overlay.
  */
 export function BottomChrome({
@@ -336,14 +380,16 @@ export function BottomChrome({
   children,
 }: BottomChromeProps) {
   const insets = useSafeAreaInsets()
+  const frame = useSafeAreaFrame()
   const band = useSideBand()
   const bottom = chromeBottom(insets.bottom, band)
+  const height = stripHeightIn(band)
   const capsule =
     strip === undefined ? null : (
       <Glass
         style={{
-          height: stripHeight,
-          borderRadius: stripHeight / 2,
+          height,
+          borderRadius: height / 2,
           justifyContent: 'center',
         }}
       >
@@ -351,41 +397,28 @@ export function BottomChrome({
       </Glass>
     )
   if (band) {
-    const frame = stripFrame(band.pageWidth, insets.bottom, band)
+    const place = stripFrame(band.pageWidth, insets.bottom, band)
     return (
       <>
         <View
           pointerEvents="box-none"
           style={{
             position: 'absolute',
-            left: slot ? 16 : frame.left,
-            width: slot ? band.pageWidth - 32 : frame.width,
+            left: place.left,
+            width: place.width,
             bottom,
             gap: stripGap,
           }}
         >
           {children}
-          {capsule ? (
-            <View
-              style={
-                slot ? { alignSelf: 'center', width: frame.width } : undefined
-              }
-            >
-              {capsule}
-            </View>
-          ) : null}
-          {slot ? (
-            <View style={{ height: tabBarHeight, justifyContent: 'center' }}>
-              {slot}
-            </View>
-          ) : null}
+          {capsule}
         </View>
         {tabs ? (
           <View
             pointerEvents="box-none"
             style={{
               position: 'absolute',
-              left: band.pageWidth + (band.width - sideTabBarWidth) / 2,
+              left: band.left + (band.width - sideTabBarWidth) / 2,
               bottom,
             }}
           >
@@ -395,10 +428,16 @@ export function BottomChrome({
       </>
     )
   }
+  const span = bottomBarSpan(frame.width)
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 16, right: 16, bottom }}
+      style={{
+        position: 'absolute',
+        left: span.left,
+        width: span.width,
+        bottom,
+      }}
     >
       {children}
       {capsule ? (

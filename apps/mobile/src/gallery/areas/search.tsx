@@ -1,16 +1,29 @@
 import type { Item, Meal } from '@hinami/domain'
+import type { ReactNode } from 'react'
+import { Frontispiece, Spread } from '../../components/Spread'
 import { Strip } from '../../components/Strip'
 import {
   type LabelRoutePhase,
   selectLabelSearch,
   selectSearchPage,
 } from '../../mock/search'
-import { selectStrip } from '../../mock/selectors'
+import { selectKindPage, selectStrip } from '../../mock/selectors'
 import type { MockState } from '../../mock/store'
+import { selectKindPageView } from '../../mock/taste'
+import { KindPageScreen } from '../../screens/KindPageScreen'
 import { LabelSearchScreen } from '../../screens/search/LabelSearchScreen'
 import type { SearchFieldMode } from '../../screens/search/SearchField'
-import { SearchScreen } from '../../screens/search/SearchScreen'
+import {
+  SearchScreen,
+  SearchStartPage,
+  type SearchStartPart,
+} from '../../screens/search/SearchScreen'
+import type { SearchPageVM } from '../../screens/search/types'
 import type { GalleryEntry } from '../types'
+import { mealPage } from '../wide'
+
+/** Stands in for navigation in the gallery, so the buttons are drawn. */
+function noop(): void {}
 
 /**
  * Draws 検索 as iOS 26 shows it: with the keyboard up (the tab was just pressed), or with the
@@ -28,6 +41,7 @@ function search(
   options: {
     readonly recent?: readonly string[]
     readonly candidates?: readonly string[]
+    readonly startPart?: SearchStartPart
   } = {},
 ) {
   return (
@@ -37,6 +51,68 @@ function search(
       field={field}
       candidates={options.candidates}
       strip={field === 'tabBar' ? <Strip vm={selectStrip(s)} /> : undefined}
+      startPart={options.startPart}
+    />
+  )
+}
+
+/**
+ * What the right page holds beside 検索 on the book: before typing, the rest of the start page;
+ * with results, the first result opened (the kind's page, or the meal of the first name or of
+ * the first meal); with none, the cover.
+ * @param s - Mock state.
+ * @param vm - The search page.
+ * @returns The page.
+ */
+function searchBeside(s: MockState, vm: SearchPageVM): ReactNode {
+  if (vm.type === 'start') return <SearchStartPage vm={vm} />
+  if (vm.type === 'none') return <Frontispiece />
+  const kind = vm.kinds[0]
+  if (kind) {
+    return (
+      <KindPageScreen
+        vm={
+          kind.sub
+            ? selectKindPageView(s, kind.kindId, kind.sub)
+            : selectKindPage(s, kind.kindId)
+        }
+        sub={kind.sub}
+        onMore={noop}
+      />
+    )
+  }
+  const name = vm.names[0]
+  if (name) {
+    const item = s.items.find((i) => i.id === name.itemId)
+    return mealPage(s, item?.mealId, name.itemId)
+  }
+  const meal = vm.months[0]?.meals[0]
+  return meal ? mealPage(s, meal.mealId) : <Frontispiece />
+}
+
+/**
+ * 検索 on the book: the field at the top right of the content area, the start page's first
+ * section or the results on the left page, and beside them the rest or the first result.
+ * @param s - Mock state.
+ * @param query - What is typed.
+ * @param field - Keyboard up, or down.
+ * @param options - Recent words and keyboard candidates.
+ * @returns The spread.
+ */
+function searchSpread(
+  s: MockState,
+  query: string,
+  field: Extract<SearchFieldMode, 'keyboard' | 'tabBar'>,
+  options: {
+    readonly recent?: readonly string[]
+    readonly candidates?: readonly string[]
+  } = {},
+) {
+  return (
+    <Spread
+      front="left"
+      left={search(s, query, field, { ...options, startPart: 'first' })}
+      right={searchBeside(s, selectSearchPage(s, query, options.recent))}
     />
   )
 }
@@ -139,6 +215,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索 (押した直後)',
     note: 'タブを押すと、すぐ欄にカーソルが入り、キーボードが上がる。打つ前は、最近探した言葉、よく残す種類、ラベルで探す',
+    wide: (s) => searchSpread(s, '', 'keyboard'),
     render: (s) => search(s, '', 'keyboard'),
   },
   {
@@ -146,6 +223,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索 (打つ前、キーボードを閉じた)',
     note: 'iOS 26 の形。タブバーは左の丸 (前のタブ) にたたまれ、検索欄になる。帯はその上に残る。欄の右の記号でラベルを撮って探す',
+    wide: (s) => searchSpread(s, '', 'tabBar'),
     render: (s) => search(s, '', 'tabBar'),
   },
   {
@@ -153,6 +231,10 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (打っている途中「日本」)',
     note: '打つたびに、節ごとに結果が落ち着いて出る。種類の名前に合えば、そのページが先頭',
+    wide: (s) =>
+      searchSpread(s, '日本', 'keyboard', {
+        candidates: ['日本酒', '日本', '二本'],
+      }),
     render: (s) =>
       search(s, '日本', 'keyboard', { candidates: ['日本酒', '日本', '二本'] }),
   },
@@ -161,6 +243,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (「日本酒」)',
     note: '「あの日本酒、なんだっけ」。タブ → 種類を押すか打つ、の2タップで名前が見える。合った所は太さを変えず、金の下線で示す。先頭のページで順位とすべての記録へ。右上の地図で、この記録だけを地図に',
+    wide: (s) => searchSpread(s, '日本酒', 'tabBar'),
     render: (s) => search(s, '日本酒', 'tabBar'),
   },
   {
@@ -168,6 +251,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (「ラーメン」 · 3つの節)',
     note: '種類のページ → 名前 (同じ名前は1行に回数) → 店と地域 (月の見出しとまとめ)。カタカナの「ラーメン」で、ひらがなの「らーめん 凪」にも合う',
+    wide: (s) => searchSpread(s, 'ラーメン', 'tabBar'),
     render: (s) => search(s, 'ラーメン', 'tabBar'),
   },
   {
@@ -175,6 +259,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (細かい種類「深煎り」)',
     note: '細かい種類の名前なら、ページをその細かい種類に切り替えた形で先頭に出す (ページの名前の脇に、切り替えた種類)',
+    wide: (s) => searchSpread(s, '深煎り', 'tabBar'),
     render: (s) => search(s, '深煎り', 'tabBar'),
   },
   {
@@ -182,6 +267,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (店にだけ合う「ひかり」)',
     note: '店と地域の節だけ。月ごとに見出しとまとめ (記録 · 外食 · 軒)。年が違う月は年を足す',
+    wide: (s) => searchSpread(s, 'ひかり', 'tabBar'),
     render: (s) => search(s, 'ひかり', 'tabBar'),
   },
   {
@@ -189,6 +275,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (1件だけ「モンブラン」)',
     note: '合うのが1品だけのときは、ページのように大きく見せ、その種類で探し直せる',
+    wide: (s) => searchSpread(s, 'モンブラン', 'tabBar'),
     render: (s) => search(s, 'モンブラン', 'tabBar'),
   },
   {
@@ -197,6 +284,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '検索の結果 (長い名前「ブルゴーニュ」)',
     note: '長い品名 (写真のない札も)、長い店名、メモに合う言葉。名前は2行まで折り返す',
     state: withLongNames,
+    wide: (s) => searchSpread(s, 'ブルゴーニュ', 'tabBar'),
     render: (s) => search(s, 'ブルゴーニュ', 'tabBar'),
   },
   {
@@ -204,6 +292,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'search',
     title: '検索の結果 (合う記録がない「ボルドー」)',
     note: 'そう伝えて、言葉を直す道 (言葉を消す、種類の名前、ラベル) を出す',
+    wide: (s) => searchSpread(s, 'ボルドー', 'tabBar'),
     render: (s) => search(s, 'ボルドー', 'tabBar'),
   },
   {
@@ -213,6 +302,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '何で引けるようになるかを、索引の空いた行 (フォトコーナーと罫) で見せる。ラベルで探すは、記録がなくても入口を見せる',
     fresh: true,
     state: (s) => ({ ...s, meals: [], items: [] }),
+    wide: (s) => searchSpread(s, '', 'tabBar', { recent: [] }),
     render: (s) => search(s, '', 'tabBar', { recent: [] }),
   },
   {
@@ -222,6 +312,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '最近探した言葉はまだない。種類の場所は、2品で並ぶことを、フォトコーナーの空いた場所で伝える',
     fresh: true,
     state: oneRecord,
+    wide: (s) => searchSpread(s, '', 'tabBar', { recent: [] }),
     render: (s) => search(s, '', 'tabBar', { recent: [] }),
   },
   {

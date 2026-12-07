@@ -20,7 +20,7 @@ import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { Sample } from '../components/Sample'
-import { Screen, useContentWidth } from '../components/Screen'
+import { gridColumns, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -253,7 +253,8 @@ export function MealRow({
   const scale = useTextScale()
   const width = useContentWidth()
   const gap = s(printGap)
-  const size = Math.floor((width - gap * 2) / 3)
+  const columns = gridColumns(3, width)
+  const size = Math.floor((width - gap * (columns - 1)) / columns)
   const stacked = scale >= 1.3
   const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more}品`
   return (

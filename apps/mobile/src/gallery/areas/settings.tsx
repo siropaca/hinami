@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { SheetFrame } from '../../components/Sheet'
+import { Spread } from '../../components/Spread'
 import {
   contactSampleImages,
   freshSettings,
@@ -37,6 +38,7 @@ import {
 } from '../../screens/settings/SettingsListScreen'
 import { SettingsScreen } from '../../screens/settings/SettingsScreen'
 import type { GalleryEntry } from '../types'
+import { besideList, sheetOver } from '../wide'
 
 /** Stands in for navigation in the gallery, so the back button is drawn. */
 function noop(): void {}
@@ -85,14 +87,46 @@ function oneMeal(s: MockState): MockState {
   }
 }
 
-/** Gallery entries of 設定 and お知らせ. */
-export const entries: readonly GalleryEntry[] = [
+/**
+ * 設定 as the left page of a spread (iPhone Duo, open like a book), beside what it opened.
+ * @param s - Mock state.
+ * @param settings - Settings state.
+ * @returns The list.
+ */
+function settingsList(s: MockState, settings: SettingsState) {
+  return (
+    <SettingsScreen
+      onBack={noop}
+      vm={selectSettings(s, settings, version)}
+      mockRows={settings === initialSettings}
+    />
+  )
+}
+
+/**
+ * 設定 with お知らせ, its first row, open beside it.
+ * @param s - Mock state.
+ * @param settings - Settings state.
+ * @returns The spread.
+ */
+function settingsSpread(s: MockState, settings: SettingsState) {
+  return (
+    <Spread
+      left={settingsList(s, settings)}
+      right={<NewsScreen vm={selectNews(s, settings)} />}
+    />
+  )
+}
+
+/** Screens of 設定 and お知らせ. */
+const screens: readonly GalleryEntry[] = [
   {
     id: 'settings',
     area: 'settings',
     title: '設定',
     note: 'お知らせと通知を先頭に、記録 · 好みと思い出 · 写真と AI · 友だち · アカウント · HINAMI について。灰色の箱にせず、紙の上に節の罫で組む。足もとに奥付 (ロゴとバージョン)',
     tab: 'days',
+    wide: (s) => settingsSpread(s, initialSettings),
     render: (s) => (
       <SettingsScreen
         onBack={noop}
@@ -109,6 +143,7 @@ export const entries: readonly GalleryEntry[] = [
     note: '友だちの機能を使う前は、名前 · はじめの見せ方 · ブロックした人を出さない。0件の行は値を出さず、「なし」を並べない',
     tab: 'days',
     variants: ['light', 'dark'],
+    wide: (s) => settingsSpread(s, early),
     render: (s) => (
       <SettingsScreen onBack={noop} vm={selectSettings(s, early, version)} />
     ),
@@ -156,6 +191,17 @@ export const entries: readonly GalleryEntry[] = [
     title: 'お知らせ (1 通を開く)',
     note: '短い手紙のように、日付 · 題 · 本文。プッシュ通知からもここに来る',
     tab: 'days',
+    wide: (s) => {
+      const vm = selectNotice('n-1')
+      return (
+        <Spread
+          left={
+            <NewsScreen onBack={noop} vm={selectNews(s, initialSettings)} />
+          }
+          right={vm ? <NoticeScreen vm={vm} /> : null}
+        />
+      )
+    },
     render: () => {
       const vm = selectNotice('n-1')
       return vm ? <NoticeScreen onBack={noop} vm={vm} /> : null
@@ -236,6 +282,17 @@ export const entries: readonly GalleryEntry[] = [
     title: '好みに入れない · 期間を足す',
     note: 'シート (タブバーの上に開く)。はじめとおわりは OS の日付の選び方 (モックは閉じた形)',
     variants: ['light', 'dark', 'large'],
+    wide: (s) =>
+      sheetOver(
+        <Spread
+          left={settingsList(s, initialSettings)}
+          right={
+            <SettingsListScreen vm={selectNotInTaste(s, initialSettings)} />
+          }
+        />,
+        0.5,
+        <AddPeriodSheet from="2026年11月16日" to="2026年11月22日" />,
+      ),
     render: (s) => (
       <View style={{ flex: 1 }}>
         <SettingsListScreen
@@ -482,3 +539,13 @@ export const entries: readonly GalleryEntry[] = [
     ),
   },
 ]
+
+/**
+ * Gallery entries of 設定 and お知らせ. On the book, a screen opened from 設定 is the right page
+ * beside it (a newcomer's 設定 for the newcomer's screens).
+ */
+export const entries: readonly GalleryEntry[] = screens.map((e) =>
+  e.wide
+    ? e
+    : besideList(e, (s) => settingsList(s, e.fresh ? early : initialSettings)),
+)

@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { Sample } from '../components/Sample'
-import { Screen, useContentWidth } from '../components/Screen'
+import { gridColumns, Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -236,7 +236,10 @@ export function TasteScreen({
   // The shelf follows how many pages there are: one page is a single large cover, two share the
   // width, three or more line up in threes (two at very large text).
   const count = vm.kinds.length
-  const columns = count <= 1 ? 1 : count === 2 || scale >= 1.6 ? 2 : 3
+  const columns = gridColumns(
+    count <= 1 ? 1 : count === 2 || scale >= 1.6 ? 2 : 3,
+    width,
+  )
   const gap = s('space3')
   const full = Math.floor((width - gap * (columns - 1)) / columns)
   // A lone book stands at a book's width, not across the page.
@@ -297,7 +300,8 @@ export function TasteEmpty({
   const s = useSpace()
   const width = useContentWidth()
   const gap = s('space3')
-  const size = Math.floor((width - gap * 2) / 3)
+  const columns = gridColumns(3, width)
+  const size = Math.floor((width - gap * (columns - 1)) / columns)
   return (
     <View style={{ gap: s('space4') }}>
       <View>

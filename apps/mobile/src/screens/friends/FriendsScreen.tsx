@@ -10,6 +10,7 @@ import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { FreshRing, PersonMark } from '../../components/PersonMark'
 import { Sample } from '../../components/Sample'
 import {
+  gridColumns,
   HeadingGroup,
   Rule,
   Screen,
@@ -187,7 +188,7 @@ export function FeedEntry({
   const scale = useTextScale()
   const page = useContentWidth()
   const width = within ?? page
-  const columns = scale >= 1.6 ? 2 : 3
+  const columns = gridColumns(scale >= 1.6 ? 2 : 3, width)
   const gap = s(printGap)
   const size = Math.floor((width - gap * (columns - 1)) / columns)
   const ring = useAnimatedTo(entry.unseen ? 1 : 0, quietMotion.exitMs)

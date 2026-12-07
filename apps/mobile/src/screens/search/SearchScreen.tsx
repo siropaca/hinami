@@ -13,7 +13,12 @@ import { FadeIn, PressableScale } from '../../components/Motion'
 import { useSideBand } from '../../components/PhoneFrame'
 import { Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
-import { HeadingGroup, Screen, useContentWidth } from '../../components/Screen'
+import {
+  gridColumns,
+  HeadingGroup,
+  Screen,
+  useContentWidth,
+} from '../../components/Screen'
 import { FieldHint } from '../../components/SheetParts'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
@@ -23,7 +28,10 @@ import {
   type BackTab,
   fieldBottomSpace,
   SearchBar,
+  SearchField,
   type SearchFieldMode,
+  toolbarFieldWidth,
+  useSearchFieldPlace,
 } from './SearchField'
 import type {
   HitTextVM,
@@ -306,73 +314,139 @@ function KindsPlaceholder() {
   )
 }
 
-/** 検索 before typing: words searched lately, the kinds recorded most, and label search. */
+/**
+ * Which part of the start page to draw. On a spread (iPhone Duo, open like a book) the start page
+ * is split: its first section on the left page under the title, the rest on the right page.
+ */
+export type SearchStartPart = 'first' | 'rest'
+
+/**
+ * 検索 before typing: words searched lately, the kinds recorded most, and label search. Before the
+ * first record: what the index will hold, and label search.
+ */
 function SearchStart({
   vm,
+  part,
   onRecent,
   onClearRecent,
   onKindChip,
   onLabel,
-}: { readonly vm: SearchStartVM } & StartHandlers) {
+}: {
+  readonly vm: SearchStartVM
+  /** Draw only this part (all of it unless given). */
+  readonly part?: SearchStartPart
+} & StartHandlers) {
   const s = useSpace()
-  if (vm.records === 0) {
-    return (
-      <View style={{ gap: s('space8') }}>
-        <FadeIn style={{ gap: s('space3') }}>
-          <HeadingGroup>
-            <Text variant="heading">ここは、記録の索引になります</Text>
-            <Text variant="body" color="inkSecondary">
-              残した品は、名前、店、地域、メモ、種類で、あとから引けるようになります。最初の一品を残すと、索引ができはじめます。
-            </Text>
-          </HeadingGroup>
-        </FadeIn>
-        <FadeIn index={1}>
-          <IndexPlaceholder />
-        </FadeIn>
-        <FadeIn index={2}>
-          <LabelCard onPress={onLabel} />
-        </FadeIn>
-      </View>
-    )
-  }
+  const label = <LabelCard onPress={onLabel} />
+  const sections: ReadonlyArray<{
+    readonly key: string
+    readonly node: ReactNode
+  }> =
+    vm.records === 0
+      ? [
+          {
+            key: 'index',
+            node: (
+              <View style={{ gap: s('space8') }}>
+                <View style={{ gap: s('space3') }}>
+                  <HeadingGroup>
+                    <Text variant="heading">ここは、記録の索引になります</Text>
+                    <Text variant="body" color="inkSecondary">
+                      残した品は、名前、店、地域、メモ、種類で、あとから引けるようになります。最初の一品を残すと、索引ができはじめます。
+                    </Text>
+                  </HeadingGroup>
+                </View>
+                <IndexPlaceholder />
+              </View>
+            ),
+          },
+          { key: 'label', node: label },
+        ]
+      : [
+          ...(vm.recent.length > 0
+            ? [
+                {
+                  key: 'recent',
+                  node: (
+                    <View>
+                      <SectionHeading
+                        title="最近探した言葉"
+                        action="消す"
+                        onAction={onClearRecent}
+                      />
+                      <View style={{ marginTop: -s('space2') }}>
+                        {vm.recent.map((w) => (
+                          <RecentRow key={w} word={w} onPress={onRecent} />
+                        ))}
+                      </View>
+                    </View>
+                  ),
+                },
+              ]
+            : []),
+          {
+            key: 'kinds',
+            node: (
+              <View>
+                <SectionHeading title="よく残す種類" />
+                {vm.kinds.length > 0 ? (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      gap: s('space2'),
+                    }}
+                  >
+                    {vm.kinds.map((k) => (
+                      <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
+                    ))}
+                  </View>
+                ) : (
+                  <KindsPlaceholder />
+                )}
+              </View>
+            ),
+          },
+          { key: 'label', node: label },
+        ]
+  const shown =
+    part === 'first'
+      ? sections.slice(0, 1)
+      : part === 'rest'
+        ? sections.slice(1)
+        : sections
   return (
     <View style={{ gap: s('space8') }}>
-      {vm.recent.length > 0 ? (
-        <FadeIn index={0}>
-          <SectionHeading
-            title="最近探した言葉"
-            action="消す"
-            onAction={onClearRecent}
-          />
-          <View style={{ marginTop: -s('space2') }}>
-            {vm.recent.map((w) => (
-              <RecentRow key={w} word={w} onPress={onRecent} />
-            ))}
-          </View>
+      {shown.map((section, i) => (
+        <FadeIn key={section.key} index={i}>
+          {section.node}
         </FadeIn>
-      ) : null}
-      <FadeIn index={1}>
-        <SectionHeading title="よく残す種類" />
-        {vm.kinds.length > 0 ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: s('space2'),
-            }}
-          >
-            {vm.kinds.map((k) => (
-              <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
-            ))}
-          </View>
-        ) : (
-          <KindsPlaceholder />
-        )}
-      </FadeIn>
-      <FadeIn index={2}>
-        <LabelCard onPress={onLabel} />
-      </FadeIn>
+      ))}
     </View>
+  )
+}
+
+/**
+ * The rest of the start page as the right page of a spread, beside the field and the first
+ * section on the left page (iPhone Duo, open like a book).
+ */
+export function SearchStartPage({
+  vm,
+  ...handlers
+}: { readonly vm: SearchStartVM } & StartHandlers) {
+  const s = useSpace()
+  const insets = useSafeAreaInsets()
+  const band = useSideBand()
+  return (
+    <Screen
+      bar
+      topSpace={s('space2')}
+      contentStyle={{
+        paddingBottom: fieldBottomSpace('tabBar', insets.bottom, band),
+      }}
+    >
+      <SearchStart vm={vm} part="rest" {...handlers} />
+    </Screen>
   )
 }
 
@@ -549,7 +623,8 @@ export function MealHitRow({
   const width = useContentWidth()
   const stacked = useTextScale() >= 1.3
   const gap = s(printGap)
-  const print = size ?? Math.floor((width - gap * 3) / 4)
+  const columns = gridColumns(4, width)
+  const print = size ?? Math.floor((width - gap * (columns - 1)) / columns)
   return (
     <PressableScale
       onPress={() => onPress?.(meal.mealId)}
@@ -813,6 +888,8 @@ export interface SearchScreenProps extends StartHandlers, ResultHandlers {
   readonly strip?: ReactNode
   /** Put the cursor in the stand-in field when the screen opens (web). */
   readonly autoFocus?: boolean
+  /** Draw only this part of the start page (a spread's left page draws the first). */
+  readonly startPart?: SearchStartPart
 }
 
 /**
@@ -825,19 +902,28 @@ export function SearchScreen(props: SearchScreenProps) {
   const s = useSpace()
   const insets = useSafeAreaInsets()
   const band = useSideBand()
+  const place = useSearchFieldPlace()
   const hasMap = vm.type === 'results' && vm.mapMealIds.length > 0
+  // Turned upright (no band), the field at the top right shares the header row: the map button
+  // stands to its left.
+  const besideField = place === 'toolbar' && !band
   return (
     <View style={{ flex: 1 }}>
       <Screen
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentStyle={{
-          paddingBottom: fieldBottomSpace(field, insets.bottom, band),
+          paddingBottom: fieldBottomSpace(field, insets.bottom, band, place),
         }}
         topSpace={hasMap ? 0 : 52}
         header={
           hasMap ? (
-            <View style={{ alignItems: 'flex-end' }}>
+            <View
+              style={{
+                alignItems: 'flex-end',
+                marginRight: besideField ? toolbarFieldWidth + s('space2') : 0,
+              }}
+            >
               <GlassIconButton
                 icon="map"
                 label="この記録を地図で見る"
@@ -850,6 +936,20 @@ export function SearchScreen(props: SearchScreenProps) {
         <Text variant="titleLarge" accessibilityRole="header">
           検索
         </Text>
+        {place === 'title' && field !== 'native' ? (
+          // iPhone Duo, closed: the OS puts the field just under the large title.
+          <View style={{ flexDirection: 'row', marginTop: s('space3') }}>
+            <SearchField
+              query={props.query}
+              focused={field === 'keyboard'}
+              onChangeText={props.onQuery}
+              onSubmit={props.onSubmit}
+              onFocus={props.onFocus}
+              onLabel={props.onLabel}
+              autoFocus={props.autoFocus}
+            />
+          </View>
+        ) : null}
         {vm.type === 'start' && vm.records > 0 ? (
           <FieldHint text="品の名前、店、地域、メモ、種類で探せます。" />
         ) : null}
@@ -857,6 +957,7 @@ export function SearchScreen(props: SearchScreenProps) {
         {vm.type === 'start' ? (
           <SearchStart
             vm={vm}
+            part={props.startPart}
             onRecent={props.onRecent}
             onClearRecent={props.onClearRecent}
             onKindChip={props.onKindChip}

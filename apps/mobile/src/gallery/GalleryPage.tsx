@@ -8,7 +8,7 @@ import {
   PhoneFrame,
 } from '../components/PhoneFrame'
 import { Strip } from '../components/Strip'
-import { BottomChrome } from '../components/TabBarStandIn'
+import { BottomChrome, type TabKey } from '../components/TabBarStandIn'
 import { Text } from '../components/Text'
 import { friendsBadge, initialFriendsLocal } from '../mock/friends'
 import { selectStrip } from '../mock/selectors'
@@ -32,22 +32,33 @@ const variantLabel: Readonly<Record<GalleryVariant, string>> = {
 const allVariants: readonly GalleryVariant[] = ['light', 'dark', 'large']
 
 /**
+ * Whether the device is the iPhone Duo opened like a book, where entries draw their spread.
+ * @param model - Device.
+ * @returns True with a vertical fold.
+ */
+function isBook(model: DeviceModel): boolean {
+  return model.fold?.axis === 'vertical'
+}
+
+/**
  * The tab bar and the strip over a frame, placed as on the device.
  * @returns Chrome overlay.
  */
 function Chrome({
+  tab,
   entry,
   state,
 }: {
+  readonly tab?: TabKey
   readonly entry: GalleryEntry
   readonly state: MockState
 }) {
-  if (!entry.tab) return null
+  if (!tab) return null
   return (
     <BottomChrome
       strip={<Strip vm={selectStrip(state)} />}
       tabs={{
-        active: entry.tab,
+        active: tab,
         friendsBadge: entry.fresh
           ? 0
           : friendsBadge(state, initialFriendsLocal),
@@ -74,12 +85,19 @@ function Frame({
   const state = entry.state ? entry.state(initialState) : initialState
   const appearance = variant === 'dark' ? 'dark' : 'light'
   const textScale = variant === 'large' ? 1.35 : 1
+  const book = isBook(model)
+  const spread = book ? entry.wide : undefined
+  const tab =
+    spread && entry.wideTab !== undefined
+      ? (entry.wideTab ?? undefined)
+      : entry.tab
   return (
     <View style={{ gap: 8 }}>
       <Text variant="caption" color="inkSecondary">
         {variantLabel[variant]}
       </Text>
       <View style={{ width: model.width * zoom, height: model.height * zoom }}>
+        <FoldMarks model={model} zoom={zoom} />
         <View
           style={{ transform: [{ scale: zoom }], transformOrigin: 'top left' }}
         >
@@ -91,15 +109,70 @@ function Frame({
             <MockStoreProvider initial={state}>
               <PhoneFrame lightStatus={entry.lightStatus} model={model}>
                 <View style={{ flex: 1 }}>
-                  {entry.render(state)}
-                  <Chrome entry={entry} state={state} />
+                  {spread ? spread(state) : entry.render(state)}
+                  <Chrome tab={tab} entry={entry} state={state} />
                 </View>
               </PhoneFrame>
             </MockStoreProvider>
           </ThemeProvider>
         </View>
       </View>
+      {book && !spread ? (
+        <Text variant="caption" color="shu">
+          見開きの組みはまだ (iPhone の画面を引き延ばしています)
+        </Text>
+      ) : null}
     </View>
+  )
+}
+
+/** How far the fold marks stand off the frame. */
+const foldMarkLength = 6
+
+/**
+ * Marks outside a frame where the fold of a foldable screen lies (like the crop marks of a
+ * print), so what sits on it can be checked. They are the gallery's, not the screen's.
+ * @returns Marks, or nothing on a screen without a fold.
+ */
+function FoldMarks({
+  model,
+  zoom,
+}: {
+  readonly model: DeviceModel
+  readonly zoom: number
+}) {
+  const { colors } = useTheme()
+  const fold = model.fold
+  if (!fold) return null
+  const edges = [fold.start, fold.start + fold.width].map((v) => v * zoom)
+  return (
+    <>
+      {edges.map((at) => (
+        <View
+          key={at}
+          pointerEvents="none"
+          style={
+            fold.axis === 'vertical'
+              ? {
+                  position: 'absolute',
+                  left: at,
+                  top: -foldMarkLength - 2,
+                  width: 1,
+                  height: foldMarkLength,
+                  backgroundColor: colors.inkSecondary,
+                }
+              : {
+                  position: 'absolute',
+                  top: at,
+                  right: -foldMarkLength - 2,
+                  width: foldMarkLength,
+                  height: 1,
+                  backgroundColor: colors.inkSecondary,
+                }
+          }
+        />
+      ))}
+    </>
   )
 }
 
@@ -145,7 +218,9 @@ function Chip({
  * The gallery of every screen: each screen in light and dark paper, with larger text and the
  * largest text, drawn from the same components as the app. ?area= picks an area, ?zoom= the size
  * (80% unless given), ?v= the papers (light and dark unless given; all for the larger text too),
- * ?device= the iPhone (standard, se for the smallest screen, max for the widest).
+ * ?device= the iPhone (standard, se for the smallest screen, max for the widest, duo for the
+ * iPhone Duo closed, duoOpen for it opened like a book, where entries draw their spread, and
+ * duoTall for it open and upright).
  */
 export function GalleryPage() {
   const params = useLocalSearchParams<{

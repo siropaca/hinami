@@ -10,6 +10,10 @@ import { MealScreen } from '../../screens/MealScreen'
 import { TasteScreen } from '../../screens/TasteScreen'
 import { trimTo } from '../sparse'
 import type { GalleryEntry } from '../types'
+import { daysSpread, tasteSpread } from '../wide'
+
+/** Stands in for navigation in the gallery, so the buttons are drawn. */
+function noop(): void {}
 
 /** Sparse states of the core screens: each must stand on its own with very little data. */
 export const entries: readonly GalleryEntry[] = [
@@ -21,6 +25,7 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'days',
     fresh: true,
     state: (s) => trimTo(s, ['m-1129-yuge'], { noAchievements: true }),
+    wide: (s) => daysSpread(s),
     render: (s) => <DaysScreen vm={selectDays(s)} />,
   },
   {
@@ -32,6 +37,7 @@ export const entries: readonly GalleryEntry[] = [
     fresh: true,
     variants: ['light', 'dark', 'large'],
     state: (s) => trimTo(s, [], { noAchievements: true }),
+    wide: (s) => tasteSpread(s),
     render: (s) => <TasteScreen vm={selectTaste(s)} />,
   },
   {
@@ -43,6 +49,7 @@ export const entries: readonly GalleryEntry[] = [
     fresh: true,
     state: (s) =>
       trimTo(s, ['m-1129-yuge', 'm-1125-yuge'], { noAchievements: true }),
+    wide: (s) => tasteSpread(s),
     render: (s) => <TasteScreen vm={selectTaste(s)} />,
   },
   {
@@ -52,6 +59,7 @@ export const entries: readonly GalleryEntry[] = [
     tab: 'taste',
     variants: ['light', 'dark'],
     state: (s) => trimTo(s, ['m-1129-yuge', 'm-1125-yuge', 'm-1123-mugi']),
+    wide: (s) => tasteSpread(s),
     render: (s) => <TasteScreen vm={selectTaste(s)} />,
   },
   {
@@ -64,6 +72,10 @@ export const entries: readonly GalleryEntry[] = [
       trimTo(s, ['m-1129-yuge', 'm-1125-yuge'], {
         noFeelings: true,
         noAchievements: true,
+      }),
+    wide: (s) =>
+      tasteSpread(s, {
+        page: <KindPageScreen vm={selectKindPage(s, 'coffee')} onMore={noop} />,
       }),
     render: (s) => <KindPageScreen vm={selectKindPage(s, 'coffee')} />,
   },
@@ -83,6 +95,7 @@ export const entries: readonly GalleryEntry[] = [
         })),
       }
     },
+    wide: (s) => daysSpread(s, { mealId: 'm-1117-tamaki' }),
     render: (s) => {
       const vm = selectMeal(s, 'm-1117-tamaki')
       return vm ? <MealScreen vm={vm} /> : null
