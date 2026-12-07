@@ -6,19 +6,14 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { bottomEdge } from '../../components/Screen'
 import { useSpace, useTheme } from '../../theme/theme'
+import { AlbumMenu, hidePageItem } from './AlbumMenu'
 import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
 import {
-  type AlbumTurnStyle,
   albumPageLabel,
   BackStrip,
-  buttonRow,
-  curlFolioInset,
-  curlTouch,
   nextLabel,
   PageCurl,
   PageEdges,
-  SplitButtons,
-  TurnCapsule,
 } from './AlbumTurn'
 import type { AlbumVM } from './types'
 
@@ -107,30 +102,31 @@ export interface AlbumScreenProps extends AlbumPageHandlers {
   /** Page to open at (0 is the cover). */
   readonly initialPage?: number
   readonly onClose?: () => void
-  /** How the pages are turned besides swiping (the glass capsule unless given). */
-  readonly turn?: AlbumTurnStyle
   /**
-   * The album opens for the first time: with the corners, the cover's curl lifts once and settles
-   * back, to show that the page turns there (never with Reduce Motion).
+   * The album opens for the first time: the cover's curl lifts once and settles back, to show that
+   * the page turns there (never with Reduce Motion).
    */
   readonly firstOpen?: boolean
+  /** The menu of 「…」 is open (the gallery shows it). */
+  readonly menuOpen?: boolean
 }
 
 /**
- * 季節と年のアルバム, opened over everything: a bound book on the desk. It opens on its ink cloth
- * cover; swiping (or the control `turn` picks: the glass capsule below, the page's curling corner
- * and the strip at the left, or two buttons apart) turns the cover and then the pages around the
- * stitched spine, as a real album's leaves turn: the lifted page casts a growing shadow on the
- * binding side of the page below and darkens a little near edge-on. The page number is printed
- * once, at the foot of each page on the fore-edge side. With Reduce Motion the pages cross-fade
- * instead.
+ * 季節と年のアルバム, opened over everything: a bound book on the desk, the page reaching the
+ * bottom edge with no bar of buttons. It opens on its ink cloth cover; swiping, the page's curling
+ * corner (次のページ) or the strip of margin and binding at the left (前のページ) turns the cover
+ * and then the pages around the stitched spine, as a real album's leaves turn: the lifted page
+ * casts a growing shadow on the binding side of the page below and darkens a little near edge-on.
+ * The pages left and the pages read show as paper edges at the page's sides. The page number is
+ * printed once, at the foot of each page on the fore-edge side. With Reduce Motion the pages
+ * cross-fade instead.
  */
 export function AlbumScreen({
   vm,
   initialPage = 0,
   onClose,
-  turn = 'glass',
   firstOpen,
+  menuOpen,
   ...handlers
 }: AlbumScreenProps) {
   const { colors, reduceMotion } = useTheme()
@@ -196,21 +192,21 @@ export function AlbumScreen({
     [n, pos],
   )
 
-  const corner = turn === 'corner'
   const top = insets.top + navBarHeight + s('space2')
-  const edge = bottomEdge(insets.bottom)
-  // With the corners the page reaches the bottom edge; else it ends above the row of buttons.
-  const bottom = corner ? edge : edge + buttonRow + s('space3')
-  const kind = vm.pages[page]?.type
-  const ends = kind === 'cover' || kind === 'colophon'
-  // With the corners, the turns are also actions of the page itself. In SwiftUI, also give the
-  // page .accessibilityScrollAction, so VoiceOver's three-finger swipe turns it as well.
-  const actions = corner
-    ? [
-        ...(page > 0 ? [{ name: 'previous', label: '前のページ' }] : []),
-        ...(page < n - 1 ? [{ name: 'next', label: nextLabel(page) }] : []),
-      ]
-    : undefined
+  // The page reaches the bottom edge: its foot is the margin the corner curls in.
+  const bottom = bottomEdge(insets.bottom)
+  // The turns are also actions of the page itself. In SwiftUI, also give the page
+  // .accessibilityScrollAction, so VoiceOver's three-finger swipe turns it as well.
+  const actions = [
+    ...(page > 0 ? [{ name: 'previous', label: '前のページ' }] : []),
+    ...(page < n - 1 ? [{ name: 'next', label: nextLabel(page) }] : []),
+  ]
+  const shown = vm.pages[page]
+  const { onHidePage } = handlers
+  const menu =
+    shown?.removable && onHidePage
+      ? [hidePageItem(undefined, () => onHidePage(shown.id))]
+      : []
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
       <View
@@ -235,7 +231,7 @@ export function AlbumScreen({
           right: s('space3'),
         }}
       >
-        {corner && size.w > 0 ? (
+        {size.w > 0 ? (
           <>
             <PageEdges side="left" count={page} />
             <PageEdges side="right" count={n - 1 - page} end={page === n - 1} />
@@ -298,11 +294,9 @@ export function AlbumScreen({
                     folio={i}
                     width={size.w}
                     height={size.h}
-                    footClear={corner ? curlTouch : undefined}
-                    folioInset={corner ? curlFolioInset : undefined}
                     {...handlers}
                   />
-                  {corner && i < n - 1 ? (
+                  {i < n - 1 ? (
                     <PageCurl
                       at="right"
                       label={nextLabel(i)}
@@ -319,37 +313,13 @@ export function AlbumScreen({
             })
           : null}
       </View>
-      {corner && page > 0 ? (
+      {page > 0 ? (
         <BackStrip top={top} bottom={bottom} onPress={() => turnTo(page - 1)} />
       ) : null}
-      <NavBar onClose={onClose} />
-      {corner ? null : (
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: 'absolute',
-            left: turn === 'split' ? s('space3') : 0,
-            right: turn === 'split' ? s('space3') : 0,
-            bottom: edge + s('space1'),
-            height: buttonRow,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {turn === 'split' ? (
-            <SplitButtons page={page} count={n} onTurn={turnTo} />
-          ) : (
-            <TurnCapsule
-              page={page}
-              count={n}
-              middle={
-                ends ? (kind === 'cover' ? '表紙' : 'あとがき') : undefined
-              }
-              onTurn={turnTo}
-            />
-          )}
-        </View>
-      )}
+      <NavBar
+        onClose={onClose}
+        right={<AlbumMenu items={menu} initiallyOpen={menuOpen} />}
+      />
     </View>
   )
 }

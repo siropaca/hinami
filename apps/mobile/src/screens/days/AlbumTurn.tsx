@@ -9,24 +9,21 @@ import Svg, {
   Path,
   Stop,
 } from 'react-native-svg'
-import { GlassIconButton } from '../../components/Controls'
-import { Glass } from '../../components/Glass'
-import { Text } from '../../components/Text'
-import { useSpace, useTheme } from '../../theme/theme'
+import { useTheme } from '../../theme/theme'
 import type { AlbumVM } from './types'
 
-/**
- * How the album's pages are turned besides swiping (the design options of アルバムのめくり方).
- * - glass: the glass capsule under the page with ‹ ›, naming only the ends (表紙, あとがき).
- * - corner: no bar; the page reaches the bottom edge, its fore-edge corner curls up to show the
- *   next page (次のページ), the pages left and the pages read show as paper edges at its sides,
- *   and the strip of margin and binding at the left turns back (前のページ).
- * - split: two round glass buttons under the page, 前のページ at the left and 次のページ at the
- *   right, each shown only where there is a page to turn to.
+/*
+ * How the album's pages are turned besides swiping (アルバムのめくり方, 2026-12-07): there is no
+ * bar of buttons. The page reaches the bottom edge; its fore-edge corner curls up to show the next
+ * page (次のページ); the pages left and the pages read show as paper edges at its sides; and the
+ * strip of margin and binding at the left turns back (前のページ). On a spread, each page's outer
+ * bottom corner curls: 前のページ on the left page, 次のページ on the right.
  */
-export type AlbumTurnStyle = 'glass' | 'corner' | 'split'
 
-/** The curl's touch area: a square at the page's corner. The page's words keep clear of it. */
+/**
+ * The curl's touch area: a square at the page's corner. It is also the page's foot, a fixed
+ * margin the page's words and buttons stay above.
+ */
 export const curlTouch = 48
 
 /** Leg of the curl along the page's bottom and its fore-edge. */
@@ -56,9 +53,6 @@ const edgeMax = 3
 
 /** How far the ink-cloth back cover stands out past the last page. */
 const boardStep = 3
-
-/** Height of the row of glass buttons under the page (glass, split). */
-export const buttonRow = 56
 
 /**
  * Pages numbered in an album: all but the cover and the last page (あとがき), which carry no
@@ -403,111 +397,5 @@ export function BackStrip({ onPress, top, bottom }: BackStripProps) {
         width: backStripWidth,
       }}
     />
-  )
-}
-
-/** Props of SplitButtons. */
-export interface SplitButtonsProps {
-  readonly page: number
-  readonly count: number
-  readonly onTurn: (page: number) => void
-}
-
-/**
- * Two round glass buttons under the page, apart: 前のページ at the left and 次のページ
- * (アルバムを開く on the cover) at the right, at the page's edges. Where there is no page to turn
- * to, the button is not there (no back on the cover, no next on あとがき). Place it in the row
- * under the page.
- */
-export function SplitButtons({ page, count, onTurn }: SplitButtonsProps) {
-  return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        flex: 1,
-        alignSelf: 'stretch',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      }}
-    >
-      {page > 0 ? (
-        <GlassIconButton
-          icon="back"
-          label="前のページ"
-          onPress={() => onTurn(page - 1)}
-        />
-      ) : (
-        <View />
-      )}
-      {page < count - 1 ? (
-        <GlassIconButton
-          icon="forward"
-          label={nextLabel(page)}
-          onPress={() => onTurn(page + 1)}
-        />
-      ) : (
-        <View />
-      )}
-    </View>
-  )
-}
-
-/** Props of TurnCapsule. */
-export interface TurnCapsuleProps {
-  readonly page: number
-  readonly count: number
-  /** What the middle says (the ends' names: 表紙, あとがき), or nothing. */
-  readonly middle?: string
-  readonly onTurn: (page: number) => void
-}
-
-/**
- * The glass capsule under the page: ‹ and › round buttons, and between them the name of the end
- * the reader is at (or nothing; the page number is printed once, on the page). The buttons are
- * faint at the ends.
- */
-export function TurnCapsule({ page, count, middle, onTurn }: TurnCapsuleProps) {
-  const s = useSpace()
-  return (
-    <Glass
-      style={{
-        height: 48,
-        borderRadius: 24,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 4,
-        gap: s('space2'),
-      }}
-    >
-      <View style={{ opacity: page === 0 ? 0.35 : 1 }}>
-        <GlassIconButton
-          icon="back"
-          label="前のページ"
-          size={40}
-          onPress={page === 0 ? undefined : () => onTurn(page - 1)}
-        />
-      </View>
-      <View style={{ minWidth: 56, alignItems: 'center' }}>
-        {middle ? (
-          <Text
-            variant="caption"
-            color="inkSecondary"
-            numberOfLines={1}
-            maxScale={1.3}
-          >
-            {middle}
-          </Text>
-        ) : null}
-      </View>
-      <View style={{ opacity: page === count - 1 ? 0.35 : 1 }}>
-        <GlassIconButton
-          icon="forward"
-          label={nextLabel(page)}
-          size={40}
-          onPress={page === count - 1 ? undefined : () => onTurn(page + 1)}
-        />
-      </View>
-    </Glass>
   )
 }

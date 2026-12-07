@@ -1,5 +1,5 @@
 import { breakName, line, radius } from '@hinami/design'
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   type LayoutChangeEvent,
   Pressable,
@@ -16,6 +16,7 @@ import { OriginalPhoto } from '../../components/Photo'
 import { Rule, useLaidOutHeight } from '../../components/Screen'
 import { lineHeightOf, Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { curlFolioInset, curlTouch } from './AlbumTurn'
 import { Binding } from './Binding'
 import { MapStandIn } from './MapStandIn'
 import { fitCamera, project } from './mapProjection'
@@ -44,17 +45,6 @@ export interface AlbumPageProps extends AlbumPageHandlers {
    * recto.
    */
   readonly side?: 'recto' | 'verso'
-  /**
-   * Height at the page's foot that its words and buttons keep clear of, for a turning corner's
-   * touch area (the page number stays where it is). Given, the foot is a fixed margin: when the
-   * page scrolls, its words scroll above it and never pass under the corner.
-   */
-  readonly footClear?: number
-  /**
-   * The page number's distance from the fore-edge (space5 unless given): beside a curl at the
-   * corner, it moves in past the curl's touch area.
-   */
-  readonly folioInset?: number
 }
 
 /**
@@ -74,6 +64,50 @@ const spine = 26
 
 /** The prints of a page never shrink below this to fit (the places' prints are this size). */
 const printFloor = 72
+
+/**
+ * The page's foot: the bottom margin the corner curls in, with the page number. Nothing scrolls
+ * through it.
+ */
+const foot = curlTouch
+
+/**
+ * The owner's words held at the bottom of a page, above its foot, on paper that fades in above them so the prints scroll under: on every page they show without
+ * scrolling, so the page says it can be written on. In SwiftUI, a .safeAreaBar(edge: .bottom) on
+ * the page's scroll view, whose soft scroll edge is the same fade.
+ * @returns The fixed words.
+ */
+function PageFoot({
+  onLayout,
+  style,
+  children,
+}: {
+  readonly onLayout: (e: LayoutChangeEvent) => void
+  /** The page's side margins. */
+  readonly style?: {
+    readonly paddingLeft: number
+    readonly paddingRight: number
+  }
+  readonly children: ReactNode
+}) {
+  const { colors } = useTheme()
+  const s = useSpace()
+  return (
+    <View
+      onLayout={onLayout}
+      style={{
+        ...style,
+        marginBottom: foot,
+        paddingTop: s('space3'),
+        gap: s('space3'),
+        backgroundColor: colors.paper,
+        boxShadow: `0 -16px 16px ${colors.paper}`,
+      }}
+    >
+      {children}
+    </View>
+  )
+}
 
 /**
  * Shrinks the prints of a page until its first row (the first prints with their words, or the
@@ -144,7 +178,6 @@ function CoverBody({
   page,
   width,
   height,
-  footClear = 0,
   onSaveWords,
 }: AlbumPageProps & {
   readonly page: Extract<AlbumPageVM, { type: 'cover' }>
@@ -152,6 +185,22 @@ function CoverBody({
   const { colors } = useTheme()
   const s = useSpace()
   const inner = width - spine - s('space6') * 2
+  const [title, onTitleLayout] = useLaidOutHeight()
+  const [words, onWordsLayout] = useLaidOutHeight()
+  // The print gives way, so the title and the owner's line under it show without scrolling: the
+  // room under the top margin, the title, the space under it and the bottom margin.
+  const heroRoom =
+    title > 0 && words > 0
+      ? height - foot - words - s('space8') - title - s('space6') * 2
+      : height * 0.4
+  // The print and its pale mount (5pt around it) shrink together, in the ratio it was taken.
+  const mount = 5
+  const photo = page.hero?.photo
+  const heroHeight =
+    Math.max(printFloor, Math.min(height * 0.4, heroRoom)) - mount * 2
+  const heroWidth = photo
+    ? Math.min(inner - mount * 2, heroHeight * (photo.width / photo.height))
+    : 0
   return (
     <View
       style={{
@@ -164,73 +213,81 @@ function CoverBody({
       }}
     >
       <Binding height={height} width={spine} tone="cover" />
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          padding: s('space6'),
-          paddingTop: s('space8'),
-          paddingBottom: Math.max(s('space6'), footClear),
-          gap: s('space6'),
-          minHeight: height,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        <FadeIn once={`cover-${page.year}-${page.season ?? ''}`}>
-          <View style={{ alignSelf: 'flex-start', gap: s('space3') }}>
-            <TitleSlip
-              size="roomy"
-              style={{ alignSelf: 'flex-start', maxWidth: inner }}
-            >
-              <Text
-                variant="dateDisplay"
-                color="paper"
-                accessibilityRole="header"
-                accessibilityLabel={`${page.year} ${page.name}`}
-                style={{ fontVariant: ['lining-nums'] }}
-              >
-                {page.year}
-              </Text>
-              {page.season ? (
-                <Text
-                  variant="title"
-                  color="paper"
-                  bold
-                  importantForAccessibility="no"
-                >
-                  {page.season}
-                </Text>
-              ) : null}
-            </TitleSlip>
-            <View style={{ gap: 2 }}>
-              <Text variant="nameSmall" color="ink">
-                {page.name}
-              </Text>
-              <Text variant="caption" color="inkSecondary">
-                {page.span}
-              </Text>
-            </View>
-          </View>
-        </FadeIn>
-        <View style={{ flex: 1 }} />
-        {page.hero?.photo ? (
-          <FadeIn index={2} once={`cover-hero-${page.hero.itemId}`}>
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: s('space6'),
+            paddingTop: s('space8'),
+            paddingBottom: s('space6'),
+            gap: s('space6'),
+            flexGrow: 1,
+            justifyContent: 'space-between',
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          <FadeIn once={`cover-${page.year}-${page.season ?? ''}`}>
             <View
-              style={{
-                alignSelf: 'center',
-                padding: 5,
-                backgroundColor: colors.ink,
-                borderRadius: radius.radiusPhoto,
-              }}
+              onLayout={onTitleLayout}
+              style={{ alignSelf: 'flex-start', gap: s('space3') }}
             >
-              <OriginalPhoto
-                photo={page.hero.photo}
-                width={inner - 10}
-                maxHeight={height * 0.4}
-              />
+              <TitleSlip
+                size="roomy"
+                style={{ alignSelf: 'flex-start', maxWidth: inner }}
+              >
+                <Text
+                  variant="dateDisplay"
+                  color="paper"
+                  accessibilityRole="header"
+                  accessibilityLabel={`${page.year} ${page.name}`}
+                  style={{ fontVariant: ['lining-nums'] }}
+                >
+                  {page.year}
+                </Text>
+                {page.season ? (
+                  <Text
+                    variant="title"
+                    color="paper"
+                    bold
+                    importantForAccessibility="no"
+                  >
+                    {page.season}
+                  </Text>
+                ) : null}
+              </TitleSlip>
+              <View style={{ gap: 2 }}>
+                <Text variant="nameSmall" color="ink">
+                  {page.name}
+                </Text>
+                <Text variant="caption" color="inkSecondary">
+                  {page.span}
+                </Text>
+              </View>
             </View>
           </FadeIn>
-        ) : null}
-        <View style={{ gap: s('space2') }}>
+          {page.hero && photo ? (
+            <FadeIn index={2} once={`cover-hero-${page.hero.itemId}`}>
+              <View
+                style={{
+                  alignSelf: 'center',
+                  padding: mount,
+                  backgroundColor: colors.ink,
+                  borderRadius: radius.radiusPhoto,
+                }}
+              >
+                <OriginalPhoto
+                  photo={photo}
+                  width={heroWidth}
+                  maxHeight={heroHeight}
+                />
+              </View>
+            </FadeIn>
+          ) : null}
+        </ScrollView>
+        <PageFoot
+          onLayout={onWordsLayout}
+          style={{ paddingLeft: s('space6'), paddingRight: s('space6') }}
+        >
           <Words
             pageId={page.id}
             words={page.words}
@@ -238,8 +295,8 @@ function CoverBody({
             onCloth
             prompt="表紙にひとことを書く"
           />
-        </View>
-      </ScrollView>
+        </PageFoot>
+      </View>
     </View>
   )
 }
@@ -252,10 +309,7 @@ function Leaf({
   width,
   height,
   side = 'recto',
-  footClear = 0,
-  folioInset,
   onSaveWords,
-  onHidePage,
   onRestorePages,
 }: AlbumPageProps) {
   const { colors } = useTheme()
@@ -265,10 +319,14 @@ function Leaf({
   const inner = width - spine - s('space4') - s('space5')
   // Above the page's heading: the top margin, the running head and the space under it.
   const head = s('space4') + lineHeightOf('caption2', scale) + s('space6')
-  // The first row ends above the page number and the bottom margin.
-  const foot = Math.max(s('space8'), footClear)
-  // With a corner to turn, the page's words scroll above the foot, not through it.
-  const fixedFoot = footClear > 0
+  // The owner's words, held above the foot (0 until laid out).
+  const [words, onWordsLayout] = useLaidOutHeight()
+  const sides = {
+    paddingLeft: verso ? s('space5') : s('space4'),
+    paddingRight: verso ? s('space4') : s('space5'),
+  }
+  // The first row ends above the owner's words, with the space a row of prints keeps.
+  const room = words > 0 ? height - head - s('space5') - words - foot : 0
   return (
     <View
       style={{
@@ -294,60 +352,50 @@ function Leaf({
           opacity: 0.6,
         }}
       />
-      <ScrollView
-        style={{ flex: 1, marginBottom: fixedFoot ? foot : 0 }}
-        contentContainerStyle={{
-          paddingLeft: verso ? s('space5') : s('space4'),
-          paddingRight: verso ? s('space4') : s('space5'),
-          paddingTop: s('space4'),
-          paddingBottom: fixedFoot ? 0 : foot,
-          minHeight: fixedFoot ? height - foot : height,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text
-          variant="caption2"
-          color="inkSecondary"
-          style={{ letterSpacing: 0.6 }}
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            ...sides,
+            paddingTop: s('space4'),
+            paddingBottom: s('space5'),
+          }}
+          showsVerticalScrollIndicator={false}
         >
-          {albumTitle}
-        </Text>
-        <View style={{ height: s('space6') }} />
-        <PageBody
-          page={page}
-          albumTitle={albumTitle}
-          width={inner}
-          room={height - head - foot}
-          onRestorePages={onRestorePages}
-        />
-        <View style={{ flex: 1, minHeight: s('space8') }} />
-        <Words
-          pageId={page.id}
-          words={page.words}
-          onSave={onSaveWords}
-          prompt={
-            page.type === 'colophon'
-              ? 'あとがきを書く'
-              : 'このページにひとことを書く'
-          }
-          label={
-            page.type === 'colophon' ? 'あとがき' : 'このページに書く、ひとこと'
-          }
-        />
-        {page.removable ? (
-          <Pressable
-            onPress={() => onHidePage?.(page.id)}
-            accessibilityRole="button"
-            accessibilityHint="あとがきのページから戻せます"
-            hitSlop={8}
-            style={{ marginTop: s('space3'), alignSelf: 'flex-start' }}
+          <Text
+            variant="caption2"
+            color="inkSecondary"
+            style={{ letterSpacing: 0.6 }}
           >
-            <Text variant="footnote" color="inkSecondary">
-              このページを外す
-            </Text>
-          </Pressable>
-        ) : null}
-      </ScrollView>
+            {albumTitle}
+          </Text>
+          <View style={{ height: s('space6') }} />
+          <PageBody
+            page={page}
+            albumTitle={albumTitle}
+            width={inner}
+            room={room}
+            onRestorePages={onRestorePages}
+          />
+        </ScrollView>
+        <PageFoot onLayout={onWordsLayout} style={sides}>
+          <Words
+            pageId={page.id}
+            words={page.words}
+            onSave={onSaveWords}
+            prompt={
+              page.type === 'colophon'
+                ? 'あとがきを書く'
+                : 'このページにひとことを書く'
+            }
+            label={
+              page.type === 'colophon'
+                ? 'あとがき'
+                : 'このページに書く、ひとこと'
+            }
+          />
+        </PageFoot>
+      </View>
       {page.type !== 'colophon' ? (
         <Text
           variant="rank"
@@ -356,9 +404,7 @@ function Leaf({
           importantForAccessibility="no"
           style={{
             position: 'absolute',
-            ...(verso
-              ? { left: folioInset ?? s('space5') }
-              : { right: folioInset ?? s('space5') }),
+            ...(verso ? { left: curlFolioInset } : { right: curlFolioInset }),
             bottom: s('space3'),
             fontSize: 15,
             lineHeight: 18,

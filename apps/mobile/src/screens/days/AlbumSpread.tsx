@@ -5,25 +5,16 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
-import { GlassIconButton } from '../../components/Controls'
-import { Glass } from '../../components/Glass'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { useFold, useSideBand } from '../../components/PhoneFrame'
 import { bottomEdge } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
 import { useSpace, useTheme } from '../../theme/theme'
+import { AlbumMenu, hidePageItem } from './AlbumMenu'
 import { AlbumPage, type AlbumPageHandlers } from './AlbumPages'
 import { AlbumScreen } from './AlbumScreen'
-import {
-  type AlbumTurnStyle,
-  albumPageLabel,
-  curlFolioInset,
-  curlTouch,
-  nextLabel,
-  PageCurl,
-  PageEdges,
-} from './AlbumTurn'
+import { albumPageLabel, nextLabel, PageCurl, PageEdges } from './AlbumTurn'
 import type { AlbumVM } from './types'
 
 /**
@@ -62,27 +53,20 @@ export interface AlbumSpreadProps extends AlbumPageHandlers {
   /** Page to open at (0 is the cover): the spread that holds it opens. */
   readonly initialPage?: number
   readonly onClose?: () => void
-  /**
-   * How the pages are turned (the round glass buttons under the pages unless given; split keeps
-   * them too). corner: each page's outer bottom corner curls, 前のページ on the left page and
-   * 次のページ on the right, the pages reach the bottom edge, and the pages read and the pages
-   * left show as paper edges at the book's outer edges. Nothing is put on the binding.
-   */
-  readonly turn?: AlbumTurnStyle
-  /** The album opens for the first time: with the corners, the cover's curl lifts once. */
+  /** The album opens for the first time: the cover's curl lifts once. */
   readonly firstOpen?: boolean
+  /** The menu of 「…」 is open (the gallery shows it). */
+  readonly menuOpen?: boolean
 }
-
-/** Height of the row of turning buttons under the pages. */
-const turnRow = 56
 
 /**
  * 季節と年のアルバム on a screen opened like a book (iPhone Duo, open): the album lies open on the
  * desk with a page on either side of the fold, and the fold is its binding, with a gutter's soft
  * shadow. The two pages are the same size and meet at the binding. Closed, the cover lies alone on
- * the right page; the pages then turn two at a time. 前のページ is under (or, with the corners, at
- * the outer bottom corner of) the left page and 次のページ the right page, where a hand turns
- * them. The turning motion of a spread is not designed yet: the spreads change in place. On any
+ * the right page; the pages then turn two at a time. Each page's outer bottom corner curls:
+ * 前のページ on the left page and 次のページ on the right, where a hand turns them. The pages reach
+ * the bottom edge, and the pages read and the pages left show as paper edges at the book's outer
+ * edges. Nothing is put on the binding. The turning motion of a spread is not designed yet: the spreads change in place. On any
  * other screen it is the one-page AlbumScreen.
  */
 export function AlbumSpread(props: AlbumSpreadProps) {
@@ -101,8 +85,8 @@ function OpenAlbum({
   onClose,
   foldStart,
   foldWidth,
-  turn = 'glass',
   firstOpen,
+  menuOpen,
   ...handlers
 }: AlbumSpreadProps & {
   readonly foldStart: number
@@ -123,9 +107,8 @@ function OpenAlbum({
   const leftPage = left === undefined ? undefined : vm.pages[left]
   const rightPage = right === undefined ? undefined : vm.pages[right]
   const top = insets.top + navBarHeight + s('space2')
-  const edge = bottomEdge(insets.bottom)
-  const corner = turn === 'corner'
-  const bottom = corner ? edge : edge + turnRow + s('space3')
+  // The pages reach the bottom edge: their foot is the margin the corners curl in.
+  const bottom = bottomEdge(insets.bottom)
   const height = frame.height - top - bottom
   const end = band ? band.left : frame.width
   const rightX = foldStart + foldWidth
@@ -134,14 +117,21 @@ function OpenAlbum({
   const shown = [left, right].filter((p): p is number => p !== undefined)
   const canBack = leftPage !== undefined
   const canOn = rightPage !== undefined && spread < lastSpread
-  // With the corners, the turns are also actions of the spread itself. In SwiftUI, also give it
+  // The turns are also actions of the spread itself. In SwiftUI, also give it
   // .accessibilityScrollAction, so VoiceOver's three-finger swipe turns it as well.
-  const actions = corner
-    ? [
-        ...(canBack ? [{ name: 'previous', label: '前のページ' }] : []),
-        ...(canOn ? [{ name: 'next', label: nextLabel(spread) }] : []),
-      ]
-    : undefined
+  const actions = [
+    ...(canBack ? [{ name: 'previous', label: '前のページ' }] : []),
+    ...(canOn ? [{ name: 'next', label: nextLabel(spread) }] : []),
+  ]
+  // Two pages are in view, so each is named by its title.
+  const { onHidePage } = handlers
+  const menu = onHidePage
+    ? [leftPage, rightPage].flatMap((pg) =>
+        pg?.removable && pg.type !== 'cover'
+          ? [hidePageItem(pg.title, () => onHidePage(pg.id))]
+          : [],
+      )
+    : []
   return (
     <View
       accessibilityLabel={albumPageLabel(vm, shown)}
@@ -161,30 +151,19 @@ function OpenAlbum({
             top={top}
             width={width}
             height={height}
-            edge={edge}
             under={
-              corner && left !== undefined ? (
+              left !== undefined ? (
                 <PageEdges side="left" count={left} />
               ) : undefined
             }
             corner={
-              corner && canBack ? (
+              canBack ? (
                 <PageCurl
                   at="left"
                   label="前のページ"
                   onPress={() => setSpread(spread - 1)}
                 />
               ) : undefined
-            }
-            turn={
-              corner || leftPage === undefined ? undefined : (
-                <GlassIconButton
-                  icon="back"
-                  label="前のページ"
-                  size={40}
-                  onPress={() => setSpread(spread - 1)}
-                />
-              )
             }
           >
             {leftPage === undefined || left === undefined ? null : (
@@ -195,8 +174,6 @@ function OpenAlbum({
                 width={width}
                 height={height}
                 side="verso"
-                footClear={corner ? curlTouch : undefined}
-                folioInset={corner ? curlFolioInset : undefined}
                 {...handlers}
               />
             )}
@@ -209,9 +186,8 @@ function OpenAlbum({
             top={top}
             width={width}
             height={height}
-            edge={edge}
             under={
-              corner && right !== undefined ? (
+              right !== undefined ? (
                 <PageEdges
                   side="right"
                   count={n - 1 - right}
@@ -220,7 +196,7 @@ function OpenAlbum({
               ) : undefined
             }
             corner={
-              corner && canOn ? (
+              canOn ? (
                 <PageCurl
                   at="right"
                   label={nextLabel(spread)}
@@ -230,22 +206,6 @@ function OpenAlbum({
                 />
               ) : undefined
             }
-            turn={
-              corner || rightPage === undefined ? undefined : (
-                <View style={{ opacity: spread === lastSpread ? 0.35 : 1 }}>
-                  <GlassIconButton
-                    icon="forward"
-                    label={spread === 0 ? 'アルバムを開く' : '次のページ'}
-                    size={40}
-                    onPress={
-                      spread === lastSpread
-                        ? undefined
-                        : () => setSpread(spread + 1)
-                    }
-                  />
-                </View>
-              )
-            }
           >
             {rightPage === undefined || right === undefined ? null : (
               <AlbumPage
@@ -254,22 +214,23 @@ function OpenAlbum({
                 folio={right}
                 width={width}
                 height={height}
-                footClear={corner ? curlTouch : undefined}
-                folioInset={corner ? curlFolioInset : undefined}
                 {...handlers}
               />
             )}
           </LeafSlot>
         }
       />
-      <NavBar onClose={onClose} />
+      <NavBar
+        onClose={onClose}
+        right={<AlbumMenu items={menu} initiallyOpen={menuOpen} />}
+      />
     </View>
   )
 }
 
 /**
- * One side of the open album: the leaf against the binding, and its turning button under it (or
- * its curling corner on it, and the edges of the pages under it).
+ * One side of the open album: the leaf against the binding, its curling corner on it, and the
+ * edges of the pages under it.
  * @returns The page's side of the book.
  */
 function LeafSlot({
@@ -277,8 +238,6 @@ function LeafSlot({
   top,
   width,
   height,
-  edge,
-  turn,
   under,
   corner,
   children,
@@ -288,15 +247,12 @@ function LeafSlot({
   readonly top: number
   readonly width: number
   readonly height: number
-  readonly edge: number
-  readonly turn?: ReactNode
   /** Drawn under the leaf, in a box the size of the leaf (the edges of the pages under it). */
   readonly under?: ReactNode
   /** A curling corner drawn on the leaf (placed in a box the size of the leaf). */
   readonly corner?: ReactNode
   readonly children: ReactNode
 }) {
-  const s = useSpace()
   const page = useSafeAreaFrame()
   const x = align === 'end' ? page.width - width : 0
   return (
@@ -307,31 +263,6 @@ function LeafSlot({
           {children}
           {corner}
         </FadeIn>
-      ) : null}
-      {turn ? (
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: 'absolute',
-            left: x,
-            width,
-            bottom: edge + s('space1'),
-            height: turnRow,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Glass
-            style={{
-              height: 48,
-              borderRadius: 24,
-              paddingHorizontal: 4,
-              justifyContent: 'center',
-            }}
-          >
-            {turn}
-          </Glass>
-        </View>
       ) : null}
     </View>
   )

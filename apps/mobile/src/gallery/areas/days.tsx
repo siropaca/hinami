@@ -18,7 +18,6 @@ import { initialState, type MockState } from '../../mock/store'
 import { DaysScreen } from '../../screens/DaysScreen'
 import { AlbumScreen } from '../../screens/days/AlbumScreen'
 import { AlbumSpread } from '../../screens/days/AlbumSpread'
-import type { AlbumTurnStyle } from '../../screens/days/AlbumTurn'
 import {
   CalendarScreen,
   newestKeptDay,
@@ -89,10 +88,10 @@ function pageOf(vm: AlbumVM | undefined, id: string): number {
   return Math.max(0, vm?.pages.findIndex((p) => p.id === id) ?? 0)
 }
 
-/** How a gallery album is drawn: how its pages turn, and whether it opens for the first time. */
+/** How a gallery album is drawn: whether it opens for the first time, and with its menu open. */
 interface AlbumOptions {
-  readonly turn?: AlbumTurnStyle
   readonly firstOpen?: boolean
+  readonly menuOpen?: boolean
 }
 
 /**
@@ -100,8 +99,7 @@ interface AlbumOptions {
  * @param s - Mock state (with the season records).
  * @param id - Album id.
  * @param page - Page id.
- * @param options - How the pages are turned (the glass capsule unless given), and whether the album
- *   opens for the first time.
+ * @param options - Whether the album opens for the first time, and with its menu open.
  * @returns The album screen.
  */
 function albumAt(
@@ -117,8 +115,9 @@ function albumAt(
       vm={vm}
       initialPage={pageOf(vm, page)}
       onClose={() => undefined}
-      turn={options.turn}
       firstOpen={options.firstOpen}
+      menuOpen={options.menuOpen}
+      onHidePage={() => undefined}
     />
   ) : null
 }
@@ -128,8 +127,7 @@ function albumAt(
  * @param s - Mock state (with the season records).
  * @param id - Album id.
  * @param page - Page id.
- * @param options - How the pages are turned (the round glass buttons unless given), and whether
- *   the album opens for the first time.
+ * @param options - Whether the album opens for the first time, and with its menu open.
  * @returns The album spread.
  */
 function albumSpreadAt(
@@ -145,8 +143,9 @@ function albumSpreadAt(
       vm={vm}
       initialPage={pageOf(vm, page)}
       onClose={() => undefined}
-      turn={options.turn}
       firstOpen={options.firstOpen}
+      menuOpen={options.menuOpen}
+      onHidePage={() => undefined}
     />
   ) : null
 }
@@ -333,14 +332,18 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'new',
     '新しい出会い',
-    'はじめて残した種類を、種類の段ごとに1つ。どの種類にも寄せない',
+    'はじめて残した種類を、種類の段ごとに1つ。どの種類にも寄せない。残りのページと読んだページは、左右の紙の縁で見せる (3 枚まで)。左の余白と綴じ目は前のページのボタン。ページ番号は角の内側に 1 回だけ',
   ],
   [
     'returned',
     '久しぶりの再会',
-    '5か月以上あけて、同じ名前をまた残したもの。1つなら大きく、撮ったままの比率で',
+    '5か月以上あけて、同じ名前をまた残したもの。1つなら大きく、撮ったままの比率で。写真は、見出しと名前と下のひとことが送らずに見えるまで縮める',
   ],
-  ['still', 'ずっと好き', '前の季節から、好きと残し続けているもの'],
+  [
+    'still',
+    'ずっと好き',
+    '前の季節から、好きと残し続けているもの。品が多いページは写真だけを送り、ひとことの欄は下の端に留める',
+  ],
   [
     'loved',
     '大好きと残した品',
@@ -355,7 +358,7 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'colophon',
     'あとがき',
-    '最後のページは「あとがき」。綴じた期間と、外したページを戻す所。ひとことは「あとがきを書く」。ページ番号はこのページには付けない',
+    '最後のページは「あとがき」。綴じた期間と、外したページを戻す所。ひとことは「あとがきを書く」。ページ番号はこのページには付けない。めくる先がないので角は置かず、小口に墨の布の裏表紙の縁をのぞかせて、ここで終わることを伝える',
   ],
 ]
 
@@ -538,10 +541,10 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'album',
     area: 'days',
     title: '2026 秋のアルバム (表紙)',
-    note: '墨の布の表紙は明暗で替えない。四つ目綴じ、金の題簽 (書名の「2026」「秋」だけ)、その下に布へ書いた名前と月、表紙の一枚、自分の言葉。めくると綴じ目を軸に開き、下のページの綴じ目の側に影が育ち、めくるページは立つほど少し暗くなる',
+    note: '墨の布の表紙は明暗で替えない。四つ目綴じ、金の題簽 (書名の「2026」「秋」だけ)、その下に布へ書いた名前と月、表紙の一枚、自分の言葉。めくると綴じ目を軸に開き、下のページの綴じ目の側に影が育ち、めくるページは立つほど少し暗くなる。下にボタンを置かず、ページを画面の下まで伸ばす。めくるのはスワイプと、小口の下の角 (布の下の明るい紙がのぞく。「アルバムを開く」)。はじめて開いたときだけ、角が一度めくれて戻る (動きを減らす設定では動かさない)',
     state: rich,
-    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover'),
-    render: (s) => albumAt(s, '2026-autumn', 'cover'),
+    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover', { firstOpen: true }),
+    render: (s) => albumAt(s, '2026-autumn', 'cover', { firstOpen: true }),
   },
   ...autumnPages.map(
     ([page, title, note]): GalleryEntry => ({
@@ -556,61 +559,15 @@ const viewEntries: readonly GalleryEntry[] = [
     }),
   ),
   {
-    id: 'album-turn-a',
+    id: 'album-menu',
     area: 'days',
-    title: 'アルバムのめくり方 a. ページの角をめくる',
-    note: '下のボタンをなくし、ページを画面の下まで伸ばす。めくるのはスワイプが先で、小口の下の角がめくれて次のページの紙がのぞく。残りのページと読んだページは、左右の紙の縁で見せる。左の余白と綴じ目は前のページのボタン',
+    title: '2026 秋のアルバム (その他の操作)',
+    note: 'ページを外すのは、右上の「…」のメニューから。ページには写真と自分のひとことだけを置き、ひとことの欄を下の端に留める。見開きでは、2 つのページを題で呼び分ける。外したページは、あとがきから戻せる。表紙とあとがきだけのときは「…」を出さない',
     variants: ['light', 'dark', 'large'],
     state: rich,
     wide: (s) =>
-      albumSpreadAt(s, '2026-autumn', 'returned', { turn: 'corner' }),
-    render: (s) => albumAt(s, '2026-autumn', 'returned', { turn: 'corner' }),
-  },
-  {
-    id: 'album-turn-a-cover',
-    area: 'days',
-    title: 'アルバムのめくり方 a. ページの角をめくる (表紙)',
-    note: '表紙の角は、布の下の明るい紙をのぞかせる。はじめて開いたときだけ、角が一度めくれて戻る (動きを減らす設定では動かさない。ここは戻ったあとの形)',
-    variants: ['light', 'dark', 'large'],
-    state: rich,
-    wide: (s) =>
-      albumSpreadAt(s, '2026-autumn', 'cover', {
-        turn: 'corner',
-        firstOpen: true,
-      }),
-    render: (s) =>
-      albumAt(s, '2026-autumn', 'cover', { turn: 'corner', firstOpen: true }),
-  },
-  {
-    id: 'album-turn-a-last',
-    area: 'days',
-    title: 'アルバムのめくり方 a. ページの角をめくる (あとがき)',
-    note: '最後のページには角を置かず、小口に墨の布の裏表紙の縁をのぞかせて、ここで終わることを伝える',
-    variants: ['light', 'dark', 'large'],
-    state: rich,
-    wide: (s) =>
-      albumSpreadAt(s, '2026-autumn', 'colophon', { turn: 'corner' }),
-    render: (s) => albumAt(s, '2026-autumn', 'colophon', { turn: 'corner' }),
-  },
-  {
-    id: 'album-turn-b',
-    area: 'days',
-    title: 'アルバムのめくり方 b. 左右の下にボタンを分ける',
-    note: 'ガラスの帯をやめ、丸いボタンを左下 (前のページ) と右下 (次のページ) に分けて置く。めくる先がないほうは出さない。ページ番号はページに 1 回だけ',
-    variants: ['light', 'dark', 'large'],
-    state: rich,
-    wide: (s) => albumSpreadAt(s, '2026-autumn', 'returned', { turn: 'split' }),
-    render: (s) => albumAt(s, '2026-autumn', 'returned', { turn: 'split' }),
-  },
-  {
-    id: 'album-turn-b-cover',
-    area: 'days',
-    title: 'アルバムのめくり方 b. 左右の下にボタンを分ける (表紙)',
-    note: '表紙では前のページのボタンを出さず、右下のボタンは「アルバムを開く」',
-    variants: ['light', 'dark', 'large'],
-    state: rich,
-    wide: (s) => albumSpreadAt(s, '2026-autumn', 'cover', { turn: 'split' }),
-    render: (s) => albumAt(s, '2026-autumn', 'cover', { turn: 'split' }),
+      albumSpreadAt(s, '2026-autumn', 'returned', { menuOpen: true }),
+    render: (s) => albumAt(s, '2026-autumn', 'returned', { menuOpen: true }),
   },
   {
     id: 'album-summer',
