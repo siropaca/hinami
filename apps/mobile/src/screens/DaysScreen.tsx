@@ -2,7 +2,6 @@ import {
   type IconName,
   printGap,
   quietMotion,
-  radius,
   stampSize,
   textStyles,
   unitGap,
@@ -10,7 +9,13 @@ import {
 import type { Feeling } from '@hinami/domain'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
-import { CardRow, CardShell, CardWords } from '../components/Card'
+import {
+  type CardPutAway,
+  CardReceipt,
+  CardRow,
+  CardShell,
+  CardWords,
+} from '../components/Card'
 import {
   GlassIconButton,
   GlassSegments,
@@ -177,35 +182,62 @@ function ViewMenu({
 export interface TopCardHandlers {
   readonly onFeeling?: (itemId: string, f: Feeling) => void
   readonly onOpen?: (card: TopCardVM) => void
+  /** Put away for now: あとで答える, 今日は閉じる, ×. The next card comes. */
   readonly onClose?: (card: TopCardVM) => void
+  /** Put away for good: 好みに入れない, もう出さない. The card folds into one line. */
+  readonly onNever?: (card: TopCardVM) => void
+  /** 取り消す on that line: the card comes back as it was. */
+  readonly onUndoNever?: (card: TopCardVM) => void
 }
 
-/** How long a card put away for good stays as a one-line undo (ms). */
-const undoMs = 4000
-
-/** The single card at the top of 日々 (好みの1問, お知らせ, アルバム ...). */
+/**
+ * The single card at the top of 日々 (好みの1問, お知らせ, アルバム ...). Every card is put away
+ * from its top right (direction.md "カードの操作の決まり"): 「…」 with a menu when there are two
+ * ways (for now, and for good), × when there is one.
+ */
 export function TopCard({
   card,
+  menuOpen,
   onFeeling,
   onOpen,
   onClose,
-}: { readonly card: TopCardVM } & TopCardHandlers) {
-  const { colors } = useTheme()
-  const s = useSpace()
+  onNever,
+  onUndoNever,
+}: {
+  readonly card: TopCardVM
+  /** Draw the menu of 「…」 open (the gallery). */
+  readonly menuOpen?: boolean
+} & TopCardHandlers) {
   const [picked, setPicked] = useState<Feeling>()
-  // もう出さない cannot be taken back later, so the card first folds into one line with 取り消す.
-  const [leaving, setLeaving] = useState(false)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the timer only follows leaving
-  useEffect(() => {
-    if (!leaving) return
-    const t = setTimeout(() => onClose?.(card), undoMs)
-    return () => clearTimeout(t)
-  }, [leaving])
+  const close = (a11yLabel: string): CardPutAway => ({
+    type: 'close',
+    a11yLabel,
+    onPress: () => onClose?.(card),
+  })
   if (card.type === 'feeling') {
+    if (card.putAway) {
+      return (
+        <CardReceipt
+          text={`${card.name}は、好みに入れません。`}
+          onUndo={() => onUndoNever?.(card)}
+        />
+      )
+    }
     return (
       <CardShell
         head={card.note}
-        dismiss={{ label: 'あとで', onPress: () => onClose?.(card) }}
+        menuOpen={menuOpen}
+        putAway={{
+          type: 'menu',
+          title: card.name,
+          now: { label: 'あとで答える', onPress: () => onClose?.(card) },
+          never: {
+            label: '好みに入れない',
+            // Says what happens, so it is not read as 合わなかった.
+            note: 'この品には答えず、好みのタブにも入れません。\n設定から戻せます。',
+            onPress: () => onNever?.(card),
+          },
+        }}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
           <CardWords title={card.question} note={card.aside} />
@@ -226,7 +258,7 @@ export function TopCard({
     return (
       <CardShell
         head="HINAMI からのお知らせ"
-        dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+        putAway={close('お知らせを閉じる')}
         onOpen={() => onOpen?.(card)}
       >
         <CardWords title={card.title} note={card.body} />
@@ -237,7 +269,7 @@ export function TopCard({
     return (
       <CardShell
         head={`${card.kindName}のページ`}
-        dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+        putAway={close('ランキングの知らせを閉じる')}
         onOpen={() => onOpen?.(card)}
       >
         <CardRow lead={<ItemThumb t={card.thumb} size={60} />}>
@@ -255,11 +287,7 @@ export function TopCard({
       // and what it binds.
       <CardShell
         head={card.album.title}
-        dismiss={{
-          label: '閉じる',
-          a11yLabel: 'アルバムの知らせを閉じる',
-          onPress: () => onClose?.(card),
-        }}
+        putAway={close('アルバムの知らせを閉じる')}
         onOpen={() => onOpen?.(card)}
         a11yLabel={`${card.album.title}、${card.album.note}`}
         a11yHint="アルバムを開きます"
@@ -269,38 +297,27 @@ export function TopCard({
     )
   }
   if (card.type === 'yearly') {
-    if (leaving) {
+    if (card.putAway) {
       return (
-        <View
-          style={{
-            backgroundColor: colors.surface,
-            borderRadius: radius.radiusSlip,
-            paddingHorizontal: s('space4'),
-            paddingVertical: s('space3'),
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            gap: s('space3'),
-          }}
-        >
-          <Text
-            variant="footnote"
-            color="inkSecondary"
-            style={{ flexShrink: 1 }}
-          >
-            この楽しみは、もう出しません。
-          </Text>
-          <TextLink onPress={() => setLeaving(false)}>取り消す</TextLink>
-        </View>
+        <CardReceipt
+          text={`${card.name}は、毎年の楽しみに出しません。`}
+          onUndo={() => onUndoNever?.(card)}
+        />
       )
     }
     return (
       <CardShell
         head="毎年の楽しみ"
-        dismiss={{
-          label: 'もう出さない',
-          a11yLabel: 'この楽しみを、もう出さない',
-          onPress: () => setLeaving(true),
+        menuOpen={menuOpen}
+        putAway={{
+          type: 'menu',
+          title: card.name,
+          now: { label: '今日は閉じる', onPress: () => onClose?.(card) },
+          never: {
+            label: 'もう出さない',
+            note: 'この品は、毎年の楽しみに出しません。',
+            onPress: () => onNever?.(card),
+          },
         }}
         onOpen={() => onOpen?.(card)}
       >
@@ -314,7 +331,7 @@ export function TopCard({
     return (
       <CardShell
         head="しるし"
-        dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
+        putAway={close('しるしの知らせを閉じる')}
         onOpen={() => onOpen?.(card)}
       >
         {/* One lead per card: the stamp pressed last (as on 好み); the title says how many. */}
@@ -339,10 +356,7 @@ export function TopCard({
     )
   }
   return (
-    <CardShell
-      head="はじめに"
-      dismiss={{ label: '閉じる', onPress: () => onClose?.(card) }}
-    >
+    <CardShell head="はじめに" putAway={close('ヒントを閉じる')}>
       <CardWords
         title="撮るだけで残ります"
         note="下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。"
@@ -551,11 +565,13 @@ export function CardSlot({
         if (!folding) measured.current = e.nativeEvent.layout.height
       }}
       style={[
-        { opacity: v, transform: [{ translateY }] },
+        // Above the days under it, so the card's menu opens over them.
+        { opacity: v, transform: [{ translateY }], zIndex: 1 },
         folding ? { height, overflow: 'hidden' } : null,
       ]}
     >
-      {render(shown)}
+      {/* The same card may change (put away for good, then back): draw its latest state. */}
+      {render(card?.id === shown.id ? card : shown)}
     </Animated.View>
   )
 }
@@ -570,6 +586,8 @@ export interface DaysScreenProps extends TopCardHandlers {
   readonly onChooseShop?: (id: string) => void
   /** Draw the menu of the views open (the gallery, on the iPhone Duo). */
   readonly viewMenuOpen?: boolean
+  /** Draw the top card's menu open (the gallery). */
+  readonly cardMenuOpen?: boolean
 }
 
 /** 日々, the 日 view: today back to the past in one line, with one card on top. */
@@ -594,9 +612,12 @@ export function DaysScreen(props: DaysScreenProps) {
             <TopCard
               key={card.id}
               card={card}
+              menuOpen={props.cardMenuOpen}
               onFeeling={props.onFeeling}
               onOpen={props.onOpen}
               onClose={props.onClose}
+              onNever={props.onNever}
+              onUndoNever={props.onUndoNever}
             />
           </View>
         )}

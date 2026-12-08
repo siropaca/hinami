@@ -1,6 +1,6 @@
 import type { Feeling } from '@hinami/domain'
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
+import { useCallback, useState } from 'react'
 import { useFold } from '../../components/PhoneFrame'
 import {
   albumIdOfCard,
@@ -10,6 +10,7 @@ import {
   withSeasonRecords,
 } from '../../mock/days'
 import { selectDays } from '../../mock/selectors'
+import { tasteExclusionId } from '../../mock/settings'
 import { useMockStore } from '../../mock/store'
 import { DaysScreen, type DaysView } from '../../screens/DaysScreen'
 import { CalendarScreen } from '../../screens/days/CalendarScreen'
@@ -17,6 +18,7 @@ import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { MapCamera } from '../../screens/days/types'
 import type { TopCardVM } from '../../screens/types'
+import { dispatchSettings } from '../settings/store'
 
 /**
  * 日々 with its three views. The view (?view=calendar|map) and the month shown on 暦 (?month=)
@@ -35,6 +37,11 @@ export default function DaysTabRoute() {
   const folded = useFold()?.axis === 'horizontal'
   const [camera, setCamera] = useState<MapCamera>()
   const s = withSeasonRecords(state)
+  // A card put away for good stays as its one line while 日々 is open; once 日々 is left, it is
+  // gone, and the next card is there when 日々 is opened again.
+  useFocusEffect(
+    useCallback(() => () => dispatch({ type: 'settlePutAway' }), [dispatch]),
+  )
   const view: DaysView =
     params.view === 'calendar' || params.view === 'map' ? params.view : 'day'
   const onView = (v: DaysView) => {
@@ -79,6 +86,19 @@ export default function DaysTabRoute() {
     },
     onClose: (card: TopCardVM) =>
       dispatch({ type: 'dismiss', cardId: card.id }),
+    onNever: (card: TopCardVM) => {
+      dispatch({ type: 'putAway', cardId: card.id })
+      if (card.type === 'feeling')
+        dispatchSettings({ type: 'excludeItem', itemId: card.itemId })
+    },
+    onUndoNever: (card: TopCardVM) => {
+      dispatch({ type: 'undoPutAway', cardId: card.id })
+      if (card.type === 'feeling')
+        dispatchSettings({
+          type: 'restoreTaste',
+          id: tasteExclusionId(card.itemId),
+        })
+    },
     onOpen,
   }
 

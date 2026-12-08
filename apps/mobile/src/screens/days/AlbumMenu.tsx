@@ -1,18 +1,11 @@
 import { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { GlassIconButton } from '../../components/Controls'
-import { Glass } from '../../components/Glass'
+import { type MenuItem, MenuPanel } from '../../components/Menu'
 import { useSideBand } from '../../components/PhoneFrame'
-import { Text } from '../../components/Text'
-import { useTheme } from '../../theme/theme'
 
 /** One action of the album's menu. */
-export interface AlbumMenuItem {
-  readonly label: string
-  /** Read aloud after the label. */
-  readonly hint?: string
-  readonly onPress: () => void
-}
+export type AlbumMenuItem = MenuItem
 
 /** Props of AlbumMenu. */
 export interface AlbumMenuProps {
@@ -20,12 +13,6 @@ export interface AlbumMenuProps {
   /** Open from the start (the gallery shows it open). */
   readonly initiallyOpen?: boolean
 }
-
-/** The menu is as wide as its longest label on one line, up to this; longer labels wrap. */
-const menuMaxWidth = 340
-
-/** Side padding of a menu row. */
-const rowInset = 16
 
 /** Size of the round glass buttons of the navigation row and the side band. */
 const buttonSize = 44
@@ -40,15 +27,8 @@ const buttonSize = 44
  */
 export function AlbumMenu({ items, initiallyOpen }: AlbumMenuProps) {
   const band = useSideBand()
-  const { textScale } = useTheme()
   const [open, setOpen] = useState(initiallyOpen ?? false)
   if (items.length === 0) return null
-  // Japanese labels: about one em (the body's 17pt) a character.
-  const longest = Math.max(...items.map((i) => i.label.length))
-  const width = Math.min(
-    menuMaxWidth,
-    Math.ceil(longest * 17 * textScale) + rowInset * 2 + 4,
-  )
   return (
     <View>
       <GlassIconButton
@@ -57,39 +37,15 @@ export function AlbumMenu({ items, initiallyOpen }: AlbumMenuProps) {
         onPress={() => setOpen((o) => !o)}
       />
       {open ? (
-        <Glass
-          accessibilityRole="menu"
-          style={{
-            position: 'absolute',
-            ...(band
+        <MenuPanel
+          items={items}
+          onDone={() => setOpen(false)}
+          style={
+            band
               ? { top: 0, right: buttonSize + 10 }
-              : { top: buttonSize + 8, right: 0 }),
-            width,
-            borderRadius: 22,
-            paddingVertical: 6,
-            zIndex: 30,
-          }}
-        >
-          {items.map((item) => (
-            <Pressable
-              key={item.label}
-              onPress={() => {
-                setOpen(false)
-                item.onPress()
-              }}
-              accessibilityRole="menuitem"
-              accessibilityHint={item.hint}
-              style={({ pressed }) => ({
-                minHeight: 44,
-                paddingHorizontal: rowInset,
-                justifyContent: 'center',
-                opacity: pressed ? 0.6 : 1,
-              })}
-            >
-              <Text variant="body">{item.label}</Text>
-            </Pressable>
-          ))}
-        </Glass>
+              : { top: buttonSize + 8, right: 0 }
+          }
+        />
       ) : null}
     </View>
   )

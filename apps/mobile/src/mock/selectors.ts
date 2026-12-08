@@ -190,7 +190,16 @@ function sortedMeals(state: MockState): Meal[] {
  */
 export function topCard(state: MockState): TopCardVM | undefined {
   const cards = allTopCards(state)
-  return cards.find((c) => !state.dismissed.includes(c.id))
+  const card = cards.find((c) => !state.dismissed.includes(c.id))
+  // A card put away for good stays as its one line until 日々 is next opened, and the next card
+  // waits behind it (one card at a time).
+  if (
+    card &&
+    (card.type === 'feeling' || card.type === 'yearly') &&
+    state.putAway.includes(card.id)
+  )
+    return { ...card, putAway: true }
+  return card
 }
 
 /**
@@ -220,11 +229,13 @@ export function allTopCards(state: MockState): TopCardVM[] {
         item.photoId,
     )
   if (asked?.item) {
+    const name = asked.item.name ?? kindName(asked.item.kindId)
     cards.push({
       type: 'feeling',
       id: `feeling-${asked.item.id}`,
       itemId: asked.item.id,
-      question: `${asked.item.name ?? kindName(asked.item.kindId)}は、いかがでしたか？`,
+      name,
+      question: `${name}は、いかがでしたか？`,
       note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
       // The first time a feeling is asked, say once that the answers are the person's own:
       // whoever shares HINAMI with family should not wonder if they read 合わなかった.
@@ -346,6 +357,7 @@ export function seasonalCards(state: MockState): TopCardVM[] {
           {
             type: 'yearly' as const,
             id: 'yearly',
+            name: '特製醤油らーめん',
             title: '去年の秋も、特製醤油らーめんを大好きと残しています',
             note: '2025年11月30日 · 麺屋 ひかり',
             thumb: thumbOf(lastYear),

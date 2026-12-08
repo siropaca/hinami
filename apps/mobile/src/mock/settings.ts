@@ -45,6 +45,15 @@ export type TasteExclusion =
       readonly to: string
     }
 
+/**
+ * The id of the exclusion that leaves one item out of 好み (好みに入れない), so it can be undone.
+ * @param itemId - The item.
+ * @returns The exclusion's id.
+ */
+export function tasteExclusionId(itemId: string): string {
+  return `nt-item-${itemId}`
+}
+
 /** Something kept out of 思い出: a meal, a period, or a shop. */
 export type MemoryExclusion =
   | { readonly type: 'meal'; readonly id: string; readonly mealId: string }
@@ -185,6 +194,7 @@ export type SettingsAction =
   | { readonly type: 'setImprove'; readonly on: boolean }
   | { readonly type: 'removeHome'; readonly id: string }
   | { readonly type: 'restoreTaste'; readonly id: string }
+  | { readonly type: 'excludeItem'; readonly itemId: string }
   | {
       readonly type: 'addTastePeriod'
       readonly from: string
@@ -233,6 +243,17 @@ export function settingsReducer(
         ...state,
         notInTaste: state.notInTaste.filter((e) => e.id !== action.id),
       }
+    case 'excludeItem': {
+      const id = tasteExclusionId(action.itemId)
+      if (state.notInTaste.some((e) => e.id === id)) return state
+      return {
+        ...state,
+        notInTaste: [
+          { type: 'item', id, itemId: action.itemId },
+          ...state.notInTaste,
+        ],
+      }
+    }
     case 'addTastePeriod':
       return {
         ...state,

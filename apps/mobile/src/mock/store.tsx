@@ -64,6 +64,11 @@ export interface MockState {
   readonly strip: StripPhase
   /** Cards on 日々 that were answered or closed. */
   readonly dismissed: readonly string[]
+  /**
+   * Cards put away for good (好みに入れない, もう出さない) and still shown as one line with
+   * 取り消す. They join dismissed when 日々 is left (settlePutAway).
+   */
+  readonly putAway: readonly string[]
   /** Friend meals that were opened. */
   readonly seenFriendMeals: readonly string[]
   /** Pairs marked "比べられない". */
@@ -84,6 +89,9 @@ export type MockAction =
       readonly feeling: Feeling
     }
   | { readonly type: 'dismiss'; readonly cardId: string }
+  | { readonly type: 'putAway'; readonly cardId: string }
+  | { readonly type: 'undoPutAway'; readonly cardId: string }
+  | { readonly type: 'settlePutAway' }
   | {
       readonly type: 'keep'
       /** When the photo was taken (defaults to now). */
@@ -126,6 +134,7 @@ export const initialState: MockState = {
   achievements: data.achievements,
   strip: { type: 'idle' },
   dismissed: [],
+  putAway: [],
   seenFriendMeals: [],
   cannotCompare: [],
   keptThisSession: [],
@@ -202,6 +211,20 @@ export function reducer(state: MockState, action: MockAction): MockState {
     }
     case 'dismiss':
       return { ...state, dismissed: [...state.dismissed, action.cardId] }
+    case 'putAway':
+      return { ...state, putAway: [...state.putAway, action.cardId] }
+    case 'undoPutAway':
+      return {
+        ...state,
+        putAway: state.putAway.filter((id) => id !== action.cardId),
+      }
+    case 'settlePutAway':
+      if (state.putAway.length === 0) return state
+      return {
+        ...state,
+        dismissed: [...state.dismissed, ...state.putAway],
+        putAway: [],
+      }
     case 'keep': {
       const open = currentMeal(state)
       // Kept at a chosen place (ここで残す on その場所の食事): the open meal takes the record only

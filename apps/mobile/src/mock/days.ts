@@ -1148,6 +1148,7 @@ export function yearlyCard(state: MockState): TopCardVM | undefined {
   return {
     type: 'yearly',
     id: 'yearly',
+    name,
     title: `去年の${now.name}${again ? 'も' : 'は'}、${name}を${feeling}と残しています`,
     // Last year's day carries its year (2025年11月30日), as every date of another year does.
     note: `${shortDay(pick.day, t)} · ${placeTitle(pick.meal)}`,

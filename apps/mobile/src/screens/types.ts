@@ -52,11 +52,15 @@ export type TopCardVM =
       readonly type: 'feeling'
       readonly id: string
       readonly itemId: string
+      /** The item's name (or its kind's), for the menu's title and the line left when put away. */
+      readonly name: string
       readonly question: string
       readonly note: string
       /** Under the question, only before the first answer: who sees the answers. */
       readonly aside?: string
       readonly thumb: ThumbVM
+      /** Put away for good (好みに入れない): one line with 取り消す until 日々 is next opened. */
+      readonly putAway?: boolean
     }
   | {
       readonly type: 'notice'
@@ -91,9 +95,13 @@ export type TopCardVM =
   | {
       readonly type: 'yearly'
       readonly id: string
+      /** The item's name (or its kind's), for the menu's title and the line left when put away. */
+      readonly name: string
       readonly title: string
       readonly note: string
       readonly thumb: ThumbVM
+      /** Put away for good (もう出さない): one line with 取り消す until 日々 is next opened. */
+      readonly putAway?: boolean
     }
   | { readonly type: 'hint'; readonly id: string }
 

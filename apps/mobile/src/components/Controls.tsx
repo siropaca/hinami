@@ -37,6 +37,18 @@ export function GlassIconButton({
   )
 }
 
+/**
+ * The faint ground under a selected segment, and under a mark-only button that sits on the paper
+ * (the 「…」 and × at a card's top right): ink at a low alpha, so it reads on both papers.
+ * @returns The color.
+ */
+export function usePillColor(): string {
+  const { appearance } = useTheme()
+  return appearance === 'light'
+    ? 'rgba(22, 19, 15, 0.07)'
+    : 'rgba(255, 255, 255, 0.10)'
+}
+
 /** A segmented choice drawn on glass (日 · 暦 · 地図). */
 export function GlassSegments<K extends string>({
   items,
@@ -47,11 +59,7 @@ export function GlassSegments<K extends string>({
   readonly value: K
   readonly onChange?: (k: K) => void
 }) {
-  const { appearance } = useTheme()
-  const pill =
-    appearance === 'light'
-      ? 'rgba(22, 19, 15, 0.07)'
-      : 'rgba(255, 255, 255, 0.10)'
+  const pill = usePillColor()
   const index = Math.max(
     0,
     items.findIndex((it) => it.key === value),
@@ -164,9 +172,9 @@ export function ButtonStack({
 }
 
 /**
- * The word at the right of a running head (柱, the small first line of a card or a page) that
- * puts the card or the item away: あとで, 閉じる, もう出さない (閉じる系は右). Caption size in
- * gold, with a hit area of 44pt or more around the small word.
+ * The word at the right of a page's running head (柱, its small first line) that puts the item
+ * away: あとで on 好みがまだの品. Caption size in gold, with a hit area of 44pt or more around
+ * the small word. The cards on 日々 are put away from their top right instead (CardShell).
  */
 export function HeadAction({
   label,

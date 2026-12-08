@@ -45,6 +45,75 @@ const cards: readonly TopCardVM[] = [
   ...seasonalCards(initialState),
 ]
 
+/**
+ * The card of one type, as the gallery shows it.
+ * @param type - The card's type.
+ * @returns The card.
+ */
+function cardOf<T extends TopCardVM['type']>(
+  type: T,
+): Extract<TopCardVM, { type: T }> {
+  const card = cards.find(
+    (c): c is Extract<TopCardVM, { type: T }> => c.type === type,
+  )
+  if (!card) throw new Error(`no ${type} card in the mock`)
+  return card
+}
+
+/** The cards put away from the menu of 「…」, with their menus open and as their one line left. */
+const putAwayEntries: readonly GalleryEntry[] = [
+  {
+    id: 'card-feeling-menu',
+    title: 'カード: 好みの1問 (右上の「…」)',
+    note: '片付け方が 2 つのカードは、右上の「…」のメニューにまとめる。上に品の名前、いまは片付ける「あとで答える」、線で区切って「好みに入れない」と何が起きるかの 1 行。iOS では OS のメニュー',
+    card: cardOf('feeling'),
+    menuOpen: true,
+  },
+  {
+    id: 'card-yearly-menu',
+    title: 'カード: 毎年の楽しみ (右上の「…」)',
+    note: '「今日は閉じる」と、線で区切って「もう出さない」。もう出さないは、その品を毎年の楽しみに二度と出さない',
+    card: cardOf('yearly'),
+    menuOpen: true,
+  },
+  {
+    id: 'card-feeling-put-away',
+    title: 'カード: 好みに入れないとしたあと (名前が長い品)',
+    note: '確かめずに、その場で 1 行に替わる。次に日々を開くまで残し、その間は次のカードを出さない。名前は省かずに折り返し、「取り消す」は右に 1 行のまま、言葉の高さの真ん中に置く。文字を大きくして横に 4 字も入らなくなったら、言葉の下の右に移す',
+    card: {
+      ...cardOf('feeling'),
+      name: '濃厚魚介豚骨つけ麺 特製全部のせ 大盛り',
+      putAway: true,
+    },
+  },
+  {
+    id: 'card-yearly-put-away',
+    title: 'カード: 毎年の楽しみをもう出さないとしたあと (名前が長い品)',
+    note: '好みに入れないと同じ形。取り消すと、カードに戻る',
+    card: {
+      ...cardOf('yearly'),
+      name: '季節のフルーツタルト いちじくと和栗のモンブラン仕立て',
+      putAway: true,
+    },
+  },
+].map(
+  ({ card, menuOpen, ...e }): GalleryEntry => ({
+    ...e,
+    area: 'days',
+    tab: 'days',
+    variants: ['light', 'dark', 'large'],
+    wide: (s) =>
+      daysSpread(s, {
+        days: (
+          <DaysScreen vm={{ ...selectDays(s), card }} cardMenuOpen={menuOpen} />
+        ),
+      }),
+    render: (s) => (
+      <DaysScreen vm={{ ...selectDays(s), card }} cardMenuOpen={menuOpen} />
+    ),
+  }),
+)
+
 /* ------------------------------------------------ 暦 · 地図 · アルバム (days views) */
 
 /**
@@ -663,7 +732,7 @@ export const entries: readonly GalleryEntry[] = [
       id: `card-${card.type}`,
       area: 'days',
       title: cardTitle[card.type],
-      note: 'いちばん上のカード。順は 好みの1問 → お知らせ → さかのぼったしるし → ランキングが替わった → アルバム → 毎年の楽しみ',
+      note: 'いちばん上のカード。順は 好みの1問 → お知らせ → さかのぼったしるし → ランキングが替わった → アルバム → 毎年の楽しみ。どのカードも、片付ける操作は右上の同じ所に置く。閉じるだけのカードは ×、片付け方が 2 つのカード (好みの1問、毎年の楽しみ) は「…」のメニュー。右上は、カードが上がってきてから 0.5 秒遅れて出す',
       tab: 'days',
       variants: ['light', 'dark', 'large'],
       wide: (s) =>
@@ -671,6 +740,7 @@ export const entries: readonly GalleryEntry[] = [
       render: (s) => <DaysScreen vm={{ ...selectDays(s), card }} />,
     }),
   ),
+  ...putAwayEntries,
   {
     id: 'card-feeling-first',
     area: 'days',
