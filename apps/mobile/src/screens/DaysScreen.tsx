@@ -25,7 +25,7 @@ import { FeelingRow } from '../components/FeelingStamp'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
-import { SymbolMark, Wordmark } from '../components/Logo'
+import { SymbolMark, TabWordmark, Wordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { useSideBand } from '../components/PhoneFrame'
 import {
@@ -58,15 +58,6 @@ export interface DaysToolbarProps {
   readonly onSettings?: () => void
   /** Draw the menu of the views open (the gallery shows it on the iPhone Duo). */
   readonly viewMenuOpen?: boolean
-}
-
-/**
- * The left of 日々's header row: the wordmark. It stays on the page when the buttons go to the
- * side band (iPhone Duo).
- * @returns The wordmark.
- */
-export function DaysWordmark() {
-  return <Wordmark height={19} />
 }
 
 /**
@@ -596,7 +587,7 @@ export function DaysScreen(props: DaysScreenProps) {
   const { vm } = props
   return (
     <Screen
-      header={<DaysWordmark />}
+      header={<TabWordmark />}
       toolbar={daysToolbar({
         view: props.view ?? 'day',
         onView: props.onView,

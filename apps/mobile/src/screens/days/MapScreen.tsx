@@ -8,6 +8,7 @@ import {
 import { GlassIconButton } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
+import { TabWordmark } from '../../components/Logo'
 import { PressableScale } from '../../components/Motion'
 import { navBarHeight } from '../../components/NavBar'
 import { useFold } from '../../components/PhoneFrame'
@@ -15,7 +16,7 @@ import { TabHeader, TopEdge } from '../../components/Screen'
 import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { type DaysView, DaysWordmark, daysToolbar } from '../DaysScreen'
+import { type DaysView, daysToolbar } from '../DaysScreen'
 import { MapStandIn } from './MapStandIn'
 import {
   centerOf,
@@ -183,7 +184,7 @@ export function MapScreen({
       ) : null}
       <TopEdge height={insets.top + 10} />
       <TabHeader
-        header={<DaysWordmark />}
+        header={<TabWordmark />}
         toolbar={daysToolbar({ view: 'map', onView, onSettings })}
       />
       <View

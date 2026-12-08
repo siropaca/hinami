@@ -105,6 +105,16 @@ export function Wordmark({ height, color }: WordmarkProps) {
   )
 }
 
+/**
+ * The wordmark at the left of a tab's top row (日々, 好み, 友だち), on the line of the floating
+ * buttons. It is part of the page and scrolls away with it, and stays on the page when the
+ * buttons go to the side band (iPhone Duo).
+ * @returns The wordmark.
+ */
+export function TabWordmark() {
+  return <Wordmark height={19} />
+}
+
 /** The horizontal set as the logo files draw it: the symbol box is 2.2 capitals tall. */
 const lockupSymbolScale = 2.2
 

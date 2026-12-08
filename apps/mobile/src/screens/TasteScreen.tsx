@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native'
 import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
+import { TabWordmark } from '../components/Logo'
 import { FadeIn, PressableScale } from '../components/Motion'
 import {
   SelectionRibbon,
@@ -210,8 +211,7 @@ export function TasteScreen({
   // A lone print stands at a print's width, not across the page.
   const size = columns === 1 ? Math.min(full, 200) : full
   return (
-    <Screen>
-      <View style={{ height: 52 }} />
+    <Screen header={<TabWordmark />}>
       <Text variant="titleLarge" accessibilityRole="header">
         好み
       </Text>

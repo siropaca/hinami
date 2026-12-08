@@ -45,7 +45,7 @@ const countSizes = {
 } as const
 
 /**
- * A count in a small shu capsule (the 友だち tab, メッセージ 2). It keeps its size whatever the
+ * A count in a small shu capsule (the 友だち tab, the メッセージ button). It keeps its size whatever the
  * text size, as the OS badge does, so it never covers the label it sits on.
  */
 export function CountBadge({

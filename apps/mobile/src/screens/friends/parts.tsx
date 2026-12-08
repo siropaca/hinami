@@ -13,7 +13,6 @@ import { GlassIconButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { Press } from '../../components/Motion'
-import { useSideBand } from '../../components/PhoneFrame'
 import { Text } from '../../components/Text'
 import { CountBadge } from '../../components/Unread'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
@@ -25,70 +24,37 @@ import type { ReactionStamp } from './reactions'
  */
 
 /**
- * A glass capsule with an icon, a short label and an optional count (control layer). In the side
- * band (iPhone Duo), where the OS stacks the toolbar's buttons as round marks, it is the round
- * button with the count on its shoulder, and the label is read aloud only.
+ * A round glass button with a count on its shoulder (メッセージ in 友だち's top row). It is as
+ * wide as the other buttons of the row, so it never runs into the wordmark at the row's left,
+ * whatever the text size; its label is read aloud only (2026-12-08: a capsule with the word ran
+ * into the wordmark on an iPhone SE's width). The iPhone Duo's side band stacks it as it is.
  */
-export function GlassPill({
+export function GlassCountButton({
   icon,
   label,
   count = 0,
   onPress,
-  a11yLabel,
 }: {
   readonly icon: IconName
   readonly label: string
   readonly count?: number
   readonly onPress?: () => void
-  readonly a11yLabel?: string
 }) {
-  const scale = Math.min(useTextScale(), 1.25)
-  const band = useSideBand()
-  const spoken = a11yLabel ?? (count > 0 ? `${label}、未読 ${count}` : label)
-  if (band) {
-    return (
-      <View>
-        <GlassIconButton icon={icon} label={spoken} onPress={onPress} />
-        {count > 0 ? (
-          <CountBadge
-            count={count}
-            size="small"
-            style={{ position: 'absolute', top: -2, right: -4 }}
-          />
-        ) : null}
-      </View>
-    )
-  }
   return (
-    <Glass interactive style={{ minHeight: 44, borderRadius: 22 }}>
-      <Pressable
+    <View>
+      <GlassIconButton
+        icon={icon}
+        label={count > 0 ? `${label}、未読 ${count}` : label}
         onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={spoken}
-        style={{
-          flex: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 7,
-          paddingLeft: 14,
-          paddingRight: count > 0 ? 10 : 16,
-        }}
-      >
-        <Icon name={icon} size={19} color="ink" />
-        <Text
-          variant="subhead"
-          allowFontScaling={false}
-          style={{
-            fontWeight: '500',
-            fontSize: Math.round(15 * scale),
-            lineHeight: Math.round(20 * scale),
-          }}
-        >
-          {label}
-        </Text>
-        {count > 0 ? <CountBadge count={count} /> : null}
-      </Pressable>
-    </Glass>
+      />
+      {count > 0 ? (
+        <CountBadge
+          count={count}
+          size="small"
+          style={{ position: 'absolute', top: -2, right: -4 }}
+        />
+      ) : null}
+    </View>
   )
 }
 

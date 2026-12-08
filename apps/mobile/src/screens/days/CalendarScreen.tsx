@@ -3,12 +3,13 @@ import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, Pressable, View } from 'react-native'
 import { GlassIconButton } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
+import { TabWordmark } from '../../components/Logo'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { selectedA11y, useSpreadSelected } from '../../components/Ribbon'
 import { Screen, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
-import { type DaysView, DaysWordmark, daysToolbar } from '../DaysScreen'
+import { type DaysView, daysToolbar } from '../DaysScreen'
 import { AlbumEntrance } from './AlbumEntrance'
 import type { CalendarDayVM, CalendarVM, MonthVM } from './types'
 
@@ -92,7 +93,7 @@ export function CalendarScreen({
   const list = scale >= 2
   const toolbar = daysToolbar({ view: 'calendar', onView, onSettings })
   return (
-    <Screen header={<DaysWordmark />} toolbar={toolbar}>
+    <Screen header={<TabWordmark />} toolbar={toolbar}>
       <View style={{ height: s('space4') }} />
       <MonthHeader
         month={month}

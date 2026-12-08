@@ -6,6 +6,7 @@ import {
   SecondaryButton,
 } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
+import { TabWordmark } from '../../components/Logo'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { FreshRing, PersonMark } from '../../components/PersonMark'
 import {
@@ -24,7 +25,7 @@ import {
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale } from '../../theme/theme'
 import { SealFrame } from './FriendSeal'
-import { GlassPill } from './parts'
+import { GlassCountButton } from './parts'
 import type { FriendFeedDayVM, FriendFeedEntryVM, FriendsTabVM } from './types'
 
 /** Props of FriendsScreen. */
@@ -70,9 +71,10 @@ export function FriendsScreen({
   const listOpen = useSpreadSelected(friendListSelection)
   return (
     <Screen
+      header={<TabWordmark />}
       toolbar={[
         none ? null : (
-          <GlassPill
+          <GlassCountButton
             key="messages"
             icon="message"
             label="メッセージ"
