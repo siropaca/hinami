@@ -811,7 +811,10 @@ function SearchResults({
               </FadeIn>
             ))}
             {hidden > 0 ? (
-              <TextLink onPress={() => setOpen(true)}>
+              <TextLink
+                onPress={() => setOpen(true)}
+                style={{ alignSelf: 'flex-end' }}
+              >
                 {`ほか${qty(hidden, '品')}を見る`}
               </TextLink>
             ) : null}

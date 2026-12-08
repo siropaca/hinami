@@ -268,6 +268,33 @@ export function allTopCards(state: MockState): TopCardVM[] {
   return cards
 }
 
+/** How the feeling of the last time is told in 前にも. */
+const feelingWas: Readonly<Record<Feeling, string>> = {
+  love: '大好きでした',
+  like: '好きでした',
+  okay: 'ふつうでした',
+  notForMe: '合いませんでした',
+}
+
+/**
+ * 前にも as one sentence, as a person would say it: which time this is, then when the last time
+ * was and how it was (4回目です。前回は11月25日で、大好きでした。). Not facts joined by dots,
+ * which read cold and like a record (2026-12-08, the maker: 「前にも · 11/25 · 4度目」は
+ * イケてない).
+ * @param time - Which time this is (the last time is time - 1).
+ * @param day - The last time's day: 今日, 昨日, 11月25日 (dayHeading).
+ * @param feeling - How the last time was, when given.
+ * @returns The sentence.
+ */
+export function previousText(
+  time: number,
+  day: string,
+  feeling?: Feeling,
+): string {
+  const was = feeling ? `で、${feelingWas[feeling]}` : 'でした'
+  return `${time}回目です。前回は${day}${was}。`
+}
+
 /**
  * 前にも: the newest earlier record with the same name, with how many times it has been kept.
  * @param state - Mock state.
@@ -296,7 +323,11 @@ export function previousOf(
   const feeling: Feeling | undefined = last.i.feeling
   return {
     itemId: last.i.id,
-    text: `前にも · ${shortDay(dayOf(new Date(last.at)), t)}${feeling ? ` · ${feelingLabel[feeling]}` : ''} · ${same.length + 1}度目`,
+    text: previousText(
+      same.length + 1,
+      dayHeading(dayOf(new Date(last.at)), t),
+      feeling,
+    ),
   }
 }
 
@@ -1066,6 +1097,9 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
         .filter((x) => x.m && x.m.at < meal.at)
         .sort((a, b) => (b.m?.at ?? '').localeCompare(a.m?.at ?? ''))[0]
     : undefined
+  const prevLine = last
+    ? previousOf(state, last.name, meal.at, last.id)
+    : undefined
   const isCurrent = current?.id === meal.id
   const sessionKept = state.keptThisSession.some((id) =>
     meal.itemIds.includes(id),
@@ -1112,10 +1146,10 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
         }
       : undefined,
     previous:
-      prev?.m && last
+      prev?.m && last && prevLine
         ? {
             itemId: prev.i.id,
-            title: `前にも · ${shortDay(dayOf(new Date(prev.m.at)), t)}${prev.i.feeling ? ` · ${feelingLabel[prev.i.feeling]}` : ''}`,
+            title: prevLine.text,
             note: `「${placeTitle(prev.m)}」で${last.name}`,
           }
         : undefined,

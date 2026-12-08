@@ -153,6 +153,7 @@ export function Ranking({
       {hidden > 0 && !open ? (
         <TextLink
           onPress={() => setOpen(true)}
+          style={{ alignSelf: 'flex-end' }}
         >{`ほか${hidden}品を見る`}</TextLink>
       ) : null}
     </View>

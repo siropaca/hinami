@@ -46,7 +46,12 @@ export function FeelingPick({
         <FeelingStamp feeling={value} pressed onPress={() => setOpen(true)} />
       </View>
     ) : (
-      <TextLink variant="footnote" onPress={() => setOpen(true)}>
+      // An action stands at the right, where the thumb reaches it (2026-12-08, the maker).
+      <TextLink
+        variant="footnote"
+        onPress={() => setOpen(true)}
+        style={{ alignSelf: 'flex-end' }}
+      >
         好みを付ける
       </TextLink>
     )

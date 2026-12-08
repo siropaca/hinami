@@ -4,14 +4,14 @@ import { Icon } from './Icon'
 import { Text } from './Text'
 
 /**
- * 前にも: one gold line that the same item was kept before (when, the feeling, which time), and
+ * 前にも: one gold sentence that the same item was kept before (which time, when, the feeling), and
  * opens that earlier record. The confirm card and 食事の詳細 share it.
  */
 export function PreviousLine({
   text,
   onPress,
 }: {
-  /** 前にも · 10/3 · 大好き · 3度目. */
+  /** 4回目です。前回は11月25日で、大好きでした。 */
   readonly text: string
   readonly onPress?: () => void
 }) {
