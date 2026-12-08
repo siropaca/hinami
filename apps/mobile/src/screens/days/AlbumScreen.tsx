@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, PanResponder, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { NavBar, useNavBarSpace } from '../../components/NavBar'
+import { NavBar, pageTopGap, useNavBarSpace } from '../../components/NavBar'
 import { bottomEdge } from '../../components/Screen'
 import { useSpace, useTheme } from '../../theme/theme'
 import { AlbumMenu, hidePageItem } from './AlbumMenu'
@@ -192,7 +192,7 @@ export function AlbumScreen({
     [n, pos],
   )
 
-  const top = insets.top + navBarHeight + s('space2')
+  const top = insets.top + navBarHeight + s(pageTopGap)
   // The page reaches the bottom edge: its foot is the margin the corner curls in.
   const bottom = bottomEdge(insets.bottom)
   // The turns are also actions of the page itself. In SwiftUI, also give the page

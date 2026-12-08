@@ -447,13 +447,11 @@ export function SearchRestPage({
   vm,
   ...handlers
 }: { readonly vm: SearchStartVM | SearchNoneVM } & StartHandlers) {
-  const s = useSpace()
   const insets = useSafeAreaInsets()
   const band = useSideBand()
   return (
     <Screen
       bar
-      topSpace={s('space2')}
       contentStyle={{
         paddingBottom: fieldBottomSpace('tabBar', insets.bottom, band),
       }}
@@ -985,7 +983,8 @@ export function SearchScreen(props: SearchScreenProps) {
         contentStyle={{
           paddingBottom: fieldBottomSpace(field, insets.bottom, band, place),
         }}
-        topSpace={hasMap ? 0 : 52}
+        // The tab's row keeps its room with no button in it, so 検索 starts on the line of the
+        // other tabs' titles.
         toolbar={
           hasMap
             ? [
@@ -1004,7 +1003,7 @@ export function SearchScreen(props: SearchScreenProps) {
                   />
                 </View>,
               ]
-            : undefined
+            : []
         }
       >
         <Text variant="titleLarge" accessibilityRole="header">

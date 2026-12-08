@@ -8,7 +8,12 @@ import {
   SecondaryButton,
 } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight, useNavBarSpace } from '../../components/NavBar'
+import {
+  NavBar,
+  navBarHeight,
+  pageTopGap,
+  useNavBarSpace,
+} from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { bottomEdge, Screen, useContentWidth } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
@@ -66,7 +71,6 @@ export function QrShowScreen({
       <Screen
         withChrome={false}
         bar
-        topSpace={s('space4')}
         contentStyle={vm.connected ? { flexGrow: 1 } : undefined}
       >
         {vm.connected ? (
@@ -296,7 +300,7 @@ function SpreadPage({
         style={{ flex: 1 }}
         contentContainerStyle={{
           flexGrow: 1,
-          paddingTop: insets.top + navSpace + s('space2'),
+          paddingTop: insets.top + navSpace + s(pageTopGap),
           paddingHorizontal: s('space5'),
           paddingBottom: s('space6'),
           gap: s('space4'),

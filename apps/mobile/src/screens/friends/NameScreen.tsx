@@ -50,7 +50,6 @@ export function NameScreen({
       <Screen
         withChrome={false}
         bar
-        topSpace={s('space4')}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
@@ -277,7 +276,6 @@ function NameFieldPage({
       <Screen
         withChrome={false}
         bar
-        topSpace={s('space4')}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >

@@ -208,13 +208,7 @@ export function PendingScreen({
   return (
     <View style={{ flex: 1 }}>
       <NavBar onClose={onClose} />
-      <Screen
-        withChrome={false}
-        // Keep the running head 16pt or more below the × so あとで and 閉じる never overlap.
-        bar
-        topSpace={s('space4')}
-        contentStyle={{ flexGrow: 1 }}
-      >
+      <Screen withChrome={false} bar contentStyle={{ flexGrow: 1 }}>
         {/* The running head (柱), as on the cards of 日々: あとで at its right, away from the
             feeling stamps so it is not pressed while answering. */}
         <View

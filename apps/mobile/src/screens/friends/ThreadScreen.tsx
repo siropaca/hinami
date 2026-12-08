@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, useNavBarSpace } from '../../components/NavBar'
+import { NavBar, pageTopGap, useNavBarSpace } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { Rule, useBottomEdge, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
@@ -81,7 +81,7 @@ export function ThreadScreen({
           scroll.current?.scrollToEnd({ animated: false })
         }
         contentContainerStyle={{
-          paddingTop: insets.top + navBarHeight + s('space4'),
+          paddingTop: insets.top + navBarHeight + s(pageTopGap),
           paddingHorizontal: s('space5'),
           paddingBottom: fieldBottom + 64 + s('space4'),
           gap: s('space3'),

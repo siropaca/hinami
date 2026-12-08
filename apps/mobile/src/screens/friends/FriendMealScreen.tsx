@@ -74,7 +74,6 @@ export function FriendMealScreen({
       <NavBar onBack={onBack} onMore={onMore} />
       <Screen
         bar
-        topSpace={s('space2')}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >

@@ -35,7 +35,7 @@ export function FriendListScreen({
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} />
-      <Screen bar topSpace={s('space2')}>
+      <Screen bar>
         <Text variant="titleLarge" accessibilityRole="header">
           友だち
         </Text>

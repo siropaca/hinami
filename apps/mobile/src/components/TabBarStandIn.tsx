@@ -27,6 +27,23 @@ const tabs: ReadonlyArray<{
   { key: 'friends', label: '友だち', icon: 'friends' },
 ]
 
+/** A tab that holds pages (all but 検索). */
+export type PageTabKey = Exclude<TabKey, 'search'>
+
+/**
+ * How a tab is drawn in the tab bar: its name and symbol (the search tab's folded tab button
+ * shows the tab it returns to so).
+ * @param key - The tab.
+ * @returns Its name and symbol.
+ */
+export function tabLook(key: PageTabKey): {
+  readonly label: string
+  readonly icon: IconName
+} {
+  const t = tabs.find((x) => x.key === key)
+  return t ? { label: t.label, icon: t.icon } : { label: '日々', icon: 'days' }
+}
+
 /** Height of the tab bar capsule. */
 export const tabBarHeight = 62
 

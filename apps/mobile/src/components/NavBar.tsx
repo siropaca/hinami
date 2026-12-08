@@ -1,6 +1,8 @@
+import type { SpaceName } from '@hinami/design'
 import { Children, type ReactNode, useEffect } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSpace } from '../theme/theme'
 import { GlassIconButton } from './Controls'
 import { Glass } from './Glass'
 import { useSideBand } from './PhoneFrame'
@@ -18,6 +20,33 @@ export const navBarHeight = 52
 export function useNavBarSpace(): number {
   const band = useSideBand()
   return band && !band.barRoom ? 0 : navBarHeight
+}
+
+/**
+ * Room between the floating buttons' row and the first line of the page under it: 16pt under
+ * the row, 20pt under a button. With nothing behind the buttons, a title right under them read
+ * as touching them (2026-12-08, the maker: 「ヘッダーのボタンとページの見出しが近い」).
+ */
+export const pageTopGap: SpaceName = 'space4'
+
+/**
+ * Where the page starts under a row of the given height: the row, then pageTopGap. With no row
+ * (its buttons went to the side band), the page starts right under the status bar.
+ * @param row - Height of the row (0 when there is none).
+ * @returns Points under the status bar.
+ */
+export function useUnderRow(row: number): number {
+  const s = useSpace()
+  return row > 0 ? row + s(pageTopGap) : 0
+}
+
+/**
+ * Where a page under the navigation row starts (see useUnderRow).
+ * @returns Points from the top of the screen.
+ */
+export function usePageTop(): number {
+  const insets = useSafeAreaInsets()
+  return insets.top + useUnderRow(useNavBarSpace())
 }
 
 /** Where the buttons start in the side band: under the time and the battery. */

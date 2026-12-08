@@ -14,7 +14,7 @@ import {
 import { FeelingStamp } from '../../components/FeelingStamp'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar, navBarHeight, pageTopGap } from '../../components/NavBar'
 import { useBottomEdge, useLaidOutHeight } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
@@ -43,7 +43,7 @@ const printMin = 120
  */
 function usePageTop(): number {
   const s = useSpace()
-  return useSafeAreaInsets().top + navBarHeight + s('space2')
+  return useSafeAreaInsets().top + navBarHeight + s(pageTopGap)
 }
 
 /**

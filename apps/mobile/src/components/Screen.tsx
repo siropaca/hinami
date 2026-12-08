@@ -19,7 +19,13 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import { useSpace, useTheme } from '../theme/theme'
-import { navBarHeight, SideBandButtons, useNavBarSpace } from './NavBar'
+import {
+  navBarHeight,
+  pageTopGap,
+  SideBandButtons,
+  useNavBarSpace,
+  useUnderRow,
+} from './NavBar'
 import { useSideBand } from './PhoneFrame'
 import { useChromeBottomSpace } from './TabBarStandIn'
 import { compactMaxWidth } from './widePage'
@@ -197,7 +203,10 @@ export interface ScreenProps extends ScrollViewProps {
   readonly children: ReactNode
   /** Leave room for the strip and the tab bar (screens inside tabs). */
   readonly withChrome?: boolean
-  /** Extra space under the status bar (no navigation bar above). */
+  /**
+   * Extra space above the page's first line, beyond the room under the row (pageTopGap), or
+   * under the status bar when there is no row.
+   */
   readonly topSpace?: number
   readonly contentStyle?: ViewStyle
   /**
@@ -239,12 +248,15 @@ export function Screen({
   const insets = useSafeAreaInsets()
   const navSpace = useNavBarSpace()
   const chromeSpace = useChromeBottomSpace()
+  const s = useSpace()
   const buttons = toolbar ?? []
-  // A header row stays at the top of the page, also when its buttons went to the side band, so
-  // every tab's large title starts on the same line; a NavBar's row may go to the band.
-  const row = header !== undefined || buttons.length > 0
-  const barBottom = insets.top + (row ? navBarHeight : navSpace)
-  const fixedTop = row || bar
+  // A tab's row stays at the top of the page, also when its buttons went to the side band or it
+  // has none now (検索 before a result has a place), so every tab's large title starts on the
+  // same line; a NavBar's row may go to the band.
+  const row = header !== undefined || toolbar !== undefined
+  const underTabRow = useUnderRow(navBarHeight)
+  const underNavBar = useUnderRow(navSpace)
+  const under = row ? underTabRow : bar ? underNavBar : 0
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
@@ -254,8 +266,7 @@ export function Screen({
         contentContainerStyle={[
           {
             paddingTop:
-              (fixedTop && header === undefined ? barBottom : insets.top) +
-              (header === undefined ? topSpace : 0),
+              insets.top + (header === undefined ? under + topSpace : 0),
             paddingHorizontal: screenMargin,
             paddingBottom: withChrome ? chromeSpace : insets.bottom + 24,
           },
@@ -268,7 +279,7 @@ export function Screen({
             style={{
               height: navBarHeight,
               justifyContent: 'center',
-              marginBottom: topSpace,
+              marginBottom: s(pageTopGap) + topSpace,
             }}
           >
             {header}

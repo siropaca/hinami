@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-native'
 import type { SearchBarCommands } from 'react-native-screens'
+import { useSearchLeave } from '../../containers/searchLeave'
 import { mockRecentSearches, selectSearchPage } from '../../mock/search'
 import { useMockStore } from '../../mock/store'
 import {
@@ -34,6 +35,8 @@ export default function SearchRoute() {
   const [recent, setRecent] = useState<readonly string[]>(mockRecentSearches)
   const bar = useRef<SearchBarCommands>(null)
   const native = Platform.OS === 'ios'
+  // Web: the folded tab button returns to the tab open before 検索 (the OS does it on iOS).
+  const out = useSearchLeave()
 
   useEffect(() => {
     if (params.q === undefined) return
@@ -85,7 +88,8 @@ export default function SearchRoute() {
         onQuery={setQuery}
         onSubmit={remember}
         onCancel={() => fill('')}
-        onLeave={() => router.navigate('/')}
+        onLeave={out?.leave ?? (() => router.navigate('/'))}
+        backTab={out?.backTab}
         onRecent={fill}
         onClearRecent={() => setRecent([])}
         onKindChip={fill}

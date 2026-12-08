@@ -228,12 +228,7 @@ export function ArrangeScreen({
           />
         }
       />
-      <Screen
-        withChrome={false}
-        bar
-        topSpace={s('space2')}
-        scrollEnabled={scrolls}
-      >
+      <Screen withChrome={false} bar scrollEnabled={scrolls}>
         <Text variant="titleLarge" accessibilityRole="header">
           {phraseBreak(
             '自分で並べる',

@@ -7,7 +7,7 @@ import {
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
 import { SymbolMark, Tagline, tagline, Wordmark } from './Logo'
-import { NavBar, useNavBarSpace } from './NavBar'
+import { NavBar, usePageTop } from './NavBar'
 import { PageContext, type SideBand, useFold, useSideBand } from './PhoneFrame'
 import { SpreadSelectionContext } from './Ribbon'
 import { useChromeBottomSpace } from './TabBarStandIn'
@@ -261,13 +261,12 @@ export function Frontispiece() {
  */
 export function SheetPage({ children }: { readonly children: ReactNode }) {
   const { colors } = useTheme()
-  const insets = useSafeAreaInsets()
-  const navSpace = useNavBarSpace()
+  const page = usePageTop()
   return (
     <View
       style={{
         flex: 1,
-        paddingTop: insets.top + navSpace,
+        paddingTop: page,
         backgroundColor: colors.paper,
       }}
     >

@@ -14,7 +14,7 @@ import {
 import { ButtonStack, PrimaryButton, TextLink } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, navBarHeight } from '../../components/NavBar'
+import { NavBar, navBarHeight, pageTopGap } from '../../components/NavBar'
 import { useFold, useSideBand } from '../../components/PhoneFrame'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import {
@@ -103,7 +103,7 @@ function useFacing(header: number, actions: number): Facing | undefined {
     lineHeightOf('name', scale) * nameLines +
     lineHeightOf('caption', scale) * noteLines
   const regionTop =
-    insets.top + navBarHeight + s('space2') + header + s('space6')
+    insets.top + navBarHeight + s(pageTopGap) + header + s('space6')
   const regionBottom = frame.height - edge - actions - s('space4')
   const room = regionBottom - regionTop
   const size = Math.max(
@@ -123,7 +123,7 @@ function useFacing(header: number, actions: number): Facing | undefined {
  */
 function usePageTop(): number {
   const s = useSpace()
-  return useSafeAreaInsets().top + navBarHeight + s('space2')
+  return useSafeAreaInsets().top + navBarHeight + s(pageTopGap)
 }
 
 /**

@@ -6,7 +6,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, useNavBarSpace } from '../../components/NavBar'
+import { NavBar, pageTopGap, useNavBarSpace } from '../../components/NavBar'
 import { useFold, useSideBand } from '../../components/PhoneFrame'
 import { bottomEdge } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
@@ -106,7 +106,7 @@ function OpenAlbum({
   const { left, right } = spreadPages(spread, n)
   const leftPage = left === undefined ? undefined : vm.pages[left]
   const rightPage = right === undefined ? undefined : vm.pages[right]
-  const top = insets.top + navBarHeight + s('space2')
+  const top = insets.top + navBarHeight + s(pageTopGap)
   // The pages reach the bottom edge: their foot is the margin the corners curl in.
   const bottom = bottomEdge(insets.bottom)
   const height = frame.height - top - bottom

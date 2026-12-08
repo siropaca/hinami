@@ -40,7 +40,7 @@ export function ThreadsScreen({
   return (
     <View style={{ flex: 1 }}>
       <NavBar onBack={onBack} onClose={onClose} />
-      <Screen bar topSpace={s('space2')}>
+      <Screen bar>
         <Text variant="titleLarge" accessibilityRole="header">
           メッセージ
         </Text>
