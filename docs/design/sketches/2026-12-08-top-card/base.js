@@ -62,10 +62,10 @@
       never: { label: '好みに入れない', long: 'この品は、好みに入れない', receipt: '特製醤油らーめんは、好みに入れません。' },
     },
     yearly: {
-      type: 'yearly', head: '毎年の楽しみ', photo: 'ramen3',
+      type: 'yearly', head: '毎年の楽しみ', photo: 'ramen3', name: '特製醤油らーめん',
       title: '去年の秋も、特製醤油らーめんを大好きと残しています', note: '2025年11月30日 · 麺屋 ひかり', opens: '去年の食事',
       dismiss: { label: '閉じる', a11y: '今日は閉じる' },
-      never: { label: 'もう出さない', long: 'この楽しみは、もう出さない', receipt: 'この楽しみは、もう出しません。' },
+      never: { label: 'もう出さない', long: 'この品は、毎年の楽しみにもう出さない', receipt: '特製醤油らーめんは、毎年の楽しみに出しません。' },
     },
     notice: {
       type: 'notice', head: 'HINAMI からのお知らせ', title: '地図が新しくなりました',
