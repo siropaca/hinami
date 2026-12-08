@@ -6,7 +6,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 import { GlassIconButton, TextLink } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
@@ -135,46 +135,13 @@ interface FinderProps {
   readonly vm: LabelSearchVM
   readonly width: number
   readonly compactHeight: number
-  /** Height of the bar lying on the photo (a short screen), to darken under its title. */
-  readonly underBar?: number
-}
-
-/**
- * The shade at the top of the finder where the bar lies on the photo, so the title reads on any
- * label (the darkening gradient tokens.md allows for words on photos).
- * @returns Gradient that takes no touches.
- */
-function BarShade({ height }: { readonly height: number }) {
-  return (
-    <View
-      pointerEvents="none"
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, height }}
-    >
-      <Svg width="100%" height={height} aria-hidden>
-        <Defs>
-          <LinearGradient id="label-bar-shade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity={0.5} />
-            <Stop offset="0.6" stopColor="#000" stopOpacity={0.3} />
-            <Stop offset="1" stopColor="#000" stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect
-          x="0"
-          y="0"
-          width="100%"
-          height={height}
-          fill="url(#label-bar-shade)"
-        />
-      </Svg>
-    </View>
-  )
 }
 
 /**
  * The viewfinder: the photo in 3:4, and the frame that closes in on the label once it is found.
  * After the shutter the window narrows and the results come up below; the photo keeps its scale.
  */
-function Finder({ vm, width, compactHeight, underBar = 0 }: FinderProps) {
+function Finder({ vm, width, compactHeight }: FinderProps) {
   const photoH = Math.round((width * 4) / 3)
   const result = hasResult(vm)
   const p = useAnimatedTo(vm.phase === 'aim' ? 0 : 1, 360)
@@ -242,7 +209,6 @@ function Finder({ vm, width, compactHeight, underBar = 0 }: FinderProps) {
       >
         <Corners found={p} reading={vm.phase === 'reading'} />
       </Animated.View>
-      {underBar > 0 ? <BarShade height={underBar + 16} /> : null}
       {pill[vm.phase] ? (
         <View
           pointerEvents="none"
@@ -633,16 +599,7 @@ function LabelSearchBody(props: LabelSearchScreenProps) {
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <NavBar onClose={props.onClose ?? noop} title="ラベルで探す" />
       <View style={{ height: place.top }} />
-      <Finder
-        vm={vm}
-        width={width}
-        compactHeight={scale >= 1.6 ? 260 : 300}
-        underBar={
-          place.overlaid && navBarHeight > 0
-            ? insets.top + navBarHeight - place.top
-            : 0
-        }
-      />
+      <Finder vm={vm} width={width} compactHeight={scale >= 1.6 ? 260 : 300} />
       {result ? <LabelResult {...props} /> : <AimControls {...props} />}
     </View>
   )

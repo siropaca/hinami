@@ -4,7 +4,6 @@ import {
   type ReactNode,
   type Ref,
   useCallback,
-  useId,
   useState,
 } from 'react'
 import {
@@ -19,7 +18,6 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useSpace, useTheme } from '../theme/theme'
 import { navBarHeight, SideBandButtons, useNavBarSpace } from './NavBar'
 import { useSideBand } from './PhoneFrame'
@@ -158,32 +156,6 @@ export function useLaidOutHeight(): readonly [
   return [height, onLayout]
 }
 
-/**
- * The least a first photo shrinks to: about a print of 日々 on an iPhone, so opening a record
- * never shows it smaller than the list did. Below it, the name is left under the strip.
- */
-const leadPhotoMin = 120
-
-/**
- * The height the first photo of a page that opens one thing (食事の詳細, the cover of 種類のページ)
- * may take, so the name under it shows above the strip on the first screen (direction.md "写真").
- * The photo keeps its ratio and is never cut: it shrinks, and the paper fills its sides. By this
- * rule rather than per device: the iPhone Duo held upright and the iPhone SE at large text had
- * the photo alone fill the first screen.
- * @param top - From the top of the screen to the photo, as it lies on the first screen.
- * @param under - Height of what must show under the photo (the gap and the name).
- * @returns The height, or undefined until both are laid out.
- */
-export function useLeadPhotoRoom(
-  top: number | undefined,
-  under: number,
-): number | undefined {
-  const frame = useSafeAreaFrame()
-  const bottom = useChromeBottomSpace()
-  if (top === undefined || under <= 0) return undefined
-  return Math.max(leadPhotoMin, Math.floor(frame.height - bottom - top - under))
-}
-
 /** Where a 3:4 viewfinder goes, and whether the bar above it lies on the photo. */
 export interface FinderPlacement {
   /** From the top of the screen to the finder. */
@@ -304,7 +276,6 @@ export function Screen({
         )}
         {children}
       </ScrollView>
-      <TopEdge height={insets.top + 10} />
       {row ? <TabHeader toolbar={buttons} /> : null}
     </View>
   )
@@ -354,33 +325,6 @@ export function TabHeader({
         <SideBandButtons>{buttons}</SideBandButtons>
       ) : null}
     </>
-  )
-}
-
-/**
- * The scroll edge under the status bar: the paper fades in so scrolled photos and text do not
- * collide with the time and the battery (the iOS 26 scroll edge effect, drawn on paper).
- * @returns A gradient overlay that does not take touches.
- */
-export function TopEdge({ height }: { readonly height: number }) {
-  const { colors } = useTheme()
-  const id = `edge-${useId().replace(/:/g, '')}`
-  return (
-    <View
-      pointerEvents="none"
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, height }}
-    >
-      <Svg width="100%" height={height} aria-hidden>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.paper} stopOpacity={1} />
-            <Stop offset="0.55" stopColor={colors.paper} stopOpacity={0.85} />
-            <Stop offset="1" stopColor={colors.paper} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height={height} fill={`url(#${id})`} />
-      </Svg>
-    </View>
   )
 }
 

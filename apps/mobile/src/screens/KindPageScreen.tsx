@@ -7,12 +7,7 @@ import { ItemThumb } from '../components/ItemThumb'
 import { NavBar } from '../components/NavBar'
 import { Thumb } from '../components/Photo'
 import { Rank } from '../components/Rank'
-import {
-  Screen,
-  useContentWidth,
-  useLaidOutHeight,
-  useLeadPhotoRoom,
-} from '../components/Screen'
+import { Screen, useContentWidth } from '../components/Screen'
 import { Slip } from '../components/Slip'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
@@ -247,15 +242,9 @@ export function KindPageScreen(props: KindPageScreenProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const width = useContentWidth()
-  // The cover is the page's first photo: it shrinks so its name shows above the strip on the
-  // first screen (direction.md "写真"), a square kept whole, the paper at its sides.
-  const [coverTop, setCoverTop] = useState<number>()
-  const [coverWords, onCoverWords] = useLaidOutHeight()
-  const coverRoom = useLeadPhotoRoom(
-    coverTop,
-    coverWords > 0 ? coverWords + s('space3') : 0,
-  )
-  const cover = Math.min(width, coverRoom ?? width)
+  // The cover spans the page's width, as every photo of a page opened to look at (direction.md
+  // "写真").
+  const cover = width
   // Before any feeling, what the person has kept comes first; the ranking waits in one line.
   const waiting = !vm.ranking.some((t) => t.feeling !== undefined)
   const records = (
@@ -326,7 +315,6 @@ export function KindPageScreen(props: KindPageScreenProps) {
             onPress={() => vm.cover && props.onItem?.(vm.cover.itemId)}
             accessibilityRole="button"
             accessibilityLabel={`${vm.cover.label}、${vm.cover.name}、${vm.cover.place}`}
-            onLayout={(e) => setCoverTop(Math.round(e.nativeEvent.layout.y))}
             style={{ marginTop: s('space5'), gap: s('space3') }}
           >
             <View style={{ alignItems: 'center' }}>
@@ -340,7 +328,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
                 <Slip name={vm.cover.name} size={cover} />
               )}
             </View>
-            <View style={{ gap: 2 }} onLayout={onCoverWords}>
+            <View style={{ gap: 2 }}>
               <Text
                 variant="caption"
                 color="gold"

@@ -14,12 +14,7 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
-import {
-  Rule,
-  TopEdge,
-  useBottomEdge,
-  useContentWidth,
-} from '../../components/Screen'
+import { Rule, useBottomEdge, useContentWidth } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { MessageField, ReactionSeal } from './parts'
@@ -135,7 +130,6 @@ export function ThreadScreen({
           </Text>
         )}
       </ScrollView>
-      <TopEdge height={insets.top + 10} />
       <View
         style={{
           position: 'absolute',

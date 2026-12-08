@@ -19,8 +19,6 @@ import {
   Rule,
   Screen,
   useContentWidth,
-  useLaidOutHeight,
-  useLeadPhotoRoom,
   useScreenWidth,
 } from '../components/Screen'
 import { Slip } from '../components/Slip'
@@ -147,17 +145,6 @@ export function MealScreen({
   const listY = useRef<number | undefined>(undefined)
   const itemY = useRef<number | undefined>(undefined)
   const done = useRef(false)
-  // The item the page opens at (the first, or the one it was opened at) shows its name above the
-  // strip on the first screen: its photo shrinks to the room left (direction.md "写真").
-  const lead = vm.items.find((i) => i.id === focusItemId)?.id ?? vm.items[0]?.id
-  const [listTop, setListTop] = useState<number>()
-  const [leadName, onLeadName] = useLaidOutHeight()
-  const leadTop =
-    lead === vm.items[0]?.id ? listTop : insets.top + navBarHeight + s('space4')
-  const leadRoom = useLeadPhotoRoom(
-    leadTop,
-    leadName > 0 ? leadName + s('space3') : 0,
-  )
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new item means a new jump
   useEffect(() => {
     done.current = false
@@ -212,13 +199,11 @@ export function MealScreen({
           style={{ marginTop: s('space6'), gap: s('space8') }}
           onLayout={(e) => {
             listY.current = e.nativeEvent.layout.y
-            setListTop(Math.round(e.nativeEvent.layout.y))
             jump()
           }}
         >
           {vm.items.map((it) => {
             const name = it.name ?? it.kindName ?? ''
-            const room = it.id === lead ? leadRoom : undefined
             return (
               <View
                 key={it.id}
@@ -243,20 +228,15 @@ export function MealScreen({
                     <OriginalPhoto
                       photo={it.photo}
                       width={width}
-                      maxHeight={Math.min(screen * 1.25, room ?? screen * 1.25)}
+                      maxHeight={screen * 1.25}
                     />
                   </Pressable>
                 ) : (
                   <View style={{ alignItems: 'center' }}>
-                    <Slip
-                      name={name}
-                      size={Math.min(width, room ?? width)}
-                      kind={it.kindName}
-                    />
+                    <Slip name={name} size={width} kind={it.kindName} />
                   </View>
                 )}
                 <View
-                  onLayout={it.id === lead ? onLeadName : undefined}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'flex-start',
