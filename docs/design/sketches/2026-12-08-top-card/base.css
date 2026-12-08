@@ -132,8 +132,11 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .minialbum::after { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.18); }
 
 /* a one-line receipt after a card is put away for good */
-.receipt { background: var(--surface); border-radius: 6px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--sub); }
-.receipt button { font: inherit; font-size: 13px; color: var(--gold); background: none; border: 0; cursor: pointer; }
+/* The words wrap in full (never cut); 取り消す keeps one line at the right, centred on the words */
+.receipt { background: var(--surface); border-radius: 6px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; line-height: 21px; color: var(--sub); }
+/* text-wrap: pretty stands in for iOS's standard line breaking (pushOut: no lone word on the last line) */
+.receipt span { flex: 1; min-width: 0; text-wrap: pretty; }
+.receipt button { flex: none; white-space: nowrap; font: inherit; font-size: 13px; color: var(--gold); background: none; border: 0; cursor: pointer; min-height: 44px; margin: -12px -4px; padding: 0 4px; }
 .gone { transition: opacity .25s, max-height .35s, margin .35s; overflow: hidden; }
 /* ?only=<key>: one concept alone, every phone in view (screenshots) */
 body.only .page > header, body.only .toolbar, body.only .group-title, body.only .group-note { display: none; }

@@ -6,7 +6,7 @@ set -e
 key=$1; out=$2; theme=${3:-light}
 profile=$(mktemp -d)
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
-  --user-data-dir="$profile" --window-size=1520,2350 --virtual-time-budget=12000 \
+  --user-data-dir="$profile" --window-size=1520,${H:-2350} --virtual-time-budget=12000 \
   --screenshot="$out" "http://127.0.0.1:4175/sketches/2026-12-08-top-card/index.html?only=$key&theme=$theme" 2>/dev/null
 rm -rf "$profile"
 echo "$out"

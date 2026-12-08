@@ -72,6 +72,21 @@
       note: '行った店の印を、通った回数で大きくしました。', opens: 'お知らせ',
       dismiss: { label: '閉じる', a11y: 'お知らせを閉じる' },
     },
+    feelingLong: {
+      type: 'feeling', head: '中華そば 青葉 · 昨日', photo: 'ramen2', name: '濃厚魚介豚骨つけ麺 特製全部のせ 大盛り',
+      title: '濃厚魚介豚骨つけ麺 特製全部のせ 大盛りは、いかがでしたか？', opens: '食事の詳細',
+      answers: ['大好き', '好き', 'ふつう', '合わなかった'],
+      dismiss: { label: 'あとで', a11y: 'あとで答える' },
+      never: { label: '好みに入れない', long: 'この品は、好みに入れない', receipt: '濃厚魚介豚骨つけ麺 特製全部のせ 大盛りは、好みに入れません。' },
+      startAs: 'never',
+    },
+    yearlyLong: {
+      type: 'yearly', head: '毎年の楽しみ', photo: 'cake', name: '季節のフルーツタルト いちじくと和栗のモンブラン仕立て',
+      title: '去年の秋も、季節のフルーツタルト いちじくと和栗のモンブラン仕立てを大好きと残しています', note: '2025年10月12日 · 菓子工房 くり', opens: '去年の食事',
+      dismiss: { label: '閉じる', a11y: '今日は閉じる' },
+      never: { label: 'もう出さない', long: 'この品は、毎年の楽しみにもう出さない', receipt: '季節のフルーツタルト いちじくと和栗のモンブラン仕立ては、毎年の楽しみに出しません。' },
+      startAs: 'never',
+    },
     feelingFirst: {
       type: 'feeling', head: '酒処 蔵や · 昨日', photo: 'sakeBottle', name: '而今 純米吟醸',
       title: '而今 純米吟醸は、いかがでしたか？', aside: '回答は、あなたにだけ見えます。', opens: '食事の詳細',
@@ -107,6 +122,7 @@
     feeling: '好みの1問 (あとで / 好みに入れない)', yearly: '毎年の楽しみ (閉じる / もう出さない)', notice: 'お知らせ (閉じる)',
     feelingFirst: '好みの1問 (はじめて)', best: 'ランキングが替わりました', album: 'アルバムを作成しました',
     achievements: 'さかのぼって獲得したしるし', hint: 'はじめのヒント',
+    feelingLong: '名前が長い品 (好みに入れないを押したあと)', yearlyLong: '名前が長い品 (もう出さないを押したあと)',
   }
 
   /**
@@ -169,21 +185,23 @@
    */
   function cell(c, cardKey, short) {
     const wrap = el(`<div class="cell"><div class="cap"><span>${capOf[cardKey]}</span><button type="button">↺ もう一度</button></div></div>`)
-    const draw = () => {
+    const draw = (fresh) => {
       const card = { ...cards[cardKey] }
       const old = wrap.querySelector('.phone')
       const dark = document.body.dataset.theme === 'dark'
       const ph = el(`<div class="phone ${dark ? 'dark' : 'light'} k-${c.key}" style="${short ? 'height:430px;border-radius:56px 56px 18px 18px' : ''}">${screenHtml(short)}</div>`)
       const slot = ph.querySelector('.slot')
-      const api = makeApi(c, card, ph, slot, draw, dark)
+      const api = makeApi(c, card, ph, slot, () => draw(false), dark)
       const node = c.render(card, api)
       if (node) slot.append(node)
       c.setup?.(api)
+      // A card that starts as already put away (the one-line receipt); 取り消す brings the card back
+      if (fresh && card.startAs === 'never') api.never()
       if (old) old.replaceWith(ph)
       else wrap.append(ph)
     }
-    wrap.querySelector('button').addEventListener('click', draw)
-    draw()
+    wrap.querySelector('button').addEventListener('click', () => draw(true))
+    draw(true)
     return wrap
   }
 
@@ -284,7 +302,7 @@
           ${c.verdict ? `<p class="verdict">${c.verdict}</p>` : ''}
           <div class="row main"></div><div class="row more"></div></section>`)
         for (const k of mainCards) sec.querySelector('.row.main').append(cell(c, k, false))
-        for (const k of otherCards) sec.querySelector('.row.more').append(cell(c, k, true))
+        for (const k of [...otherCards, ...(c.extraCards ?? [])]) sec.querySelector('.row.more').append(cell(c, k, true))
         root.append(sec)
         nav.append(el(`<a href="#${c.key}">${letter}. ${c.name}</a>`))
       }

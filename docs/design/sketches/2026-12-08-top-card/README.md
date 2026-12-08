@@ -19,7 +19,8 @@
 | `render(card, api)`             | カードの場所 (日々のロゴの下) に置く要素を返す。何も置かない案は `null`                                        |
 | `setup(api)`                    | 任意。カードの外 (帯の上、日の見出し、写真の上など) を変えるとき。`api.phone` `api.body` `api.scroller` を触る |
 | `after(kind, card, api, label)` | 任意。片付けたあとを自分で描くとき。`undefined` 以外を返すと、既定の動き (畳む、1 行の取り消し) をしない       |
+| `extraCards`                    | 任意。この案だけ、下の段に足すカードの名前 (`base.js` の `cards`。例: 名前が長い品の `feelingLong`)                |
 
-`card` の中身は `base.js` の `cards` を見る。`card.type` は `feeling` `yearly` `notice` `best` `album` `achievements` `hint`。好みの1問は `card.answers` (4 つの好み)、`card.dismiss` (あとで)、`card.never` (好みに入れない)。毎年の楽しみは `card.dismiss` (閉じる) と `card.never` (もう出さない)。ほかは `card.dismiss` (閉じる) だけ。開く先は `card.opens` (はじめのヒントは `null`)。
+`card` の中身は `base.js` の `cards` を見る。`card.type` は `feeling` `yearly` `notice` `best` `album` `achievements` `hint`。好みの1問は `card.answers` (4 つの好み)、`card.dismiss` (あとで)、`card.never` (好みに入れない)。毎年の楽しみは `card.dismiss` (閉じる) と `card.never` (もう出さない)。ほかは `card.dismiss` (閉じる) だけ。開く先は `card.opens` (はじめのヒントは `null`)。`card.startAs` が `'never'` のカードは、片付けたあとの 1 行から始まり、「取り消す」でカードに戻る。
 
 `api` の主なもの: `el(html)`、`photo(key, w, h)`、`icons.<名前>`、`lead(card)` (写真 1 枚、しるし、小さなアルバム)、`stamps()` (4 つの好みの印。押すと `answer` を呼ぶ)、`answer(label)`、`later()`、`close()`、`never()`、`open()`、`toast(text)`、`replace(node)`、`collapse()`、`redraw()`。
