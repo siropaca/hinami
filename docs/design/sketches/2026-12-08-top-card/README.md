@@ -23,4 +23,4 @@
 
 `card` の中身は `base.js` の `cards` を見る。`card.type` は `feeling` `yearly` `notice` `best` `album` `achievements` `hint`。好みの1問は `card.answers` (4 つの好み)、`card.dismiss` (あとで)、`card.never` (好みに入れない)。毎年の楽しみは `card.dismiss` (閉じる) と `card.never` (もう出さない)。ほかは `card.dismiss` (閉じる) だけ。開く先は `card.opens` (はじめのヒントは `null`)。`card.startAs` が `'never'` のカードは、片付けたあとの 1 行から始まり、「取り消す」でカードに戻る。
 
-`api` の主なもの: `el(html)`、`photo(key, w, h)`、`icons.<名前>`、`lead(card)` (写真 1 枚、しるし、小さなアルバム)、`stamps()` (4 つの好みの印。押すと `answer` を呼ぶ)、`answer(label)`、`later()`、`close()`、`never()`、`open()`、`toast(text)`、`replace(node)`、`collapse()`、`redraw()`。
+`api` の主なもの: `el(html)`、`photo(key, w, h)`、`icons.<名前>`、`lead(card)` (写真 1 枚、しるし、小さなアルバム)、`stamps()` (4 つの好みの印。押すと `answer` を呼ぶ)、`answer(label)`、`later()`、`close()`、`never()`、`open()`、`toast(text)` (何が起きたかを、電話の上の見出しに 2.6 秒出す。アプリの UI と紛れず、上の段の影とも重ならないよう、電話の中には出さない。作り手の指摘。2026-12-08)、`replace(node)`、`collapse()`、`redraw()`。

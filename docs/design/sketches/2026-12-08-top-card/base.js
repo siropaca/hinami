@@ -191,7 +191,7 @@
       const dark = document.body.dataset.theme === 'dark'
       const ph = el(`<div class="phone ${dark ? 'dark' : 'light'} k-${c.key}" style="${short ? 'height:430px;border-radius:56px 56px 18px 18px' : ''}">${screenHtml(short)}</div>`)
       const slot = ph.querySelector('.slot')
-      const api = makeApi(c, card, ph, slot, () => draw(false), dark)
+      const api = makeApi(c, card, ph, slot, () => draw(false), dark, wrap.querySelector('.cap'))
       const node = c.render(card, api)
       if (node) slot.append(node)
       c.setup?.(api)
@@ -209,16 +209,22 @@
    * The helpers a concept gets for one phone.
    * @returns {object} The api (see README.md).
    */
-  function makeApi(c, card, ph, slot, redraw, dark) {
+  function makeApi(c, card, ph, slot, redraw, dark, cap) {
     const api = {
       card, dark, phone: ph, slot, scroller: ph.querySelector('.scroller'), body: ph.querySelector('.screen-body'),
       photo, el, icons, lead, redraw,
+      // What happened, said on the caption above the phone: a note of the sketch, not the app's UI
+      // (the app has no toasts; its notices go to the strip above the tab bar)
       toast(text) {
-        ph.querySelector('.toast')?.remove()
-        const t = el(`<div class="toast glass">${text}</div>`)
-        ph.append(t)
-        setTimeout(() => { t.style.opacity = '0' }, 1400)
-        setTimeout(() => t.remove(), 1800)
+        cap.querySelector('.said')?.remove()
+        const t = el(`<span class="said">→ ${text.replace(/^→ /, '')}</span>`)
+        cap.querySelector('span').after(t)
+        cap.classList.add('saying')
+        clearTimeout(cap.sayTimer)
+        cap.sayTimer = setTimeout(() => {
+          t.remove()
+          cap.classList.remove('saying')
+        }, 2600)
       },
       stamps(opts = {}) {
         const box = el(`<div class="stamps ${opts.className ?? ''}"></div>`)

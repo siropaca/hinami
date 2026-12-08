@@ -98,7 +98,9 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .tab .badge { position: absolute; top: 5px; left: 54%; min-width: 17px; height: 17px; border-radius: 9px; background: var(--shu); color: var(--on-shu); font-size: 11px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 .tabrow .search { width: 62px; height: 62px; }
 .homebar { position: absolute; bottom: 8px; left: 50%; width: 138px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 31; }
-.toast { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 50; font-size: 12px; padding: 8px 14px; border-radius: 16px; white-space: nowrap; color: var(--ink); transition: opacity .3s; }
+/* what happened (api.toast), said on the caption, outside the phone */
+.cell .cap .said { flex: 1; margin: 0 8px 0 0; color: #e8d9b5; line-height: 1.45; text-wrap: pretty; }
+.cell .cap.saying > span:first-child { display: none; }
 
 /* ---------- the card as it is today (reference) ---------- */
 .card { background: var(--surface); border-radius: 6px; padding: 16px; position: relative; }
