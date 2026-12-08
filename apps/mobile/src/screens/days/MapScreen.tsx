@@ -11,7 +11,7 @@ import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
 import { navBarHeight } from '../../components/NavBar'
 import { useFold } from '../../components/PhoneFrame'
-import { TabHeader, TopEdge } from '../../components/Screen'
+import { BarEdge, TabHeader } from '../../components/Screen'
 import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
@@ -181,7 +181,7 @@ export function MapScreen({
           {places}
         </View>
       ) : null}
-      <TopEdge height={insets.top + navBarHeight + s('space6')} />
+      <BarEdge height={insets.top + navBarHeight} />
       <TabHeader
         header={<DaysWordmark />}
         toolbar={daysToolbar({ view: 'map', onView, onSettings })}

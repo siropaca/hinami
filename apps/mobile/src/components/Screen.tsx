@@ -343,19 +343,15 @@ export function TabHeader({
   )
 }
 
-/** How far the paper fades out below a fixed bar, into the page. */
-const barFade = 20
-
 /**
  * The paper under a fixed bar (a tab's header row, the bar of a thread): solid behind the bar,
- * so the wordmark and the buttons never sit on a scrolled photo, then a short fade into the
- * page instead of a hard line (the iOS 26 scroll edge, drawn on paper).
- * @returns A gradient overlay that does not take touches.
+ * so the wordmark and the buttons never sit on a scrolled photo or the map, and cut off at the
+ * bar's bottom. What scrolls under appears at that edge: no fade and no rule (2026-12-08, the
+ * maker: the fade under the header is not needed).
+ * @returns A paper overlay that does not take touches.
  */
 export function BarEdge({ height }: { readonly height: number }) {
   const { colors } = useTheme()
-  const id = `bar-${useId().replace(/:/g, '')}`
-  const total = height + barFade
   return (
     <View
       pointerEvents="none"
@@ -364,25 +360,11 @@ export function BarEdge({ height }: { readonly height: number }) {
         top: 0,
         left: 0,
         right: 0,
-        height: total,
+        height,
         zIndex: 10,
+        backgroundColor: colors.paper,
       }}
-    >
-      <Svg width="100%" height={total} aria-hidden>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.paper} stopOpacity={1} />
-            <Stop
-              offset={height / total}
-              stopColor={colors.paper}
-              stopOpacity={1}
-            />
-            <Stop offset="1" stopColor={colors.paper} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height={total} fill={`url(#${id})`} />
-      </Svg>
-    </View>
+    />
   )
 }
 
