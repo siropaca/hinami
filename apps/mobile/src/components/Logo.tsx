@@ -106,9 +106,10 @@ export function Wordmark({ height, color }: WordmarkProps) {
 }
 
 /**
- * The wordmark at the left of a tab's top row (日々, 好み, 友だち), on the line of the floating
- * buttons. It is part of the page and scrolls away with it, and stays on the page when the
- * buttons go to the side band (iPhone Duo).
+ * The wordmark at the left of a tab's top row (日々, 好み, 友だち, 検索), on the line of the
+ * floating buttons. It stays in the row as the page scrolls, on the blurred band that comes
+ * behind the row once the page has scrolled, and stays on the page when the buttons go to the
+ * side band (iPhone Duo).
  * @returns The wordmark.
  */
 export function TabWordmark() {

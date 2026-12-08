@@ -8,6 +8,8 @@ import {
 } from 'react'
 import {
   type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   ScrollView,
   type ScrollViewInstance,
   type ScrollViewProps,
@@ -21,12 +23,12 @@ import {
 import { useSpace, useTheme } from '../theme/theme'
 import {
   navBarHeight,
-  pageTopGap,
   SideBandButtons,
   useNavBarSpace,
   useUnderRow,
 } from './NavBar'
 import { useSideBand } from './PhoneFrame'
+import { ScrollEdge } from './ScrollEdge'
 import { useChromeBottomSpace } from './TabBarStandIn'
 import { compactMaxWidth } from './widePage'
 
@@ -210,8 +212,9 @@ export interface ScreenProps extends ScrollViewProps {
   readonly topSpace?: number
   readonly contentStyle?: ViewStyle
   /**
-   * What stands at the left of a tab's top row (the wordmark): part of the page, on the line of
-   * the floating buttons, and it scrolls away with the page like a large title.
+   * What stands at the left of a tab's top row (the wordmark), on the line of the floating
+   * buttons. It stays there as the page scrolls, and once the page has scrolled the row gets a
+   * blurred band behind it (ScrollEdge).
    */
   readonly header?: ReactNode
   /**
@@ -242,13 +245,14 @@ export function Screen({
   toolbar,
   bar = false,
   ref,
+  onScroll,
+  scrollEventThrottle = 16,
   ...rest
 }: ScreenProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const navSpace = useNavBarSpace()
   const chromeSpace = useChromeBottomSpace()
-  const s = useSpace()
   const buttons = toolbar ?? []
   // A tab's row stays at the top of the page, also when its buttons went to the side band or it
   // has none now (検索 before a result has a place), so every tab's large title starts on the
@@ -257,16 +261,23 @@ export function Screen({
   const underTabRow = useUnderRow(navBarHeight)
   const underNavBar = useUnderRow(navSpace)
   const under = row ? underTabRow : bar ? underNavBar : 0
+  const [scrolled, setScrolled] = useState(false)
+  const onPageScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const past = e.nativeEvent.contentOffset.y > 0
+    setScrolled((prev) => (prev === past ? prev : past))
+    onScroll?.(e)
+  }
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
         {...rest}
         ref={ref}
+        onScroll={onPageScroll}
+        scrollEventThrottle={scrollEventThrottle}
         style={{ flex: 1 }}
         contentContainerStyle={[
           {
-            paddingTop:
-              insets.top + (header === undefined ? under + topSpace : 0),
+            paddingTop: insets.top + under + topSpace,
             paddingHorizontal: screenMargin,
             paddingBottom: withChrome ? chromeSpace : insets.bottom + 24,
           },
@@ -274,45 +285,49 @@ export function Screen({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {header === undefined ? null : (
-          <View
-            style={{
-              height: navBarHeight,
-              justifyContent: 'center',
-              marginBottom: s(pageTopGap) + topSpace,
-            }}
-          >
-            {header}
-          </View>
-        )}
         {children}
       </ScrollView>
-      {row ? <TabHeader toolbar={buttons} /> : null}
+      {row ? (
+        <TabHeader
+          header={header}
+          toolbar={buttons}
+          edge={header !== undefined && scrolled}
+        />
+      ) : null}
     </View>
   )
 }
 
 /**
- * A tab's top row, fixed at the top of the page with nothing behind it: the toolbar's glass
- * buttons float at the right, and what scrolls passes under them (2026-12-08, the maker: not a
- * header, only the buttons float). On a page that does not scroll (the map) the wordmark stands
- * at its left. On a screen with the side band (iPhone Duo) the buttons are stacked in the band
- * instead, as the OS moves a toolbar there; the row keeps its room. Draw it at the page's origin
+ * A tab's top row, fixed at the top of the page: the wordmark at its left and the toolbar's glass
+ * buttons at its right. At the top of the page nothing is behind it; once the page has scrolled
+ * (edge), what passes under it is blurred on a band that ends at a clean edge, as in the iOS 26
+ * Photos tab (2026-12-09, the maker). On the map, which does not scroll, there is no band. On a
+ * screen with the side band (iPhone Duo) the buttons are stacked in the band instead, as the OS
+ * moves a toolbar there; the row keeps its room and the wordmark. Draw it at the page's origin
  * (a direct child of the page's root).
- * @returns The row, and the buttons in the band.
+ * @returns The row, its band, and the buttons in the side band.
  */
 export function TabHeader({
   header,
   toolbar = [],
+  edge = false,
 }: {
   readonly header?: ReactNode
   readonly toolbar?: readonly ReactNode[]
+  /** The page has scrolled under the row: draw the blurred band behind it. */
+  readonly edge?: boolean
 }) {
   const insets = useSafeAreaInsets()
   const band = useSideBand()
+  const s = useSpace()
   const buttons = Children.toArray(toolbar)
   return (
     <>
+      <ScrollEdge
+        visible={edge}
+        height={insets.top + navBarHeight + s(edgeBelowRow)}
+      />
       <View
         pointerEvents="box-none"
         style={{
@@ -338,6 +353,9 @@ export function TabHeader({
     </>
   )
 }
+
+/** How far the blurred band reaches under the top row: a little below the buttons. */
+const edgeBelowRow = 'space2'
 
 /** A thin rule (罫). */
 export function Rule({
