@@ -272,7 +272,7 @@ export function ArrangeScreen({
             )
           })}
         </View>
-        <View style={{ marginTop: s('space6'), alignItems: 'flex-start' }}>
+        <View style={{ marginTop: s('space6'), alignItems: 'flex-end' }}>
           <TextLink
             onPress={() => setOrder(likedOrder.filter((id) => byId.has(id)))}
           >

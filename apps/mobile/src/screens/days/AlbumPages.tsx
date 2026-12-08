@@ -899,7 +899,10 @@ function Colophon({
           <Text variant="footnote" color="inkSecondary">
             {`外したページが${page.hidden}つあります`}
           </Text>
-          <TextLink onPress={onRestorePages}>すべて戻す</TextLink>
+          {/* At the right of the line, also when it wraps under the words. */}
+          <TextLink onPress={onRestorePages} style={{ marginLeft: 'auto' }}>
+            すべて戻す
+          </TextLink>
         </View>
       ) : null}
       <FadeIn index={1} style={{ marginTop: s('space8') }}>

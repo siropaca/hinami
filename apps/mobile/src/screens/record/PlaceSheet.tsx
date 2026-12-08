@@ -62,7 +62,9 @@ export function PlaceSheet({
           <Text variant="subhead" color="inkSecondary">
             この記録には位置がないため、近くの店は出せません。店名で検索すると選べます。
           </Text>
-          <TextLink onPress={onSettings}>位置情報の設定を開く</TextLink>
+          <TextLink onPress={onSettings} style={{ alignSelf: 'flex-end' }}>
+            位置情報の設定を開く
+          </TextLink>
         </View>
       ) : null}
 

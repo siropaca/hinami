@@ -504,6 +504,7 @@ function LabelLinks({
       style={{
         flexDirection: 'row',
         flexWrap: 'wrap',
+        justifyContent: 'flex-end',
         columnGap: s('space6'),
         rowGap: s('space3'),
       }}

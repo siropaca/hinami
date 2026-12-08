@@ -190,7 +190,10 @@ export function MealScreen({
           </Text>
         ) : null}
         {vm.placeType === 'area' ? (
-          <TextLink onPress={onChooseShop} style={{ marginTop: s('space2') }}>
+          <TextLink
+            onPress={onChooseShop}
+            style={{ marginTop: s('space2'), alignSelf: 'flex-end' }}
+          >
             店を選ぶ
           </TextLink>
         ) : null}

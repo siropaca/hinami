@@ -104,7 +104,10 @@ function ItemRow({
           </Text>
         ) : null}
         {stack ? (
-          <TextLink onPress={onToggle} style={{ marginTop: s(4) }}>
+          <TextLink
+            onPress={onToggle}
+            style={{ marginTop: s(4), alignSelf: 'flex-end' }}
+          >
             {it.removed ? '戻す' : '外す'}
           </TextLink>
         ) : null}

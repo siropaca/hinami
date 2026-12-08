@@ -425,7 +425,12 @@ export function MealRow({
         >{`ほか${meal.more}品`}</Text>
       ) : null}
       {meal.placeType === 'area' && meal.recent ? (
-        <TextLink onPress={() => onChooseShop?.(meal.id)}>店を選ぶ</TextLink>
+        <TextLink
+          onPress={() => onChooseShop?.(meal.id)}
+          style={{ alignSelf: 'flex-end' }}
+        >
+          店を選ぶ
+        </TextLink>
       ) : null}
       <SelectionRibbon selected={selected} />
     </View>

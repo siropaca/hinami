@@ -905,6 +905,7 @@ function SearchNone({
           style={{
             flexDirection: 'row',
             flexWrap: 'wrap',
+            justifyContent: 'flex-end',
             columnGap: s('space6'),
             rowGap: s('space3'),
             marginTop: s('space2'),

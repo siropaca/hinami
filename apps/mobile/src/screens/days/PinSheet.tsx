@@ -194,7 +194,10 @@ function PinMeal({
         >{`ほか${meal.more}品`}</Text>
       ) : null}
       {meal.undecided ? (
-        <TextLink onPress={() => onChooseShop?.(meal.mealId)}>
+        <TextLink
+          onPress={() => onChooseShop?.(meal.mealId)}
+          style={{ alignSelf: 'flex-end' }}
+        >
           店を選ぶ
         </TextLink>
       ) : null}
