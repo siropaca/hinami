@@ -15,8 +15,8 @@ import { FadeIn } from '../../components/Motion'
 import { NavBar, useNavBarSpace } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import {
-  BarEdge,
   Rule,
+  TopEdge,
   useBottomEdge,
   useContentWidth,
 } from '../../components/Screen'
@@ -76,7 +76,6 @@ export function ThreadScreen({
   )
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <BarEdge height={insets.top + navBarHeight} />
       <NavBar onBack={onBack} title={vm.name} />
       <ScrollView
         ref={scroll}
@@ -136,6 +135,7 @@ export function ThreadScreen({
           </Text>
         )}
       </ScrollView>
+      <TopEdge height={insets.top + 10} />
       <View
         style={{
           position: 'absolute',

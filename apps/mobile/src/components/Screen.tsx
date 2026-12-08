@@ -229,8 +229,8 @@ export interface ScreenProps extends ScrollViewProps {
   readonly topSpace?: number
   readonly contentStyle?: ViewStyle
   /**
-   * The header row (buttons, the wordmark) at the top of a tab: it stays while the page scrolls,
-   * and the paper covers what passes under it (BarEdge). The large title stays in the page.
+   * What stands at the left of a tab's top row (the wordmark): part of the page, on the line of
+   * the floating buttons, and it scrolls away with the page like a large title.
    */
   readonly header?: ReactNode
   /**
@@ -240,8 +240,8 @@ export interface ScreenProps extends ScrollViewProps {
    */
   readonly toolbar?: readonly ReactNode[]
   /**
-   * A NavBar (back, close) floats above the page: the page starts under it, and the paper covers
-   * what passes under the bar, as under a header row.
+   * A NavBar (back, close) floats above the page: the page starts under its buttons, and what
+   * scrolls passes under them, as under a tab's toolbar.
    */
   readonly bar?: boolean
   /** The page's scroll, to bring a part into view (an item opened from elsewhere). */
@@ -281,7 +281,9 @@ export function Screen({
         style={{ flex: 1 }}
         contentContainerStyle={[
           {
-            paddingTop: (fixedTop ? barBottom : insets.top) + topSpace,
+            paddingTop:
+              (fixedTop && header === undefined ? barBottom : insets.top) +
+              (header === undefined ? topSpace : 0),
             paddingHorizontal: screenMargin,
             paddingBottom: withChrome ? chromeSpace : insets.bottom + 24,
           },
@@ -289,20 +291,32 @@ export function Screen({
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {header === undefined ? null : (
+          <View
+            style={{
+              height: navBarHeight,
+              justifyContent: 'center',
+              marginBottom: topSpace,
+            }}
+          >
+            {header}
+          </View>
+        )}
         {children}
       </ScrollView>
-      {fixedTop ? <BarEdge height={barBottom} /> : null}
-      {row ? <TabHeader header={header} toolbar={buttons} /> : null}
-      {fixedTop ? null : <TopEdge height={insets.top + 10} />}
+      <TopEdge height={insets.top + 10} />
+      {row ? <TabHeader toolbar={buttons} /> : null}
     </View>
   )
 }
 
 /**
- * A tab's header row, fixed at the top of the page: what stays on the page (the wordmark) at the
- * left and the toolbar's buttons at the right. On a screen with the side band (iPhone Duo) the
- * buttons are stacked in the band instead, as the OS moves a toolbar there; the row keeps its
- * room. Draw it at the page's origin (a direct child of the page's root).
+ * A tab's top row, fixed at the top of the page with nothing behind it: the toolbar's glass
+ * buttons float at the right, and what scrolls passes under them (2026-12-08, the maker: not a
+ * header, only the buttons float). On a page that does not scroll (the map) the wordmark stands
+ * at its left. On a screen with the side band (iPhone Duo) the buttons are stacked in the band
+ * instead, as the OS moves a toolbar there; the row keeps its room. Draw it at the page's origin
+ * (a direct child of the page's root).
  * @returns The row, and the buttons in the band.
  */
 export function TabHeader({
@@ -340,31 +354,6 @@ export function TabHeader({
         <SideBandButtons>{buttons}</SideBandButtons>
       ) : null}
     </>
-  )
-}
-
-/**
- * The paper under a fixed bar (a tab's header row, the bar of a thread): solid behind the bar,
- * so the wordmark and the buttons never sit on a scrolled photo or the map, and cut off at the
- * bar's bottom. What scrolls under appears at that edge: no fade and no rule (2026-12-08, the
- * maker: the fade under the header is not needed).
- * @returns A paper overlay that does not take touches.
- */
-export function BarEdge({ height }: { readonly height: number }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        height,
-        zIndex: 10,
-        backgroundColor: colors.paper,
-      }}
-    />
   )
 }
 

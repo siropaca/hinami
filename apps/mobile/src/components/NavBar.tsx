@@ -2,6 +2,7 @@ import { Children, type ReactNode, useEffect } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GlassIconButton } from './Controls'
+import { Glass } from './Glass'
 import { useSideBand } from './PhoneFrame'
 import { Text } from './Text'
 
@@ -75,14 +76,19 @@ export interface NavBarProps {
   /** Close (sheets and full-screen covers). Always drawn at the top right; back stays left. */
   readonly onClose?: () => void
   readonly onMore?: () => void
-  /** A small centered title that appears in the bar (inline title). */
+  /**
+   * A small centered title (inline title): in a glass capsule like the buttons, as nothing lies
+   * behind the row and the page passes under it (iOS 26 Messages shows whom you talk to so).
+   */
   readonly title?: string
   readonly right?: ReactNode
 }
 
 /**
- * The iOS 26 navigation row: round glass buttons floating over the paper. Back is at the left,
- * close is always at the right (作り手の判断, 2026-11-29). Large titles are part of the page.
+ * The iOS 26 navigation row: round glass buttons floating over the page, with nothing behind
+ * them; what scrolls passes under (2026-12-08, the maker: not a header, only the buttons float).
+ * Back is at the left, close is always at the right (作り手の判断, 2026-11-29). Large titles are
+ * part of the page.
  * Beside the list it came from (a spread's right page) there is no back button.
  */
 export function NavBar({
@@ -132,15 +138,29 @@ export function NavBar({
       {onBack ? (
         <GlassIconButton icon="back" label="戻る" onPress={onBack} />
       ) : null}
-      <View style={{ flex: 1, alignItems: 'center' }} pointerEvents="none">
+      <View
+        style={{ flex: 1, alignItems: 'center', paddingHorizontal: 8 }}
+        pointerEvents="none"
+      >
         {title ? (
-          <Text
-            variant="subhead"
-            numberOfLines={1}
-            style={{ fontWeight: '600' }}
+          <Glass
+            style={{
+              maxWidth: '100%',
+              minHeight: buttonSize,
+              borderRadius: buttonSize / 2,
+              paddingHorizontal: 16,
+              justifyContent: 'center',
+            }}
           >
-            {title}
-          </Text>
+            <Text
+              variant="subhead"
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={{ fontWeight: '600' }}
+            >
+              {title}
+            </Text>
+          </Glass>
         ) : null}
       </View>
       {right}
