@@ -12,9 +12,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
-import { NavBar, pageTopGap, useNavBarSpace } from '../../components/NavBar'
+import {
+  NavBar,
+  NavBarEdge,
+  pageTopGap,
+  useNavBarSpace,
+} from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { Rule, useBottomEdge, useContentWidth } from '../../components/Screen'
+import { useScrolled } from '../../components/ScrollEdge'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { MessageField, ReactionSeal } from './parts'
@@ -50,6 +56,7 @@ export function ThreadScreen({
   const edge = useBottomEdge()
   const navBarHeight = useNavBarSpace()
   const scroll = useRef<ScrollViewInstance>(null)
+  const [scrolled, onScroll] = useScrolled()
   const [keyboard, setKeyboard] = useState(0)
   useEffect(() => {
     const show = Keyboard.addListener(
@@ -74,6 +81,8 @@ export function ThreadScreen({
       <NavBar onBack={onBack} title={vm.name} />
       <ScrollView
         ref={scroll}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -130,6 +139,7 @@ export function ThreadScreen({
           </Text>
         )}
       </ScrollView>
+      <NavBarEdge visible={scrolled} />
       <View
         style={{
           position: 'absolute',

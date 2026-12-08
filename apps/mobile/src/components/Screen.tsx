@@ -8,8 +8,6 @@ import {
 } from 'react'
 import {
   type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
   ScrollView,
   type ScrollViewInstance,
   type ScrollViewProps,
@@ -22,13 +20,14 @@ import {
 } from 'react-native-safe-area-context'
 import { useSpace, useTheme } from '../theme/theme'
 import {
+  NavBarEdge,
   navBarHeight,
   SideBandButtons,
   useNavBarSpace,
   useUnderRow,
 } from './NavBar'
 import { useSideBand } from './PhoneFrame'
-import { ScrollEdge } from './ScrollEdge'
+import { ScrollEdge, useScrolled } from './ScrollEdge'
 import { useChromeBottomSpace } from './TabBarStandIn'
 import { compactMaxWidth } from './widePage'
 
@@ -225,7 +224,7 @@ export interface ScreenProps extends ScrollViewProps {
   readonly toolbar?: readonly ReactNode[]
   /**
    * A NavBar (back, close) floats above the page: the page starts under its buttons, and what
-   * scrolls passes under them, as under a tab's toolbar.
+   * scrolls passes under them, lightly blurred once the page has scrolled (NavBarEdge).
    */
   readonly bar?: boolean
   /** The page's scroll, to bring a part into view (an item opened from elsewhere). */
@@ -261,12 +260,7 @@ export function Screen({
   const underTabRow = useUnderRow(navBarHeight)
   const underNavBar = useUnderRow(navSpace)
   const under = row ? underTabRow : bar ? underNavBar : 0
-  const [scrolled, setScrolled] = useState(false)
-  const onPageScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const past = e.nativeEvent.contentOffset.y > 0
-    setScrolled((prev) => (prev === past ? prev : past))
-    onScroll?.(e)
-  }
+  const [scrolled, onPageScroll] = useScrolled(onScroll)
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
@@ -293,6 +287,8 @@ export function Screen({
           toolbar={buttons}
           edge={header !== undefined && scrolled}
         />
+      ) : bar ? (
+        <NavBarEdge visible={scrolled} />
       ) : null}
     </View>
   )

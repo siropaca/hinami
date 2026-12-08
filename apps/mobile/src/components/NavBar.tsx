@@ -6,6 +6,7 @@ import { useSpace } from '../theme/theme'
 import { GlassIconButton } from './Controls'
 import { Glass } from './Glass'
 import { useSideBand } from './PhoneFrame'
+import { ScrollEdge } from './ScrollEdge'
 import { Text } from './Text'
 
 /** Height of the floating navigation row. */
@@ -99,6 +100,31 @@ export function SideBandButtons({
   )
 }
 
+/** How far the light blur under the buttons reaches below their row before it is gone. */
+const softEdgeBelowRow: SpaceName = 'space6'
+
+/**
+ * The light blur behind a navigation row's buttons (back, close, 「…」) once the page under them
+ * has scrolled: it fades out downward, below the row (2026-12-09, the maker: buttons alone get
+ * a lighter blur too). Nothing is drawn when the buttons went to the side band (iPhone Duo), as
+ * no row is left at the top. Draw it beside the page's scroll, under the NavBar.
+ * @returns The blur, or nothing.
+ */
+export function NavBarEdge({ visible }: { readonly visible: boolean }) {
+  const insets = useSafeAreaInsets()
+  const band = useSideBand()
+  const s = useSpace()
+  if (band) return null
+  return (
+    <ScrollEdge
+      soft
+      visible={visible}
+      height={insets.top + navBarHeight + s(softEdgeBelowRow)}
+      fadeFrom={insets.top + navBarHeight / 2}
+    />
+  )
+}
+
 /** Props of NavBar. */
 export interface NavBarProps {
   readonly onBack?: () => void
@@ -114,8 +140,9 @@ export interface NavBarProps {
 }
 
 /**
- * The iOS 26 navigation row: round glass buttons floating over the page, with nothing behind
- * them; what scrolls passes under (2026-12-08, the maker: not a header, only the buttons float).
+ * The iOS 26 navigation row: round glass buttons floating over the page; what scrolls passes
+ * under (2026-12-08, the maker: not a header, only the buttons float), lightly blurred once the
+ * page has scrolled (NavBarEdge, drawn by the page's scroll).
  * Back is at the left, close is always at the right (作り手の判断, 2026-11-29). Large titles are
  * part of the page.
  * Beside the list it came from (a spread's right page) there is no back button.
