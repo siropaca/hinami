@@ -10,7 +10,7 @@ import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { TabWordmark } from '../../components/Logo'
 import { PressableScale } from '../../components/Motion'
-import { navBarHeight } from '../../components/NavBar'
+import { NavBar, navBarHeight } from '../../components/NavBar'
 import { useFold } from '../../components/PhoneFrame'
 import { TabHeader } from '../../components/Screen'
 import { useChromeBottomSpace } from '../../components/TabBarStandIn'
@@ -51,6 +51,13 @@ export interface MapScreenProps {
   readonly places?: ReactNode
   readonly onView?: (v: DaysView) => void
   readonly onSettings?: () => void
+  /**
+   * The map opened from a page (検索の結果): a back button and the page's words in a glass
+   * capsule stand at the top instead of the wordmark and 日々's buttons.
+   */
+  readonly onBack?: () => void
+  /** The words the map was opened for (what was searched), beside the back button. */
+  readonly title?: string
 }
 
 /**
@@ -66,7 +73,8 @@ export function latestPlaceKey(vm: MapVM): string | undefined {
 /**
  * 日々, the 地図 view: every meal's place as a pin with its newest print, on a quiet paper map.
  * It opens around the current location; near pins gather as the map zooms out, and a gathered
- * pin zooms in when tapped. Not filtered (history.md "マップ"). On the iPhone Duo held upright
+ * pin zooms in when tapped. Not filtered (history.md "マップ"). Opened from a search's results,
+ * it shows only their places, under a back button (onBack). On the iPhone Duo held upright
  * the map fills the half above the fold, and the chosen place's meals the half under it, as the
  * calendar and its day (direction.md "広い画面").
  */
@@ -79,6 +87,8 @@ export function MapScreen({
   places,
   onView,
   onSettings,
+  onBack,
+  title,
 }: MapScreenProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
@@ -182,10 +192,14 @@ export function MapScreen({
           {places}
         </View>
       ) : null}
-      <TabHeader
-        header={<TabWordmark />}
-        toolbar={daysToolbar({ view: 'map', onView, onSettings })}
-      />
+      {onBack ? (
+        <NavBar onBack={onBack} title={title} />
+      ) : (
+        <TabHeader
+          header={<TabWordmark />}
+          toolbar={daysToolbar({ view: 'map', onView, onSettings })}
+        />
+      )}
       <View
         pointerEvents="box-none"
         style={{

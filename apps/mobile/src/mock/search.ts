@@ -596,7 +596,7 @@ export function selectSearchPage(
 }
 
 /**
- * The meals a search would put on the map (for 日々's 地図 opened with `?q=`).
+ * The meals a search puts on its map (検索の結果の地図, opened with `?q=`).
  * @param state - Mock state.
  * @param query - What was typed.
  * @returns Meal ids.

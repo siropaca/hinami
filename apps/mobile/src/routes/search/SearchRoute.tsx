@@ -111,7 +111,7 @@ export default function SearchRoute() {
         }}
         onMap={() => {
           remember()
-          router.navigate({ pathname: '/', params: { view: 'map', q: query } })
+          router.push({ pathname: '/search-map', params: { q: query } })
         }}
       />
     </>

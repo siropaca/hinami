@@ -9,6 +9,7 @@ import {
 } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
+import { TabWordmark } from '../../components/Logo'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { useSideBand } from '../../components/PhoneFrame'
 import { Thumb } from '../../components/Photo'
@@ -983,8 +984,9 @@ export function SearchScreen(props: SearchScreenProps) {
         contentStyle={{
           paddingBottom: fieldBottomSpace(field, insets.bottom, band, place),
         }}
-        // The tab's row keeps its room with no button in it, so 検索 starts on the line of the
-        // other tabs' titles.
+        // The wordmark heads the tab as it heads the other tabs, and 検索 starts on the line of
+        // their titles.
+        header={<TabWordmark />}
         toolbar={
           hasMap
             ? [
