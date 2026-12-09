@@ -290,13 +290,14 @@ export const icons = {
     sf: 'lock',
     elements: [r(5.5, 10.5, 13, 10, 2), p('M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5')],
   },
-  hide: {
-    sf: 'eye.slash',
-    elements: [
-      p('M3.5 12s3-6 8.5-6 8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6z'),
-      c(12, 12, 2.8),
-      p('M5 4.5l14 15'),
-    ],
+  /**
+   * 好みに入れない: a circle with a slash, the mark of 「入れない」. The record stays in 日々 and
+   * search, so an eye with a slash (hidden from view) said the wrong thing (作り手の指摘、
+   * 2026-12-10). The same mark as block, which means another thing in another place.
+   */
+  exclude: {
+    sf: 'nosign',
+    elements: [c(12, 12, 7.5), p('M6.7 6.7l10.6 10.6')],
   },
   /** コピー (a message). */
   copy: {

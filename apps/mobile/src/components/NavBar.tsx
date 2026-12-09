@@ -12,6 +12,9 @@ import { Text } from './Text'
 /** Height of the floating navigation row. */
 export const navBarHeight = 52
 
+/** How far the navigation row's buttons stand in from the screen's edges. */
+export const navBarInset = 16
+
 /**
  * Room the navigation row takes at the top of the page: none when the OS puts the buttons in the
  * side band (iPhone Duo), so the page starts higher there, except on the pages of a spread, which
@@ -185,7 +188,7 @@ export function NavBar({
         left: 0,
         right: 0,
         height: navBarHeight,
-        paddingHorizontal: 16,
+        paddingHorizontal: navBarInset,
         flexDirection: 'row',
         alignItems: 'center',
         zIndex: 20,

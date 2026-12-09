@@ -19,9 +19,11 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import { useSpace, useTheme } from '../theme/theme'
+import { GlassIconButton } from './Controls'
 import {
   NavBarEdge,
   navBarHeight,
+  navBarInset,
   SideBandButtons,
   useNavBarSpace,
   useUnderRow,
@@ -223,6 +225,13 @@ export interface ScreenProps extends ScrollViewProps {
    */
   readonly toolbar?: readonly ReactNode[]
   /**
+   * 戻る at the left of a tab's top row, in place of the header (the wordmark): a tab's page that
+   * stands one step in from its start, as 検索 does once something is typed (2026-12-10, the
+   * maker: 検索のトップ以外はロゴではなく戻る). The row is then a row of buttons only, so its
+   * band is the lighter one of a NavBar.
+   */
+  readonly onBack?: () => void
+  /**
    * A NavBar (back, close) floats above the page: the page starts under its buttons, and what
    * scrolls passes under them, lightly blurred once the page has scrolled (NavBarEdge).
    */
@@ -242,6 +251,7 @@ export function Screen({
   contentStyle,
   header,
   toolbar,
+  onBack,
   bar = false,
   ref,
   onScroll,
@@ -256,7 +266,8 @@ export function Screen({
   // A tab's row stays at the top of the page, also when its buttons went to the side band or it
   // has none now (検索 before a result has a place), so every tab's large title starts on the
   // same line; a NavBar's row may go to the band.
-  const row = header !== undefined || toolbar !== undefined
+  const row =
+    header !== undefined || toolbar !== undefined || onBack !== undefined
   const underTabRow = useUnderRow(navBarHeight)
   const underNavBar = useUnderRow(navSpace)
   const under = row ? underTabRow : bar ? underNavBar : 0
@@ -281,35 +292,42 @@ export function Screen({
       >
         {children}
       </ScrollView>
+      {(row && onBack) || (!row && bar) ? (
+        <NavBarEdge visible={scrolled} />
+      ) : null}
       {row ? (
         <TabHeader
           header={header}
+          onBack={onBack}
           toolbar={buttons}
-          edge={header !== undefined && scrolled}
+          edge={header !== undefined && !onBack && scrolled}
         />
-      ) : bar ? (
-        <NavBarEdge visible={scrolled} />
       ) : null}
     </View>
   )
 }
 
 /**
- * A tab's top row, fixed at the top of the page: the wordmark at its left and the toolbar's glass
- * buttons at its right. At the top of the page nothing is behind it; once the page has scrolled
+ * A tab's top row, fixed at the top of the page: the wordmark (or 戻る) at its left and the
+ * toolbar's glass buttons at its right. The buttons stand in from the screen's edges as a
+ * NavBar's do (navBarInset), as the OS places a navigation bar's buttons, so a button keeps its
+ * place from page to page; the wordmark stands on the page's margin, over the title. At the top of the page nothing is behind it; once the page has scrolled
  * (edge), what passes under it is blurred on a band that ends at a clean edge, as in the iOS 26
  * Photos tab (2026-12-09, the maker). On the map, which does not scroll, there is no band. On a
  * screen with the side band (iPhone Duo) the buttons are stacked in the band instead, as the OS
- * moves a toolbar there; the row keeps its room and the wordmark. Draw it at the page's origin
- * (a direct child of the page's root).
+ * moves a toolbar there; the row keeps its room and the wordmark, and 戻る goes to the band first,
+ * as a NavBar's does. Draw it at the page's origin (a direct child of the page's root).
  * @returns The row, its band, and the buttons in the side band.
  */
 export function TabHeader({
   header,
+  onBack,
   toolbar = [],
   edge = false,
 }: {
   readonly header?: ReactNode
+  /** 戻る, in place of the header. */
+  readonly onBack?: () => void
   readonly toolbar?: readonly ReactNode[]
   /** The page has scrolled under the row: draw the blurred band behind it. */
   readonly edge?: boolean
@@ -318,6 +336,10 @@ export function TabHeader({
   const band = useSideBand()
   const s = useSpace()
   const buttons = Children.toArray(toolbar)
+  const back = onBack ? (
+    <GlassIconButton key="back" icon="back" label="戻る" onPress={onBack} />
+  ) : null
+  const banded = back ? [back, ...buttons] : buttons
   return (
     <>
       <ScrollEdge
@@ -329,8 +351,8 @@ export function TabHeader({
         style={{
           position: 'absolute',
           top: insets.top,
-          left: screenMargin,
-          right: screenMargin,
+          left: back ? navBarInset : screenMargin,
+          right: navBarInset,
           height: navBarHeight,
           flexDirection: 'row',
           alignItems: 'center',
@@ -338,13 +360,14 @@ export function TabHeader({
           zIndex: 20,
         }}
       >
+        {back && !band ? back : null}
         <View pointerEvents="box-none" style={{ flex: 1 }}>
-          {header}
+          {back ? null : header}
         </View>
         {band ? null : buttons}
       </View>
-      {band && buttons.length > 0 ? (
-        <SideBandButtons>{buttons}</SideBandButtons>
+      {band && banded.length > 0 ? (
+        <SideBandButtons>{banded}</SideBandButtons>
       ) : null}
     </>
   )

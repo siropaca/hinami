@@ -937,6 +937,9 @@ function SearchNone({
   )
 }
 
+/** 戻る drawn without a handler (the gallery). */
+function noBack(): void {}
+
 /** Props of SearchScreen. */
 export interface SearchScreenProps extends StartHandlers, ResultHandlers {
   readonly vm: SearchPageVM
@@ -950,6 +953,8 @@ export interface SearchScreenProps extends StartHandlers, ResultHandlers {
   readonly onCancel?: () => void
   /** The folded tab button on the left of the field. */
   readonly onLeave?: () => void
+  /** 戻る at the top left of the results: back to the start page, the field emptied. */
+  readonly onBack?: () => void
   readonly backTab?: BackTab
   readonly onMap?: () => void
   /** Conversion candidates on the keyboard stand-in. */
@@ -988,9 +993,12 @@ export function SearchScreen(props: SearchScreenProps) {
         contentStyle={{
           paddingBottom: fieldBottomSpace(field, insets.bottom, band, place),
         }}
-        // The wordmark heads the tab as it heads the other tabs, and 検索 starts on the line of
-        // their titles.
+        // The wordmark heads the start page as it heads the other tabs, and 検索 starts on the
+        // line of their titles. Once something is typed the page is the results, one step in
+        // from the start, so 戻る stands there instead (作り手の指摘、2026-12-10): in the same
+        // row, so the title does not move.
         header={<TabWordmark />}
+        onBack={vm.type === 'start' ? undefined : (props.onBack ?? noBack)}
         toolbar={
           hasMap
             ? [

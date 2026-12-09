@@ -88,6 +88,10 @@ export default function SearchRoute() {
         onQuery={setQuery}
         onSubmit={remember}
         onCancel={() => fill('')}
+        onBack={() => {
+          fill('')
+          bar.current?.blur()
+        }}
         onLeave={out?.leave ?? (() => router.navigate('/'))}
         backTab={out?.backTab}
         onRecent={fill}

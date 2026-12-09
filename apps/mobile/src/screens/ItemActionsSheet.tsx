@@ -83,7 +83,11 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
         </>
       ) : null}
       <Rule />
-      <ListRow icon="hide" label="好みに入れない" onPress={props.onExclude} />
+      <ListRow
+        icon="exclude"
+        label="好みに入れない"
+        onPress={props.onExclude}
+      />
       <Rule />
       <ListRow
         icon="trash"
