@@ -10,9 +10,10 @@
   },
   "scripts": {
     "test": "node --test src/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -b"
   },
   "devDependencies": {
+    "@types/node": "~24.19.4",
     "typescript": "~6.0.3"
   }
 }
