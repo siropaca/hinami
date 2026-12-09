@@ -4,8 +4,9 @@ import { Icon } from './Icon'
 import { Text } from './Text'
 
 /**
- * 前にも: one gold sentence that the same item was kept before (which time, when, the feeling), and
- * opens that earlier record. The confirm card and 食事の詳細 share it.
+ * 前にも: one gold sentence that the same item was kept before (which time, when, the feeling). It
+ * opens これまでの記録, every earlier time in one sheet, where one time is chosen to open. The
+ * confirm card, 写真なしで残す and 食事の詳細 share it.
  */
 export function PreviousLine({
   text,
@@ -20,8 +21,8 @@ export function PreviousLine({
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="link"
-      accessibilityHint="前の記録を開きます"
+      accessibilityRole="button"
+      accessibilityHint="これまでの記録が開きます"
       style={({ pressed }) => ({
         minHeight: 44,
         paddingVertical: s('space2'),

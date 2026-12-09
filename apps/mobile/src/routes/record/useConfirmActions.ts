@@ -48,9 +48,8 @@ export function useConfirmActions(
     },
     onNamePhoto: () =>
       router.push({ pathname: '/name-photo', params: { target: key } }),
-    onPrevious: (itemId) => {
-      router.dismissAll()
-      router.push({ pathname: '/item/[id]', params: { id: itemId } })
-    },
+    // これまでの記録 opens over the card; the card stays under it until a time is opened.
+    onPrevious: (itemId) =>
+      router.push({ pathname: '/previous/[id]', params: { id: itemId } }),
   }
 }

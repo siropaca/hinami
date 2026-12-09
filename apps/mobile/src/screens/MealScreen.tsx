@@ -116,7 +116,7 @@ export interface MealScreenProps {
   /** The 「…」 of one item (直す, まとめる, 好みに入れない, 消す). */
   readonly onItemMore?: (itemId: string) => void
   readonly onFeeling?: (itemId: string, f: Feeling) => void
-  /** 前にも: opens the earlier record of the same item. */
+  /** 前にも: opens これまでの記録 at the newest earlier record of the same item. */
   readonly onPrevious?: (itemId: string) => void
   readonly onChooseShop?: () => void
   /** Shows a photo large (an item's, or a meal photo). */

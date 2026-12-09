@@ -36,10 +36,9 @@ export default function NoPhotoRoute() {
           onPlace={() =>
             router.push({ pathname: '/place', params: { target: 'noPhoto' } })
           }
-          onPrevious={(itemId) => {
-            router.dismissAll()
-            router.push({ pathname: '/item/[id]', params: { id: itemId } })
-          }}
+          onPrevious={(itemId) =>
+            router.push({ pathname: '/previous/[id]', params: { id: itemId } })
+          }
           onKeep={() => {
             if (!vm.canKeep) return
             dispatch(noPhotoKeepAction(name, edit))

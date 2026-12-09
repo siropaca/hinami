@@ -6,7 +6,7 @@ import { NotFound } from './NotFound'
 
 /**
  * 食事の詳細, connected to the mock store. Opened at an item (?item=), it scrolls there: that is
- * how an item opens from a kind's page, a ranking, 前にも or search.
+ * how an item opens from a kind's page, a ranking, これまでの記録 (前にも) or search.
  */
 export default function MealRoute() {
   const { id, item } = useLocalSearchParams<{ id: string; item?: string }>()
@@ -43,7 +43,7 @@ export function MealAt({
         dispatch({ type: 'setFeeling', itemId, feeling })
       }
       onPrevious={(itemId) =>
-        router.push({ pathname: '/item/[id]', params: { id: itemId } })
+        router.push({ pathname: '/previous/[id]', params: { id: itemId } })
       }
       onPhoto={(photoId) =>
         router.push({ pathname: '/photo/[id]', params: { id: photoId } })

@@ -365,3 +365,26 @@ export interface MealSheetVM {
   /** 取り消す is offered only while this meal is the current meal. */
   readonly canUndo: boolean
 }
+
+/** これまでの記録: the earlier records of one name, opened from 前にも. */
+export interface PreviousSheetVM {
+  /** The name kept again. */
+  readonly title: string
+  /** 前に残した3回 · 新しい順 */
+  readonly note: string
+  /** Newest first: the first is the 前回 of the sentence. */
+  readonly records: readonly PreviousRecordVM[]
+}
+
+/** One earlier record of the name: when, where, the feeling and the memo of that time. */
+export interface PreviousRecordVM {
+  readonly itemId: string
+  /** 昨日, 10月20日, 2025年11月30日 */
+  readonly heading: string
+  /** 12:40 · 麺屋 ひかり */
+  readonly note: string
+  readonly feeling?: Feeling
+  readonly memo?: string
+  readonly thumb: ThumbVM
+  readonly a11yLabel: string
+}

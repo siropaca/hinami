@@ -34,6 +34,8 @@ import type {
   MealRowVM,
   MealSheetVM,
   MealVM,
+  PreviousRecordVM,
+  PreviousSheetVM,
   RankTierVM,
   RecordLineVM,
   SearchVM,
@@ -296,6 +298,31 @@ export function previousText(
 }
 
 /**
+ * The records kept under one name before a time, newest first: what 前にも counts, and what
+ * これまでの記録 lists.
+ * @param state - Mock state.
+ * @param name - The name.
+ * @param before - Only records before this time count.
+ * @param exceptId - The item itself.
+ * @returns Each record with its meal.
+ */
+function keptBefore(
+  state: MockState,
+  name: string,
+  before: string,
+  exceptId?: string,
+): { readonly i: Item; readonly m: Meal }[] {
+  const mealOf = new Map(state.meals.map((m) => [m.id, m]))
+  return state.items
+    .filter((i) => i.id !== exceptId && i.name === name)
+    .flatMap((i) => {
+      const m = mealOf.get(i.mealId)
+      return m && m.at < before ? [{ i, m }] : []
+    })
+    .sort((a, b) => b.m.at.localeCompare(a.m.at))
+}
+
+/**
  * 前にも: the newest earlier record with the same name, with how many times it has been kept.
  * @param state - Mock state.
  * @param name - The name.
@@ -312,12 +339,7 @@ export function previousOf(
   const n = name?.trim()
   if (!n) return undefined
   const t = dayOf(new Date(state.now))
-  const mealAt = new Map(state.meals.map((m) => [m.id, m.at]))
-  const same = state.items
-    .filter((i) => i.id !== exceptId && i.name === n)
-    .map((i) => ({ i, at: mealAt.get(i.mealId) ?? '' }))
-    .filter((x) => x.at && x.at < before)
-    .sort((a, b) => b.at.localeCompare(a.at))
+  const same = keptBefore(state, n, before, exceptId)
   const last = same[0]
   if (!last) return undefined
   const feeling: Feeling | undefined = last.i.feeling
@@ -325,9 +347,57 @@ export function previousOf(
     itemId: last.i.id,
     text: previousText(
       same.length + 1,
-      dayHeading(dayOf(new Date(last.at)), t),
+      dayHeading(dayOf(new Date(last.m.at)), t),
       feeling,
     ),
+  }
+}
+
+/**
+ * これまでの記録: every earlier record of a name, opened from 前にも. It is opened at the newest
+ * of them (the 前回 of the sentence) and lists that one and all before it, newest first, so it
+ * holds the same records the sentence counts, also for a record not kept yet.
+ * @param state - Mock state.
+ * @param itemId - The newest earlier record (PreviousVM.itemId).
+ * @returns The sheet, or undefined.
+ */
+export function selectPreviousSheet(
+  state: MockState,
+  itemId: string,
+): PreviousSheetVM | undefined {
+  const item = state.items.find((i) => i.id === itemId)
+  const meal = item && state.meals.find((m) => m.id === item.mealId)
+  const name = item?.name?.trim()
+  if (!item || !meal || !name) return undefined
+  const t = dayOf(new Date(state.now))
+  const records = [
+    { i: item, m: meal },
+    ...keptBefore(state, name, meal.at, item.id),
+  ].map(({ i, m }): PreviousRecordVM => {
+    const heading = dayHeading(dayOf(new Date(m.at)), t)
+    const note = `${clockTime(new Date(m.at))} · ${placeTitle(m)}`
+    const memo = i.memo?.trim() || undefined
+    return {
+      itemId: i.id,
+      heading,
+      note,
+      feeling: i.feeling,
+      memo,
+      thumb: thumbOf(i),
+      a11yLabel: [
+        heading,
+        note.replace(' · ', '、'),
+        i.feeling ? feelingLabel[i.feeling] : undefined,
+        memo ? `メモ ${memo}` : undefined,
+      ]
+        .filter(Boolean)
+        .join('、'),
+    }
+  })
+  return {
+    title: name,
+    note: `前に残した${records.length}回 · 新しい順`,
+    records,
   }
 }
 

@@ -492,7 +492,7 @@ const viewEntries: readonly GalleryEntry[] = [
     area: 'days',
     title: 'その日の記録 (暦で 11月22日 を押したとき)',
     note: '暦の上にシートで開き、日々と同じ食事の行で見せる。右上の丸いボタンか左右のスワイプで、記録のある前後の日へ移る。下げると、暦の同じ月に戻る',
-    tab: 'days',
+    wideTab: 'days',
     variants: ['light', 'dark', 'large'],
     state: rich,
     wide: (s) => calendarSpread(s, '2026-11', '2026-11-22'),

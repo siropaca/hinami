@@ -4,9 +4,11 @@ import { SheetFrame } from '../../components/Sheet'
 import { SheetPage, Spread } from '../../components/Spread'
 import { photos } from '../../mock/photos'
 import {
+  previousOf,
   selectDays,
   selectKindPage,
   selectMeal,
+  selectPreviousSheet,
   selectTaste,
 } from '../../mock/selectors'
 import { initialState, type MockState } from '../../mock/store'
@@ -35,6 +37,7 @@ import { ItemActionsSheet } from '../../screens/ItemActionsSheet'
 import { KindPageScreen } from '../../screens/KindPageScreen'
 import { MealScreen } from '../../screens/MealScreen'
 import { PhotoViewer } from '../../screens/PhotoViewer'
+import { PreviousSheet } from '../../screens/PreviousSheet'
 import { TasteScreen } from '../../screens/TasteScreen'
 import {
   PrefectureSheet,
@@ -154,6 +157,19 @@ function shelfOrder(s: MockState): string[] {
   return selectTaste(s).kinds.map((k) => k.kindId)
 }
 
+/**
+ * これまでの記録 of 特製醤油らーめん, as opened from its 前にも in 食事の詳細 (11月28日, the third
+ * time).
+ * @param s - Mock state.
+ * @returns The sheet.
+ */
+function previousSheetOf(s: MockState) {
+  const item = s.items.find((i) => i.id === 'm-1128-hikari-i1')
+  const meal = item && s.meals.find((m) => m.id === item.mealId)
+  const prev = meal && previousOf(s, item.name, meal.at, item.id)
+  return prev ? selectPreviousSheet(s, prev.itemId) : undefined
+}
+
 /** The end of 好みがまだの品 for コーヒー: both cups of ブレンド answered. */
 const coffeeDone = pendingDoneDemo(initialState)
 
@@ -243,7 +259,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal-at-item',
     area: 'taste',
     title: '食事の詳細 (外から品を開いたとき)',
-    note: '種類のページ、順位、前にも、検索から品を押すと、品だけのページではなく、その食事の詳細をその品の位置で開く。左の余白に金の線が出て、静かに消える',
+    note: '種類のページ、順位、これまでの記録 (前にも)、検索から品を押すと、品だけのページではなく、その食事の詳細をその品の位置で開く。左の余白に金の線が出て、静かに消える',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     wide: (s) =>
@@ -255,6 +271,33 @@ export const entries: readonly GalleryEntry[] = [
       const item = s.items.find((i) => i.id === 'm-1128-hikari-i1')
       const vm = item ? selectMeal(s, item.mealId) : undefined
       return vm ? <MealScreen vm={vm} focusItemId={item?.id} /> : null
+    },
+  },
+  {
+    id: 'previous-sheet',
+    area: 'taste',
+    title: 'これまでの記録 (前にもを押したとき)',
+    note: '食事の詳細や残すときの画面で「N回目です。前回は…」を押すと開く。題に名前、前に残したときを新しい順に並べ、写真、日、時刻と店、そのときの好みとメモを出す。押すと、そのときの食事の詳細を、その品の位置で開く',
+    wideTab: 'days',
+    variants: ['light', 'dark', 'large'],
+    wide: (s) => {
+      const vm = previousSheetOf(s)
+      return overMealSpread(s, vm ? <PreviousSheet vm={vm} /> : null)
+    },
+    render: (s) => {
+      const item = s.items.find((i) => i.id === 'm-1128-hikari-i1')
+      const meal = item ? selectMeal(s, item.mealId) : undefined
+      const vm = previousSheetOf(s)
+      return (
+        <View style={{ flex: 1 }}>
+          {meal ? <MealScreen vm={meal} focusItemId={item?.id} /> : null}
+          <View style={StyleSheet.absoluteFill}>
+            <SheetFrame detent={0.5}>
+              {vm ? <PreviousSheet vm={vm} onClose={noop} /> : null}
+            </SheetFrame>
+          </View>
+        </View>
+      )
     },
   },
   {
@@ -282,7 +325,7 @@ export const entries: readonly GalleryEntry[] = [
     area: 'taste',
     title: '品の「…」',
     note: '食事の詳細で、品の名前の右の「…」から。直す、前の品にまとめる (2 品目から)、1 品にまとめる (2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
-    tab: 'days',
+    wideTab: 'days',
     wide: (s) =>
       overMealSpread(
         s,

@@ -31,7 +31,7 @@ export default function SheetRoute() {
             }}
             onPrevious={(id) => {
               router.back()
-              router.push({ pathname: '/item/[id]', params: { id } })
+              router.push({ pathname: '/previous/[id]', params: { id } })
             }}
             onEdit={() => {
               router.back()

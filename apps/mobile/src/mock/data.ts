@@ -575,6 +575,7 @@ const specs: MealSpec[] = [
         photo: 'ramen',
         feeling: 'like',
         sub: '醤油',
+        memo: '麺かためで頼んだ。次は味玉を足す',
       },
     ],
   },
