@@ -171,27 +171,28 @@ export const icons = {
     ],
   },
   /**
-   * まとめる (items into one): two lines joining into one. Two squares on each other read as
-   * copy (作り手の指摘、2026-12-10).
+   * まとめる (items into one): two lines joining into one, pointing right. Two squares on each
+   * other read as copy, and pointing up it read less as a flow (作り手の指摘、2026-12-10). In
+   * SwiftUI, the SF Symbol turned a quarter to the right.
    */
   merge: {
     sf: 'arrow.triangle.merge',
     elements: [
-      p('M12 12.5V4'),
-      p('M8 8l4-4 4 4'),
-      p('M5 20.5V19c0-3.5 7-3 7-6.5'),
-      p('M19 20.5V19c0-3.5-7-3-7-6.5'),
+      p('M11.5 12H20'),
+      p('M16 8l4 4-4 4'),
+      p('M3.5 5H5c3.5 0 3 7 6.5 7'),
+      p('M3.5 19H5c3.5 0 3-7 6.5-7'),
     ],
   },
-  /** 分ける (a meal into two): one line parting in two, the reverse of merge. */
+  /** 分ける (a meal into two): one line parting in two, the reverse of merge, pointing right. */
   split: {
     sf: 'arrow.triangle.branch',
     elements: [
-      p('M12 20.5V15.5'),
-      p('M12 15.5c0-3.5-7-3-7-6.5V4'),
-      p('M12 15.5c0-3.5 7-3 7-6.5V4'),
-      p('M2 7l3-3 3 3'),
-      p('M16 7l3-3 3 3'),
+      p('M3.5 12H8.5'),
+      p('M8.5 12c3.5 0 3-7 6.5-7H20'),
+      p('M8.5 12c3.5 0 3 7 6.5 7H20'),
+      p('M17 2l3 3-3 3'),
+      p('M17 16l3 3-3 3'),
     ],
   },
   edit: {
