@@ -1,6 +1,6 @@
 import { line, rankUnitSize, textStyles, unitGap } from '@hinami/design'
 import type { Rank as RankValue } from '@hinami/domain'
-import { Text as RNText, View } from 'react-native'
+import { Text as RNText, type TextStyle, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
 
 /** Props of Rank. */
@@ -12,46 +12,85 @@ export interface RankProps {
 }
 
 /**
+ * Two short rules standing in for the numeral of an item with no rank yet, so the slot reads
+ * 「--位」 like a blank figure. One rule before 位 reads as 一位 (first place), so there are two.
+ * They are drawn rather than set in Cormorant, whose hyphens are slanted brush strokes. An unseen
+ * figure set in the numeral's own style gives the box the numeral's height and baseline, so 位
+ * sits where it does after a number; the rules ride at the middle of that line.
+ */
+function NoRankFigure({
+  numeralStyle,
+  numeral,
+  color,
+}: {
+  readonly numeralStyle: TextStyle
+  readonly numeral: number
+  readonly color: string
+}) {
+  const rule = {
+    width: Math.round(numeral * 0.22),
+    height: Math.max(line.noteRule, numeral * 0.05),
+    backgroundColor: color,
+  }
+  return (
+    <View
+      style={{ width: Math.round(numeral * 0.54) }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <RNText
+        allowFontScaling={false}
+        style={[numeralStyle, { color: 'transparent' }]}
+      >
+        0
+      </RNText>
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <View style={rule} />
+        <View style={rule} />
+      </View>
+    </View>
+  )
+}
+
+/**
  * A rank written as "1位": the numeral in Cormorant Garamond and a small 位 in mincho
  * (about 30% of the numeral) on the same baseline, an eighth of the numeral apart (unitGap). Decided ranks are gold, tentative
- * ranks are pale ink, and items not compared yet get a short rule in the slot.
+ * ranks are pale ink, and an item with no rank yet reads 「--位」 in pale ink, in the same slot and type as a number.
  */
 export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
   const theme = useTheme()
   const scale = Math.min(theme.textScale, textStyles.rank.maxScale ?? 1)
   const numeral = size * scale
   const slot = width ?? Math.round(numeral * 1.45)
-  if (rank.state === 'none' || rank.value === undefined) {
-    // A short rule where the number will be printed, so the column reads the same before any
-    // comparison as after (direction.md 「ランキング」).
-    return (
-      <View
-        style={{
-          width: slot,
-          height: numeral * 1.05,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-        accessible
-        accessibilityLabel="まだ比べていません"
-      >
-        <View
-          style={{
-            width: Math.round(numeral * 0.6),
-            height: line.noteRule,
-            backgroundColor: theme.colors.inkSecondary,
-            opacity: 0.6,
-          }}
-        />
-      </View>
-    )
-  }
+  const value = rank.state === 'none' ? undefined : rank.value
   const color =
-    rank.state === 'decided' ? theme.colors.gold : theme.colors.inkSecondary
+    rank.state === 'decided' && value !== undefined
+      ? theme.colors.gold
+      : theme.colors.inkSecondary
   const label =
-    rank.state === 'decided'
-      ? `${rank.value}位`
-      : `${rank.value}位、まだ決まっていません`
+    value === undefined
+      ? 'まだ順位がありません'
+      : rank.state === 'decided'
+        ? `${value}位`
+        : `${value}位、まだ決まっていません`
+  const numeralStyle: TextStyle = {
+    ...fontOf('latin', theme.platform),
+    fontSize: numeral,
+    lineHeight: numeral * 1.05,
+    color,
+    fontVariant: ['lining-nums'],
+  }
   return (
     <View
       style={{
@@ -64,18 +103,17 @@ export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
       accessible
       accessibilityLabel={label}
     >
-      <RNText
-        allowFontScaling={false}
-        style={{
-          ...fontOf('latin', theme.platform),
-          fontSize: numeral,
-          lineHeight: numeral * 1.05,
-          color,
-          fontVariant: ['lining-nums'],
-        }}
-      >
-        {rank.value}
-      </RNText>
+      {value === undefined ? (
+        <NoRankFigure
+          numeralStyle={numeralStyle}
+          numeral={numeral}
+          color={color}
+        />
+      ) : (
+        <RNText allowFontScaling={false} style={numeralStyle}>
+          {value}
+        </RNText>
+      )}
       <RNText
         allowFontScaling={false}
         style={{

@@ -64,7 +64,7 @@ export function SubKindChips({
   )
 }
 
-/** One ranked line: 1位 (a short rule before it is compared), the print, the name and where. */
+/** One ranked line: 1位 (「--位」 while it has no rank), the print, the name and where. */
 export function RankRow({
   e,
   onPress,
@@ -103,7 +103,7 @@ export function RankRow({
 const shownPerTier = 3
 
 /**
- * 自分の順位: tiers by feeling, decided ranks in gold, tentative in pale ink, uncompared bare.
+ * 自分の順位: tiers by feeling, decided ranks in gold, tentative in pale ink, 「--位」 for items with no rank yet.
  * Only the top of 大好き and 好き shows; the rest folds.
  */
 export function Ranking({

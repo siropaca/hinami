@@ -187,7 +187,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'parts-feeling-rank',
     area: 'parts',
     title: '好みのボタンと順位',
-    note: '好みの4つのボタンは行の幅いっぱいに割り付ける。順位は「1位」。決まった順位は金、途中は薄い墨で同率、まだは番号なし',
+    note: '好みの4つのボタンは行の幅いっぱいに割り付ける。順位は「1位」。決まった順位は金、途中は薄い墨で同率、まだは「--位」',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="答える所 (行の幅いっぱい)">
