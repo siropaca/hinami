@@ -33,6 +33,7 @@
     <span class="nav" id="nav"></span>
   </div>
   <div id="concepts"></div>
+  <p class="seen-link"><a id="seen-link" href="?all=1">見送った案も見る (レビューの記録)</a></p>
 </div>
 <script src="base.js"></script>
 <script src="groups.js"></script>
@@ -42,6 +43,7 @@
 <script src="concepts/apps.js"></script>
 <script src="concepts/flow.js"></script>
 <script src="concepts/info.js"></script>
+<script src="concepts/pick.js"></script>
 <script src="verdicts.js"></script>
 <script>
   const setTheme = (id) => {
@@ -74,6 +76,12 @@
     Sketch.concepts.splice(0, Sketch.concepts.length, ...Sketch.concepts.filter((c) => keep.includes(c.key)))
     document.body.classList.add('only')
   }
+  if (q.get('all') === '1') {
+    const a = document.getElementById('seen-link')
+    a.href = '?'
+    a.textContent = '残した案だけを見る'
+  }
+  if (q.get('only')) document.querySelector('.seen-link').hidden = true
   Sketch.render()
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
 </script>
