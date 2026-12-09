@@ -1210,8 +1210,8 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
           title: kindName(last.kindId),
           note:
             meal.place.type === 'shop'
-              ? '種類と店は自動で入りました'
-              : '種類は自動で入りました',
+              ? '種類と店は自動入力されました'
+              : '種類は自動入力されました',
         }
       : undefined,
     previous:

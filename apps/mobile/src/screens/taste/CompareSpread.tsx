@@ -193,7 +193,7 @@ function ChoiceSeal() {
   return (
     <Animated.View
       accessible
-      accessibilityLabel="選びました"
+      accessibilityLabel="選択しました"
       accessibilityLiveRegion="polite"
       style={{ opacity: v, transform: [{ scale }] }}
     >

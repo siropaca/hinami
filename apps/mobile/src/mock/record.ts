@@ -445,11 +445,11 @@ function placeField(
     return {
       value: choice.name,
       badge: choice.bought ? '買ってきた' : undefined,
-      note: choice.bought ? '食事は家のままです' : '選びました',
+      note: choice.bought ? '食事は家のままです' : '選択しました',
     }
-  if (choice?.type === 'home') return { value: '家', note: '選びました' }
+  if (choice?.type === 'home') return { value: '家', note: '選択しました' }
   if (choice?.type === 'notShop')
-    return { value: '店ではない', note: '選びました' }
+    return { value: '店ではない', note: '選択しました' }
   if (opts.noLocation || where.type === 'none')
     return {
       value: '店を検索',
@@ -466,7 +466,7 @@ function placeField(
     }
   }
   if (where.type === 'shop')
-    return { value: where.name, note: `${where.area} · 自動で入りました` }
+    return { value: where.name, note: `${where.area} · 自動入力されました` }
   if (where.type === 'home')
     return { value: '家', note: '買ってきたものなら、買った店を選べます' }
   if (where.type === 'notShop') return { value: '店ではない', note: where.area }
@@ -492,7 +492,7 @@ function kindField(
   opts: ConfirmOptions = {},
   from: 'photo' | 'name' = 'photo',
 ): FieldVM {
-  if (chosen) return { value: kindLabel(chosen), note: '選びました' }
+  if (chosen) return { value: kindLabel(chosen), note: '選択しました' }
   if (opts.ai === 'off' && !aiKind)
     return {
       value: '種類を選ぶ',
