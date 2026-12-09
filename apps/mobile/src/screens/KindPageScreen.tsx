@@ -236,7 +236,7 @@ export interface KindPageScreenProps {
 /**
  * 種類のページ: one book of the user's taste for a kind. From the top: the cover (いまのいちばん),
  * fine kinds, items still waiting for a feeling, the preface, what to try next, the ranking,
- * this page's stamps, and every record (same names folded together).
+ * this kind's stamps (the seals alone; names and dates are read aloud), and every record (same names folded together).
  */
 export function KindPageScreen(props: KindPageScreenProps) {
   const { vm } = props
@@ -462,7 +462,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
         {vm.stamps.length > 0 ? (
           <View style={{ marginTop: s('space8') }}>
             <SectionHeading
-              title="このページのしるし"
+              title="この種類のしるし"
               note="獲得したしるし · 新しい順"
             />
             <ScrollView
@@ -476,11 +476,6 @@ export function KindPageScreen(props: KindPageScreenProps) {
                   onPress={() => props.onStamp?.(st.id)}
                   accessibilityRole="button"
                   accessibilityLabel={`${st.title}、${st.words}、${st.date}`}
-                  style={{
-                    width: stampSize.stampKindPage + 16,
-                    alignItems: 'center',
-                    gap: s('space2'),
-                  }}
                 >
                   <AchievementStamp
                     shape={st.shape}
@@ -490,12 +485,6 @@ export function KindPageScreen(props: KindPageScreenProps) {
                     bottom={st.bottom}
                     tilt={st.tilt}
                   />
-                  <Text variant="nameSmall" align="center" numberOfLines={2}>
-                    {st.title}
-                  </Text>
-                  <Text variant="caption2" color="inkSecondary">
-                    {st.date}
-                  </Text>
                 </Pressable>
               ))}
             </ScrollView>
