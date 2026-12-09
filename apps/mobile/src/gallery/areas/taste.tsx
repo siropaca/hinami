@@ -194,7 +194,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'ranking',
     area: 'taste',
     title: '種類のページ (ラーメン) · 自分の順位',
-    note: '決まった順位は金、途中まで比べた品は薄い色で同率、まだ比べていない品は「--位」',
+    note: '決まった順位は金、途中まで比べた品は薄い色で同率、まだ比べていない品は「-位」 (半透明)',
     tab: 'taste',
     wide: (s) => {
       const vm = selectKindPage(s, 'ramen')

@@ -67,7 +67,7 @@ const settleDelayMs = 280
 
 /** Props of SettlingRank. */
 export interface SettlingRankProps {
-  /** The rank before: pale (tentative), or 「--位」 when it had no number. */
+  /** The rank before: pale (tentative), or 「-位」 when it had no number. */
   readonly from: RankValue
   /** The decided rank, in gold. */
   readonly to: RankValue
@@ -80,7 +80,7 @@ export interface SettlingRankProps {
 /**
  * 順位が決まる: after a breath, the gold rank is pressed like foil (the shared Press, weight
  * gold: laid from just above, touching, the gold spreading without overshoot). The pale
- * tentative rank (or 「--位」) stays under it until the gold touches.
+ * tentative rank (or 「-位」) stays under it until the gold touches.
  */
 export function SettlingRank({
   from,
