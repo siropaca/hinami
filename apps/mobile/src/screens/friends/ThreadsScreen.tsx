@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { NavBar } from '../../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import {
   SelectionRibbon,
@@ -37,11 +37,21 @@ export function ThreadsScreen({
   onOpen,
 }: ThreadsScreenProps) {
   const s = useSpace()
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} onClose={onClose} />
-      <Screen bar>
-        <Text variant="titleLarge" accessibilityRole="header">
+      <NavBar
+        onBack={onBack}
+        onClose={onClose}
+        scrolledTitle={{ text: 'メッセージ', shown: pageTitle.under }}
+      />
+      <Screen bar onScroll={pageTitle.onScroll}>
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
+        >
           メッセージ
         </Text>
         <View style={{ height: s('space6') }} />

@@ -6,7 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { SectionHeading } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
-import { NavBar } from '../../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import { useSideBand } from '../../components/PhoneFrame'
 import {
   SelectionRibbon,
@@ -47,11 +47,21 @@ export function SettingsPage({
   withChrome = true,
 }: SettingsPageProps) {
   const s = useSpace()
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} onClose={onClose} />
-      <Screen bar withChrome={withChrome}>
-        <Text variant="titleLarge" accessibilityRole="header">
+      <NavBar
+        onBack={onBack}
+        onClose={onClose}
+        scrolledTitle={{ text: title, shown: pageTitle.under }}
+      />
+      <Screen bar withChrome={withChrome} onScroll={pageTitle.onScroll}>
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
+        >
           {title}
         </Text>
         {lead ? (

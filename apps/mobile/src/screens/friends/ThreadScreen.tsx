@@ -17,6 +17,7 @@ import {
   NavBarEdge,
   pageTopGap,
   useNavBarSpace,
+  useTitleUnderRow,
 } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { Rule, useBottomEdge, useContentWidth } from '../../components/Screen'
@@ -56,7 +57,9 @@ export function ThreadScreen({
   const edge = useBottomEdge()
   const navBarHeight = useNavBarSpace()
   const scroll = useRef<ScrollViewInstance>(null)
-  const [scrolled, onScroll] = useScrolled()
+  // The name is the page's own title: the row says it again only once it has scrolled away.
+  const nameRow = useTitleUnderRow()
+  const [scrolled, onScroll] = useScrolled(nameRow.onScroll)
   const [keyboard, setKeyboard] = useState(0)
   useEffect(() => {
     const show = Keyboard.addListener(
@@ -78,7 +81,10 @@ export function ThreadScreen({
   )
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <NavBar onBack={onBack} title={vm.name} />
+      <NavBar
+        onBack={onBack}
+        scrolledTitle={{ text: vm.name, shown: nameRow.under }}
+      />
       <ScrollView
         ref={scroll}
         onScroll={onScroll}
@@ -97,6 +103,7 @@ export function ThreadScreen({
         }}
       >
         <View
+          onLayout={nameRow.onWrapperLayout('head')}
           style={{
             alignItems: 'center',
             gap: s('space2'),
@@ -104,7 +111,7 @@ export function ThreadScreen({
           }}
         >
           <PersonMark size={64} />
-          <Text variant="title" align="center">
+          <Text variant="title" align="center" onLayout={nameRow.onTitleLayout}>
             {vm.name}
           </Text>
           <Text variant="caption" color="inkSecondary" align="center">

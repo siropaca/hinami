@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AccessibilityInfo, Pressable, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
-import { NavBar } from '../../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { OriginalPhoto } from '../../components/Photo'
 import {
@@ -69,15 +69,23 @@ export function FriendMealScreen({
   const [pressCounts, setPressCounts] = useState<
     Readonly<Record<string, number>>
   >({})
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} onMore={onMore} />
+      <NavBar
+        onBack={onBack}
+        onMore={onMore}
+        scrolledTitle={{ text: vm.name, shown: pageTitle.under }}
+      />
       <Screen
         bar
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
+        onScroll={pageTitle.onScroll}
       >
         <View
+          onLayout={pageTitle.onWrapperLayout('head')}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -85,11 +93,18 @@ export function FriendMealScreen({
           }}
         >
           <PersonMark size={Math.round(40 * Math.min(scale, 1.4))} />
-          <View style={{ flex: 1 }}>
+          <View
+            onLayout={pageTitle.onWrapperLayout('words')}
+            style={{ flex: 1 }}
+          >
             <Text variant="footnote" color="inkSecondary">
               {vm.when}
             </Text>
-            <Text variant="title" accessibilityRole="header">
+            <Text
+              variant="title"
+              accessibilityRole="header"
+              onLayout={pageTitle.onTitleLayout}
+            >
               {vm.name}
             </Text>
           </View>

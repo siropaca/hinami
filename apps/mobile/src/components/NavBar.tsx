@@ -1,10 +1,17 @@
 import type { SpaceName } from '@hinami/design'
-import { Children, type ReactNode, useEffect } from 'react'
-import { View } from 'react-native'
+import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  Animated,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSpace } from '../theme/theme'
 import { GlassIconButton } from './Controls'
 import { Glass } from './Glass'
+import { useAnimatedTo } from './Motion'
 import { useSideBand } from './PhoneFrame'
 import { ScrollEdge } from './ScrollEdge'
 import { Text } from './Text'
@@ -128,6 +135,62 @@ export function NavBarEdge({ visible }: { readonly visible: boolean }) {
   )
 }
 
+/** What useTitleUnderRow gives: whether the title is under the row, and where to attach it. */
+export interface TitleUnderRow {
+  /** The title has gone up under the row: pass it to NavBar's scrolledTitle. */
+  readonly under: boolean
+  /** Give to the page's ScrollView (or Screen). */
+  readonly onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => void
+  /** Give to the title's Text. */
+  readonly onTitleLayout: (e: LayoutChangeEvent) => void
+  /**
+   * Give to each view the title sits in, between the scroll's content and the title, each with
+   * its own key; none when the title stands straight in the content.
+   */
+  readonly onWrapperLayout: (key: string) => (e: LayoutChangeEvent) => void
+}
+
+/**
+ * Follows whether a page's own title has gone up under the navigation row, for NavBar's
+ * scrolledTitle. The title counts as gone once its lower edge has passed under the row.
+ * @returns Whether the title is under the row, and the handlers to give.
+ */
+export function useTitleUnderRow(): TitleUnderRow {
+  const insets = useSafeAreaInsets()
+  const rowBottom = insets.top + useNavBarSpace()
+  const [under, setUnder] = useState(false)
+  const at = useRef<{
+    scroll: number
+    title: number
+    wrappers: Record<string, number>
+  }>({ scroll: 0, title: Infinity, wrappers: {} })
+  const update = () => {
+    const { scroll, title, wrappers } = at.current
+    const top = Object.values(wrappers).reduce((sum, y) => sum + y, 0)
+    const next = top + title - scroll <= rowBottom
+    setUnder((prev) => (prev === next ? prev : next))
+  }
+  return {
+    under,
+    onScroll: (e) => {
+      at.current.scroll = e.nativeEvent.contentOffset.y
+      update()
+    },
+    onTitleLayout: (e) => {
+      const { y, height } = e.nativeEvent.layout
+      at.current.title = y + height
+      update()
+    },
+    onWrapperLayout: (key) => (e) => {
+      at.current.wrappers[key] = e.nativeEvent.layout.y
+      update()
+    },
+  }
+}
+
+/** How long the row's title takes to come and go. */
+const titleFadeMs = 160
+
 /** Props of NavBar. */
 export interface NavBarProps {
   readonly onBack?: () => void
@@ -135,10 +198,18 @@ export interface NavBarProps {
   readonly onClose?: () => void
   readonly onMore?: () => void
   /**
-   * A small centered title (inline title): in a glass capsule like the buttons, as nothing lies
-   * behind the row and the page passes under it (iOS 26 Messages shows whom you talk to so).
+   * The name of a page with no title of its own, where a map or a camera always lies behind the
+   * row: in a glass capsule like the buttons, so it reads on the picture.
    */
   readonly title?: string
+  /**
+   * The page's own title, repeated in the row only once it has scrolled up under the row (as iOS
+   * large titles do): while the page shows its name, the row does not say it again. Text only,
+   * no capsule: by then the blur behind the row (NavBarEdge) is there to read it on (2026-12-10,
+   * 作り手の指摘「スクロールがない時はヘッダーの名前は出さなくていい」「その時のヘッダーの名前は
+   * テキストだけでヘッダーの中央に表示」). Follow the title with useTitleUnderRow.
+   */
+  readonly scrolledTitle?: { readonly text: string; readonly shown: boolean }
   readonly right?: ReactNode
 }
 
@@ -155,11 +226,21 @@ export function NavBar({
   onClose,
   onMore,
   title,
+  scrolledTitle,
   right,
 }: NavBarProps) {
   const insets = useSafeAreaInsets()
   const band = useSideBand()
   const onBack = band?.besideList ? undefined : back
+  const shown = useAnimatedTo(scrolledTitle?.shown ? 1 : 0, titleFadeMs)
+  // The title sits at the middle of the screen, not of the room the buttons leave, and keeps as
+  // far from both edges as the wider side's buttons reach, so a long name never runs under them.
+  const buttonsLeft = onBack ? 1 : 0
+  const buttonsRight = (right ? 1 : 0) + (onMore ? 1 : 0) + (onClose ? 1 : 0)
+  const sideButtons = Math.max(buttonsLeft, buttonsRight)
+  const titleInset =
+    navBarInset +
+    (sideButtons > 0 ? sideButtons * buttonSize + (sideButtons - 1) * 8 + 8 : 0)
   if (band) {
     // iPhone Duo: the OS stacks the buttons in the band at the right edge, under the status (the
     // order is to be checked on the device). The inline title is not drawn there (to be checked
@@ -194,14 +275,36 @@ export function NavBar({
         zIndex: 20,
       }}
     >
-      {onBack ? (
-        <GlassIconButton icon="back" label="戻る" onPress={onBack} />
-      ) : null}
       <View
-        style={{ flex: 1, alignItems: 'center', paddingHorizontal: 8 }}
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: titleInset,
+          right: titleInset,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
         pointerEvents="none"
       >
-        {title ? (
+        {scrolledTitle ? (
+          <Animated.View
+            style={{ opacity: shown, maxWidth: '100%' }}
+            accessibilityElementsHidden={!scrolledTitle.shown}
+            importantForAccessibility={
+              scrolledTitle.shown ? 'auto' : 'no-hide-descendants'
+            }
+          >
+            <Text
+              variant="subhead"
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={{ fontWeight: '600' }}
+            >
+              {scrolledTitle.text}
+            </Text>
+          </Animated.View>
+        ) : title ? (
           <Glass
             style={{
               maxWidth: '100%',
@@ -222,6 +325,10 @@ export function NavBar({
           </Glass>
         ) : null}
       </View>
+      {onBack ? (
+        <GlassIconButton icon="back" label="戻る" onPress={onBack} />
+      ) : null}
+      <View style={{ flex: 1 }} />
       {right}
       {onMore ? (
         <GlassIconButton icon="more" label="その他の操作" onPress={onMore} />

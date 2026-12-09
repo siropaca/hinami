@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { SectionHeading, TextLink } from '../components/Controls'
 import { ItemThumb } from '../components/ItemThumb'
-import { NavBar } from '../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../components/NavBar'
 import { Thumb } from '../components/Photo'
 import { Rank } from '../components/Rank'
 import { Screen, useContentWidth } from '../components/Screen'
@@ -293,11 +293,21 @@ export function KindPageScreen(props: KindPageScreenProps) {
         />
       </View>
     ) : null
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={props.onBack} onMore={props.onMore} />
-      <Screen bar>
-        <Text variant="titleLarge" accessibilityRole="header">
+      <NavBar
+        onBack={props.onBack}
+        onMore={props.onMore}
+        scrolledTitle={{ text: vm.name, shown: pageTitle.under }}
+      />
+      <Screen bar onScroll={pageTitle.onScroll}>
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
+        >
           {vm.name}
         </Text>
         {vm.subKinds.length > 0 ? (

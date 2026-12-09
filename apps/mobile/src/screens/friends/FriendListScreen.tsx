@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native'
 import { ListRow, SectionHeading } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
-import { NavBar } from '../../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { Rule, Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
@@ -32,11 +32,20 @@ export function FriendListScreen({
 }: FriendListScreenProps) {
   const s = useSpace()
   const n = vm.friends.length
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} />
-      <Screen bar>
-        <Text variant="titleLarge" accessibilityRole="header">
+      <NavBar
+        onBack={onBack}
+        scrolledTitle={{ text: '友だち', shown: pageTitle.under }}
+      />
+      <Screen bar onScroll={pageTitle.onScroll}>
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
+        >
           友だち
         </Text>
         <Text

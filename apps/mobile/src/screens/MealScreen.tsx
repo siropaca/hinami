@@ -12,7 +12,7 @@ import { TextLink } from '../components/Controls'
 import { FeelingRow, FeelingStamp } from '../components/FeelingStamp'
 import { Icon } from '../components/Icon'
 import { FadeIn } from '../components/Motion'
-import { NavBar, useNavBarSpace } from '../components/NavBar'
+import { NavBar, useNavBarSpace, useTitleUnderRow } from '../components/NavBar'
 import { OriginalPhoto, Thumb } from '../components/Photo'
 import { PreviousLine } from '../components/PreviousLine'
 import {
@@ -170,16 +170,23 @@ export function MealScreen({
       animated: false,
     })
   }
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} onMore={onMore} />
-      <Screen ref={scroll} bar>
+      <NavBar
+        onBack={onBack}
+        onMore={onMore}
+        scrolledTitle={{ text: vm.title, shown: pageTitle.under }}
+      />
+      <Screen ref={scroll} bar onScroll={pageTitle.onScroll}>
         <Text variant="footnote" color="inkSecondary">
           {vm.when}
         </Text>
         <Text
           variant="title"
           accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
           style={{ marginTop: s('space1') }}
         >
           {vm.title}

@@ -2,7 +2,7 @@ import { phraseBreak, quietMotion, stampSize, textStyles } from '@hinami/design'
 import { View } from 'react-native'
 import { SectionHeading } from '../../components/Controls'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { NavBar } from '../../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import {
   SelectionRibbon,
   selectedA11y,
@@ -167,11 +167,20 @@ export function AchievementsScreen({
   const gap = s('space3')
   const cell = Math.floor((width - gap * (columns - 1)) / columns)
   let index = 0
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} />
-      <Screen bar>
-        <Text variant="titleLarge" accessibilityRole="header">
+      <NavBar
+        onBack={onBack}
+        scrolledTitle={{ text: 'しるし', shown: pageTitle.under }}
+      />
+      <Screen bar onScroll={pageTitle.onScroll}>
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
+        >
           しるし
         </Text>
         <Text

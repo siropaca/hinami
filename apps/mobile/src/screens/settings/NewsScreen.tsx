@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native'
 import { Icon } from '../../components/Icon'
 import { SymbolMark, Wordmark } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
-import { NavBar } from '../../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import {
   SelectionRibbon,
   selectedA11y,
@@ -140,15 +140,27 @@ export interface NoticeScreenProps {
  */
 export function NoticeScreen({ vm, onBack }: NoticeScreenProps) {
   const s = useSpace()
+  // The page's title: the row says it again only once it has scrolled away.
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onBack={onBack} />
-      <Screen bar>
-        <View style={{ gap: s('space4'), paddingTop: s('space2') }}>
+      <NavBar
+        onBack={onBack}
+        scrolledTitle={{ text: vm.title, shown: pageTitle.under }}
+      />
+      <Screen bar onScroll={pageTitle.onScroll}>
+        <View
+          onLayout={pageTitle.onWrapperLayout('notice')}
+          style={{ gap: s('space4'), paddingTop: s('space2') }}
+        >
           <Text variant="footnote" color="inkSecondary">
             {`${vm.date} · HINAMI から`}
           </Text>
-          <Text variant="title" accessibilityRole="header">
+          <Text
+            variant="title"
+            accessibilityRole="header"
+            onLayout={pageTitle.onTitleLayout}
+          >
             {vm.title}
           </Text>
           <Rule />
