@@ -1,4 +1,4 @@
-import { rankUnitSize, textStyles, unitGap } from '@hinami/design'
+import { line, rankUnitSize, textStyles, unitGap } from '@hinami/design'
 import type { Rank as RankValue } from '@hinami/domain'
 import { Text as RNText, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
@@ -14,7 +14,7 @@ export interface RankProps {
 /**
  * A rank written as "1位": the numeral in Cormorant Garamond and a small 位 in mincho
  * (about 30% of the numeral) on the same baseline, an eighth of the numeral apart (unitGap). Decided ranks are gold, tentative
- * ranks are pale ink, and items not compared yet get an empty slot.
+ * ranks are pale ink, and items not compared yet get a short rule in the slot.
  */
 export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
   const theme = useTheme()
@@ -22,7 +22,29 @@ export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
   const numeral = size * scale
   const slot = width ?? Math.round(numeral * 1.45)
   if (rank.state === 'none' || rank.value === undefined) {
-    return <View style={{ width: slot }} accessibilityElementsHidden />
+    // A short rule where the number will be printed, so the column reads the same before any
+    // comparison as after (direction.md 「ランキング」).
+    return (
+      <View
+        style={{
+          width: slot,
+          height: numeral * 1.05,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        accessible
+        accessibilityLabel="まだ比べていません"
+      >
+        <View
+          style={{
+            width: Math.round(numeral * 0.6),
+            height: line.noteRule,
+            backgroundColor: theme.colors.inkSecondary,
+            opacity: 0.6,
+          }}
+        />
+      </View>
+    )
   }
   const color =
     rank.state === 'decided' ? theme.colors.gold : theme.colors.inkSecondary

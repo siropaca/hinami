@@ -64,17 +64,12 @@ export function SubKindChips({
   )
 }
 
-/**
- * One ranked line: 1位, the print, the name and where. The rank column is kept only when the
- * tier has a number to show (numbered); a tier of items not compared yet starts at the edge.
- */
+/** One ranked line: 1位 (a short rule before it is compared), the print, the name and where. */
 export function RankRow({
   e,
-  numbered = true,
   onPress,
 }: {
   readonly e: RankEntryVM
-  readonly numbered?: boolean
   readonly onPress?: (itemId: string) => void
 }) {
   const s = useSpace()
@@ -90,7 +85,7 @@ export function RankRow({
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      {numbered ? <Rank rank={e.rank} size={32} width={52} /> : null}
+      <Rank rank={e.rank} size={32} width={52} />
       <ItemThumb t={e.thumb} size={54} />
       <View style={{ flex: 1, gap: 1 }}>
         <Text variant="name" numberOfLines={1}>
@@ -108,17 +103,7 @@ export function RankRow({
 const shownPerTier = 3
 
 /**
- * Whether a tier has at least one item with a number (decided or tentative).
- * @param t - The tier.
- * @returns True when the tier needs the rank column.
- */
-function hasNumber(t: RankTierVM): boolean {
-  return t.entries.some((e) => e.rank.value !== undefined)
-}
-
-/**
  * 自分の順位: tiers by feeling, decided ranks in gold, tentative in pale ink, uncompared bare.
- * A tier with no number at all drops the rank column, so its prints start at the edge.
  * Only the top of 大好き and 好き shows; the rest folds.
  */
 export function Ranking({
@@ -141,18 +126,8 @@ export function Ranking({
     rest.reduce((n, t) => n + t.entries.length, 0)
   const visible = open ? tiers : head
   if (!tiers.some((t) => t.feeling !== undefined)) return <RankingWaiting />
-  // Nothing compared yet, though some tier has two items to compare: say how numbers appear.
-  const unnumbered = !tiers.some(hasNumber)
-  const comparable = tiers.some(
-    (t) => t.feeling !== undefined && t.entries.length > 1,
-  )
   return (
     <View style={{ gap: s('space4') }}>
-      {unnumbered && comparable ? (
-        <Text variant="footnote" color="inkSecondary">
-          同じ好みの品どうしを比べると、1位から順位が付きます。
-        </Text>
-      ) : null}
       {visible.map((t) => (
         <View key={t.label} style={{ gap: s('space1') }}>
           <View
@@ -171,12 +146,7 @@ export function Ranking({
             >{`${t.entries.length}品`}</Text>
           </View>
           {(open ? t.entries : t.entries.slice(0, shownPerTier)).map((e) => (
-            <RankRow
-              key={e.itemId}
-              e={e}
-              numbered={hasNumber(t)}
-              onPress={onItem}
-            />
+            <RankRow key={e.itemId} e={e} onPress={onItem} />
           ))}
         </View>
       ))}

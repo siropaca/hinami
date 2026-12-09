@@ -208,15 +208,7 @@ export const entries: readonly GalleryEntry[] = [
           <Rank rank={{ state: 'decided', value: 1 }} />
           <Rank rank={{ state: 'decided', value: 12 }} />
           <Rank rank={{ state: 'tentative', value: 3 }} />
-          <View
-            style={{
-              borderWidth: 1,
-              borderStyle: 'dashed',
-              borderColor: '#999',
-            }}
-          >
-            <Rank rank={{ state: 'none' }} />
-          </View>
+          <Rank rank={{ state: 'none' }} />
         </Row>
       </Screen>
     ),
