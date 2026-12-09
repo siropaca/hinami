@@ -1,7 +1,6 @@
 import { radius } from '@hinami/design'
 import { Pressable, TextInput, View } from 'react-native'
 import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
-import { GlassIconButton } from './Controls'
 import { Icon } from './Icon'
 import { Text } from './Text'
 
@@ -14,11 +13,9 @@ import { Text } from './Text'
 export function SheetHeading({
   title,
   note,
-  onClose,
 }: {
   readonly title: string
   readonly note?: string
-  readonly onClose?: () => void
 }) {
   const s = useSpace()
   return (
@@ -40,9 +37,6 @@ export function SheetHeading({
           </Text>
         ) : null}
       </View>
-      {onClose ? (
-        <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
-      ) : null}
     </View>
   )
 }

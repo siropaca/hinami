@@ -37,7 +37,6 @@ export interface StampSheetProps {
   readonly onPick?: (stamp: ReactionStamp) => void
   /** The seal touches the paper (the route plays a light haptic). */
   readonly onStampTouch?: () => void
-  readonly onClose?: () => void
   /** Start with words in the search field (the gallery). */
   readonly initialQuery?: string
 }
@@ -56,7 +55,6 @@ const tabJumpMs = 450
 export function StampSheet({
   onPick,
   onStampTouch,
-  onClose,
   initialQuery,
 }: StampSheetProps) {
   const s = useSpace()
@@ -198,7 +196,6 @@ export function StampSheet({
         <SheetHeading
           title="スタンプを選ぶ"
           note="選ぶと、そのまま送られます。"
-          onClose={onClose}
         />
         <View style={{ marginTop: s('space4') }}>
           <SheetSearchField

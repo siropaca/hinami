@@ -1514,7 +1514,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
-          onClose={noop}
           vm={selectPlaceSheet(
             s,
             { type: 'item', itemId: 'demo-ramen' },
@@ -1551,7 +1550,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
-          onClose={noop}
           vm={selectPlaceSheet(
             s,
             { type: 'item', itemId: 'demo-toast' },
@@ -1588,7 +1586,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
-          onClose={noop}
           vm={selectPlaceSheet(
             s,
             { type: 'picked', photoKey: 'steak' },
@@ -1624,7 +1621,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
-          onClose={noop}
           vm={selectKindSheet(
             s,
             { type: 'item', itemId: lastKeptId(s) },
@@ -1653,7 +1649,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
-          onClose={noop}
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '醤油')}
           onChoose={noop}
         />
@@ -1677,7 +1672,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
-          onClose={noop}
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, 'ガレット')}
           onChoose={noop}
         />
@@ -1702,7 +1696,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <KindSheet
-          onClose={noop}
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '')}
           onChoose={noop}
         />
@@ -1727,7 +1720,6 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={0.46}>
         <SplitSheet
-          onClose={noop}
           vm={selectSplitSheet(s, { type: 'item', itemId: 'demo-pasta' }, {})}
           onChoose={noop}
         />

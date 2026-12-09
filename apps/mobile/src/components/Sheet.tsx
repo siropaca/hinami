@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect, useRef } from 'react'
-import { Animated, Platform, Pressable, View } from 'react-native'
+import { type ReactNode, useEffect, useMemo, useRef } from 'react'
+import { Animated, PanResponder, Platform, Pressable, View } from 'react-native'
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -51,7 +51,7 @@ export interface SheetFrameProps {
   readonly children: ReactNode
   /** Height on web, as a fraction of the screen (the first detent). */
   readonly detent?: number
-  /** Called when the dimmed area is tapped (web). */
+  /** Called when the dimmed area is tapped or the sheet is pulled down (web). */
   readonly onClose?: () => void
 }
 
@@ -176,6 +176,79 @@ function useSheetIn(): Animated.Value {
   return v
 }
 
+/** How far a sheet is pulled down before letting go closes it (points). */
+const dismissDistance = 80
+
+/** How fast a flick down closes a sheet (points per millisecond). */
+const dismissVelocity = 0.8
+
+/**
+ * Height of the strip at a sheet's top that can be pulled: the grabber and the room around it,
+ * above the sheet's first line.
+ */
+const pullStripHeight = 28
+
+/**
+ * Pulling a sheet down by its top strip, as the OS lets a sheet be swiped down: far enough or
+ * fast enough closes it, otherwise it springs back. Sheets have no × (2026-12-10, the maker:
+ * ボトムシートの × は無しで統一), so on web this and the dimmed area are how one is closed, as
+ * a swipe and a tap outside are on iOS.
+ * @param onClose - Closes the sheet.
+ * @returns How far the sheet is pulled (points), and the strip's touch handlers.
+ */
+function useSheetPull(onClose?: () => void) {
+  const y = useRef(new Animated.Value(0)).current
+  const handlers = useMemo(() => {
+    const back = () =>
+      Animated.spring(y, {
+        toValue: 0,
+        useNativeDriver: true,
+        stiffness: 300,
+        damping: 30,
+      }).start()
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (onClose && (g.dy > dismissDistance || g.vy > dismissVelocity)) {
+          Animated.timing(y, {
+            toValue: 1200,
+            duration: 200,
+            useNativeDriver: true,
+          }).start(() => onClose())
+        } else back()
+      },
+      onPanResponderTerminate: back,
+    }).panHandlers
+  }, [y, onClose])
+  return { y, handlers }
+}
+
+/**
+ * The strip at a sheet's top that pulls it down (useSheetPull). Draw it over the sheet's content.
+ * @returns Strip.
+ */
+function PullStrip({
+  handlers,
+}: {
+  readonly handlers: ReturnType<typeof useSheetPull>['handlers']
+}) {
+  return (
+    <View
+      {...handlers}
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: pullStripHeight,
+        zIndex: 1,
+      }}
+    />
+  )
+}
+
 /**
  * The grabber at the top of a sheet.
  * @returns Grabber.
@@ -218,7 +291,11 @@ function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
       detent >= largeDetent ? room : detent * floatingSheet.height,
     ),
   )
-  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] })
+  const pull = useSheetPull(onClose)
+  const translateY = Animated.add(
+    v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }),
+    pull.y,
+  )
   return (
     <View
       style={{
@@ -253,6 +330,7 @@ function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
         >
           <Grabber />
           <View style={{ flex: 1 }}>{children}</View>
+          <PullStrip handlers={pull.handlers} />
         </PageContext>
       </Animated.View>
     </View>
@@ -266,7 +344,11 @@ function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
 function RisingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
   const { colors } = useTheme()
   const v = useSheetIn()
-  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] })
+  const pull = useSheetPull(onClose)
+  const translateY = Animated.add(
+    v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }),
+    pull.y,
+  )
   const insets = useSafeAreaInsets()
   // The large sheet stops under the status bar, as the OS's does.
   const large = detent >= largeDetent
@@ -294,6 +376,7 @@ function RisingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
       >
         <Grabber />
         <View style={{ flex: 1 }}>{children}</View>
+        <PullStrip handlers={pull.handlers} />
       </Animated.View>
     </View>
   )

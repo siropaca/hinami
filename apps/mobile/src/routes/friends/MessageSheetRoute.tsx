@@ -55,7 +55,6 @@ export default function MessageSheetRoute() {
                 params: { id: vm.report.friendId, step: 'block' },
               })
             }
-            onClose={() => router.back()}
           />
         ) : null}
       </SheetFrame>

@@ -1,10 +1,6 @@
 import { printGap } from '@hinami/design'
 import { Pressable, ScrollView, View } from 'react-native'
-import {
-  GlassIconButton,
-  PrimaryButton,
-  SecondaryButton,
-} from '../components/Controls'
+import { PrimaryButton, SecondaryButton } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { PressableScale } from '../components/Motion'
@@ -75,7 +71,6 @@ export interface MealSheetProps {
   readonly onUndo?: () => void
   /** 直す one item (each print, newest first). */
   readonly onEditItem?: (itemId: string) => void
-  readonly onClose?: () => void
 }
 
 /**
@@ -90,7 +85,6 @@ export function MealSheet({
   onOpenMeal,
   onUndo,
   onEditItem,
-  onClose,
 }: MealSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
@@ -125,14 +119,6 @@ export function MealSheet({
               {vm.title}
             </Text>
           </Pressable>
-          {onClose ? (
-            <GlassIconButton
-              icon="close"
-              label="閉じる"
-              onPress={onClose}
-              size={38}
-            />
-          ) : null}
         </View>
         <ScrollView
           horizontal

@@ -19,7 +19,6 @@ export default function SplitRoute() {
       <Stack.Screen options={sheetOptions([0.42, 0.7])} />
       <SheetFrame detent={0.42} onClose={() => router.back()}>
         <SplitSheet
-          onClose={() => router.back()}
           vm={selectSplitSheet(state, t.target, editOf(draft, t.key))}
           onChoose={(meal) => {
             updateEdit(t.key, { meal })

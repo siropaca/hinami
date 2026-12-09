@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import { GlassIconButton, ListRow } from '../../components/Controls'
+import { ListRow } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
 import { useSpace, useTheme } from '../../theme/theme'
@@ -21,11 +21,6 @@ export interface MessageSheetProps {
   readonly onReportStart?: () => void
   readonly onReport?: (reason: ReportReason) => void
   readonly onBlock?: () => void
-  /**
-   * Close: × at the top right of the sheet. Left out where the sheet is laid on a page of a
-   * spread, whose × is in the side band.
-   */
-  readonly onClose?: () => void
   /** Start at the report's step (the gallery). */
   readonly initialReport?: ReportStep
   readonly initialReason?: ReportReason
@@ -42,7 +37,6 @@ export function MessageSheet({
   onReportStart,
   onReport,
   onBlock,
-  onClose,
   initialReport,
   initialReason,
 }: MessageSheetProps) {
@@ -56,7 +50,6 @@ export function MessageSheet({
           vm={vm.report}
           onReport={onReport}
           onBlock={onBlock}
-          onClose={onClose}
           initialStep={initialReport}
           initialReason={initialReason}
         />
@@ -73,7 +66,7 @@ export function MessageSheet({
         gap: s('space4'),
       }}
     >
-      {/* The message quoted, and, as on every sheet, 閉じる at the top right. */}
+      {/* The message quoted. No ×, as on every sheet. */}
       <View
         style={{
           flexDirection: 'row',
@@ -84,14 +77,6 @@ export function MessageSheet({
         <View style={{ flex: 1 }}>
           <ReportSubject vm={vm.report} />
         </View>
-        {onClose ? (
-          <GlassIconButton
-            icon="close"
-            label="閉じる"
-            onPress={onClose}
-            size={38}
-          />
-        ) : null}
       </View>
       <View>
         <Rule />

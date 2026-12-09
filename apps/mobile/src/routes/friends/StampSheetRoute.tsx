@@ -27,7 +27,6 @@ export default function StampSheetRoute() {
             router.back()
           }}
           onStampTouch={sealTouchHaptic}
-          onClose={() => router.back()}
         />
       </SheetFrame>
     </>

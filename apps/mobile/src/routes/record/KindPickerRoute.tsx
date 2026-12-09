@@ -26,7 +26,6 @@ export default function KindPickerRoute() {
       <Stack.Screen options={sheetOptions(fieldSheetDetents)} />
       <SheetFrame detent={largeDetent} onClose={() => router.back()}>
         <KindSheet
-          onClose={() => router.back()}
           vm={selectKindSheet(state, t.target, editOf(draft, t.key), query)}
           onQuery={setQuery}
           onChoose={(kindId) => {

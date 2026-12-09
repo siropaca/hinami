@@ -9,7 +9,6 @@ import type { SplitSheetVM } from './types'
 
 /** Props of SplitSheet. */
 export interface SplitSheetProps {
-  readonly onClose?: () => void
   readonly vm: SplitSheetVM
   readonly onChoose?: (id: 'previous' | 'new') => void
 }
@@ -19,7 +18,7 @@ export interface SplitSheetProps {
  * cannot tell them apart (breakfast and lunch at home). The previous meal shows its prints, so
  * the choice is made by sight.
  */
-export function SplitSheet({ vm, onChoose, onClose }: SplitSheetProps) {
+export function SplitSheet({ vm, onChoose }: SplitSheetProps) {
   const s = useSpace()
   return (
     <ScrollView
@@ -31,7 +30,6 @@ export function SplitSheet({ vm, onChoose, onClose }: SplitSheetProps) {
       showsVerticalScrollIndicator={false}
     >
       <SheetHeading
-        onClose={onClose}
         title="どの食事に入れますか？"
         note="時刻と場所で、自動でまとめています。違うときだけ選んでください。"
       />

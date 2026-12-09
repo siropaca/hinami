@@ -1,11 +1,7 @@
 import { printGap } from '@hinami/design'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import {
-  DestructiveButton,
-  GlassIconButton,
-  ListRow,
-} from '../../components/Controls'
+import { DestructiveButton, ListRow } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { FadeIn } from '../../components/Motion'
 import { BottomBar, Rule } from '../../components/Screen'
@@ -43,11 +39,6 @@ export interface ReportSheetProps {
   readonly onReport?: (reason: ReportReason) => void
   /** After reporting: go on to block the friend. */
   readonly onBlock?: () => void
-  /**
-   * Close: × at the top right of the sheet. Left out where the sheet is laid on a page of a
-   * spread, whose × is in the side band.
-   */
-  readonly onClose?: () => void
   /** Start at a step (the gallery). */
   readonly initialStep?: ReportStep
   readonly initialReason?: ReportReason
@@ -63,7 +54,6 @@ export function ReportSheet({
   vm,
   onReport,
   onBlock,
-  onClose,
   initialStep,
   initialReason,
 }: ReportSheetProps) {
@@ -82,7 +72,7 @@ export function ReportSheet({
           gap: s('space4'),
         }}
       >
-        {/* The title and, as on every sheet, 閉じる at the top right. */}
+        {/* The title. No ×: a sheet closes by a swipe down or a tap outside. */}
         <View
           style={{
             flexDirection: 'row',
@@ -95,14 +85,6 @@ export function ReportSheet({
               {step === 'done' ? '通報しました' : '通報する'}
             </Text>
           </FadeIn>
-          {onClose ? (
-            <GlassIconButton
-              icon="close"
-              label="閉じる"
-              onPress={onClose}
-              size={38}
-            />
-          ) : null}
         </View>
         {step === 'reason' ? (
           <FadeIn key="reason" style={{ gap: s('space4') }}>

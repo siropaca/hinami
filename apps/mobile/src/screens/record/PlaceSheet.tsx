@@ -14,7 +14,6 @@ import type { PlaceSheetVM } from './types'
 
 /** Props of PlaceSheet. */
 export interface PlaceSheetProps {
-  readonly onClose?: () => void
   readonly vm: PlaceSheetVM
   readonly onQuery?: (q: string) => void
   readonly onChoose?: (rowId: string) => void
@@ -29,7 +28,6 @@ export interface PlaceSheetProps {
  */
 export function PlaceSheet({
   vm,
-  onClose,
   onQuery,
   onChoose,
   onSearchBought,
@@ -47,7 +45,7 @@ export function PlaceSheet({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <SheetHeading title="場所を選ぶ" onClose={onClose} />
+      <SheetHeading title="場所を選ぶ" />
       <View style={{ marginTop: s('space4') }}>
         <SheetSearchField
           value={vm.query}

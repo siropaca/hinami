@@ -40,7 +40,6 @@ export default function ReportRoute() {
                 params: { id: vm.friendId, step: 'block' },
               })
             }
-            onClose={() => router.back()}
           />
         ) : null}
       </SheetFrame>

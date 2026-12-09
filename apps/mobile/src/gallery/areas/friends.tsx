@@ -682,7 +682,7 @@ export const entries: readonly GalleryEntry[] = [
         behind={meal(s, initialFriendsLocal, 'fm-3')}
         detent={largeDetent}
       >
-        <StampSheet onClose={noop} />
+        <StampSheet />
       </WithSheet>
     ),
   },
@@ -700,7 +700,7 @@ export const entries: readonly GalleryEntry[] = [
         behind={meal(s, initialFriendsLocal, 'fm-3')}
         detent={largeDetent}
       >
-        <StampSheet initialQuery="はーと" onClose={noop} />
+        <StampSheet initialQuery="はーと" />
       </WithSheet>
     ),
   },
@@ -739,9 +739,7 @@ export const entries: readonly GalleryEntry[] = [
       })
       return (
         <WithSheet behind={meal(s, initialFriendsLocal, 'fm-2')} detent={0.78}>
-          {vm ? (
-            <ReportSheet vm={vm} initialReason="photo" onClose={noop} />
-          ) : null}
+          {vm ? <ReportSheet vm={vm} initialReason="photo" /> : null}
         </WithSheet>
       )
     },
@@ -767,7 +765,7 @@ export const entries: readonly GalleryEntry[] = [
           behind={thread(s, initialFriendsLocal, 'f-chinatsu')}
           detent={0.4}
         >
-          {vm ? <MessageSheet vm={vm} onClose={noop} /> : null}
+          {vm ? <MessageSheet vm={vm} /> : null}
         </WithSheet>
       )
     },
@@ -793,9 +791,7 @@ export const entries: readonly GalleryEntry[] = [
           behind={thread(s, initialFriendsLocal, 'f-chinatsu')}
           detent={0.78}
         >
-          {vm ? (
-            <MessageSheet vm={vm} initialReport="reason" onClose={noop} />
-          ) : null}
+          {vm ? <MessageSheet vm={vm} initialReport="reason" /> : null}
         </WithSheet>
       )
     },
@@ -825,9 +821,7 @@ export const entries: readonly GalleryEntry[] = [
       })
       return (
         <WithSheet behind={meal(s, initialFriendsLocal, 'fm-2')} detent={0.78}>
-          {vm ? (
-            <ReportSheet vm={vm} initialStep="done" onClose={noop} />
-          ) : null}
+          {vm ? <ReportSheet vm={vm} initialStep="done" /> : null}
         </WithSheet>
       )
     },

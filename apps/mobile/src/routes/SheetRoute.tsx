@@ -23,7 +23,6 @@ export default function SheetRoute() {
         {vm ? (
           <MealSheet
             vm={vm}
-            onClose={() => router.back()}
             onEditItem={editItem}
             onOpenMeal={(id) => {
               router.back()

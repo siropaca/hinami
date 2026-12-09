@@ -293,7 +293,7 @@ export const entries: readonly GalleryEntry[] = [
           {meal ? <MealScreen vm={meal} focusItemId={item?.id} /> : null}
           <View style={StyleSheet.absoluteFill}>
             <SheetFrame detent={0.5}>
-              {vm ? <PreviousSheet vm={vm} onClose={noop} /> : null}
+              {vm ? <PreviousSheet vm={vm} /> : null}
             </SheetFrame>
           </View>
         </View>

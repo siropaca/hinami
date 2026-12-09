@@ -13,7 +13,6 @@ import type { KindRowVM, KindSheetVM } from './types'
 
 /** Props of KindSheet. */
 export interface KindSheetProps {
-  readonly onClose?: () => void
   readonly vm: KindSheetVM
   readonly onQuery?: (q: string) => void
   readonly onChoose?: (kindId: string) => void
@@ -71,7 +70,7 @@ function KindChip({
  * kinds kept most. Fine kinds find their kind (醤油 → ラーメン). What the list does not have goes
  * to the nearest top level's その他; new kinds cannot be made here (kinds.md).
  */
-export function KindSheet({ vm, onQuery, onChoose, onClose }: KindSheetProps) {
+export function KindSheet({ vm, onQuery, onChoose }: KindSheetProps) {
   const s = useSpace()
   let n = 0
   return (
@@ -84,7 +83,7 @@ export function KindSheet({ vm, onQuery, onChoose, onClose }: KindSheetProps) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <SheetHeading title="種類を選ぶ" onClose={onClose} />
+      <SheetHeading title="種類を選ぶ" />
       <View style={{ marginTop: s('space4') }}>
         <SheetSearchField
           value={vm.query}

@@ -34,7 +34,6 @@ export default function PlaceRoute() {
       <Stack.Screen options={sheetOptions(fieldSheetDetents)} />
       <SheetFrame detent={largeDetent} onClose={() => router.back()}>
         <PlaceSheet
-          onClose={() => router.back()}
           vm={vm}
           onQuery={setQuery}
           onSearchBought={() => {

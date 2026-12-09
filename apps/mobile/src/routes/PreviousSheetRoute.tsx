@@ -22,7 +22,6 @@ export default function PreviousSheetRoute() {
         {vm ? (
           <PreviousSheet
             vm={vm}
-            onClose={() => router.back()}
             onOpen={(itemId) => {
               router.dismissAll()
               router.push({ pathname: '/item/[id]', params: { id: itemId } })

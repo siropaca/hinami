@@ -13,7 +13,6 @@ export interface PreviousSheetProps {
   readonly vm: PreviousSheetVM
   /** Opens 食事の詳細 of that time, at the item. */
   readonly onOpen?: (itemId: string) => void
-  readonly onClose?: () => void
 }
 
 /**
@@ -23,7 +22,7 @@ export interface PreviousSheetProps {
  * with every time in one list, how it went each time can be seen before choosing one (作り手の
  * 指摘、2026-12-09).
  */
-export function PreviousSheet({ vm, onOpen, onClose }: PreviousSheetProps) {
+export function PreviousSheet({ vm, onOpen }: PreviousSheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
   return (
@@ -34,7 +33,7 @@ export function PreviousSheet({ vm, onOpen, onClose }: PreviousSheetProps) {
         paddingBottom: s('space10'),
       }}
     >
-      <SheetHeading title={vm.title} note={vm.note} onClose={onClose} />
+      <SheetHeading title={vm.title} note={vm.note} />
       <Rule style={{ marginTop: s('space4'), marginBottom: s('space2') }} />
       <View>
         {vm.records.map((r, i) => (
