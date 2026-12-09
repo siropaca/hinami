@@ -28,7 +28,7 @@ export function NameScreen({ name, onChange, onBack }: NameScreenProps) {
           onChangeText={onChange}
           accessibilityLabel="名前"
           placeholder="名前"
-          placeholderTextColor={colors.inkSecondary}
+          placeholderTextColor={colors.inkPlaceholder}
           maxLength={20}
           returnKeyType="done"
           style={{

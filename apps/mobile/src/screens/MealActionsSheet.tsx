@@ -59,7 +59,7 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
       <Rule />
       <ListRow icon="edit" label="直す" onPress={props.onEdit} />
       <Rule />
-      <ListRow icon="share" label="見せる人" onPress={props.onShare} />
+      <ListRow icon="friends" label="見せる人" onPress={props.onShare} />
       <Rule />
       <ListRow icon="plus" label="品を足す" onPress={props.onAddItem} />
       <Rule />

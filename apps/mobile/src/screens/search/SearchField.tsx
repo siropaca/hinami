@@ -154,7 +154,7 @@ export function SearchField({
           onFocus={onFocus}
           autoFocus={autoFocus}
           placeholder={placeholder}
-          placeholderTextColor={colors.inkSecondary}
+          placeholderTextColor={colors.inkPlaceholder}
           selectionColor={colors.gold}
           returnKeyType="search"
           autoCorrect={false}

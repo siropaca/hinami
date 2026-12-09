@@ -9,6 +9,7 @@ export type ColorName =
   | 'surface'
   | 'ink'
   | 'inkSecondary'
+  | 'inkPlaceholder'
   | 'rule'
   | 'gold'
   | 'onGold'
@@ -26,6 +27,7 @@ const light: Palette = {
   surface: '#EAE4D9',
   ink: '#16130F',
   inkSecondary: '#6B645B',
+  inkPlaceholder: '#8E887F',
   rule: '#D6CEC0',
   gold: '#8F7832',
   onGold: '#F3EEE6',
@@ -38,6 +40,7 @@ const dark: Palette = {
   surface: '#221E19',
   ink: '#F2EDE4',
   inkSecondary: '#A39B8F',
+  inkPlaceholder: '#686259',
   rule: '#3A342C',
   gold: '#B8995F',
   onGold: '#16130F',
@@ -50,6 +53,7 @@ const lightHighContrast: Palette = {
   surface: '#E2DACC',
   ink: '#0E0C09',
   inkSecondary: '#4F4942',
+  inkPlaceholder: '#6B645B',
   rule: '#8C8375',
   gold: '#7E6A2C',
   onGold: '#F3EEE6',
@@ -62,6 +66,7 @@ const darkHighContrast: Palette = {
   surface: '#2C2620',
   ink: '#FFFBF4',
   inkSecondary: '#C4BCB0',
+  inkPlaceholder: '#A39B8F',
   rule: '#6B6255',
   gold: '#CDB27A',
   onGold: '#16130F',

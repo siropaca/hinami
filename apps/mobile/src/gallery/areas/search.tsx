@@ -330,7 +330,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-first',
     area: 'search',
     title: '検索 (最初の記録の前)',
-    note: '何で引けるようになるかを、索引の空いた行 (フォトコーナーと罫) で見せる。ラベルで探すは、記録がなくても入口を見せる',
+    note: '何で引けるようになるかを、索引の空いた行 (フォトコーナーとうっすらのシンボル、罫) で見せる。ラベルで探すは、記録がなくても入口を見せる',
     fresh: true,
     state: (s) => ({ ...s, meals: [], items: [] }),
     wide: (s) => searchSpread(s, '', 'tabBar', { recent: [] }),

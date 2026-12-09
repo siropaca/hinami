@@ -454,7 +454,7 @@ function placeField(
   if (opts.noLocation || where.type === 'none')
     return {
       value: '店を検索',
-      pending: true,
+      placeholder: true,
       note: '位置がないので、検索で選べます',
     }
   if (opts.ai === 'pending') return { value: '推定中', pending: true }
@@ -497,7 +497,7 @@ function kindField(
   if (opts.ai === 'off' && !aiKind)
     return {
       value: '種類を選ぶ',
-      pending: true,
+      placeholder: true,
       note: '写真を AI に送らない設定です。選ばなくても残ります',
     }
   if (opts.ai === 'pending')
@@ -513,7 +513,11 @@ function kindField(
       value: kindLabel(aiKind),
       note: from === 'name' ? '名前から推しました' : '自動で付きました',
     }
-  return { value: '種類を選ぶ', pending: true, note: '選ばなくても残ります' }
+  return {
+    value: '種類を選ぶ',
+    placeholder: true,
+    note: '選ばなくても残ります',
+  }
 }
 
 /* ------------------------------------------------------------------ helpers */

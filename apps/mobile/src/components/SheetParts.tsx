@@ -132,7 +132,7 @@ export function SheetSearchField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.inkSecondary}
+        placeholderTextColor={colors.inkPlaceholder}
         autoFocus={autoFocus}
         accessibilityLabel={placeholder}
         returnKeyType="search"

@@ -126,7 +126,7 @@ function NameField({
           value={value}
           onChangeText={(t) => onChange?.([...t].slice(0, nameMax).join(''))}
           placeholder="名前"
-          placeholderTextColor={colors.inkSecondary}
+          placeholderTextColor={colors.inkPlaceholder}
           accessibilityLabel="名前"
           autoFocus={!changing}
           returnKeyType="done"

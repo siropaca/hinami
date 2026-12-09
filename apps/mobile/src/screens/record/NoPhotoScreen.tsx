@@ -38,8 +38,8 @@ const slipSize = 104
 
 /**
  * The slip as it will stand in 日々, written while the name is typed. Before anything is typed
- * its place waits the way an album keeps an empty place: four photo corners and nothing in
- * them. The slip is never named on screen: the name filling the frame says what it is.
+ * its place waits the way an album keeps an empty place: four photo corners and the symbol
+ * faintly between them. The slip is never named on screen: the name filling the frame says what it is.
  * @returns Slip or slot.
  */
 function SlipPreview({ name }: { readonly name: string }) {
@@ -90,7 +90,7 @@ function NameField({
         onChangeText={onName}
         autoFocus={autoFocus}
         placeholder="何を口にしましたか？"
-        placeholderTextColor={colors.inkSecondary}
+        placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="名前"
         accessibilityHint="入れると、種類を名前から推します"
         returnKeyType="done"
@@ -346,8 +346,8 @@ function JoinLine({ vm }: { readonly vm: NoPhotoVM }) {
 }
 
 /**
- * The name in the photo's place on the left page, at a print's size: the four corners until a
- * name is typed.
+ * The name in the photo's place on the left page, at a print's size: the empty place (corners
+ * and the faint symbol) until a name is typed.
  * @returns Slip or slot.
  */
 function SpreadSlip({ name }: { readonly name: string }) {

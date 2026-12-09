@@ -11,8 +11,13 @@ export interface FieldVM {
   readonly value: string
   /** Where the value came from, or what tapping does (自動で付きました, 選ばなくても残ります). */
   readonly note?: string
-  /** Not decided yet (判定中, 種類を選ぶ): drawn in the secondary ink. */
+  /** Being decided (判定中, 推定中, 西荻窪 · 候補4件): drawn in the secondary ink. */
   readonly pending?: boolean
+  /**
+   * Nothing in it yet (種類を選ぶ, 店を検索): the value is the field's hint, drawn in the
+   * placeholder ink as the hints of the text fields are, so it does not read as a value.
+   */
+  readonly placeholder?: boolean
   /** A short tag after the value (買ってきた). */
   readonly badge?: string
 }

@@ -997,7 +997,6 @@ function Words({
   const [draft, setDraft] = useState(words ?? '')
   const inverse = onCloth
   const fg = colors.ink
-  const sub = colors.inkSecondary
   if (editing) {
     return (
       <View style={{ gap: s('space3') }}>
@@ -1008,7 +1007,7 @@ function Words({
           multiline
           maxLength={80}
           placeholder="ひとこと"
-          placeholderTextColor={sub}
+          placeholderTextColor={colors.inkPlaceholder}
           accessibilityLabel={label}
           style={{
             ...fontOf('mincho', platform),

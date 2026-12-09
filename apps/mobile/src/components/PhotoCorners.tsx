@@ -2,19 +2,30 @@ import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
+import { SymbolMark } from './Logo'
 
 /** Props of PhotoCorners. */
 export interface PhotoCornersProps {
   /** Width of the slot (square unless height is given). */
   readonly size: number
   readonly height?: number
-  /** A centered hint inside the slot. */
+  /** A centered hint inside the slot (what to do there), in place of the faint symbol. */
   readonly children?: ReactNode
 }
 
+/** Below this side, the symbol in an empty place is too small to read; the corners hold it alone. */
+const symbolMinSide = 48
+
+/** The symbol's size in an empty place, against the place's shorter side. */
+const symbolRatio = 0.4
+
 /**
  * An empty place for a photo, shown the way an album keeps it: four small photo corners that
- * wait for a print. Used instead of dashed boxes wherever something will be placed later.
+ * wait for a print, and the symbol 皿と箸 faintly in the middle, in the ink of the corners, so the
+ * place reads as HINAMI's page waiting for a photo rather than a blank (作り手の指摘、2026-12-10).
+ * A place that holds a hint (the camera, 写真を足す) shows the hint there instead, and a place too
+ * small for the symbol keeps the corners alone. Used instead of dashed boxes wherever something
+ * will be placed later.
  */
 export function PhotoCorners({ size, height, children }: PhotoCornersProps) {
   const { colors } = useTheme()
@@ -46,7 +57,13 @@ export function PhotoCorners({ size, height, children }: PhotoCornersProps) {
         {corner(`M0 ${h}H${c}L0 ${h - c}Z`)}
         {corner(`M${w} ${h}H${w - c}L${w} ${h - c}Z`)}
       </Svg>
-      {children}
+      {children ??
+        (Math.min(w, h) >= symbolMinSide ? (
+          <SymbolMark
+            size={Math.round(Math.min(w, h) * symbolRatio)}
+            color={colors.rule}
+          />
+        ) : null)}
     </View>
   )
 }

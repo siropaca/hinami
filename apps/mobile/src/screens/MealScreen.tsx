@@ -268,6 +268,9 @@ export function MealScreen({
                   value={it.feeling}
                   onChange={(f) => onFeeling?.(it.id, f)}
                 />
+                {/* The memo is the person's own words about this time, so it comes first;
+                    前にも looks back from it to the times before. */}
+                {it.memo ? <Text variant="subhead">{it.memo}</Text> : null}
                 {it.previous ? (
                   <PreviousLine
                     text={it.previous.text}
@@ -276,7 +279,6 @@ export function MealScreen({
                     }
                   />
                 ) : null}
-                {it.memo ? <Text variant="subhead">{it.memo}</Text> : null}
               </View>
             )
           })}

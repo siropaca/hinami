@@ -353,7 +353,13 @@ export function FieldRow({
         >
           <Text
             variant={large ? 'heading' : 'name'}
-            color={field.pending ? 'inkSecondary' : 'ink'}
+            color={
+              field.placeholder
+                ? 'inkPlaceholder'
+                : field.pending
+                  ? 'inkSecondary'
+                  : 'ink'
+            }
           >
             {field.value}
           </Text>
@@ -455,7 +461,7 @@ export function MemoField({
   return (
     <TextInput
       multiline
-      placeholderTextColor={colors.inkSecondary}
+      placeholderTextColor={colors.inkPlaceholder}
       accessibilityLabel={props.placeholder}
       {...props}
       style={{
@@ -518,7 +524,7 @@ export function NameMemoField({
           onChangeText?.(joinNameMemo(t.replace(/\n/g, ' '), memo))
         }
         placeholder="名前"
-        placeholderTextColor={colors.inkSecondary}
+        placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="名前"
         accessibilityHint="1行目は品の名前になります"
         returnKeyType="next"
@@ -540,7 +546,7 @@ export function NameMemoField({
         value={memo}
         onChangeText={(t) => onChangeText?.(joinNameMemo(first, t))}
         placeholder="覚えておきたいこと"
-        placeholderTextColor={colors.inkSecondary}
+        placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="メモ"
         style={{
           minHeight: 64,

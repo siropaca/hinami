@@ -299,7 +299,7 @@ export function MessageField({
         value={text}
         onChangeText={setText}
         placeholder={placeholder}
-        placeholderTextColor={colors.inkSecondary}
+        placeholderTextColor={colors.inkPlaceholder}
         multiline
         numberOfLines={1}
         maxLength={500}

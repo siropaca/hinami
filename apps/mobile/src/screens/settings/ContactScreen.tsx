@@ -166,7 +166,7 @@ export function ContactScreen({
         value={text}
         onChangeText={onChangeText}
         placeholder="お問い合わせの内容"
-        placeholderTextColor={colors.inkSecondary}
+        placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="お問い合わせの内容"
         style={{
           ...fontOf('sans', platform),
