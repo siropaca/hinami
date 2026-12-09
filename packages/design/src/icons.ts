@@ -170,9 +170,29 @@ export const icons = {
       c(15.5, 9.5, 1.5, 1.4),
     ],
   },
-  stack: {
-    sf: 'square.stack',
-    elements: [r(4.5, 7.5, 13, 13, 2), p('M7.5 4.5h10a2 2 0 0 1 2 2v10')],
+  /**
+   * まとめる (items into one): two lines joining into one. Two squares on each other read as
+   * copy (作り手の指摘、2026-12-10).
+   */
+  merge: {
+    sf: 'arrow.triangle.merge',
+    elements: [
+      p('M12 12.5V4'),
+      p('M8 8l4-4 4 4'),
+      p('M5 20.5V19c0-3.5 7-3 7-6.5'),
+      p('M19 20.5V19c0-3.5-7-3-7-6.5'),
+    ],
+  },
+  /** 分ける (a meal into two): one line parting in two, the reverse of merge. */
+  split: {
+    sf: 'arrow.triangle.branch',
+    elements: [
+      p('M12 20.5V15.5'),
+      p('M12 15.5c0-3.5-7-3-7-6.5V4'),
+      p('M12 15.5c0-3.5 7-3 7-6.5V4'),
+      p('M2 7l3-3 3 3'),
+      p('M16 7l3-3 3 3'),
+    ],
   },
   edit: {
     sf: 'pencil',

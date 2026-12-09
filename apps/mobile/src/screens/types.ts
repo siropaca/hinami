@@ -370,7 +370,7 @@ export interface MealSheetVM {
 export interface PreviousSheetVM {
   /** The name kept again. */
   readonly title: string
-  /** 前に残した3回 · 新しい順 */
+  /** 前に残した3回 (the order shows itself: newest first). */
   readonly note: string
   /** Newest first: the first is the 前回 of the sentence. */
   readonly records: readonly PreviousRecordVM[]

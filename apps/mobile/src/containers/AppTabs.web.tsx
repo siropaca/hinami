@@ -56,7 +56,8 @@ export default function AppTabs() {
 /**
  * The open tab's page and the bars under it. As on iOS, each tab keeps the page it was left on:
  * choosing another tab opens it there, and choosing the open tab again goes back to its first
- * page. The search tab's folded tab button returns to the tab that was open before 検索.
+ * page. The search tab's folded tab button returns to the tab that was open before 検索. Pages
+ * opened from 検索 have the tab bar, with 検索 selected.
  */
 function TabsBody() {
   const router = useRouter()
@@ -65,6 +66,10 @@ function TabsBody() {
   const unseen = friendsBadge(state, useFriendsLocal())
   const group = segments.find((s) => Object.values(groupOf).includes(s))
   const active = (group?.slice(1, -1) ?? 'days') as TabKey
+  // Only the search tab's first page has the field in the tab bar's slot; a page opened from
+  // it (a meal, an item, a kind's page) has the tab bar back, with 検索 selected, as iOS 26
+  // does (2026-12-10, the maker: 検索から詳細に移るとタブバーがなくなる).
+  const searchField = active === 'search' && segments.at(-1) === 'search'
   const hidden = useBarsHidden()
   const { switchTab } = useTabTrigger({ name: groupOf.days })
   const [before, setBefore] = useState<PageTabKey>('days')
@@ -85,9 +90,9 @@ function TabsBody() {
         <BottomChrome
           strip={<StripContainer />}
           tabs={
-            // On the search tab, iOS 26 folds the tabs and the search field takes this slot;
-            // the search screen draws that field itself.
-            active === 'search'
+            // On the search tab's first page, iOS 26 folds the tabs and the search field takes
+            // this slot; the search screen draws that field itself.
+            searchField
               ? undefined
               : {
                   active,

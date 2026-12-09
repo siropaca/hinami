@@ -400,7 +400,7 @@ export function selectPreviousSheet(
   })
   return {
     title: name,
-    note: `前に残した${records.length}回 · 新しい順`,
+    note: `前に残した${records.length}回`,
     records,
   }
 }

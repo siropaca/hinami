@@ -63,7 +63,7 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
       <Rule />
       <ListRow icon="plus" label="品を足す" onPress={props.onAddItem} />
       <Rule />
-      <ListRow icon="stack" label="食事を分ける" onPress={props.onSplit} />
+      <ListRow icon="split" label="食事を分ける" onPress={props.onSplit} />
       <Rule />
       <ListRow
         icon="trash"

@@ -66,7 +66,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
         <>
           <Rule />
           <ListRow
-            icon="stack"
+            icon="merge"
             label="前の品にまとめる"
             onPress={props.onMerge}
           />
@@ -76,7 +76,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
         <>
           <Rule />
           <ListRow
-            icon="stack"
+            icon="merge"
             label="1 品にまとめる"
             onPress={props.onMergeAll}
           />
