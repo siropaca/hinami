@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まだ順位のない品: スケッチ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+</head>
+<body data-theme="light">
+<div class="page">
+  <header>
+    <h1>まだ順位のない品の見せ方: スケッチ (使い捨て、2 回目)</h1>
+    <p class="lead">作り手の指摘 (2026-12-09):「順位決まってないときって何も出ないんだっけ？なんか余白が変な印象を受ける」。1 回目の 3 案 (<a href="../2026-12-09-ranking/">2026-12-09-ranking</a>) は、まだ比べていない品に何も出さない作りで、この問いに答えていませんでした (「順位がついてない品の余白が気になるっていうところから始まったのに、なんで提案のデザインにはその順位がついていない表示がないのでしょうか」)。写真の大きさを好みで変えた案も、作り手が退けました (「画像の大きさを順位や好みで変えるのはナンセンス」)。<br>
+    2 回目は、まだ順位のない品が何を見せるかを、正面からデザインします。どの電話も押せます (品、比べる、畳んだ所)。</p>
+    <ul class="rules">
+      <li>まだ順位のない品にも、その状態を表す表示を置く。何も出さずに済ませない</li>
+      <li>表示は、空きを埋めるためでなく、その品がいまどういう状態で、どうすれば順位が付くかを伝えるために置く</li>
+      <li>順位があってもなくても、同じ組みで見せる。比べると、同じ所の表示が順位に替わる</li>
+      <li>順位のない理由は 3 つある。同じ好みの品とまだ比べていない (カクテル、コーヒーの好き)、同じ好みの品がほかにない (ラーメンのふつう、合わなかった)、好みがまだ (ラーメン、コーヒーの好みがまだ)</li>
+      <li>写真の大きさは、順位や好みで変えない。同じ並びの写真は同じ大きさにする (作り手の判断)</li>
+      <li>「1位」と書く。数字は Cormorant Garamond、位は明朝で小さく添える。決まった順位は金、途中まで比べた順位は墨の薄い色 (入りうるいちばん上の順位。同率になりうる)</li>
+      <li>並びは 大好き → 好き → ふつう → 合わなかった → 好みがまだ。比べるのは同じ好みの品どうしだけ。比べるかは、決めたい人だけが決める</li>
+      <li>金は、操作、選んだもの、決まった順位、リンクだけに使う。押せる言葉は右に寄せる</li>
+      <li>文字を大きくしても成り立ち、読み上げで順位と、順位がない理由が伝わる</li>
+      <li>酒を飲まない人にも、同じ厚さで効く (コーヒーの例を入れている)</li>
+    </ul>
+  </header>
+  <div class="toolbar">
+    <button type="button" id="light" class="on">明るい紙面</button><button type="button" id="dark">暗い紙面</button>
+    <button type="button" id="big">文字を大きく</button>
+    <span class="nav" id="nav"></span>
+  </div>
+  <div id="concepts"></div>
+</div>
+<script src="base.js"></script>
+<script src="groups.js"></script>
+<script src="concepts/current.js"></script>
+<!-- concepts -->
+<script src="concepts/seal.js"></script>
+<script src="concepts/apps.js"></script>
+<script src="concepts/flow.js"></script>
+<script src="concepts/info.js"></script>
+<script src="verdicts.js"></script>
+<script>
+  const setTheme = (id) => {
+    document.body.dataset.theme = id
+    document.getElementById('light').classList.toggle('on', id === 'light')
+    document.getElementById('dark').classList.toggle('on', id === 'dark')
+  }
+  for (const id of ['light', 'dark']) {
+    document.getElementById(id).addEventListener('click', () => {
+      setTheme(id)
+      Sketch.render()
+    })
+  }
+  document.getElementById('big').addEventListener('click', (e) => {
+    const on = document.body.dataset.big !== '1'
+    document.body.dataset.big = on ? '1' : '0'
+    e.target.classList.toggle('on', on)
+    Sketch.render()
+  })
+  // ?only=<key> draws one concept alone; ?theme=dark starts on the dark paper; ?tall=1 draws phones full length; ?big=1 larger text
+  const q = new URLSearchParams(location.search)
+  if (q.get('theme') === 'dark') setTheme('dark')
+  if (q.get('tall') === '1') document.body.classList.add('tall')
+  if (q.get('big') === '1') {
+    document.body.dataset.big = '1'
+    document.getElementById('big').classList.add('on')
+  }
+  if (q.get('only')) {
+    const keep = q.get('only').split(',')
+    Sketch.concepts.splice(0, Sketch.concepts.length, ...Sketch.concepts.filter((c) => keep.includes(c.key)))
+    document.body.classList.add('only')
+  }
+  Sketch.render()
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
+</script>
+</body>
+</html>

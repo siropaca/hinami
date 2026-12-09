@@ -1,0 +1,146 @@
+/* Throwaway sketch page: 自分の順位 on a kind page. Not the app's code.
+   Phone and paper styles follow ../2026-12-08-top-card/base.css and the tokens (docs/design/tokens.md).
+   Every font size inside the phone is written as calc(<pt> * var(--t)) so 「文字を大きく」 can scale it. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1714; color: #f2ece2; font-family: -apple-system, "Hiragino Sans", sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+.light { --bg:#F3EEE6; --surface:#EAE4D9; --ink:#16130F; --sub:#6B645B; --rule:#D6CEC0; --shu:#A23F2E; --on-shu:#F3EEE6;
+  --glass:rgba(250,247,242,.62); --glass-line:rgba(255,255,255,.85); --glass-shadow:rgba(22,19,15,.14); --frame:rgba(22,19,15,.10); --pill:rgba(22,19,15,.07);
+  --gold:#8F7832; --on-gold:#F3EEE6; }
+.dark { --bg:#16130F; --surface:#221E19; --ink:#F2EDE4; --sub:#A39B8F; --rule:#3A342C; --shu:#D6694F; --on-shu:#16130F;
+  --glass:rgba(52,47,41,.62); --glass-line:rgba(255,255,255,.16); --glass-shadow:rgba(0,0,0,.45); --frame:rgba(255,255,255,.08); --pill:rgba(255,255,255,.10);
+  --gold:#B8995F; --on-gold:#16130F; }
+
+/* ---------- page ---------- */
+.page { max-width: 1900px; margin: 0 auto; padding: 32px 40px 120px; }
+.page > header h1 { font-family: "Hiragino Mincho ProN", serif; font-weight: 500; font-size: 30px; letter-spacing: .04em; }
+.page > header .lead { margin-top: 10px; font-size: 15px; line-height: 1.8; color: #cfc6b8; max-width: 1040px; }
+.toolbar { position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 0; background: #1a1714; border-bottom: 1px solid #3a342c; margin-top: 20px; }
+.toolbar button, .toolbar a { font: inherit; font-size: 13px; color: #f2ece2; background: #2a2520; border: 1px solid #4a4239; border-radius: 999px; padding: 6px 14px; cursor: pointer; text-decoration: none; }
+.toolbar button.on { background: #f2ece2; color: #16130f; }
+.toolbar .nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.rules { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px 28px; font-size: 13px; line-height: 1.7; color: #cfc6b8; max-width: 1400px; }
+.rules li { list-style: none; padding-left: 1.2em; text-indent: -1.2em; }
+.rules li::before { content: "□ "; color: #8a8174; }
+.group-title { margin: 64px 0 0; padding-top: 18px; border-top: 1px solid #4a4239; font-family: "Hiragino Mincho ProN", serif; font-weight: 500; font-size: 22px; }
+.seen-link { margin-top: 56px; font-size: 14px; }
+.seen-link a { color: #d9c08a; }
+.group-note { margin-top: 6px; font-size: 13px; color: #a39b8f; max-width: 1100px; line-height: 1.7; }
+
+.concept { margin-top: 48px; }
+.concept .ch { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.concept .letter { font-family: "Cormorant Garamond", serif; font-size: 44px; line-height: 1; color: #d9c08a; }
+.concept h2 { font-family: "Hiragino Mincho ProN", serif; font-weight: 500; font-size: 24px; }
+.concept .lens { font-size: 12px; color: #a39b8f; border: 1px solid #4a4239; border-radius: 999px; padding: 2px 10px; }
+.concept .idea { margin-top: 10px; font-size: 15px; line-height: 1.8; max-width: 1100px; color: #ece5d9; }
+.concept .points { margin-top: 8px; font-size: 13px; line-height: 1.75; color: #cfc6b8; max-width: 1100px; padding-left: 1.2em; }
+.concept .refs { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #a39b8f; max-width: 1100px; }
+.concept .verdict { margin-top: 10px; font-size: 13px; line-height: 1.75; color: #e8d9b5; max-width: 1100px; border-left: 2px solid #8f7832; padding-left: 12px; }
+.row { display: flex; gap: 28px; margin-top: 18px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.cell { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.cell .cap { min-height: 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #a39b8f; width: 402px; }
+.cell .cap button { font: inherit; font-size: 12px; color: #f2ece2; background: #2a2520; border: 1px solid #4a4239; border-radius: 999px; padding: 3px 10px; cursor: pointer; flex: none; }
+.cell .cap .said { flex: 1; color: #e8d9b5; line-height: 1.45; }
+.cell .cap.saying > span:first-child { display: none; }
+
+/* ---------- phone ---------- */
+.phone { --t: 1; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; background: var(--bg); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--frame), 0 22px 48px rgba(0,0,0,.35); font-family: -apple-system, "Hiragino Sans", sans-serif; }
+.phone.big { --t: 1.35; }
+/* Japanese line breaking as the app sets names: never inside a phrase, never a small kana or ー at a line's head */
+.phone { word-break: auto-phrase; line-break: strict; }
+body.tall .phone { height: auto; border-radius: 40px; }
+body.tall .phone .scroller { position: relative; inset: auto; overflow: visible; }
+body.tall .phone .screen-body { padding-bottom: 210px; }
+.m { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; }
+.mb { font-family: "Hiragino Mincho ProN", serif; font-weight: 600; }
+.sub { color: var(--sub); }
+.gold { color: var(--gold); }
+.status { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 8px 36px 0 48px; z-index: 40; font-size: 16px; font-weight: 600; pointer-events: none; }
+.status .icons { display: flex; gap: 6px; align-items: center; }
+.scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.screen-body { padding: 54px 20px 220px; }
+.glass { background: var(--glass); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); box-shadow: inset 0 0 0 .75px var(--glass-line), 0 10px 28px var(--glass-shadow); }
+.circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+.circle svg { width: 20px; height: 20px; }
+.navrow { position: absolute; top: 54px; left: 16px; right: 16px; height: 52px; display: flex; align-items: center; justify-content: space-between; z-index: 35; pointer-events: none; }
+.navrow .circle { pointer-events: auto; }
+img { display: block; object-fit: cover; background: var(--surface); border-radius: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+
+/* a thumb without a photo (the app calls it 札; never on screen): 60pt or less carries the kind's one character,
+   larger ones set the name in mincho, sized to the frame (container units), broken only between phrases */
+.namecard { display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--ink); border-radius: 3px; font-family: "Hiragino Mincho ProN", serif; font-weight: 600; color: var(--ink); background: var(--bg); flex: none; }
+.namecard.named { container-type: inline-size; padding: 10%; text-align: center; }
+.namecard.named > span { font-weight: 500; font-size: clamp(10px, 15cqi, 28px); line-height: 1.4; text-wrap: balance; }
+
+/* ---------- the kind page around the ranking ---------- */
+.kp-title { margin-top: 64px; font-family: "Hiragino Mincho ProN", serif; font-size: calc(28px * var(--t)); line-height: 1.36; }
+.kp-cover { margin-top: 20px; }
+.kp-cover img { width: 100%; aspect-ratio: 1 / 1; border-radius: 4px; }
+.kp-cover .label { margin-top: 12px; font-size: calc(12px * var(--t)); font-weight: 600; color: var(--gold); letter-spacing: .04em; }
+.kp-cover .name { margin-top: 2px; font-family: "Hiragino Mincho ProN", serif; font-size: calc(18px * var(--t)); line-height: 1.5; }
+.kp-cover .meta { font-size: calc(12px * var(--t)); color: var(--sub); }
+.section { margin-top: 32px; }
+/* section heading as in the app (SectionHeading): name-size title, small note, gold link at the right, ink rule under */
+.sh { display: flex; align-items: flex-end; gap: 8px; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.sh h3 { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: calc(18px * var(--t)); line-height: 1.5; }
+.sh .note { font-size: calc(12px * var(--t)); color: var(--sub); margin-bottom: 3px; }
+.sh .sp { flex: 1; }
+.sh .act { color: var(--gold); font-size: calc(13px * var(--t)); margin-bottom: 3px; }
+.link { color: var(--gold); font-size: calc(13px * var(--t)); }
+/* すべての記録 as in the app */
+.rec { display: flex; align-items: center; gap: 12px; padding: 8px 0; width: 100%; }
+.rec img, .rec .namecard { width: 44px; height: 44px; flex: none; }
+.rec .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rec .n { font-family: "Hiragino Mincho ProN", serif; font-size: calc(16px * var(--t)); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec .s { font-size: calc(12px * var(--t)); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* すべての記録 as a dated ledger (api.ledger): one line per time eaten, months newest first, no photos.
+   A line is 日 · 品名 · 店 at 44pt or more; names and places wrap (never cut); with large text the place goes under the name. */
+.ledger .sh { margin-bottom: 0; }
+.ledger .lg-mo + .lg-mo { margin-top: calc(16px * var(--t)); }
+.ledger .lg-mh { display: flex; align-items: baseline; gap: .1em; padding: calc(14px * var(--t)) 0 8px; }
+.ledger .lg-mh .num { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: calc(28px * min(var(--t), 1.2)); line-height: 1; }
+.ledger .lg-mh .u { font-family: "Hiragino Mincho ProN", serif; font-size: calc(10px * min(var(--t), 1.2)); }
+.ledger .lg-ln { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) minmax(0, max-content); grid-template-areas: "d n p"; align-items: baseline; align-content: center;
+  column-gap: 12px; width: 100%; min-height: 44px; padding: calc(9px * var(--t)) 0; border-top: 1px solid var(--rule); font-size: calc(13px * var(--t)); }
+.ledger .lg-ln .d { grid-area: d; text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
+.ledger .lg-ln .n { grid-area: n; min-width: 0; font-family: "Hiragino Mincho ProN", serif; font-size: calc(15px * var(--t)); line-height: 1.5; }
+.ledger .lg-ln .p { grid-area: p; max-width: 13em; text-align: right; font-size: calc(12px * var(--t)); line-height: 1.5; color: var(--sub); }
+.big .ledger .lg-ln { grid-template-columns: 1.6em minmax(0, 1fr); grid-template-areas: "d n" ". p"; }
+.big .ledger .lg-ln .p { max-width: none; text-align: left; }
+
+/* the rank mark as the app draws it (api.rank): Cormorant numeral, small mincho 位 */
+.rk { display: inline-flex; align-items: baseline; justify-content: center; gap: .12em; line-height: 1.05; }
+.rk .num { font-family: "Cormorant Garamond", serif; font-weight: 500; }
+.rk .u { font-family: "Hiragino Mincho ProN", serif; font-size: .3em; }
+.rk.decided { color: var(--gold); }
+.rk.tentative { color: var(--sub); }
+
+/* bottom: strip + tab bar */
+.strip { position: absolute; left: 14px; right: 14px; bottom: 96px; height: 60px; border-radius: 30px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 10px; z-index: 30; }
+.strip .pics { display: flex; }
+.strip .pics img { width: 34px; height: 34px; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--bg); }
+.strip .pics img + img { margin-left: -12px; }
+.strip .txt { flex: 1; min-width: 0; }
+.strip .txt small { display: block; font-size: 11px; color: var(--sub); line-height: 14px; }
+.strip .txt b { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: 15px; }
+.strip .txt i { font-style: normal; font-size: 12px; color: var(--sub); margin-left: 6px; }
+.strip .cam { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: var(--on-gold); display: flex; align-items: center; justify-content: center; }
+.strip .cam svg { width: 22px; height: 22px; }
+.tabrow { position: absolute; left: 14px; right: 14px; bottom: 26px; display: flex; gap: 10px; z-index: 30; }
+.tabbar { flex: 1; height: 62px; border-radius: 31px; display: flex; padding: 5px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 26px; color: var(--ink); font-size: 10.5px; position: relative; }
+.tab svg { width: 24px; height: 24px; }
+.tab.on { background: var(--pill); color: var(--gold); }
+.tab .badge { position: absolute; top: 5px; left: 54%; min-width: 17px; height: 17px; border-radius: 9px; background: var(--shu); color: var(--on-shu); font-size: 11px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.tabrow .search { width: 62px; height: 62px; }
+.homebar { position: absolute; bottom: 8px; left: 50%; width: 138px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 31; }
+body.tall .strip, body.tall .tabrow, body.tall .homebar { position: absolute; }
+
+/* ?only=<key>: one concept alone, every phone in view (screenshots) */
+body.only .page > header, body.only .toolbar, body.only .group-title, body.only .group-note { display: none; }
+body.only .concept { margin-top: 0; }
+body.only .row { flex-wrap: wrap; overflow: visible; }
