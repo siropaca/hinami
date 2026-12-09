@@ -60,7 +60,7 @@ function ItemRow({
       <PressableScale
         onPress={onItem}
         accessibilityRole="button"
-        accessibilityLabel={`${it.kind.value}を直す`}
+        accessibilityLabel={`${it.kind.value}を編集する`}
         {...selectedA11y(selected)}
         style={{ opacity: it.removed ? 0.3 : 1 }}
       >

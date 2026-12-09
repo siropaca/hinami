@@ -1060,7 +1060,7 @@ function Words({
           setEditing(true)
         }}
         accessibilityRole="button"
-        accessibilityHint="書き直せます"
+        accessibilityHint="編集できます"
       >
         <Text variant="heading" color={fg}>
           {words}

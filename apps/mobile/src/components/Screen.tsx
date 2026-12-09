@@ -114,7 +114,7 @@ export function useBottomEdge(): number {
 }
 
 /**
- * What is fixed to the bottom of a screen or a sheet (完了, 品を足す and 直す, 消す and やめる),
+ * What is fixed to the bottom of a screen or a sheet (完了, 品を足す and 編集する, 消す and やめる),
  * on paper that fades in above it so the rows can scroll under, with bottomEdge below it. Put it
  * under a flexing scroll: whatever the detent and the text size, it stays at the bottom edge and
  * the rows above scroll instead of pushing it out (小さな画面の決まり).

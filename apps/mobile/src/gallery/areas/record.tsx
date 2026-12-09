@@ -690,7 +690,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'meal-sheet',
     area: 'record',
     title: 'いまの食事のシート (残した直後)',
-    note: '帯を押すと開く。直す (残すときの画面)、前にも、獲得したしるし、品を足す。取り消すは、いまの食事の間だけここに出す',
+    note: '帯を押すと開く。編集する (残すときの画面)、前にも、獲得したしるし、品を足す。取り消すは、いまの食事の間だけここに出す',
     state: unlocked,
     wide: (s) => {
       const vm = selectMealSheet(s)
@@ -768,7 +768,7 @@ const screens: readonly GalleryEntry[] = [
     area: 'record',
     fresh: true,
     title: 'いまの食事のシート (はじめての1品)',
-    note: '記録が1つだけのとき。しるしも前にもまだないので、品と直す・品を足す・取り消すだけが静かに並ぶ',
+    note: '記録が1つだけのとき。しるしも前にもまだないので、品と編集する・品を足す・取り消すだけが静かに並ぶ',
     variants: ['light', 'dark', 'large'],
     state: firstEver,
     wide: (s) => {
@@ -990,7 +990,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm',
     area: 'record',
     title: '残すときの画面 (撮って残した品)',
-    note: 'シートの「直す」から。写真は撮ったまま、下にアルバムのような日時。名前を読む写真の空き枠、一緒に写っているもの、種類・場所・シェア、メモ',
+    note: 'シートの「編集する」から。写真は撮ったまま、下にアルバムのような日時。名前を読む写真の空き枠、一緒に写っているもの、種類・場所・シェア、メモ',
     state: kept,
     wide: (s) => {
       const vm = selectConfirm(s, lastKeptId(s))
@@ -1359,7 +1359,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm-multi',
     area: 'record',
     title: '確認 (複数枚)',
-    note: '写真を何枚も選んで追加したとき。日時と場所で食事ごとにまとめ、場所は食事ごとに、種類は一覧の中で直す。品を押すと残すときの画面',
+    note: '写真を何枚も選んで追加したとき。日時と場所で食事ごとにまとめ、場所は食事ごとに、種類は一覧の中で変えられる。品を押すと残すときの画面',
     wide: (s) => (
       <MultiConfirmSpread
         vm={selectMultiConfirm(

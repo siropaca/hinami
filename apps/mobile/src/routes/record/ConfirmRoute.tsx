@@ -14,7 +14,7 @@ import { editOf, updateEdit, useRecordDraft } from './draft'
 import { useConfirmActions } from './useConfirmActions'
 
 /**
- * 残すときの画面 of a kept item (from the meal sheet's 直す). Kind, place, share and the meal apply at
+ * 残すときの画面 of a kept item (from the meal sheet's 編集する). Kind, place, share and the meal apply at
  * once, as the card is only there to fix things; the memo is written on 完了, so × asks first
  * when a memo was being written.
  */

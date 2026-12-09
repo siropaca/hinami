@@ -19,7 +19,7 @@ export interface ItemActionsSheetProps {
 }
 
 /**
- * The 「…」 of one item on 食事の詳細: tending that item (直す, folding it into the item before or
+ * The 「…」 of one item on 食事の詳細: tending that item (編集する, folding it into the item before or
  * the whole meal into one, keeping it out of 好み) and, last, deleting it with one calm
  * confirmation.
  */
@@ -61,7 +61,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
       </Text>
       <View style={{ height: s('space2') }} />
       <Rule />
-      <ListRow icon="edit" label="直す" onPress={props.onEdit} />
+      <ListRow icon="edit" label="編集する" onPress={props.onEdit} />
       {props.onMerge ? (
         <>
           <Rule />

@@ -12,7 +12,7 @@ import type { MealSheetVM } from './types'
 
 /** Width of the column on the left of the sheet's rows: a stamp fills it, a mark sits in its middle. */
 const leadWidth = 44
-/** Size of a mark in that column (前にも, 直す). */
+/** Size of a mark in that column (前にも, 編集する). */
 const leadIcon = 26
 
 /**
@@ -69,12 +69,12 @@ export interface MealSheetProps {
   readonly onPrevious?: (itemId: string) => void
   readonly onOpenMeal?: (mealId: string) => void
   readonly onUndo?: () => void
-  /** 直す one item (each print, newest first). */
+  /** 編集する one item (each print, newest first). */
   readonly onEditItem?: (itemId: string) => void
 }
 
 /**
- * いまの食事のシート: what was just kept, fixes (直す), 前にも, the achievements of this meal,
+ * いまの食事のシート: what was just kept, edits (編集する), 前にも, the achievements of this meal,
  * adding an item, and 取り消す, which lives only here.
  */
 export function MealSheet({
@@ -130,7 +130,7 @@ export function MealSheet({
               key={t.itemId}
               onPress={() => onEditItem?.(t.itemId)}
               accessibilityRole="button"
-              accessibilityLabel={`${t.name ?? ''}を直す`}
+              accessibilityLabel={`${t.name ?? ''}を編集する`}
             >
               <ItemThumb t={t} size={96} />
             </PressableScale>
@@ -199,7 +199,7 @@ export function MealSheet({
             <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />
           </View>
           <View style={{ flex: stacked ? undefined : 1 }}>
-            <SecondaryButton label="直す" icon="edit" onPress={onEdit} />
+            <SecondaryButton label="編集する" icon="edit" onPress={onEdit} />
           </View>
         </View>
       </BottomBar>

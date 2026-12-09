@@ -255,7 +255,7 @@ export function SectionHeading({
 
 /**
  * The words of a button, with the mark of what it does before them when it has one (撮る,
- * 直す). The mark is drawn in the words' color.
+ * 編集する). The mark is drawn in the words' color.
  */
 function ButtonLabel({
   label,
@@ -369,7 +369,7 @@ export function SecondaryButton({
   onPress,
 }: {
   readonly label: string
-  /** The mark of what it does (pencil for 直す), before the words. */
+  /** The mark of what it does (pencil for 編集する), before the words. */
   readonly icon?: IconName
   readonly onPress?: () => void
 }) {

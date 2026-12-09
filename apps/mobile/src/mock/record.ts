@@ -1025,7 +1025,7 @@ export function selectNoPhoto(
     place: placeField(whereOf(current), edit.place),
     time: {
       value: `いま · ${clockTime(new Date(state.now))}`,
-      note: '今日の中で直せます',
+      note: '今日の中で編集できます',
     },
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),

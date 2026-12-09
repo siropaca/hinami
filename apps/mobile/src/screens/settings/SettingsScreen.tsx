@@ -152,7 +152,7 @@ export function SettingsScreen({
         />
         <SwitchRow
           label="判定の改善に使う"
-          note="直した種類と写真を、HINAMI の判定を良くするのに使います。"
+          note="編集した種類と写真を、HINAMI の判定を良くするのに使います。"
           value={vm.improve}
           onChange={(on) => onSwitch?.('improve', on)}
         />

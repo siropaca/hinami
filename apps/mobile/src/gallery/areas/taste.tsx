@@ -324,7 +324,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'item-actions',
     area: 'taste',
     title: '品の「…」',
-    note: '食事の詳細で、品の名前の右の「…」から。直す、前の品にまとめる (2 品目から)、1 品にまとめる (2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
+    note: '食事の詳細で、品の名前の右の「…」から。編集する、前の品にまとめる (2 品目から)、1 品にまとめる (2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
     wideTab: 'days',
     wide: (s) =>
       overMealSpread(
@@ -704,7 +704,7 @@ export const entries: readonly GalleryEntry[] = [
     title: '好み · 自分で並べる',
     note: '右端のつまみを押したまま動かして並べ替える。読み上げでは「上へ」「下へ」で動かす',
     // On the book: the shelf being arranged stays on the left page, the list to arrange is
-    // the right page (直す画面 as 開いた項目).
+    // the right page (編集する画面 as 開いた項目).
     wide: (s) => (
       <Spread
         left={<TasteScreen vm={selectTaste(s)} />}

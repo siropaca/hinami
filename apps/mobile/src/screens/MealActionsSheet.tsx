@@ -16,7 +16,7 @@ export interface MealActionsSheetProps {
 }
 
 /**
- * The 「…」 of a meal: tending a record after the fact (直す, who sees it, adding an item,
+ * The 「…」 of a meal: tending a record after the fact (編集する, who sees it, adding an item,
  * splitting the meal) and, last, deleting it with one calm confirmation.
  */
 export function MealActionsSheet(props: MealActionsSheetProps) {
@@ -57,7 +57,7 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
       </Text>
       <View style={{ height: s('space2') }} />
       <Rule />
-      <ListRow icon="edit" label="直す" onPress={props.onEdit} />
+      <ListRow icon="edit" label="編集する" onPress={props.onEdit} />
       <Rule />
       <ListRow icon="friends" label="見せる人" onPress={props.onShare} />
       <Rule />

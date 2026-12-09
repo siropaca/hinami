@@ -10,7 +10,7 @@ export default function SheetRoute() {
   const router = useRouter()
   const { state, dispatch } = useMockStore()
   const vm = selectMealSheet(state)
-  // 直す opens the confirm card of the newest item (the one just kept); prints are newest first.
+  // 編集する opens the confirm card of the newest item (the one just kept); prints are newest first.
   const newest = vm?.thumbs[0]?.itemId
   const editItem = (id: string) => {
     router.back()

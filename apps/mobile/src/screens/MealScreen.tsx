@@ -113,7 +113,7 @@ export interface MealScreenProps {
   readonly focusItemId?: string
   readonly onBack?: () => void
   readonly onMore?: () => void
-  /** The 「…」 of one item (直す, まとめる, 好みに入れない, 消す). */
+  /** The 「…」 of one item (編集する, まとめる, 好みに入れない, 消す). */
   readonly onItemMore?: (itemId: string) => void
   readonly onFeeling?: (itemId: string, f: Feeling) => void
   /** 前にも: opens これまでの記録 at the newest earlier record of the same item. */
@@ -126,7 +126,7 @@ export interface MealScreenProps {
 /**
  * 食事の詳細: the one page where a record is looked back on. When and where, then each item in
  * the ratio it was taken, uncut: its name, its feeling, and 前にも when it was kept before.
- * Pressing a photo shows it large; what is done to an item (直す and the rest) is under the
+ * Pressing a photo shows it large; what is done to an item (編集する and the rest) is under the
  * 「…」 beside its name, as the meal's own is at the top. There is no separate page per item:
  * an item opened from elsewhere opens here, at its place.
  */
