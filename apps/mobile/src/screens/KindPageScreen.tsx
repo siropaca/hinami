@@ -1,4 +1,4 @@
-import { line, radius, stampSize } from '@hinami/design'
+import { radius, stampSize } from '@hinami/design'
 import { feelingLabel } from '@hinami/domain'
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
@@ -227,15 +227,14 @@ export interface KindPageScreenProps {
   readonly onItem?: (itemId: string) => void
   readonly onPending?: () => void
   readonly onCompare?: () => void
-  readonly onNotRight?: () => void
   readonly onStamp?: (id: string) => void
-  /** Show the PHASE 2 sections (まえがき, 次に試す). Their place is decided; PHASE 1 does not build them. */
+  /** Show the PHASE 2 section (次に試す). Its place is decided; PHASE 1 does not build it. */
   readonly showLater?: boolean
 }
 
 /**
  * 種類のページ: one book of the user's taste for a kind. From the top: the cover (いまのいちばん),
- * fine kinds, items still waiting for a feeling, the preface, what to try next, the ranking,
+ * fine kinds, items still waiting for a feeling, what to try next, the ranking,
  * this kind's stamps (the seals alone; names and dates are read aloud), and every record (same names folded together).
  */
 export function KindPageScreen(props: KindPageScreenProps) {
@@ -375,50 +374,6 @@ export function KindPageScreen(props: KindPageScreenProps) {
               続けて付ける
             </Text>
           </Pressable>
-        ) : null}
-
-        {props.showLater && vm.preface ? (
-          <View style={{ marginTop: s('space8'), gap: s('space3') }}>
-            <Text variant="caption" color="inkSecondary">
-              まえがき
-            </Text>
-            <View
-              style={{
-                borderLeftWidth: line.noteRule,
-                borderLeftColor: colors.ink,
-                paddingLeft: s('space4'),
-                gap: s('space2'),
-              }}
-            >
-              {vm.preface.lines.map((l) => (
-                <Text key={l} variant="heading">
-                  {l}
-                </Text>
-              ))}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: s('space2'),
-                  marginTop: s('space1'),
-                }}
-              >
-                {vm.preface.evidence.map((t) => (
-                  <ItemThumb key={t.itemId} t={t} size={28} />
-                ))}
-                <Text
-                  variant="caption"
-                  color="inkSecondary"
-                  style={{ flex: 1 }}
-                >
-                  {vm.preface.basis}
-                </Text>
-                <TextLink variant="caption" onPress={props.onNotRight}>
-                  当てはまらない
-                </TextLink>
-              </View>
-            </View>
-          </View>
         ) : null}
 
         {props.showLater && vm.next.length > 0 ? (

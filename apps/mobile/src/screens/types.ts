@@ -249,11 +249,6 @@ export interface KindPageVM {
     readonly note: string
     readonly thumb: ThumbVM
   }[]
-  readonly preface?: {
-    readonly lines: readonly string[]
-    readonly basis: string
-    readonly evidence: readonly ThumbVM[]
-  }
   /** 次に試す: a near direction and a different one. */
   readonly next: readonly {
     readonly tag: string

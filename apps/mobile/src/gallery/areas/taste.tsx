@@ -172,7 +172,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kind-page',
     area: 'taste',
     title: '種類のページ (コーヒー)',
-    note: '表紙 · 細かい種類 · 好みがまだの品 · まえがき · 次に試す · 自分の順位 · この種類のしるし (印だけ) · すべての記録',
+    note: '表紙 · 細かい種類 · 好みがまだの品 · 次に試す · 自分の順位 · この種類のしるし (印だけ) · すべての記録',
     tab: 'taste',
     wide: (s) =>
       tasteSpread(s, {
@@ -206,7 +206,6 @@ export const entries: readonly GalleryEntry[] = [
               ...vm,
               cover: undefined,
               pending: [],
-              preface: undefined,
               next: [],
             }}
             onMore={noop}
@@ -222,7 +221,6 @@ export const entries: readonly GalleryEntry[] = [
             ...vm,
             cover: undefined,
             pending: [],
-            preface: undefined,
             next: [],
           }}
         />
@@ -613,7 +611,6 @@ export const entries: readonly GalleryEntry[] = [
               ...vm,
               cover: undefined,
               pending: [],
-              preface: undefined,
               next: [],
             }}
             onMore={noop}
@@ -630,7 +627,6 @@ export const entries: readonly GalleryEntry[] = [
             ...vm,
             cover: undefined,
             pending: [],
-            preface: undefined,
             next: [],
           }}
         />

@@ -761,22 +761,6 @@ export function selectKindPage(
     })
   }
   const stamps = achievementStamps(state).filter((s) => s.kindId === kindId)
-  const prefaces: Record<string, { lines: string[]; basis: string }> = {
-    coffee: {
-      lines: [
-        '深煎りに「大好き」が集まっています。',
-        '朝の一杯は、決まって「喫茶 ゆげ」のようです。',
-      ],
-      basis: '記録から · 7杯',
-    },
-    ramen: {
-      lines: [
-        '醤油の澄んだ一杯に「大好き」が続いています。',
-        'つけ麺は、まだ合うものに出会っていないようです。',
-      ],
-      basis: '記録から · 9杯',
-    },
-  }
   const nexts: Record<
     string,
     { tag: string; title: string; reason: string }[]
@@ -806,10 +790,6 @@ export function selectKindPage(
       },
     ],
   }
-  const evidence = its
-    .filter((i) => i.feeling === 'love')
-    .slice(0, 2)
-    .map(thumbOf)
   return {
     kindId,
     name: kind?.name ?? '',
@@ -828,7 +808,6 @@ export function selectKindPage(
         : undefined,
     subKinds: kind?.subKinds ?? [],
     pending,
-    preface: prefaces[kindId] ? { ...prefaces[kindId], evidence } : undefined,
     next: nexts[kindId] ?? [],
     ranking,
     stamps,
