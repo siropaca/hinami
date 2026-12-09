@@ -1,5 +1,6 @@
 import {
   type ColorName,
+  type IconElement,
   type IconName,
   iconStroke,
   icons,
@@ -21,21 +22,46 @@ export interface IconProps {
  * @returns The icon as SVG.
  */
 export function SvgIcon({ name, size = 22, color = 'ink' }: IconProps) {
+  return (
+    <IconDrawing elements={icons[name].elements} size={size} color={color} />
+  )
+}
+
+/** Props of IconDrawing. */
+export interface IconDrawingProps {
+  /** The drawing on the 24 grid. */
+  readonly elements: readonly IconElement[]
+  readonly size: number
+  readonly color?: ColorName | (string & {})
+  /** Width of the lines on the 24 grid, when a line's own width is not set (default iconStroke). */
+  readonly stroke?: number
+}
+
+/**
+ * Draws icon elements on the 24 grid (the icons, and the marks of the top kinds).
+ * @returns The drawing as SVG.
+ */
+export function IconDrawing({
+  elements,
+  size,
+  color = 'ink',
+  stroke = iconStroke,
+}: IconDrawingProps) {
   const theme = useTheme()
   const tint = color in theme.colors ? theme.colors[color as ColorName] : color
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      {icons[name].elements.map((e, i) => {
+      {elements.map((e, i) => {
         const paint = e.fill
           ? { fill: tint }
           : {
               fill: 'none',
               stroke: tint,
-              strokeWidth: e.w ?? iconStroke,
+              strokeWidth: e.w ?? stroke,
               strokeLinecap: 'round' as const,
               strokeLinejoin: 'round' as const,
             }
-        const key = `${name}-${i}`
+        const key = `${e.el}-${i}`
         if (e.el === 'path') return <Path key={key} d={e.d} {...paint} />
         if (e.el === 'circle')
           return <Circle key={key} cx={e.cx} cy={e.cy} r={e.r} {...paint} />

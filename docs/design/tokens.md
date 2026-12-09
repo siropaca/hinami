@@ -176,21 +176,23 @@
 ## アイコン (記号)
 
 - SF Symbols を使う。太さは細め (Light)。大きさは OS の決まりに従う
-- 独自の記号は作らない (印とロゴを除く)
+- 独自の記号は作らない (印、ロゴ、大分類の記号を除く)
+- 大分類の記号 (麺、ご飯、肉 … の 12) は、SF Symbols にない形 (麺、おにぎり、餃子) があるため、HINAMI で描く。ほかの記号と並ぶよう、同じ描き方 (24 の方眼、線 1.5、端と角は丸) にそろえる。部品は、つなげるか、線の外どうしで 1 以上 (線の中心どうしで 2.5 以上) 空ける。触れそうで触れない所は、小さな札で滲んで 1 つの塊に見えるため。麺と汁は同じ碗にし、上に載るもの (箸と麺、湯気) だけで分ける。iOS では、この形からカスタムシンボルを作る
 
 ## packages に置いた形
 
 2026-11-29 に、全画面のデザインを Expo のアプリで作り始めたときに決めた ([ADR-0003](../adr/0003-mock-on-expo-web.md))。本番はプラットフォームごとのネイティブで作るので ([ADR-0004](../adr/0004-native-per-platform.md))、この値を元に Swift と Kotlin の値を生成する。生成の仕組みは技術の確認で作る。
 
-| 場所                                                                   | 中身                                                                                  |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [`packages/design/src/colors.ts`](../../packages/design/src/colors.ts) | 色。明暗と高コントラストの 4 通り (`paletteFor`)                                      |
-| [`packages/design/src/type.ts`](../../packages/design/src/type.ts)     | 書体の名前 (iOS・Android・web)、文字の段 (大きさ、行の高さ、Dynamic Type の段、上限)  |
-| [`packages/design/src/layout.ts`](../../packages/design/src/layout.ts) | 余白、角丸、線、写真の比率                                                            |
-| [`packages/design/src/motion.ts`](../../packages/design/src/motion.ts) | 3 つの場面の動きと振動                                                                |
-| [`packages/design/src/stamps.ts`](../../packages/design/src/stamps.ts) | 印の大きさ、形 (丸・角・小判)、文字の置き場、傾き、好みの印の寸法                     |
-| [`packages/design/src/icons.ts`](../../packages/design/src/icons.ts)   | 記号。SF Symbols の名前と、web と Android で描く同じ形の SVG                          |
-| [`packages/design/src/logo.ts`](../../packages/design/src/logo.ts)     | ロゴの形。[`logo/`](logo/README.md) の SVG から `build:logo` で書き出す。手で直さない |
+| 場所                                                                           | 中身                                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| [`packages/design/src/colors.ts`](../../packages/design/src/colors.ts)         | 色。明暗と高コントラストの 4 通り (`paletteFor`)                                      |
+| [`packages/design/src/type.ts`](../../packages/design/src/type.ts)             | 書体の名前 (iOS・Android・web)、文字の段 (大きさ、行の高さ、Dynamic Type の段、上限)  |
+| [`packages/design/src/layout.ts`](../../packages/design/src/layout.ts)         | 余白、角丸、線、写真の比率                                                            |
+| [`packages/design/src/motion.ts`](../../packages/design/src/motion.ts)         | 3 つの場面の動きと振動                                                                |
+| [`packages/design/src/stamps.ts`](../../packages/design/src/stamps.ts)         | 印の大きさ、形 (丸・角・小判)、文字の置き場、傾き、好みの印の寸法                     |
+| [`packages/design/src/icons.ts`](../../packages/design/src/icons.ts)           | 記号。SF Symbols の名前と、web と Android で描く同じ形の SVG                          |
+| [`packages/design/src/groupMarks.ts`](../../packages/design/src/groupMarks.ts) | 大分類の記号と、種類がまだの品の記号 (ふたをした皿)。写真のない品の札に出す           |
+| [`packages/design/src/logo.ts`](../../packages/design/src/logo.ts)             | ロゴの形。[`logo/`](logo/README.md) の SVG から `build:logo` で書き出す。手で直さない |
 
 - React に頼らない TypeScript のデータにした。モックの部品 (`apps/mobile/src/components/`) がこれを読んで描く
 - 明暗と高コントラストは、アプリの入れ物 (`ThemeProvider`) で OS の設定を読んで切り替える。前の案の `DynamicColorIOS` は使わず、一覧 (`/gallery`) で明暗を並べられるようにした

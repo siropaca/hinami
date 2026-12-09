@@ -325,7 +325,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
                   crop={vm.cover.crop}
                 />
               ) : (
-                <Slip name={vm.cover.name} size={cover} />
+                <Slip name={vm.cover.name} size={cover} group={vm.group} />
               )}
             </View>
             <View style={{ gap: 2 }}>

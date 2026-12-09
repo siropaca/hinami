@@ -13,8 +13,8 @@ export interface ThumbVM {
   readonly crop?: Crop
   readonly name?: string
   readonly kindName?: string
-  /** The kind's one-character seal, pressed on small slips. */
-  readonly kindSeal?: string
+  /** The kind's top kind (Kind.group): its mark stands on the slip. */
+  readonly kindGroup?: string
 }
 
 /** One meal in a day. */
@@ -230,6 +230,8 @@ export interface RecordLineVM {
 export interface KindPageVM {
   readonly kindId: string
   readonly name: string
+  /** The kind's top kind (Kind.group): its mark stands on a cover without a photo. */
+  readonly group?: string
   readonly count: number
   readonly cover?: {
     readonly itemId: string
@@ -277,6 +279,8 @@ export interface MealVM {
     readonly crop?: Crop
     readonly name?: string
     readonly kindName?: string
+    /** The kind's top kind (Kind.group): its mark stands on the slip. */
+    readonly kindGroup?: string
     readonly feeling?: Feeling
     readonly memo?: string
     /** 前にも: the newest earlier record of the same item, as one line. */

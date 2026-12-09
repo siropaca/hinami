@@ -176,7 +176,11 @@ function KindChip({
       {chip.cover.photo ? (
         <Thumb photo={chip.cover.photo} size={30} crop={chip.cover.crop} />
       ) : (
-        <Slip name={chip.cover.name ?? chip.name} size={30} />
+        <Slip
+          name={chip.cover.name ?? chip.name}
+          size={30}
+          group={chip.cover.kindGroup}
+        />
       )}
       <Text variant="name">{chip.name}</Text>
       <Text variant="caption" color="inkSecondary">

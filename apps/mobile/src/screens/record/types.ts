@@ -83,6 +83,8 @@ export interface ConfirmVM {
   readonly mode: 'kept' | 'picked' | 'inMulti'
   /** Read aloud for the photo (the name, or the kind). */
   readonly title: string
+  /** The kind's top kind (Kind.group): its mark stands on the slip of an item without a photo. */
+  readonly kindGroup?: string
   readonly photo?: Photo
   readonly crop?: Crop
   /** The second photo that reads the name (label, tag, package). */
@@ -145,6 +147,8 @@ export interface NoPhotoVM {
   readonly time: FieldVM
   /** What the slip shows: the name, else the kind. */
   readonly slipName: string
+  /** The chosen kind's top kind (Kind.group): its mark stands faintly behind the name. */
+  readonly kindGroup?: string
   readonly canKeep: boolean
 }
 

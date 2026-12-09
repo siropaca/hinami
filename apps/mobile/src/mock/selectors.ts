@@ -90,6 +90,20 @@ export function kindName(id: string | undefined): string {
   return (id && kindById.get(id)?.name) || ''
 }
 
+/** Prefix of the "その他" kind of a top level (other:麺 is その他の麺). */
+export const otherKindPrefix = 'other:'
+
+/**
+ * The top kind of a kind (麺, 酒 ...).
+ * @param id - Kind id (or other:<top level>).
+ * @returns Its top kind, or undefined while the item has no kind.
+ */
+export function kindGroup(id: string | undefined): string | undefined {
+  if (!id) return undefined
+  if (id.startsWith(otherKindPrefix)) return id.slice(otherKindPrefix.length)
+  return kindById.get(id)?.group
+}
+
 /**
  * Builds a thumbnail view model for an item.
  * @param item - The item.
@@ -102,7 +116,7 @@ export function thumbOf(item: Item): ThumbVM {
     crop: item.crop,
     name: item.name ?? kindName(item.kindId),
     kindName: kindName(item.kindId),
-    kindSeal: item.kindId ? kindById.get(item.kindId)?.seal : undefined,
+    kindGroup: kindGroup(item.kindId),
   }
 }
 
@@ -867,6 +881,7 @@ export function selectKindPage(
   return {
     kindId,
     name: kind?.name ?? '',
+    group: kind?.group,
     count: its.length,
     cover:
       coverItem && coverMeal
@@ -942,6 +957,7 @@ export function selectMeal(
         crop: i.crop,
         name: i.name,
         kindName: kindName(i.kindId),
+        kindGroup: kindGroup(i.kindId),
         feeling: i.feeling,
         memo: i.memo,
         previous: previousOf(state, i.name, meal.at, i.id),

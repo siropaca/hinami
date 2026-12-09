@@ -241,7 +241,12 @@ export function MealScreen({
                   </Pressable>
                 ) : (
                   <View style={{ alignItems: 'center' }}>
-                    <Slip name={name} size={width} kind={it.kindName} />
+                    <Slip
+                      name={name}
+                      size={width}
+                      kind={it.kindName}
+                      group={it.kindGroup}
+                    />
                   </View>
                 )}
                 <View

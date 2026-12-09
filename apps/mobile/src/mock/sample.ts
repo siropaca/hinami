@@ -82,6 +82,7 @@ const blend: ThumbVM = { itemId: 'sample-blend', photo: photo('coffee') }
 export const sampleKindPage: KindPageVM = {
   kindId: 'sample-coffee',
   name: 'コーヒー',
+  group: '飲み物',
   count: 2,
   cover: {
     itemId: prints.latte.itemId,

@@ -133,7 +133,11 @@ function ConfirmPhoto({
           <OriginalPhoto photo={vm.photo} width={width} maxHeight={maxHeight} />
         ) : (
           <View style={{ alignItems: 'center' }}>
-            <Slip name={vm.title} size={Math.min(width, 220)} />
+            <Slip
+              name={vm.title}
+              size={Math.min(width, 220)}
+              group={vm.kindGroup}
+            />
           </View>
         )}
       </FadeIn>

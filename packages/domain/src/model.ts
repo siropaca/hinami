@@ -26,14 +26,12 @@ export const feelingLabel: Readonly<Record<Feeling, string>> = {
 export interface Kind {
   readonly id: string
   readonly name: string
-  /** The hidden top level (麺, 酒 ...). */
+  /** The top level (麺, 酒 ...): never named on screen; its mark stands on photo-less slips. */
   readonly group: string
   /** Fine kinds the page can be filtered by (浅煎り, 深煎り ...). */
   readonly subKinds: readonly string[]
   /** Kinds in "その他" get no page, no ranking and no achievements. */
   readonly isOther?: boolean
-  /** One character that stands for the kind, pressed as a small seal on photo-less slips. */
-  readonly seal?: string
   /** Alcohol: achievements count distinct names (銘柄), never how many times (App Store 1.4.3). */
   readonly alcohol?: boolean
 }

@@ -32,7 +32,9 @@ import type {
 import { friends, kinds } from './data'
 import { photos } from './photos'
 import {
+  kindGroup,
   kindName,
+  otherKindPrefix,
   placeName,
   placeTitle,
   previousOf,
@@ -108,9 +110,6 @@ export function targetKey(t: RecordTarget): string {
 
 /* ------------------------------------------------------------------ kinds */
 
-/** Prefix of the "その他" kind of a top level (その他の麺). */
-const otherPrefix = 'other:'
-
 /** Top levels in the order the kind sheet lists them. */
 const groupOrder = [
   'ご飯',
@@ -134,8 +133,8 @@ const groupOrder = [
  */
 export function kindLabel(id: string | undefined): string {
   if (!id) return ''
-  if (id.startsWith(otherPrefix))
-    return `その他の${id.slice(otherPrefix.length)}`
+  if (id.startsWith(otherKindPrefix))
+    return `その他の${id.slice(otherKindPrefix.length)}`
   return kindName(id)
 }
 
@@ -757,6 +756,7 @@ export function selectConfirm(
   return {
     mode: 'kept',
     title: item.name ?? kindLabel(item.kindId),
+    kindGroup: kindGroup(edit.kindId ?? item.kindId),
     // The date under the print, like an album caption (the pill above has the time).
     when: dayNote(dayOf(at), t),
     photo: item.photoId ? photos[item.photoId] : undefined,
@@ -802,7 +802,7 @@ const library: readonly LibraryPhoto[] = [
     key: 'laksa',
     at: '2026-11-29T12:46',
     where: { type: 'shop', name: 'カレー食堂 ハル', area: '西荻窪' },
-    kindId: `${otherPrefix}麺`,
+    kindId: `${otherKindPrefix}麺`,
   },
   {
     key: 'cocktail',
@@ -856,6 +856,7 @@ export function selectPickedConfirm(
   return {
     mode: inMulti ? 'inMulti' : 'picked',
     title: kindLabel(edit.kindId ?? lib.kindId) || '写真',
+    kindGroup: kindGroup(edit.kindId ?? lib.kindId),
     photo,
     namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
     meal: edit.meal === 'previous' ? '同じ食事 · 2品目' : '新しい食事',
@@ -1027,6 +1028,7 @@ export function selectNoPhoto(
       note: '今日の中で直せます',
     },
     slipName: name.trim() || kindLabel(kindId),
+    kindGroup: kindGroup(kindId),
     canKeep: name.trim().length > 0 || kindId !== undefined,
   }
 }
@@ -1178,7 +1180,7 @@ export function placeChoiceOf(id: string): PlaceChoice | undefined {
 function frequentKinds(state: MockState): string[] {
   const counts = new Map<string, number>()
   for (const i of state.items) {
-    if (i.kindId && !i.kindId.startsWith(otherPrefix))
+    if (i.kindId && !i.kindId.startsWith(otherKindPrefix))
       counts.set(i.kindId, (counts.get(i.kindId) ?? 0) + 1)
   }
   return [...counts.entries()]
@@ -1224,7 +1226,7 @@ export function selectKindSheet(
           return undefined
         })
         .filter((r): r is KindRowVM => r !== undefined)
-      const other = row(`${otherPrefix}${g}`)
+      const other = row(`${otherKindPrefix}${g}`)
       return {
         title: g,
         rows: q ? (g.includes(q) ? [...rows, other] : rows) : [...rows, other],
@@ -1239,7 +1241,7 @@ export function selectKindSheet(
       ? [
           {
             title: 'その他',
-            rows: groupOrder.map((g) => row(`${otherPrefix}${g}`)),
+            rows: groupOrder.map((g) => row(`${otherKindPrefix}${g}`)),
           },
         ]
       : groups,

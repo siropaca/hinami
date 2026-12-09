@@ -1,4 +1,4 @@
-import { type IconName, icons, stampSize } from '@hinami/design'
+import { groupMarks, type IconName, icons, stampSize } from '@hinami/design'
 import { View } from 'react-native'
 import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { Icon } from '../../components/Icon'
@@ -10,14 +10,37 @@ import { AchievementStamp, DateStamp } from '../../components/Stamp'
 import { Text } from '../../components/Text'
 import type { GalleryEntry } from '../types'
 
-const slipNames = [
-  '味噌汁',
-  'だし巻き',
-  'わが家のキーマカレー',
-  '特製濃厚煮干し醤油らーめん 味玉のせ',
-  'ブルゴーニュ ピノ・ノワール ヴィエイユ・ヴィーニュ 2019',
-  'Château Margaux 2015',
+/** A sample slip: the name, its kind and top kind (none while the item has no kind yet). */
+interface SampleSlip {
+  readonly name: string
+  readonly kind?: string
+  readonly group?: string
+}
+
+/** Names on the sample slips (the last has no kind yet). */
+const slips: readonly SampleSlip[] = [
+  { name: '味噌汁', kind: '汁物', group: '汁' },
+  { name: 'だし巻き', kind: '卵料理', group: '卵' },
+  { name: 'わが家のキーマカレー', kind: 'カレー', group: 'ご飯' },
+  {
+    name: '特製濃厚煮干し醤油らーめん 味玉のせ',
+    kind: 'ラーメン',
+    group: '麺',
+  },
+  {
+    name: 'ブルゴーニュ ピノ・ノワール ヴィエイユ・ヴィーニュ 2019',
+    kind: 'ワイン',
+    group: '酒',
+  },
+  { name: 'Château Margaux 2015' },
 ]
+
+/** The slip opened at full width (a long name). */
+const openedSlip: SampleSlip = {
+  name: 'ブルゴーニュ ピノ・ノワール ヴィエイユ・ヴィーニュ 2019',
+  kind: 'ワイン',
+  group: '酒',
+}
 
 /**
  * A labelled row in a parts sheet.
@@ -55,32 +78,60 @@ export const entries: readonly GalleryEntry[] = [
     id: 'parts-slip',
     area: 'parts',
     title: '札 (写真のない品)',
-    note: '名前はどれも横に組む。長い名前は文字を縮めて 3 行 (小さな札は 2 行) に収め、それでも入らなければ切る。60pt 以下は種類の 1 字を墨の角印のように押す',
+    note: '名前はどれも横に組む。長い名前は文字を縮めて 3 行 (小さな札は 2 行) に収め、それでも入らなければ切る。名前の後ろに、大分類の記号を罫の色でうっすら置く。60pt 以下は、大分類の記号を墨の細い枠に入れる。種類がまだの品は、記号の代わりにふたをした皿',
     render: () => (
       <Screen withChrome={false} topSpace={16}>
         <Row label="116pt (日々の一覧)">
-          {slipNames.slice(0, 3).map((n) => (
-            <Slip key={n} name={n} size={116} kind="品の種類" />
+          {slips.slice(0, 3).map((n) => (
+            <Slip
+              key={n.name}
+              name={n.name}
+              size={116}
+              kind={n.kind}
+              group={n.group}
+            />
           ))}
         </Row>
-        <Row label="116pt (長い名前)">
-          {slipNames.slice(3).map((n) => (
-            <Slip key={n} name={n} size={116} kind="品の種類" />
+        <Row label="116pt (長い名前、種類がまだの品)">
+          {slips.slice(3).map((n) => (
+            <Slip
+              key={n.name}
+              name={n.name}
+              size={116}
+              kind={n.kind}
+              group={n.group}
+            />
           ))}
         </Row>
-        <Row label="54pt (順位) · 46pt (すべての記録) · 36pt · 30pt (帯)">
-          {slipNames.map((n) => (
-            <Slip key={`54-${n}`} name={n} size={54} />
-          ))}
-          {slipNames.map((n) => (
-            <Slip key={`46-${n}`} name={n} size={46} />
-          ))}
-          {slipNames.map((n) => (
-            <Slip key={`30-${n}`} name={n} size={30} />
+        <Row label="54pt (順位) · 46pt (すべての記録) · 30pt (帯)">
+          {[54, 46, 30].flatMap((size) =>
+            slips.map((n) => (
+              <Slip
+                key={`${size}-${n.name}`}
+                name={n.name}
+                size={size}
+                group={n.group}
+              />
+            )),
+          )}
+        </Row>
+        <Row label="大分類の記号 (46pt)">
+          {Object.keys(groupMarks).map((g) => (
+            <View key={g} style={{ alignItems: 'center', gap: 4 }}>
+              <Slip name={g} size={46} group={g} />
+              <Text variant="caption" color="inkSecondary">
+                {g}
+              </Text>
+            </View>
           ))}
         </Row>
         <Row label="362pt (開いたとき)">
-          <Slip name={slipNames[4] ?? ''} size={362} kind="ワイン" />
+          <Slip
+            name={openedSlip.name}
+            size={362}
+            kind={openedSlip.kind}
+            group={openedSlip.group}
+          />
         </Row>
       </Screen>
     ),

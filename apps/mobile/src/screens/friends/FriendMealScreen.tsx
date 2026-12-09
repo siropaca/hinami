@@ -105,7 +105,11 @@ export function FriendMealScreen({
                   maxHeight={screen * 1.25}
                 />
               ) : (
-                <Slip name={p.name ?? ''} size={width} />
+                <Slip
+                  name={p.name ?? ''}
+                  size={width}
+                  group={p.thumb.kindGroup}
+                />
               )}
               {p.name || p.memo ? (
                 <View style={{ gap: s('space1') }}>

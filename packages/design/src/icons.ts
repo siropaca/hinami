@@ -1,7 +1,8 @@
 /**
  * Icon symbols. On iOS the app draws the SF Symbol named in `sf` (Light weight, per tokens.md).
  * On web and Android it draws the SVG below, drawn on a 24 x 24 grid in the same thin manner.
- * HINAMI does not invent its own icons (stamps and the logo are the exception).
+ * HINAMI does not invent its own icons (stamps, the logo and the marks of the top kinds in
+ * groupMarks.ts are the exception).
  */
 
 /** One drawing element of an icon. Strokes use round caps and joins. */
@@ -229,11 +230,18 @@ export const icons = {
       p('M10 19.5v-5h4v5'),
     ],
   },
+  /**
+   * A shop: where it was eaten or bought. A storefront, not a fork and knife: the fork and knife
+   * is the mark of 洋食 on slips (groupMarks.ts), and a shop is also where food is bought.
+   */
   shop: {
-    sf: 'fork.knife',
+    sf: 'storefront',
     elements: [
-      p('M6 3.5v5a2.5 2.5 0 0 0 5 0v-5M8.5 3.5v17'),
-      p('M16.5 20.5V3.5c-2 1-3 3.5-3 6.5 0 1.6.8 2.5 3 2.5'),
+      p(
+        'M5 4.5h14l1.5 4.5a2.13 2.13 0 0 1-4.25 0 2.13 2.13 0 0 1-4.25 0 2.13 2.13 0 0 1-4.25 0 2.13 2.13 0 0 1-4.25 0z',
+      ),
+      p('M5 11.5v9h14v-9'),
+      p('M10 20.5v-5h4v5'),
     ],
   },
   share: {

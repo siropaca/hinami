@@ -63,7 +63,7 @@ export interface StripPrintsProps {
 function Print({ t }: { readonly t: ThumbVM }) {
   if (t.photo)
     return <Thumb photo={t.photo} size={stripPrintSize} crop={t.crop} />
-  return <Slip name={t.name ?? ''} size={stripPrintSize} />
+  return <Slip name={t.name ?? ''} size={stripPrintSize} group={t.kindGroup} />
 }
 
 /**

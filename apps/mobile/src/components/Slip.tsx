@@ -1,6 +1,7 @@
 import { fitName, radius, textStyles } from '@hinami/design'
 import { Text as RNText, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
+import { GroupMark } from './GroupMark'
 
 /** Props of Slip. */
 export interface SlipProps {
@@ -8,15 +9,31 @@ export interface SlipProps {
   readonly size: number
   /** Kind shown small at the bottom (卵料理). Hidden on small slips. */
   readonly kind?: string
-  /** The kind's one-character seal, pressed on small slips instead of the name's first letter. */
-  readonly seal?: string
+  /** The item's top kind (Kind.group): its mark is set faintly behind the name, or in the frame. */
+  readonly group?: string
 }
 
 /**
- * At this size and below, the slip shows only the first character, like a name seal. Small
+ * At this size and below, the slip shows only the mark of the item's top kind in a frame. Small
  * slips sit in lists next to the name in text, so the slip only needs to be a sign of the item.
  */
-const monogramMax = 60
+const markSlipMax = 60
+
+/**
+ * The mark behind the name, against the slip's side (the mark's own drawing fills about 3/4 of
+ * it). Large enough that its outline runs outside the name: a mark the size of the name sat
+ * right behind it, its telling parts (the rim of a bowl, the eye of a fish) hidden by the letters.
+ */
+const watermarkRatio = 0.8
+
+/**
+ * The lines of the mark behind the name, at every slip size: a thin line, like the photo corners
+ * and the rules, so the large mark stays a faint drawing and never a heavy sign against the name.
+ */
+const watermarkLine = 1.5
+
+/** The mark in the frame of a small slip, against the slip's side. */
+const framedMarkRatio = 0.62
 
 /**
  * The largest the name on a slip is set: the page title's size (titleLarge). Without it a short
@@ -26,28 +43,18 @@ const monogramMax = 60
 const nameMax = textStyles.titleLarge.size
 
 /**
- * The first meaningful character of a name (skips spaces and brackets).
- * @param name - The name.
- * @returns One character.
- */
-function initialOf(name: string): string {
-  for (const ch of name) {
-    if (!/[\s「」『』（）()【】・]/.test(ch)) return ch
-  }
-  return name.slice(0, 1)
-}
-
-/**
  * The square slip for an item without a photo, set like a printed menu slip: the name in
  * mincho, always horizontal (short names too, so every slip reads the same way), broken by
  * Japanese rules (fitName) and shrunk so the whole name fits (3 lines on middle slips, 4 on
- * large ones) before it is cut, and never set larger than the page title. Slips of 60pt or less (in lists, next to the name in text) are
- * the kind's one-character seal (一字印) instead (SealSlip).
+ * large ones) before it is cut, and never set larger than the page title. Behind the name, the
+ * mark of the item's top kind is set faintly in the ink of the rules, so the slip says what sort
+ * of dish it is before the name is read (作り手の指摘、2026-12-10). Slips of 60pt or less (in
+ * lists, next to the name in text) are the mark alone in a thin frame instead (MarkSlip).
  */
-export function Slip({ name, size, kind, seal }: SlipProps) {
+export function Slip({ name, size, kind, group }: SlipProps) {
   const { colors, platform } = useTheme()
-  if (size <= monogramMax)
-    return <SealSlip name={name} size={size} seal={seal} />
+  if (size <= markSlipMax)
+    return <MarkSlip name={name} size={size} group={group} />
   const showKind = kind !== undefined && size >= 80
   const pad = Math.round(size * 0.1)
   const box = {
@@ -85,8 +92,28 @@ export function Slip({ name, size, kind, seal }: SlipProps) {
       {fit.lines.join('\n')}
     </RNText>
   )
+  const mark = Math.round(size * watermarkRatio)
   return (
     <View accessible accessibilityLabel={`${name}、写真なし`} style={box}>
+      {/* Centred with the name: both keep clear of the kind printed at the bottom. */}
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: box.paddingBottom,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <GroupMark
+          group={group}
+          size={mark}
+          color={colors.rule}
+          lineWidth={watermarkLine}
+        />
+      </View>
       {body}
       {showKind ? (
         <RNText
@@ -111,21 +138,22 @@ export function Slip({ name, size, kind, seal }: SlipProps) {
 }
 
 /**
- * A small slip (in lists, next to the name in text): the kind's one character in a thin ink
- * square the size of a photo, like a name seal (一字印). Only the frame and the character, on the
- * paper or the glass behind it: a tinted face around a smaller frame read as a second square.
+ * A small slip (in lists, next to the name in text): the mark of the item's top kind in a thin
+ * ink square the size of a photo. Only the frame and the mark, on the paper or the glass behind
+ * it: a tinted face around a smaller frame read as a second square. The mark took the place of
+ * the kind's one character (一字印), which read as a word to be read rather than a sign
+ * (作り手の指摘、2026-12-10).
  */
-function SealSlip({
+function MarkSlip({
   name,
   size,
-  seal,
+  group,
 }: {
   readonly name: string
   readonly size: number
-  readonly seal?: string
+  readonly group?: string
 }) {
-  const { colors, platform } = useTheme()
-  const f = Math.round(size * 0.5)
+  const { colors } = useTheme()
   return (
     <View
       accessible
@@ -140,17 +168,11 @@ function SealSlip({
         justifyContent: 'center',
       }}
     >
-      <RNText
-        allowFontScaling={false}
-        style={{
-          ...fontOf('minchoBold', platform),
-          fontSize: f,
-          lineHeight: f * 1.08,
-          color: colors.ink,
-        }}
-      >
-        {seal ?? initialOf(name)}
-      </RNText>
+      <GroupMark
+        group={group}
+        size={Math.round(size * framedMarkRatio)}
+        color={colors.ink}
+      />
     </View>
   )
 }

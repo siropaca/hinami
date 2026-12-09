@@ -42,11 +42,17 @@ const slipSize = 104
  * faintly between them. The slip is never named on screen: the name filling the frame says what it is.
  * @returns Slip or slot.
  */
-function SlipPreview({ name }: { readonly name: string }) {
+function SlipPreview({
+  name,
+  group,
+}: {
+  readonly name: string
+  readonly group?: string
+}) {
   if (name)
     return (
       <View importantForAccessibility="no-hide-descendants">
-        <Slip name={name} size={slipSize} />
+        <Slip name={name} size={slipSize} group={group} />
       </View>
     )
   return (
@@ -248,7 +254,7 @@ export function NoPhotoScreen(props: NoPhotoScreenProps) {
               gap: s('space4'),
             }}
           >
-            <SlipPreview name={vm.slipName} />
+            <SlipPreview name={vm.slipName} group={vm.kindGroup} />
             <View
               style={{
                 flex: stack ? undefined : 1,
@@ -319,7 +325,7 @@ export function NoPhotoSlipPage({ vm }: { readonly vm: NoPhotoVM }) {
     <PhotoPage>
       <JoinLine vm={vm} />
       <View style={{ marginTop: s('space6'), alignItems: 'center' }}>
-        <SpreadSlip name={vm.slipName} />
+        <SpreadSlip name={vm.slipName} group={vm.kindGroup} />
       </View>
     </PhotoPage>
   )
@@ -350,12 +356,22 @@ function JoinLine({ vm }: { readonly vm: NoPhotoVM }) {
  * and the faint symbol) until a name is typed.
  * @returns Slip or slot.
  */
-function SpreadSlip({ name }: { readonly name: string }) {
+function SpreadSlip({
+  name,
+  group,
+}: {
+  readonly name: string
+  readonly group?: string
+}) {
   const frame = useSafeAreaFrame()
   const size = Math.min(spreadSlipMax, frame.width - screenMargin * 2)
   return (
     <View importantForAccessibility="no-hide-descendants">
-      {name ? <Slip name={name} size={size} /> : <PhotoCorners size={size} />}
+      {name ? (
+        <Slip name={name} size={size} group={group} />
+      ) : (
+        <PhotoCorners size={size} />
+      )}
     </View>
   )
 }
