@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自分の順位: スケッチ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+</head>
+<body data-theme="light">
+<div class="page">
+  <header>
+    <h1>種類のページの「自分の順位」: スケッチ (使い捨て)</h1>
+    <p class="lead">作り手の指摘 (2026-12-09):「順位決まってないときって何も出ないんだっけ？なんか余白が変な印象を受ける」「順位がある時と全部ない時でデザイン違うのはなんかいけてない」「余白が空いてるから詰めるだけっていうのは場当たり的な対応で、本質的な修正じゃない」。<br>
+    根っこは 2 つです。1 つ目は、行を「番号 → 写真 → 名前」と、番号を主役に組んでいたこと。HINAMI の順位では、いつもあるのは好みの段 (大好き · 好き · ふつう · 合わなかった) で、番号は比べた人にだけ、あとから付きます。比べるのは決めたい人だけなので、多くの種類で番号はずっと付きません。いつもない物を主役にしたため、ふつうの状態が欠けた見た目になりました。2 つ目は、番号がないと、自分の順位がすべての記録と同じ品を好みで分け直しただけになり、ページの中で同じ品が 2 度並ぶことです。自分の順位がこのページで何を担うのかが、形に出ていません。<br>
+    アプリの画面ではなく、案を並べて触るための使い捨てのページです。どの電話も押せます (品、比べる、畳んだ所)。</p>
+    <ul class="rules">
+      <li>順位があってもなくても、同じ骨組みで見せる。比べた品が増えても、形は変わらず育つ</li>
+      <li>空きを詰める、埋めるで済ませない。空きが生まれない骨組みにする</li>
+      <li>いつもある好みの段を骨にし、比べた人にだけ付く番号は、その骨に足される形にする</li>
+      <li>「1位」と書く。数字は Cormorant Garamond、位は明朝で小さく添える。決まった順位は金、途中まで比べた順位は墨の薄い色。まだ比べていない品に番号は付けない (作り手の判断、2026-11-29)</li>
+      <li>並びは 大好き → 好き → ふつう → 合わなかった → 好みがまだ。比べるのは同じ好みの品どうしだけ。比べるかは、決めたい人だけが決める</li>
+      <li>「比べる」の入口を自分の順位に置く</li>
+      <li>すべての記録と同じ品を、同じ形で 2 度見せない。自分の順位が何を担うかが形で分かる</li>
+      <li>並べる所の写真は正方形のサムネ。写真のない品は、60pt 以下なら種類の 1 字を枠に入れ、それより大きければ名前を組む (direction.md)</li>
+      <li>2 品でも 30 品でも崩れない。文字を大きくしても成り立ち、読み上げで順位と好みが伝わる</li>
+      <li>押せる言葉は右に寄せる。紙面にガラスや影を持ち込まない</li>
+      <li>酒を飲まない人にも、同じ厚さで効く (コーヒーの例を入れている)</li>
+    </ul>
+  </header>
+  <div class="toolbar">
+    <button type="button" id="light" class="on">明るい紙面</button><button type="button" id="dark">暗い紙面</button>
+    <button type="button" id="big">文字を大きく</button>
+    <span class="nav" id="nav"></span>
+  </div>
+  <div id="concepts"></div>
+  <p class="seen-link"><a id="seen-link" href="?all=1">見送った案も見る (レビューの記録)</a></p>
+</div>
+<script src="base.js"></script>
+<script src="groups.js"></script>
+<script src="concepts/current.js"></script>
+<script src="concepts/editorial.js"></script>
+<script src="concepts/apps.js"></script>
+<script src="concepts/growth.js"></script>
+<script src="concepts/page.js"></script>
+<script src="concepts/play.js"></script>
+<script src="concepts/pick-a.js"></script>
+<script src="concepts/pick-b.js"></script>
+<script src="concepts/pick-c.js"></script>
+<script src="verdicts.js"></script>
+<script>
+  const setTheme = (id) => {
+    document.body.dataset.theme = id
+    document.getElementById('light').classList.toggle('on', id === 'light')
+    document.getElementById('dark').classList.toggle('on', id === 'dark')
+  }
+  for (const id of ['light', 'dark']) {
+    document.getElementById(id).addEventListener('click', () => {
+      setTheme(id)
+      Sketch.render()
+    })
+  }
+  document.getElementById('big').addEventListener('click', (e) => {
+    const on = document.body.dataset.big !== '1'
+    document.body.dataset.big = on ? '1' : '0'
+    e.target.classList.toggle('on', on)
+    Sketch.render()
+  })
+  // ?only=<key> draws one concept alone; ?theme=dark starts on the dark paper; ?tall=1 draws phones full length; ?big=1 larger text
+  const q = new URLSearchParams(location.search)
+  if (q.get('theme') === 'dark') setTheme('dark')
+  if (q.get('tall') === '1') document.body.classList.add('tall')
+  if (q.get('big') === '1') {
+    document.body.dataset.big = '1'
+    document.getElementById('big').classList.add('on')
+  }
+  if (q.get('only')) {
+    const keep = q.get('only').split(',')
+    Sketch.concepts.splice(0, Sketch.concepts.length, ...Sketch.concepts.filter((c) => keep.includes(c.key)))
+    document.body.classList.add('only')
+  }
+  if (q.get('all') === '1') {
+    const a = document.getElementById('seen-link')
+    a.href = '?'
+    a.textContent = '残した案だけを見る'
+  }
+  if (q.get('only')) document.querySelector('.seen-link').hidden = true
+  Sketch.render()
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
+</script>
+</body>
+</html>
