@@ -1,7 +1,7 @@
 /**
  * Marks of the top kinds (大分類: 麺, 酒, 肉 ... in docs/ux/kinds.md). An item without a photo
  * shows its top kind's mark: faintly behind the name on a slip, and in the frame of a small slip
- * in lists (作り手の指摘、2026-12-10). SF Symbols has no 麺, おにぎり or 餃子, so HINAMI draws these
+ * in lists (作り手の指摘、2026-12-10). SF Symbols has no 麺, ご飯 or 餃子, so HINAMI draws these
  * itself, like the stamps and the logo. They are drawn in the manner of the other icons (the 24
  * grid, 1.5 lines, round caps and joins) so they sit with them; on iOS they ship as custom
  * symbols made from these drawings. An item without a kind yet shows a dish under its lid
@@ -28,44 +28,50 @@ const fc = (cx: number, cy: number, r: number): IconElement => ({
 })
 
 /**
- * The bowl shared by 麺 and 汁: the two differ only by what is on it (chopsticks and noodles,
- * or steam), so a bowl that was almost the same in both reads as neither the same nor different.
- */
-const bowl: GroupMark = [
-  p('M3.5 12h17'),
-  p('M4.5 12c0 4 3.4 7 7.5 7s7.5-3 7.5-7'),
-  p('M9.6 18.6l-.4 1.9h5.6l-.4-1.9'),
-]
-
-/**
  * Every top kind's mark, by the top kind's name (Kind.group). Parts are either joined or kept
  * at least 1 apart between the outer edges of their lines (2.5 between the centres): parts
  * almost touching run together when the mark is small.
+ *
+ * 麺, 汁 and ご飯 are told apart by their vessels as well as by what is on them: 麺 a ramen bowl
+ * with straight sides, 汁 a round soup bowl, and only ご飯 a rice bowl on a foot. When they
+ * shared one bowl and differed only by what was on it, they read as one thing (作り手の指摘、
+ * 2026-12-10「麺と汁の器のデザインを変えたい」).
  */
 export const groupMarks: Readonly<Record<string, GroupMark>> = {
-  /** A bowl with chopsticks lifting noodles. */
+  /**
+   * A ramen bowl with straight sides and no foot, and slanting chopsticks lifting noodles
+   * (level chopsticks read as a shelf or a lid when small).
+   */
   麺: [
-    ...bowl,
-    p('M9 6.5l10.5-3.7'),
-    p('M10 8.2l10.5-2.6'),
-    p('M10.3 8c-.7 1.3.7 2.7 0 4'),
-    p('M12.8 7.4c-.7 1.5.7 3.1 0 4.6'),
+    p('M3.5 12.5H20.5L17 20.5H7Z'),
+    p('M8 5.5 20.5 3'),
+    p('M8 8.5 20.5 6'),
+    p('M8 8.5C7.2 10 8.8 11 8 12.5'),
+    p('M11.5 7.8C10.7 9.6 12.3 10.8 11.5 12.5'),
   ],
-  /** An onigiri with its nori: a rounded top and a wide band, so it does not read as a house. */
+  /**
+   * Rice heaped in a bowl on its foot. Not an onigiri (作り手の指摘、2026-12-10「ご飯はおにぎり
+   * じゃないほうがいい」): rice is mostly eaten from a bowl. The heap stays inside the rim so the
+   * rim shows on both sides and it reads as a bowl, not a lid.
+   */
   ご飯: [
+    p('M3.5 11.5H20.5L18 15.5C17 17 16 18 14.5 18H9.5C8 18 7 17 6 15.5Z'),
+    p('M9.5 18V21H14.5V18'),
     p(
-      'M12 4c-1.5 0-2.8.8-3.6 2.1L4.5 13c-1.7 3.1.1 7 3.6 7h7.8c3.5 0 5.3-3.9 3.6-7l-3.9-6.9C14.8 4.8 13.5 4 12 4z',
+      'M5.5 11.5C4.5 9 6 7.5 8 8C7.5 5.5 10 4.5 12 6C14 4.5 16.5 5.5 16 8C18 7.5 19.5 9 18.5 11.5',
     ),
-    p('M7.5 20v-5h9v5'),
   ],
-  /** A drumstick, the meat narrowing to the bone (a round head read as a magnifying glass). */
+  /**
+   * A cut of meat with its round bone and a line of fat, as in the meat emoji. The drumstick
+   * did not read as meat (作り手の指摘、2026-12-10「肉が肉に見えない」); the bone sits near the
+   * edge, so it is not hidden behind the name on a slip.
+   */
   肉: [
     p(
-      'M9 15C8.5 12.8 7.6 8.6 10.8 5.4A5.52 5.52 0 0 1 18.6 13.2C15.4 16.4 11.2 15.5 9 15z',
+      'M3.7 17c-1.2-2.3 2.3-4.1 3-7.8C7.3 5.6 9.9 3.5 13 3.5c4.2 0 7.5 2.8 7.5 6.5 0 4.5-5.1 7.7-13.3 9.1-1.6.3-2.9-.5-3.5-2.1z',
     ),
-    p('M9 15l-2.2 2.2'),
-    c(5.1, 16.7, 1.35),
-    c(7.3, 18.9, 1.35),
+    c(12.6, 8.3, 2),
+    p('M6.8 15.8c4.3-.7 7.9-2.1 9.7-4.3'),
   ],
   /** A fish. */
   魚: [
@@ -82,12 +88,14 @@ export const groupMarks: Readonly<Record<string, GroupMark>> = {
     ),
     p('M8.7 15.2a3.6 3.6 0 0 0 2.3 2.4'),
   ],
-  /** A soup bowl with steam. */
+  /**
+   * A round soup bowl with no foot, and steam (a spoon made it read as a western soup or as
+   * ramen with its spoon; a foot made it read as rice).
+   */
   汁: [
-    ...bowl,
-    p('M8.5 9c-.9-1 .9-2 0-3'),
-    p('M12 9c-.9-1 .9-2 0-3'),
-    p('M15.5 9c-.9-1 .9-2 0-3'),
+    p('M5 11.5H19C19 16.2 16.3 19.5 12 19.5S5 16.2 5 11.5Z'),
+    p('M9 8.5C7 6.8 11 5.6 9 3.5'),
+    p('M15 8.5C13 6.8 17 5.6 15 3.5'),
   ],
   /** Takoyaki in their boat, with a pick: the middle ball in front, the others behind it. */
   粉もの: [
@@ -95,7 +103,7 @@ export const groupMarks: Readonly<Record<string, GroupMark>> = {
     p('M4.9 14a2.7 2.7 0 1 1 4.7-2.64'),
     p('M9.7 14a2.7 2.7 0 1 1 4.6 0'),
     p('M14.4 11.36a2.7 2.7 0 1 1 4.7 2.64'),
-    p('M13.55 10.4l3.35-5.6'),
+    p('M15.3 7.475 16.9 4.8'),
   ],
   /** A fork and a knife (the shops took the storefront, so the two do not meet). */
   洋食: [
@@ -114,13 +122,15 @@ export const groupMarks: Readonly<Record<string, GroupMark>> = {
     p('M15.8 9.2l-.9 1.9'),
   ],
   /**
-   * A slice of bread. A croissant was drawn first, but a crescent with lines read as the gyoza
-   * when small; the slice is the one shape of the set nothing else shares.
+   * A slice of bread with its crust drawn inside. The outline alone did not read as bread (作り手
+   * の指摘、2026-12-10「パンもパンに見えない」; small, it read as a T-shirt); the crust is what
+   * tells a slice of bread. A croissant read as the gyoza, a baguette as a plaster or a pill.
    */
   'パン・菓子': [
     p(
-      'M6.5 20h11v-8.6c1.6-.7 2.8-2.2 2.8-4C20.3 5 18 3.5 15.5 3.8c-1-.2-2.3-.3-3.5-.3s-2.5.1-3.5.3C6 3.5 3.7 5 3.7 7.4c0 1.8 1.2 3.3 2.8 4z',
+      'M5 20H19V11.5C20.5 10 20.5 7 18 5.5C14 3 10 3 6 5.5C3.5 7 3.5 10 5 11.5Z',
     ),
+    p('M8 17H16V10.5C18 9 16 7 12 7S6 9 8 10.5Z'),
   ],
   /** A bottle and a glass, of no drink in particular. */
   酒: [
