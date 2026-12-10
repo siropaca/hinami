@@ -7,8 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { TextLink } from '../../components/Controls'
-import { Icon } from '../../components/Icon'
+import { IconLabel, TextLink } from '../../components/Controls'
 import { ItemThumb } from '../../components/ItemThumb'
 import { HorizontalLogo } from '../../components/Logo'
 import { FadeIn } from '../../components/Motion'
@@ -1073,16 +1072,16 @@ function Words({
       onPress={() => setEditing(true)}
       accessibilityRole="button"
       hitSlop={8}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: s('space2') }}
+      style={{ flexDirection: 'row' }}
     >
-      <Icon name="edit" size={15} color={inverse ? 'ink' : 'gold'} />
-      <Text
+      <IconLabel
+        icon="edit"
+        label={prompt}
         variant="footnote"
         color={inverse ? 'ink' : 'gold'}
-        style={{ fontWeight: '500', opacity: inverse ? 0.86 : 1 }}
-      >
-        {prompt}
-      </Text>
+        weight="500"
+        textOpacity={inverse ? 0.86 : 1}
+      />
     </Pressable>
   )
 }

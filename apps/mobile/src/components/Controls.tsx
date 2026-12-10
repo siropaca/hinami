@@ -1,4 +1,12 @@
-import { buttonStackGap, type IconName } from '@hinami/design'
+import {
+  buttonStackGap,
+  type ColorName,
+  type IconName,
+  iconLabelGap,
+  iconLabelRatio,
+  type TextStyleName,
+  textStyles,
+} from '@hinami/design'
 import type { ReactNode } from 'react'
 import { Animated, Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
@@ -254,8 +262,63 @@ export function SectionHeading({
 }
 
 /**
+ * A mark and its words side by side, the one way every button and link with a mark pairs them
+ * (撮る, 編集する, 前にも): the mark in the words' color, iconLabelGap between them, and the mark
+ * iconLabelRatio times the words' size. The mark grows with the words, so it stays their partner
+ * at large text. Long words wrap beside the mark.
+ */
+export function IconLabel({
+  icon,
+  label,
+  variant = 'body',
+  color,
+  weight,
+  fill,
+  textOpacity,
+}: {
+  readonly icon?: IconName
+  readonly label: string
+  readonly variant?: TextStyleName
+  readonly color: ColorName
+  readonly weight?: '400' | '500' | '600'
+  /** Takes the rest of the row (a sentence that wraps, as 前にも). */
+  readonly fill?: boolean
+  readonly textOpacity?: number
+}) {
+  const s = useSpace()
+  const size = Math.round(
+    textStyles[variant].size * iconLabelRatio * Math.min(useTextScale(), 2),
+  )
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: s(iconLabelGap),
+        flexShrink: 1,
+        flexGrow: fill ? 1 : 0,
+      }}
+    >
+      {icon ? <Icon name={icon} size={size} color={color} /> : null}
+      <Text
+        variant={variant}
+        color={color}
+        style={{
+          flexShrink: 1,
+          flexGrow: fill ? 1 : 0,
+          fontWeight: weight,
+          opacity: textOpacity,
+        }}
+      >
+        {label}
+      </Text>
+    </View>
+  )
+}
+
+/**
  * The words of a button, with the mark of what it does before them when it has one (撮る,
- * 編集する). The mark is drawn in the words' color.
+ * 編集する).
  */
 function ButtonLabel({
   label,
@@ -268,16 +331,7 @@ function ButtonLabel({
   readonly color: 'paper' | 'ink' | 'shu'
   readonly weight: '500' | '600'
 }) {
-  // The mark grows with the words, so it stays their partner at large text.
-  const size = Math.round(20 * Math.min(useTextScale(), 2))
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {icon ? <Icon name={icon} size={size} color={color} /> : null}
-      <Text variant="body" color={color} style={{ fontWeight: weight }}>
-        {label}
-      </Text>
-    </View>
-  )
+  return <IconLabel icon={icon} label={label} color={color} weight={weight} />
 }
 
 /** The filled primary button: ink with paper-colored words (金は帯のカメラと選んだものだけ). */

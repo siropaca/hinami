@@ -48,6 +48,19 @@ export const photo = {
  */
 export const printGap: SpaceName = 'space2'
 
+/**
+ * Between a mark and its words in a button or a link (撮る, 編集する, 前にも): one step everywhere,
+ * so every mark sits as close to its words. 12pt read as two things side by side (2026-12-10,
+ * the maker: ゴールドのテキストボタンはアイコンとテキストの間隔をもう少し狭めて。標準化して).
+ */
+export const iconLabelGap: SpaceName = 'space2'
+
+/**
+ * How tall a mark is beside its words, as a ratio of the words' size: 20pt beside 17pt body,
+ * 18pt beside 15pt subhead, 16pt beside 13pt footnote.
+ */
+export const iconLabelRatio = 1.2
+
 /** Between full-width buttons stacked one above the other (閉じる / 続けて QR コードを表示). */
 export const buttonStackGap: SpaceName = 'space3'
 

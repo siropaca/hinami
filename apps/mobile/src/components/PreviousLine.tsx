@@ -1,7 +1,6 @@
 import { Pressable } from 'react-native'
 import { useSpace, useTheme } from '../theme/theme'
-import { Icon } from './Icon'
-import { Text } from './Text'
+import { IconLabel } from './Controls'
 
 /**
  * 前にも: one gold sentence that the same item was kept before (which time, when, the feeling). It
@@ -28,14 +27,16 @@ export function PreviousLine({
         paddingVertical: s('space2'),
         flexDirection: 'row',
         alignItems: 'center',
-        gap: s('space3'),
         backgroundColor: pressed ? colors.surface : 'transparent',
       })}
     >
-      <Icon name="previous" size={18} color="gold" />
-      <Text variant="subhead" color="gold" style={{ flex: 1 }}>
-        {text}
-      </Text>
+      <IconLabel
+        icon="previous"
+        label={text}
+        variant="subhead"
+        color="gold"
+        fill
+      />
     </Pressable>
   )
 }

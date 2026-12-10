@@ -2,15 +2,14 @@ import { emWidth, screenMargin } from '@hinami/design'
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   TextInput,
   View,
 } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
-import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { PhotoCorners } from '../../components/PhotoCorners'
+import { PreviousLine } from '../../components/PreviousLine'
 import { Slip } from '../../components/Slip'
 import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
@@ -152,7 +151,6 @@ function NoPhotoFields({
   onTime,
   onPrevious,
 }: NoPhotoScreenProps) {
-  const { colors } = useTheme()
   const s = useSpace()
   return (
     <>
@@ -165,25 +163,11 @@ function NoPhotoFields({
       </FadeIn>
 
       {vm.previous ? (
-        <FadeIn>
-          <Pressable
+        <FadeIn style={{ marginTop: s('space2') }}>
+          <PreviousLine
+            text={vm.previous.text}
             onPress={() => vm.previous && onPrevious?.(vm.previous.itemId)}
-            accessibilityRole="button"
-            style={({ pressed }) => ({
-              marginTop: s('space2'),
-              paddingVertical: s('space3'),
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: s('space3'),
-              backgroundColor: pressed ? colors.surface : 'transparent',
-            })}
-          >
-            <Icon name="previous" size={20} color="gold" />
-            <Text variant="subhead" style={{ flex: 1 }}>
-              {vm.previous.text}
-            </Text>
-            <Icon name="forward" size={13} color="inkSecondary" />
-          </Pressable>
+          />
         </FadeIn>
       ) : null}
     </>
