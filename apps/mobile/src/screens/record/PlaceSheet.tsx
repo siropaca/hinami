@@ -58,7 +58,7 @@ export function PlaceSheet({
       {vm.noLocation ? (
         <View style={{ marginTop: s('space5'), gap: s('space2') }}>
           <Text variant="subhead" color="inkSecondary">
-            この記録には位置がないため、近くの店は出せません。店名で検索すると選べます。
+            この記録には位置情報がないため、近くの店は出せません。店名で検索すると選べます。
           </Text>
           <TextLink onPress={onSettings} style={{ alignSelf: 'flex-end' }}>
             位置情報の設定を開く
@@ -137,7 +137,7 @@ export function PlaceSheet({
         color="inkSecondary"
         style={{ marginTop: s('space3') }}
       >
-        買った店を選んでも、食事は食べた場所のまま分かれません。
+        買った店を選んでも、食事の場所は食べた所のままです。
       </Text>
     </ScrollView>
   )

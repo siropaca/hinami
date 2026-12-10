@@ -265,7 +265,7 @@ export function QrShowSpread({
                 {howToRead}
               </Text>
               <Text variant="footnote" color="inkSecondary">
-                {'QR コードは見せるたびに変わり、5 分で切れます。'}
+                {'QR コードは見せるたびに変わり、5 分で期限が切れます。'}
               </Text>
             </SpreadPage>
           )}

@@ -312,7 +312,7 @@ function WayOnPage({
   const any = vm.answered.length > 0
   const heading = any ? '好みを付けました' : 'いま付ける品はありません'
   const body = any
-    ? '付けた品は、自分の順位のその好みの段に入りました。'
+    ? '好みを付けた品は、種類ごとの順位に加わりました。'
     : vm.skipped
       ? 'あとにした品は、残してから7日のあいだ、このページから続けて付けられます。'
       : 'この7日に残した品には、どれも好みが付いています。'

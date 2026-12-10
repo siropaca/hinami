@@ -73,11 +73,11 @@ export function FriendListScreen({
             color="inkSecondary"
             style={{ marginTop: s('space3') }}
           >
-            家族や、よく一緒に食べる人を足すと、ここに並びます。
+            家族や、よく一緒に食べる人と友だちになると、ここに並びます。
           </Text>
         ) : null}
         <View style={{ marginTop: s('space8') }}>
-          <SectionHeading title="友だちを足す" />
+          <SectionHeading title="友だちを追加" />
           <Text variant="footnote" color="inkSecondary">
             会っているときに、どちらかが QR
             コードを見せて、もう片方が読み取ります。

@@ -19,7 +19,7 @@ export function NameScreen({ name, onChange, onBack }: NameScreenProps) {
   return (
     <SettingsPage
       title="名前"
-      lead="友だちに見える名前です。変えると、友だちの画面でも替わります。"
+      lead="友だちに見える名前です。変えると、友だちの画面でも変わります。"
       onBack={onBack}
     >
       <View style={{ gap: s('space2') }}>

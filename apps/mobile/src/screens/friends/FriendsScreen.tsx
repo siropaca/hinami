@@ -85,7 +85,7 @@ export function FriendsScreen({
         <GlassIconButton
           key="qr"
           icon="qr"
-          label="QR コードで友だちを足す"
+          label="QR コードで友だちを追加"
           onPress={onShowQr}
         />,
       ]}
@@ -357,7 +357,7 @@ function FriendsEmptyWords({
   const s = useSpace()
   const large = useTextScale() >= 1.3
   const heading = (
-    <Text variant="heading">気の知れた人と、食事を見せ合えます</Text>
+    <Text variant="heading">気心の知れた人と、食事を見せ合えます</Text>
   )
   const paragraph = (
     <Text variant="body" color="inkSecondary">

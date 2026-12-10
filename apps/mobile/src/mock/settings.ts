@@ -402,7 +402,7 @@ export function selectSettings(
         : 'すべて止めています'
       : settings.permission === 'denied'
         ? 'オフ'
-        : '受け取っていません'
+        : 'オフ'
   return {
     unreadNews: unreadNotices(settings).length,
     notifications,

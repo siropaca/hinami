@@ -247,7 +247,7 @@ export function NotifScreen({
         <PrimaryButton label="受け取る" onPress={onReceive} />
         <SecondaryButton label="あとで" onPress={onLater} />
         <Text variant="caption" color="inkSecondary" align="center">
-          あとからでも、設定の「通知」で受け取れます。
+          あとからでも、設定の「通知」でオンにできます。
         </Text>
       </View>
       {asking ? (

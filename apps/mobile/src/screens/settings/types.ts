@@ -4,7 +4,7 @@ import type { StampVM, ThumbVM } from '../types'
 export interface SettingsVM {
   /** Unread notices; the お知らせ row carries the mark while this is above 0. */
   readonly unreadNews: number
-  /** Value of the 通知 row: 受け取る, 受け取っていません, オフ (iPhone の設定). */
+  /** Value of the 通知 row: 受け取る, オフ (まだ許可を聞いていないときも、iPhone の設定で止めたときも). */
   readonly notifications: string
   readonly keepPhotos: boolean
   readonly homes: number

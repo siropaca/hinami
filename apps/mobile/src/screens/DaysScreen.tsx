@@ -209,7 +209,7 @@ export function TopCard({
     if (card.putAway) {
       return (
         <CardReceipt
-          text={`${card.name}は、好みに入れません。`}
+          text={`${card.name}を、好みに入れないようにしました。`}
           onUndo={() => onUndoNever?.(card)}
         />
       )
@@ -291,7 +291,7 @@ export function TopCard({
     if (card.putAway) {
       return (
         <CardReceipt
-          text={`${card.name}は、毎年の楽しみに出しません。`}
+          text={`${card.name}を、毎年の楽しみに出さないようにしました。`}
           onUndo={() => onUndoNever?.(card)}
         />
       )

@@ -432,7 +432,7 @@ export type LateReason = 'added' | 'offline'
 export function lateNote(reason: LateReason): string {
   return reason === 'added'
     ? 'HINAMI に新しいしるしが加わり、これまでの記録で獲得しました。'
-    : '電波のなかったときの記録を確かめて、獲得しました。'
+    : '電波がなかったときの記録を確かめたところ、しるしを獲得していました。'
 }
 
 /**

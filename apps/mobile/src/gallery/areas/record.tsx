@@ -1565,7 +1565,7 @@ const screens: readonly GalleryEntry[] = [
   {
     id: 'place-sheet-no-location',
     area: 'record',
-    title: '場所を選ぶ (位置がない)',
+    title: '場所を選ぶ (位置情報がない)',
     note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する',
     variants: ['light', 'dark'],
     wide: (s) =>

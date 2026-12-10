@@ -450,7 +450,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'qr-show',
     area: 'friends',
     title: 'QR コードを見せる',
-    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から',
+    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で期限が切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から',
     wide: (s) => (
       <QrShowSpread
         vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}

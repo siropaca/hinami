@@ -454,7 +454,7 @@ function placeField(
     return {
       value: '店を検索',
       placeholder: true,
-      note: '位置がないので、検索で選べます',
+      note: '位置情報がないので、検索で選べます',
     }
   if (opts.ai === 'pending') return { value: '推定中', pending: true }
   if (opts.ai === 'offline') {
@@ -1282,7 +1282,7 @@ export function selectSplitSheet(
         title: '前の食事に入れる',
         note: previousMeal
           ? `${placeTitle(previousMeal)} · ${clockTime(new Date(previousMeal.at))}から`
-          : '今日の前の食事はありません',
+          : '今日は、これより前の食事がありません',
         thumbs: others,
         selected: inPrevious,
         disabled: !previousMeal,

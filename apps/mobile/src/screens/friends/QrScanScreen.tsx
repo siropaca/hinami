@@ -515,10 +515,10 @@ function PhaseWords({
   if (vm.phase === 'expired' || !f) {
     return (
       <HeadingGroup>
-        <Text variant="heading">この QR コードは切れています</Text>
+        <Text variant="heading">この QR コードは期限が切れています</Text>
         <Text variant="footnote" color="inkSecondary">
           QR コードは見せるたびに変わり、5
-          分で切れます。もう一度、見せてもらってください。
+          分で期限が切れます。もう一度、見せてもらってください。
         </Text>
       </HeadingGroup>
     )

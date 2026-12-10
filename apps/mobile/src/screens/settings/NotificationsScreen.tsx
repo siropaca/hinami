@@ -45,7 +45,7 @@ export function NotificationsScreen({
       ? '種類ごとに止められます。記録をうながす通知は送りません。'
       : vm.permission === 'denied'
         ? 'iPhone の設定で、HINAMI の通知がオフになっています。受け取るときは、iPhone の設定からオンにしてください。'
-        : 'まだ通知を受け取っていません。受け取ると、次のときにお知らせします。記録をうながす通知は送りません。'
+        : '通知は、まだオフです。オンにすると、次のときにお知らせします。記録をうながす通知は送りません。'
   return (
     <SettingsPage
       title="通知"
@@ -98,7 +98,7 @@ export function NotificationsScreen({
             )}
             <Text variant="footnote" color="inkSecondary" align="center">
               {vm.permission === 'notAsked'
-                ? '押すと、iPhone が許可を確かめます。'
+                ? '押すと、通知を許可するかを iPhone がたずねます。'
                 : 'オンにして戻ると、種類ごとに止められるようになります。'}
             </Text>
           </View>

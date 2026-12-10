@@ -87,7 +87,7 @@ export function Rank({ rank, size = textStyles.rank.size, width }: RankProps) {
       ? 'まだ順位がありません'
       : rank.state === 'decided'
         ? `${value}位`
-        : `${value}位、まだ決まっていません`
+        : `仮の${value}位です`
   const numeralStyle: TextStyle = {
     ...fontOf('latin', theme.platform),
     fontSize: numeral,

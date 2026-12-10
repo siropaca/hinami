@@ -238,7 +238,7 @@ export function MealScreen({
                     onPress={() => it.photo && onPhoto?.(it.photo.id)}
                     accessibilityRole="imagebutton"
                     accessibilityLabel={`${name}の写真`}
-                    accessibilityHint="写真を大きく見ます"
+                    accessibilityHint="写真を大きく表示します"
                   >
                     <OriginalPhoto
                       photo={it.photo}
@@ -310,7 +310,7 @@ export function MealScreen({
                     onPress={() => onPhoto?.(p.id)}
                     accessibilityRole="imagebutton"
                     accessibilityLabel="食事の写真"
-                    accessibilityHint="写真を大きく見ます"
+                    accessibilityHint="写真を大きく表示します"
                   >
                     <Thumb photo={p} size={76} />
                   </Pressable>

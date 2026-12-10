@@ -350,7 +350,7 @@ function Pin({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint={
-          pile ? '地図を近づけます' : 'その場所の食事を開きます'
+          pile ? '地図を拡大します' : 'その場所の食事を開きます'
         }
         style={{ alignItems: 'center' }}
       >
