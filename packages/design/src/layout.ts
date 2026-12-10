@@ -49,11 +49,13 @@ export const photo = {
 export const printGap: SpaceName = 'space2'
 
 /**
- * Between a mark and its words in a button or a link (撮る, 編集する, 前にも): one step everywhere,
- * so every mark sits as close to its words. 12pt read as two things side by side (2026-12-10,
- * the maker: ゴールドのテキストボタンはアイコンとテキストの間隔をもう少し狭めて。標準化して).
+ * Between a mark and its words in a button or a link (撮る, 編集する, 前にも), in points: one
+ * value everywhere, so every mark sits as close to its words. 12pt read as two things side by
+ * side (2026-12-10, the maker: ゴールドのテキストボタンはアイコンとテキストの間隔をもう少し狭めて。
+ * 標準化して), and 6pt, between the steps of the grid, keeps the mark and the words one label
+ * (the maker: 6ptでいいかも). It grows with the text, as the spacing steps do.
  */
-export const iconLabelGap: SpaceName = 'space2'
+export const iconLabelGap = 6
 
 /**
  * How tall a mark is beside its words, as a ratio of the words' size: 20pt beside 17pt body,
