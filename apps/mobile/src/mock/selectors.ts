@@ -284,17 +284,22 @@ export function allTopCards(state: MockState): TopCardVM[] {
   return cards
 }
 
-/** How the feeling of the last time is told in 前にも. */
+/**
+ * How the feeling of the last time is told in 前にも, right after 前回は11月25日で. The three
+ * that are names of a feeling are set in 「」, so they read as the feeling given and not as a plain
+ * word (2026-12-10, the maker: 前回は10月20日で、好きでした。→ 前回は10月20日で「好き」でした。).
+ * 合わなかった is said as a verb, as 「合わなかった」でした does not read.
+ */
 const feelingWas: Readonly<Record<Feeling, string>> = {
-  love: '大好きでした',
-  like: '好きでした',
-  okay: 'ふつうでした',
-  notForMe: '合いませんでした',
+  love: '「大好き」でした',
+  like: '「好き」でした',
+  okay: '「ふつう」でした',
+  notForMe: '、合いませんでした',
 }
 
 /**
  * 前にも as one sentence, as a person would say it: which time this is, then when the last time
- * was and how it was (4回目です。前回は11月25日で、大好きでした。). Not facts joined by dots,
+ * was and how it was (4回目です。前回は11月25日で「大好き」でした。). Not facts joined by dots,
  * which read cold and like a record (2026-12-08, the maker: 「前にも · 11/25 · 4度目」は
  * イケてない). Without a feeling it says the last time was kept (前回は11月25日に記録しました。),
  * not 前回は11月25日でした。, which reads as if the sentence stopped halfway (2026-12-10, the
@@ -309,8 +314,7 @@ export function previousText(
   day: string,
   feeling?: Feeling,
 ): string {
-  if (feeling)
-    return `${time}回目です。前回は${day}で、${feelingWas[feeling]}。`
+  if (feeling) return `${time}回目です。前回は${day}で${feelingWas[feeling]}。`
   const when = day === '今日' || day === '昨日' ? day : `${day}に`
   return `${time}回目です。前回は${when}記録しました。`
 }

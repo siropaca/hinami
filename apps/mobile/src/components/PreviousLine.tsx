@@ -12,7 +12,7 @@ export function PreviousLine({
   text,
   onPress,
 }: {
-  /** 4回目です。前回は11月25日で、大好きでした。 */
+  /** 4回目です。前回は11月25日で「大好き」でした。 */
   readonly text: string
   readonly onPress?: () => void
 }) {
