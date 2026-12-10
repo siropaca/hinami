@@ -1053,7 +1053,7 @@ const sortOptions: SortSheetVM['options'] = [
   {
     key: 'liked',
     label: '好きが多い順',
-    note: '「大好き」と「好き」を多く残した種類から並べます',
+    note: '「大好き」と「好き」を多く付けた種類から並べます',
   },
   {
     key: 'records',

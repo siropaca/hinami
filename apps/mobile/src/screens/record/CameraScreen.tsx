@@ -430,7 +430,7 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
  * beside it (StripPrints).
  * Production: expo-camera (CameraView, 4:3 picture size, zoom). The shutter asks for nothing:
  * saving the shot to the device's photos (expo-media-library) is off until it is turned on in
- * settings (写真を端末に残す), and the OS asks there.
+ * settings (写真を端末に保存する), and the OS asks there.
  */
 export function CameraScreen(props: CameraScreenProps) {
   return (

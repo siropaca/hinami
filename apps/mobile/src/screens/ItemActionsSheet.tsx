@@ -33,7 +33,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
           <HeadingGroup>
             <Text variant="heading">この品を消しますか？</Text>
             <Text variant="body" color="inkSecondary">
-              写真と付けた好みも消えます。元には戻せません。端末の写真アプリに残した写真は、そのまま残ります。
+              写真と付けた好みも消えます。元には戻せません。端末の写真アプリに保存した写真は、そのまま残ります。
             </Text>
           </HeadingGroup>
         </ScrollView>

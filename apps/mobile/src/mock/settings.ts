@@ -764,8 +764,8 @@ export function selectDeleteAccount(
     stays: settings.keepPhotos
       ? [
           {
-            label: '端末に残した写真',
-            note: '撮ったときに残した写真は、写真アプリにそのまま残ります。',
+            label: '端末に保存した写真',
+            note: '撮ったときに保存した写真は、写真アプリにそのまま残ります。',
           },
         ]
       : [],
@@ -822,7 +822,7 @@ export function selectWelcome(): WelcomeVM {
     },
     lines: [
       '撮るだけで、口にしたものが一品ずつ残ります。',
-      '好みを残すと、自分の順位ができていきます。',
+      '好みを付けると、自分の順位ができていきます。',
       '使うほど、好みを誰よりも知る一冊になります。',
     ],
   }

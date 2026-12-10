@@ -411,11 +411,11 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   [
     'still',
     'ずっと好き',
-    '前の季節から、好きと残し続けているもの。品が多いページは写真だけを送り、ひとことの欄は下の端に留める',
+    '前の季節から、「好き」を付け続けているもの。品が多いページは写真だけを送り、ひとことの欄は下の端に留める',
   ],
   [
     'loved',
-    '大好きと残した品',
+    '「大好き」を付けた品',
     'ほかのページに出ていない大好きを、残した順に。写真のない品は札で並ぶ',
   ],
   ['places', '行った土地', '記録を残した都道府県。旅先を先に'],
@@ -683,7 +683,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'yearly-card',
     area: 'days',
     title: 'カード: 毎年の楽しみ',
-    note: '去年の同じ季節に好きと残した品。「○年前の今日」とは言わず、季節で語る',
+    note: '去年の同じ季節に「好き」を付けた品。「○年前の今日」とは言わず、季節で語る',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: rich,

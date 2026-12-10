@@ -477,7 +477,7 @@ export function seasonalCards(state: MockState): TopCardVM[] {
             type: 'yearly' as const,
             id: 'yearly',
             name: '特製醤油らーめん',
-            title: '去年の秋も、特製醤油らーめんを大好きと残しています',
+            title: '去年の秋も、特製醤油らーめんに「大好き」を付けています',
             note: '2025年11月30日 · 麺屋 ひかり',
             thumb: thumbOf(lastYear),
           },

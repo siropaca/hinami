@@ -760,7 +760,7 @@ export interface AlbumEdits {
 }
 
 /**
- * Builds a season's (or a year's) album: 新しい出会い, 久しぶりの再会, ずっと好き, 大好きと残した品,
+ * Builds a season's (or a year's) album: 新しい出会い, 久しぶりの再会, ずっと好き, 「大好き」を付けた品,
  * 行った土地, 好みの移り変わり (memory.md). Each photo appears once. Records of 合わなかった, gaps
  * and amounts are never mentioned.
  * @param state - Mock state.
@@ -863,7 +863,7 @@ export function selectAlbum(
     })
   for (const x of stillPrints) usedNames.add(x.name)
 
-  // 大好きと残した品: the rest of the 大好き, in the order they were kept.
+  // 「大好き」を付けた品: the rest of the 大好き, in the order they were kept.
   const loved = inside
     .filter((r) => r.item.feeling === 'love' && !usedNames.has(nameOf(r)))
     .filter((r, i, arr) => arr.findIndex((x) => nameOf(x) === nameOf(r)) === i)
@@ -1015,7 +1015,7 @@ export function selectAlbum(
       id: 'still',
       removable: true,
       title: 'ずっと好き',
-      lead: '前の季節から、変わらず好きと残しているものです。',
+      lead: '前の季節から、変わらず「好き」を付けているものです。',
       layout: 'rows',
       prints: stillPrints,
       words: words.still,
@@ -1028,10 +1028,10 @@ export function selectAlbum(
       type: 'prints',
       id: pid,
       removable: true,
-      title: '大好きと残した品',
+      title: '「大好き」を付けた品',
       lead:
         i === 0
-          ? 'ほかに、大好きと残したものです。'
+          ? 'ほかに、「大好き」を付けたものです。'
           : '前のページからの、つづきです。',
       layout:
         chunk.length >= 3 ? 'grid' : chunk.length === 1 ? 'feature' : 'rows',
@@ -1155,7 +1155,7 @@ export function yearlyCard(state: MockState): TopCardVM | undefined {
     type: 'yearly',
     id: 'yearly',
     name,
-    title: `去年の${now.name}${again ? 'も' : 'は'}、${name}を${feeling}と残しています`,
+    title: `去年の${now.name}${again ? 'も' : 'は'}、${name}に「${feeling}」を付けています`,
     // Last year's day carries its year (2025年11月30日), as every date of another year does.
     note: `${shortDay(pick.day, t)} · ${placeTitle(pick.meal)}`,
     thumb: thumbOf(pick.item),

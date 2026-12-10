@@ -576,7 +576,7 @@ const screens: readonly GalleryEntry[] = [
     area: 'settings',
     fresh: true,
     title: 'アカウントを削除 (記録が1回だけ)',
-    note: '友だちを使う前、写真を端末に残さない人。数が小さくても同じ形',
+    note: '友だちを使う前、写真を端末に保存しない人。数が小さくても同じ形',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: oneMeal,
