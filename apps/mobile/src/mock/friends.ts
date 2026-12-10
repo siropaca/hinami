@@ -329,6 +329,18 @@ export interface FriendsLocal {
   readonly shareAsked: boolean
 }
 
+/**
+ * Who sees one of my meals at the start of the mock. The meals friends have answered were shown to
+ * them (the mock has no other record of it); every other meal is kept for oneself, the default.
+ * @param mealId - My meal.
+ * @returns 友だち when a friend has answered it, else 自分だけ.
+ */
+export function initialShareOf(mealId: string): 'self' | 'friends' {
+  return messages.some((m) => m.ref?.type === 'myMeal' && m.ref.id === mealId)
+    ? 'friends'
+    : 'self'
+}
+
 /** The mock starts with four friends, so the name is already set. */
 export const initialFriendsLocal: FriendsLocal = {
   myName: 'あおい',

@@ -4,6 +4,7 @@ import { selectMeal } from '../mock/selectors'
 import { useMockStore } from '../mock/store'
 import { MealActionsSheet } from '../screens/MealActionsSheet'
 import { NotFound } from './NotFound'
+import { mealShareOf, setMealShare, useRecordDraft } from './record/draft'
 
 /** The 「…」 sheet of a meal, connected to the mock store. */
 export default function MealActionsRoute() {
@@ -12,6 +13,7 @@ export default function MealActionsRoute() {
   const { state, dispatch } = useMockStore()
   const vm = selectMeal(state, id)
   const first = vm?.items[0]?.id
+  const draft = useRecordDraft()
   return (
     <>
       <Stack.Screen options={sheetOptions([0.5, 1])} />
@@ -27,10 +29,13 @@ export default function MealActionsRoute() {
                   params: { id: first },
                 })
             }}
-            onShare={() => {
-              router.back()
-              router.push('/settings/share')
-            }}
+            share={mealShareOf(draft, {
+              id: vm.id,
+              itemIds: vm.items.map((it) => it.id),
+            })}
+            onShareChange={(next) =>
+              setMealShare({ itemIds: vm.items.map((it) => it.id) }, next)
+            }
             onAddItem={() => {
               router.back()
               router.push('/camera')

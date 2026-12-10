@@ -30,6 +30,7 @@ import type {
   SplitSheetVM,
 } from '../screens/record/types'
 import { friends, kinds } from './data'
+import { initialShareOf } from './friends'
 import { photos } from './photos'
 import {
   kindGroup,
@@ -535,17 +536,17 @@ function itemsOf(state: MockState, meal: Meal | undefined): Item[] {
 
 /**
  * The share field (only when there are friends). It is set per meal.
- * @param edit - The edit.
+ * @param share - Who sees the meal now.
  * @param opts - Gallery options (no friends yet).
  * @returns Field, or undefined without friends.
  */
 function shareField(
-  edit: RecordEdit,
+  share: 'self' | 'friends',
   opts: ConfirmOptions = {},
 ): FieldVM | undefined {
   if (friends.length === 0 || opts.noFriends) return undefined
   return {
-    value: edit.share === 'friends' ? '友だち' : '自分だけ',
+    value: share === 'friends' ? '友だち' : '自分だけ',
     note: '食事ごとに選べます',
   }
 }
@@ -767,7 +768,11 @@ export function selectConfirm(
     alsoIn: unread ? [] : alsoInOf(item.photoId, edit),
     kind: kindField(item.kindId || undefined, edit.kindId, opts),
     place: placeField(where, edit.place, opts),
-    share: shareField(edit, opts),
+    // A kept meal may already be shown to friends (the meals they answered).
+    share: shareField(
+      edit.share ?? (meal ? initialShareOf(meal.id) : 'self'),
+      opts,
+    ),
     memo,
     candidates:
       opts.ai === 'pending' || unread
@@ -864,7 +869,7 @@ export function selectPickedConfirm(
     alsoIn: alsoInOf(photoKey, edit),
     kind: kindField(lib.kindId, edit.kindId),
     place: placeField(lib.where, edit.place),
-    share: shareField(edit, opts),
+    share: shareField(edit.share ?? 'self', opts),
     memo,
     candidates: candidatesFor([photoKey, edit.namePhoto], undefined, memo),
     previous: previousOf(state, memo.split('\n')[0], lib.at),

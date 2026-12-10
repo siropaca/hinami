@@ -1,4 +1,6 @@
+import type { Meal } from '@hinami/domain'
 import { useSyncExternalStore } from 'react'
+import { initialShareOf } from '../../mock/friends'
 import type { RecordEdit } from '../../mock/record'
 
 /**
@@ -57,6 +59,39 @@ export function useRecordDraft(): RecordDraft {
  */
 export function editOf(d: RecordDraft, key: string): RecordEdit {
   return d.edits[key] ?? {}
+}
+
+/**
+ * Who sees a kept meal now: the answer changed in this session, else how the mock started. The
+ * answer is per meal (connect.md), so every item of the meal carries the same one.
+ * @param d - The draft.
+ * @param meal - The kept meal.
+ * @returns 自分だけ or 友だち.
+ */
+export function mealShareOf(
+  d: RecordDraft,
+  meal: Pick<Meal, 'id' | 'itemIds'>,
+): 'self' | 'friends' {
+  const first = meal.itemIds[0]
+  return (
+    (first ? editOf(d, `item:${first}`).share : undefined) ??
+    initialShareOf(meal.id)
+  )
+}
+
+/**
+ * Changes who sees a kept meal, on every item of it.
+ * @param meal - The kept meal.
+ * @param share - 自分だけ or 友だち.
+ */
+export function setMealShare(
+  meal: Pick<Meal, 'itemIds'>,
+  share: 'self' | 'friends',
+) {
+  const edits = { ...draft.edits }
+  for (const id of meal.itemIds)
+    edits[`item:${id}`] = { ...editOf(draft, `item:${id}`), share }
+  commit({ ...draft, edits })
 }
 
 /**
