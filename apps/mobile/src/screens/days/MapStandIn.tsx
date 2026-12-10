@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Text as RNText, View } from 'react-native'
+import { Linking, Pressable, Text as RNText, View } from 'react-native'
 import Svg, { Path, Rect } from 'react-native-svg'
 import { fontOf, useTheme } from '../../theme/theme'
 import {
@@ -13,10 +13,51 @@ import {
   railways,
   rivers,
   roads,
+  townNames,
   towns,
 } from './mapGeography'
 import { boundsOf, project } from './mapProjection'
 import type { MapCamera } from './types'
+
+/** The OpenStreetMap copyright page the credit line opens. */
+const osmCopyright = 'https://www.openstreetmap.org/copyright'
+
+/**
+ * The map's credit line (© OpenStreetMap), always shown in small type at the map's lower left,
+ * like the source line in the corner of a printed map; never folded away (ADR-0006).
+ * @param props.small - The album's small map: smaller type, and not a link.
+ */
+export function MapCredit({ small = false }: { readonly small?: boolean }) {
+  const { colors, platform } = useTheme()
+  const text = (
+    <RNText
+      allowFontScaling={false}
+      style={{
+        ...fontOf('sans', platform),
+        fontSize: small ? 8 : 10,
+        letterSpacing: 0.3,
+        color: colors.inkSecondary,
+        textShadowColor: colors.paper,
+        textShadowRadius: 3,
+        textShadowOffset: { width: 0, height: 0 },
+      }}
+    >
+      © OpenStreetMap
+    </RNText>
+  )
+  if (small) return text
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel="地図のデータ、OpenStreetMap の協力者"
+      hitSlop={8}
+      onPress={() => Linking.openURL(osmCopyright)}
+      style={{ alignSelf: 'flex-start' }}
+    >
+      {text}
+    </Pressable>
+  )
+}
 
 /** Wider than this (km across), the map shows the region instead of the streets. */
 const regionKm = 60
@@ -40,10 +81,11 @@ function noise(a: number, b: number): number {
 }
 
 /**
- * A quiet paper map drawn in the four paper tones (paper, surface, rule, ink), standing in for
- * the OS map in the mock. Production uses expo-maps (Apple Maps, muted) with the same pins on
- * top (open-questions.md "マップの見た目"). Streets come in a fine mesh; JR lines are drawn as
- * on Japanese paper maps; at the widest view only land, sea and the Shinkansen remain.
+ * A quiet paper map drawn in the four paper tones (paper, surface, rule, ink). Production draws
+ * the same map from OpenStreetMap tiles with MapLibre, in the same tones and type (ADR-0006).
+ * Streets come in a fine mesh; JR lines are drawn as on Japanese paper maps; ward names show
+ * from 5 to 30km across and town names at 5km or less; at the widest view only land, sea and
+ * the Shinkansen remain. No shop or facility of the base map is named: only HINAMI's pins.
  */
 export function MapStandIn({ camera, width, height }: MapStandInProps) {
   const { colors, platform } = useTheme()
@@ -144,6 +186,21 @@ export function MapStandIn({ camera, width, height }: MapStandInProps) {
               d.pt.x < width - 40 &&
               d.pt.y > 0 &&
               d.pt.y < height,
+          )
+      : []
+  const townsShown =
+    !region && camera.kmWide <= 5
+      ? townNames
+          .map((t) => ({
+            ...t,
+            pt: project({ lat: t.at[0], lng: t.at[1] }, camera, width, height),
+          }))
+          .filter(
+            (t) =>
+              t.pt.x > 30 &&
+              t.pt.x < width - 30 &&
+              t.pt.y > 0 &&
+              t.pt.y < height,
           )
       : []
   return (
@@ -282,6 +339,26 @@ export function MapStandIn({ camera, width, height }: MapStandInProps) {
           }}
         >
           {d.name}
+        </RNText>
+      ))}
+      {townsShown.map((t) => (
+        <RNText
+          key={t.name}
+          allowFontScaling={false}
+          style={{
+            position: 'absolute',
+            left: t.pt.x - 50,
+            top: t.pt.y - 7,
+            width: 100,
+            textAlign: 'center',
+            ...fontOf('mincho', platform),
+            fontSize: 11,
+            letterSpacing: 3,
+            color: colors.inkSecondary,
+            opacity: 0.5,
+          }}
+        >
+          {t.name}
         </RNText>
       ))}
       {shown.map((l) => (

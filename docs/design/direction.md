@@ -228,6 +228,7 @@
 - web のモックでは、端末の中にスクロールバーを出さない。iOS はスクロールしている間しか出さないため (2026-12-05、作り手の指摘)
 - 紙面の層は HINAMI: 写真、日の見出し、罫、品名、印。ガラスを使わない (Apple の指針)
 - タブバーは OS のもの (SwiftUI の TabView)。いまの食事の帯はタブバーの上の帯 (`tabViewBottomAccessory`)、検索は検索の役のタブ。ガラスは OS の Liquid Glass、アイコンは SF Symbols の細め。モックでは、expo-router の NativeTabs、expo-glass-effect で同じものを描く ([ADR-0004](../adr/0004-native-per-platform.md))
+- 地図は紙面の層にする。OS の地図 (MapKit) は色を変えられず、落ち着いた表示でも、明るい紙面は白地に緑と青、暗い紙面は紺になるため。OpenStreetMap の地図を MapLibre で、生成りと墨の濃淡とヒラギノで描く。下地には店の名前を出さず、地図に出る店は自分のピンだけにする。日々とアルバムで何度も見る面が、ここだけ OS の色になると、紙面の世界観が割れるため (2026-12-10。[ADR-0006](../adr/0006-paper-map-and-open-shop-data.md))
 
 ## 使いやすさ
 

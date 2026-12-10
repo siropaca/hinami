@@ -446,7 +446,11 @@ function placeField(
     return {
       value: choice.name,
       badge: choice.bought ? '買ってきた' : undefined,
-      note: choice.bought ? '食事は家のままです' : '選択しました',
+      note: choice.bought
+        ? '食事は家のままです'
+        : choice.shopId.startsWith('new:')
+          ? '店を追加しました'
+          : '選択しました',
     }
   if (choice?.type === 'home') return { value: '家', note: '選択しました' }
   if (choice?.type === 'notShop')
@@ -1138,7 +1142,7 @@ export function selectPlaceSheet(
       [...Object.values(nearby).flat(), ...nearHome].map((s) => [s.id, s]),
     ).values(),
   ]
-  const bought =
+  const bought: PlaceRowVM[] =
     boughtSearch && q
       ? everyShop.filter(match).map((s) => shopRow(s, true))
       : atHome
@@ -1146,9 +1150,35 @@ export function selectPlaceSheet(
             .filter(match)
             .map((s) => shopRow(s, true))
         : []
+  const noMatch =
+    Boolean(q) && !boughtSearch && !atHome && !noLocation && here.length === 0
+  // About half of the shops are not in the open data (ADR-0006), so a searched name can always
+  // become the shop: last in the list, as easy as choosing one. It stays in the person's records
+  // only. Eaten here, it sits where the photo was taken; bought elsewhere, it has no place.
+  // A shop of the same name nearby is chosen instead of added twice (the same shop would split
+  // its 同じ店に N 回, 軒数 and 前にも).
+  const sameName = (rows: readonly PlaceRowVM[]) =>
+    rows.some((r) => r.name === q)
+  if (q && !boughtSearch && !atHome && !sameName(here))
+    here.push({
+      id: `new:${q}`,
+      icon: 'plus',
+      name: q,
+      note: 'この名前で店を追加します',
+      selected: isChosen(`new:${q}`, false),
+    })
+  if (q && boughtSearch && !sameName(bought))
+    bought.push({
+      id: `newBought:${q}`,
+      icon: 'plus',
+      name: q,
+      note: '買った店として追加します',
+      selected: isChosen(`new:${q}`, true),
+    })
   return {
     query,
     here,
+    noMatch,
     bought,
     boughtSearchOnly: !atHome,
     boughtSearch,
@@ -1159,12 +1189,22 @@ export function selectPlaceSheet(
 
 /**
  * Reads a place row id back into a choice.
- * @param id - Row id (shop:<id>, bought:<id>, home, notShop).
+ * @param id - Row id (shop:<id>, bought:<id>, new:<name>, newBought:<name>, home, notShop).
  * @returns The choice, or undefined.
  */
 export function placeChoiceOf(id: string): PlaceChoice | undefined {
   if (id === 'home') return { type: 'home' }
   if (id === 'notShop') return { type: 'notShop' }
+  // A shop the person added by its name (not in the open data).
+  for (const [prefix, bought] of [
+    ['new:', false],
+    ['newBought:', true],
+  ] as const) {
+    if (id.startsWith(prefix)) {
+      const name = id.slice(prefix.length)
+      return { type: 'shop', shopId: `new:${name}`, name, bought }
+    }
+  }
   const [kind, shopId] = id.split(':')
   const all = [...Object.values(nearby).flat(), ...nearHome]
   const s = all.find((x) => x.id === shopId)

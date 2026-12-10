@@ -17,7 +17,7 @@ import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { type DaysView, daysToolbar } from '../DaysScreen'
-import { MapStandIn } from './MapStandIn'
+import { MapCredit, MapStandIn } from './MapStandIn'
 import {
   centerOf,
   clusterPins,
@@ -231,12 +231,21 @@ export function MapScreen({
           ) : null}
         </View>
       </View>
-      {vm.places.length === 0 ? (
-        <SparseNote
-          bottom={folded ? frame.height - h + s('space3') : chromeSpace - 8}
-          text="記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。"
-        />
-      ) : null}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          left: screenMargin,
+          right: screenMargin,
+          bottom: folded ? frame.height - h + s('space2') : chromeSpace - 8,
+          gap: s('space2'),
+        }}
+      >
+        <MapCredit />
+        {vm.places.length === 0 ? (
+          <SparseNote text="記録すると、食べた場所にピンが立ちます。家の記録は、自分の地図にだけ出ます。" />
+        ) : null}
+      </View>
     </View>
   )
 }
@@ -429,23 +438,13 @@ function Pin({
 }
 
 /** A paper slip above the strip on a map with no pins yet: what will appear, and that home stays private. */
-function SparseNote({
-  text,
-  bottom,
-}: {
-  readonly text: string
-  readonly bottom: number
-}) {
+function SparseNote({ text }: { readonly text: string }) {
   const { colors } = useTheme()
   const s = useSpace()
   return (
     <View
       pointerEvents="none"
       style={{
-        position: 'absolute',
-        left: screenMargin,
-        right: screenMargin,
-        bottom,
         backgroundColor: colors.paper,
         borderRadius: radius.radiusSlip,
         borderWidth: 1,

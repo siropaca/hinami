@@ -1,6 +1,6 @@
 # 記録にためるもの
 
-> **状態: 方針を決めた (2026-11-28)**。原則、ためるもの、店の名前の持ち方、使い方の記録、運営が使うときの同意を決めた。店の情報の提供元は、技術の確認で決める。
+> **状態: 方針を決めた (2026-11-28)**。原則、ためるもの、店の名前の持ち方、使い方の記録、運営が使うときの同意を決めた。2026-12-10 に、店の情報の元をオープンデータにすると決めた ([ADR-0006](adr/0006-paper-map-and-open-shop-data.md))。
 
 ## 目的
 
@@ -68,9 +68,10 @@
 | Foursquare (API)                              | 持てない。持てるのは店の ID と写真の ID だけ                                                 | 確かめられなかった                                            |
 | オープンデータ (OpenStreetMap、Overture など) | 持てる。帰属の表示が要る                                                                     | 自分で名前を持つので、引き直さなくてよい                      |
 
-- 今の案: 店の正本をオープンデータに置き、名前・住所・位置・業種を記録に写して持つ。Apple は地図の表示と Place ID に使い、引ければ最新の名前を出す。引けなくなったら、記録に写した名前を出す
-- 日本の飲食店をオープンデータがどれだけ網羅しているかは確かめていない。Apple や Google より薄い見込み。技術の確認で、店の推定の当たり方と一緒に測る
-- Apple の名前を記録に自動で写すことはしない。規約に触れるおそれがあるため
+- 店の正本はオープンデータにする (2026-12-10。[ADR-0006](adr/0006-paper-map-and-open-shop-data.md))。Overture を主にし、OpenStreetMap を別の表で足す。2 つを 1 つの表に混ぜない。混ぜると OpenStreetMap の側に、表を公開する義務がかかるため。選んだ店の名前・住所・位置と、元の ID を記録に写して持つ。業種は写さず、HINAMI の種類で付け直す
+- オープンデータは、Apple の地図の飲食の店の約半分 (53%) を持つ (2026-12-10 に 5 つの駅のまわりで測った。[`research/2026-12-10/map-places.md`](research/2026-12-10/map-places.md))。そこにない店は、利用者が名前を入れて足す。足した店は、その人の記録の中にだけ置き、オープンデータの表には入れない。利用者が決めたことなので、名前はずっと残る
+- Apple の店は使わない。Apple の検索で選んだ店は Place ID しか持てず、閉店して引けなくなると名前が消える。名前の残る記録と消える記録が、見分けられないまま混ざるため。地図も Apple の地図を使わないので、Apple の検索結果は出せない (開発者の規約 Attachment 6 の 2.4)
+- 閉店の印は、オープンデータにもほとんどない。候補に閉店した店が混ざることを前提に、行ったことがある店を先に並べて下げる ([`ux/recording.md`](ux/recording.md) の「場所」)
 
 出典: [Apple 開発者の規約](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)、[MapKit の Place ID](https://developer.apple.com/documentation/mapkit/identifying-unique-locations-with-place-ids)、[Google Maps Platform の規約](https://cloud.google.com/maps-platform/terms)、[Places の place_id](https://developers.google.com/maps/documentation/places/web-service/place-id)、[Foursquare の利用の決まり](https://docs.foursquare.com/fsq-developers-places/reference/usage-guidelines)、[OpenStreetMap のジオコーディングの指針](https://osmfoundation.org/wiki/Licence/Community_Guidelines/Geocoding_-_Guideline)、[Overture の帰属](https://docs.overturemaps.org/attribution/)
 

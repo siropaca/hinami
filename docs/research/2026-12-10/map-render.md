@@ -1,6 +1,6 @@
 # 地図の描き方を、動かして比べる: Apple の地図 (A) と HINAMI の紙面の地図 (B) (2026-12-10)
 
-> **状態: 技術の確かめ**。採る案は決めていない。デザインと仕様の判断の材料にする。対象は [`open-questions.md`](../../open-questions.md) の「判断待ち」の「デザイン」の 4 (マップの見た目) と、「技術」の MapKit の行。マップの仕様は [`ux/history.md`](../../ux/history.md) の「マップ」、B の見た目の元はモックの `apps/mobile/src/screens/days/MapStandIn.tsx`。店の情報の元は、別の調べ ([`map-places.md`](map-places.md)) が扱う。
+> **状態: 技術の確かめ**。これをもとに、B (紙面の地図) と、オープンデータを店の正本にすることを決めた ([ADR-0006](../../adr/0006-paper-map-and-open-shop-data.md))。対象は [`open-questions.md`](../../open-questions.md) の「判断待ち」の「デザイン」の 4 (マップの見た目) と、「技術」の MapKit の行。マップの仕様は [`ux/history.md`](../../ux/history.md) の「マップ」、B の見た目の元はモックの `apps/mobile/src/screens/days/MapStandIn.tsx`。店の情報の元は、別の調べ ([`map-places.md`](map-places.md)) が扱う。
 >
 > - **A**: Apple の地図 (MapKit) を落ち着いた表示 (muted) で使い、ピンだけ HINAMI の形と金にする
 > - **B**: OpenStreetMap の地図 (Protomaps の PMTiles) を MapLibre Native で描き、HINAMI の紙の色と書体を当てる

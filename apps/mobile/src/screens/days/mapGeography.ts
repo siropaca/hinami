@@ -1,7 +1,7 @@
 /**
  * A rough, hand-made geography for the stand-in map (west Tokyo, Kyoto, and central Honshu for
- * the widest view). Production draws the OS map (expo-maps / Apple Maps, muted, with HINAMI's
- * pins); this only lets the mock look and behave like a quiet paper map.
+ * the widest view). Production draws the same paper map from OpenStreetMap tiles with MapLibre
+ * (ADR-0006, docs/research/2026-12-10/map-render.md); this lets the mock show what it shows.
  * Points are [lat, lng].
  */
 
@@ -396,6 +396,28 @@ export const districts: readonly {
   { name: '新宿区', at: [35.705, 139.715] },
   { name: '渋谷区', at: [35.668, 139.684] },
   { name: '三鷹市', at: [35.688, 139.56] },
+]
+
+/**
+ * Town names (町), set faintly in spaced mincho on the street views only (5km across or less), so
+ * a street map is not left without a name. Added with the paper map's verification (2026-12-10).
+ */
+export const townNames: readonly {
+  readonly name: string
+  readonly at: LatLng
+}[] = [
+  { name: '恵比寿西', at: [35.6478, 139.7062] },
+  { name: '恵比寿南', at: [35.6436, 139.7072] },
+  { name: '恵比寿', at: [35.6443, 139.7152] },
+  { name: '広尾', at: [35.6503, 139.7182] },
+  { name: '東', at: [35.6534, 139.7098] },
+  { name: '道玄坂', at: [35.6573, 139.6972] },
+  { name: '西荻北', at: [35.7078, 139.5992] },
+  { name: '西荻南', at: [35.6998, 139.5983] },
+  { name: '松庵', at: [35.6982, 139.5898] },
+  { name: '上荻', at: [35.7062, 139.6148] },
+  { name: '吉祥寺本町', at: [35.7066, 139.5772] },
+  { name: '吉祥寺南町', at: [35.6998, 139.5812] },
 ]
 
 /** Town areas that get the fine mesh of small streets (Kyoto's is a grid). */

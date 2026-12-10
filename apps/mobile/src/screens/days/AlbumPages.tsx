@@ -17,7 +17,7 @@ import { lineHeightOf, Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { curlFolioInset, curlTouch } from './AlbumTurn'
 import { Binding } from './Binding'
-import { MapStandIn } from './MapStandIn'
+import { MapCredit, MapStandIn } from './MapStandIn'
 import { fitCamera, project } from './mapProjection'
 import { Cloth, TitleSlip } from './TitleSlip'
 import type { AlbumPageVM, AlbumPrintVM, GeoPoint } from './types'
@@ -772,6 +772,9 @@ function PlacesMap({
           />
         )
       })}
+      <View style={{ position: 'absolute', left: 6, bottom: 4 }}>
+        <MapCredit small />
+      </View>
     </View>
   )
 }

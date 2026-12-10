@@ -14,8 +14,7 @@
 2. つながる (SNS) の中身の残り。スタンプの種類 (見た目のデザインと一緒に決める)、運営からのお知らせの中身 (宣伝を含むか。含むなら通知のお願いの画面に別の同意を置く。[`ux/onboarding.md`](ux/onboarding.md)) ([`ux/connect.md`](ux/connect.md))
 3. しるしの一覧の残り。しるしの種類 (一旦の形はあり、あとで詰める)。酒だけの食事を回数のしるしに数えるか、酒の種類の回数の段をどうするか。1 つの種類を深く楽しむ人 (ウイスキーなど) も伸びるよう、細かい種類の広がりのしるしを足すか ([`ux/achievements.md`](ux/achievements.md))
 4. 友人との好みの一致度。続けたくなる仕組みとして挙げたが、中身はまだ話していない (年間ふりかえりは、季節と年のアルバムとして決めた。[`ux/memory.md`](ux/memory.md))。提案の作法は [`ux/taste.md`](ux/taste.md) に従う ([`concept.md`](concept.md))
-5. 通販で取り寄せた品の買った店。地図にない店は、場所の検索では選べない ([`ux/recording.md`](ux/recording.md))
-6. 記録が好みを語る: どの場面で出すか (データをためながら、作りながら確かめる)、どの LLM で出すか、好みを付けた品の数のしきい値。好みのことばの置き場 (種類のページの「まえがき」から一旦外した。2026-12-09、作り手の判断) ([`ux/taste.md`](ux/taste.md))
+5. 記録が好みを語る: どの場面で出すか (データをためながら、作りながら確かめる)、どの LLM で出すか、好みを付けた品の数のしきい値。好みのことばの置き場 (種類のページの「まえがき」から一旦外した。2026-12-09、作り手の判断) ([`ux/taste.md`](ux/taste.md))
 
 ## 技術 (未確認)
 
@@ -26,7 +25,6 @@
 - モックと本番のずれを見つける仕組み ([ADR-0004](adr/0004-native-per-platform.md))。トークン、利用者に見せる言葉、モックの見本のデータを 1 つの元から両方に出す形と、状態の目録、画面の写真の比べ方を決める。案は [`research/2026-12-06/README.md`](research/2026-12-06/README.md) の「ずれの見つけ方」
 - デザインのレビューで出た、実機で確かめること (2026-11-29。[`reviews/2026-11-29-design-review.md`](reviews/2026-11-29-design-review.md))
   - OS の写真ピッカー (PHPicker) は、HINAMI で残した写真を隠せない。隠すなら自前のピッカーと写真のフルアクセスが要る
-  - Apple の地図 (MapKit) は色を自由に変えられない (変えられるのは落ち着いた表示と、店の印の出し分けまで)。紙の色の地図を守るなら、MapLibre と Mapbox を比べる (下の「判断待ち」の 5)
   - カメラやアルバムを、開いたボタンや表紙から拡大して開く遷移。本番は SwiftUI のズームで作る (上の「最初の試作」で確かめる)
   - モックに Reanimated を入れるか (一覧の行がよけて入る動き、SVG の値を UI のスレッドで動かす)。本番は SwiftUI の動きで描く
   - 紙の肌理を入れるか (実機の明るさで、汚れに見えないかを見る)
@@ -39,7 +37,12 @@
 - ロック画面・コントロールセンター・アクションボタンから HINAMI のカメラを開く入口。PHASE 1 では、ロック画面のコントロールからアプリのカメラを開く形をまず試し、ロック中に撮る拡張 (iOS 18 の LockedCameraCapture) は後に回す ([`research/2026-11-28/README.md`](research/2026-11-28/README.md) の「技術の方針」)。iOS のコントロール (WidgetKit) と App Intents で作る ([ADR-0004](adr/0004-native-per-platform.md)、[`ux/navigation.md`](ux/navigation.md))。拡張はアプリと同じ SwiftUI のカメラの部品を使い回せる
 - アカウントがないと使えない作り ([`ux/onboarding.md`](ux/onboarding.md) で決めた) が、App Store の審査ガイドライン 5.1.1 で通るか。5.1.1 は「アカウントが中心の機能がないアプリは、ログインなしで使えるようにする」としている。記録をサーバーに置き、友だちの機能もあるので、通る見込み
 - ログインは、まず Google だけ ([`ux/onboarding.md`](ux/onboarding.md) で決めた)。App Store に出す前に、Sign in with Apple など同等のログインを足す。審査ガイドライン 4.8 は、名前とメールだけを集め、メールを隠せて、広告のための追跡をしないログインも出すことを求めている
-- 店の情報の提供元。閉店した店の名前を期限なく持てることを条件にする。持てるのはオープンデータだけなので、日本の網羅を確かめる ([`data.md`](data.md) の「店の名前」)。提供元を比べて ADR にする。提供元ごとの規約・料金・推薦への使い方は [`research/2026-11-28/places.md`](research/2026-11-28/places.md)
+- 地図と店の情報。地図は紙面の色で描き (OpenStreetMap のタイルを MapLibre で描く)、店の正本はオープンデータ (Overture を主に、OpenStreetMap を別の表で) にすると決めた ([ADR-0006](adr/0006-paper-map-and-open-shop-data.md))。エンジニアの段で確かめること
+  - 鉄道: Protomaps の地図の作りに事業者と路線を足し、自前でビルドする (旅先でも出るよう、世界を配る)。いまの公開のビルドは、広い所に鉄道がなく、JR とほかの会社を名前でしか分けられない ([`research/2026-12-10/map-render.md`](research/2026-12-10/map-render.md))
+  - Foursquare のオープンデータ (FSQ OS Places) の日本の網羅。2025-10 からアカウントが要り、測っていない。作るかは作り手が決める ([`research/2026-12-10/map-places.md`](research/2026-12-10/map-places.md))
+  - 実機での描く速さ、電池、メモリ (ピンが 100 を超えたとき、明暗の切り替え)。配信 (Cloudflare R2 と Worker) と、圏外での取り置き
+  - 地名がピンを避ける形 (ピンの層を地名の衝突の判定に入れる)。ピンの読み上げの要素を自前で足す形
+  - 店名を自動で入れる「自分の記録に合った」とみなす距離と、GPS の誤差のしきい値。実際に撮った写真の位置で測る
 - 画面の構造 (2026-11-29) で、最初に試すこと 4 つ ([`ux/navigation.md`](ux/navigation.md)、[`design/proposals/2026-11-29-structure/`](design/proposals/2026-11-29-structure/README.md) の「TO VERIFY」)
   - 対応する OS を iOS 26.1 からにするか。いまの食事の帯 (BottomAccessory) は iOS 26 から、検索のタブは iOS 26.1 から使える。それより前の OS では記録の入口がなくなる。家族の端末の OS も確かめる
   - スクロールでタブバーが縮むか。縮まないと、帯とタブバーで画面の下の 17% がいつも隠れる。本番は SwiftUI の `tabBarMinimizeBehavior(.onScrollDown)` で縮め、写真の多い一覧でも縮むかを最初の試作で確かめる
@@ -66,10 +69,7 @@
 1. 残りの画面と状態。マップ、季節のアルバム、つながるは、モックで作った。年のアルバム、失敗の状態 (送れなかった、つながらない など)、読み込みの間が残る ([`design/README.md`](design/README.md) の「実装に渡すまで」)
 2. ふだんスマホで撮る写真での見え方を、PHASE 1 の実機で確かめる。提案では、ふだんの写真 26 枚を混ぜた画面イメージで先に確かめた
 3. ロゴ「皿と箸」が、16px で「∅」の記号に見えないか、和食に寄って見えないか、渡し箸に見えて気になるか ([`design/logo/README.md`](design/logo/README.md) の「決めていないこと」)
-4. マップの見た目。OS の地図を落ち着いた表示で使い、ピンだけ金にするか (推し)、地図の色を紙面に合わせるか (別の地図サービスが要り、店の情報の提供元の判断にも関わる)
-   - 2026-12-05 に調べたこと (作り手の問い「地図って自作で全部かけるの？」)。地形を手で描くことはできないが、OpenStreetMap の地図データに HINAMI の色と字をすべて当てて描くことはできる (MapLibre。陸・水・道・鉄道・地名の色と太さを層ごとに決め、明暗 2 つの紙面の地図にする。地名はヒラギノで描ける見込みで、実機で確かめる)。日本の分のデータ (約 2.6GB) は Cloudflare R2 に置けば、PHASE 1 はほぼ無料。次点は Mapbox (ゼンリンのデータで細かいが、ロゴを消せない)
-   - 地図と店の検索は結び付く。Apple の店の検索結果は Apple の地図にしか出せない (開発者の規約 Attachment 6 の 2.4)。Google と Mapbox の検索も、それぞれの地図に縛られる。地図を Apple 以外にするなら、店の検索もオープンデータの側 (OpenStreetMap、Foursquare のオープンデータなど) にそろえる。[`data.md`](data.md) の「Apple は地図の表示と Place ID に使う」も、ここで決め直す
-   - 出典: [Apple 開発者の規約](https://developer.apple.com/support/downloads/terms/apple-developer-program/Apple-Developer-Program-License-Agreement-English.pdf)、[MKStandardMapConfiguration](https://developer.apple.com/documentation/mapkit/mkstandardmapconfiguration)、[MapLibre の Expo への導入](https://maplibre.org/maplibre-react-native/docs/setup/expo)、[Protomaps の費用](https://docs.protomaps.com/deploy/cost)、[Mapbox の料金](https://www.mapbox.com/pricing)
+4. 店の名前と、足した店を編集する画面。名前 (どの店も、自分の記録の中で)、足した店の位置 (地図の上に置く)、同じ店どうしをまとめる。編集はその店のすべての記録に効くので、そう伝える。入口は食事の詳細の場所から。決まりは [ADR-0006](adr/0006-paper-map-and-open-shop-data.md) で決めたが、モックがまだない
 
 ## サービス名の確認 (早めに行う)
 

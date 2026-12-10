@@ -732,15 +732,21 @@ export function selectRanking(
 ): RankTierVM[] {
   const t = today(state)
   const mealOf = new Map(state.meals.map((m) => [m.id, m]))
-  // Only records whose shop is decided, and records at home, are ranked (compare.md 「載る品」).
+  // Records whose shop is decided, records at home, and records whose shop is not decided (shown
+  // by the area) are ranked (compare.md 「載る品」, ADR-0006).
   const all = itemsOfKind(state, kindId).filter((i) => {
     const type = mealOf.get(i.mealId)?.place.type
-    return (!sub || i.subKind === sub) && (type === 'shop' || type === 'home')
+    return (
+      (!sub || i.subKind === sub) &&
+      (type === 'shop' || type === 'home' || type === 'area')
+    )
   })
   // The same name at the same place is one line: the newest record with a feeling stands for
-  // it (or the newest one), with how many times it was kept.
+  // it (or the newest one), with how many times it was kept. An area is not one place, so a
+  // record whose shop is not decided is never folded into another meal's.
   const keyOf = (i: Item) => {
     const m = mealOf.get(i.mealId)
+    if (m?.place.type === 'area') return `${i.name ?? i.id}|${m.id}`
     return `${i.name ?? i.id}|${m ? placeTitle(m) : ''}`
   }
   const groups = new Map<string, Item[]>()

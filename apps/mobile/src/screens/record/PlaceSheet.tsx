@@ -69,6 +69,15 @@ export function PlaceSheet({
       {vm.boughtSearch ? null : (
         <>
           <GroupLabel title="ここで食べた" />
+          {vm.noMatch ? (
+            <Text
+              variant="subhead"
+              color="inkSecondary"
+              style={{ paddingBottom: s('space2') }}
+            >
+              {`「${vm.query}」という名前の店は、近くに見つかりませんでした。この名前で店を追加できます。`}
+            </Text>
+          ) : null}
           {vm.here.map((r, i) => (
             <FadeIn key={r.id} index={i}>
               {i > 0 ? <Rule /> : null}
@@ -89,11 +98,6 @@ export function PlaceSheet({
               style={{ paddingTop: s('space2') }}
             >
               近くに店の候補はありません。店で食べたときは、店名で検索できます。
-            </Text>
-          ) : null}
-          {vm.query && vm.here.length === 0 ? (
-            <Text variant="subhead" color="inkSecondary">
-              {`「${vm.query}」に合う店は、近くにはありません。`}
             </Text>
           ) : null}
         </>

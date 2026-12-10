@@ -168,6 +168,8 @@ export interface PlaceSheetVM {
   readonly query: string
   /** ここで食べた. */
   readonly here: readonly PlaceRowVM[]
+  /** The searched name matches no shop near here (only the row that adds it is left). */
+  readonly noMatch?: boolean
   /** 買ってきたもの (the shop it was bought at). */
   readonly bought: readonly PlaceRowVM[]
   /** Away from home, bought shops are found by search only. */
