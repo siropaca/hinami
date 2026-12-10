@@ -1,0 +1,48 @@
+name: HinamiMapSpike
+options:
+  bundleIdPrefix: local.spike
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.1.0
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    # The local font MapLibre draws kanji and kana with (scripts/shots.sh deletes it from a copy of
+    # the app to see what happens without it).
+    HINAMI_CJK_FONT: Hiragino Sans
+targets:
+  HinamiMapSpike:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: style/hinami-light.json
+        buildPhase: resources
+      - path: style/hinami-dark.json
+        buildPhase: resources
+      - path: Generated/Resources
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: MapLibre
+        product: MapLibre
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: 地図の試作
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UIAppFonts:
+          - CormorantGaramond_500Medium.ttf
+        MLNIdeographicFontFamilyName: $(HINAMI_CJK_FONT)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.spike.HinamiMapSpike

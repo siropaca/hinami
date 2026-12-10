@@ -1,0 +1,989 @@
+{
+  "version": 8,
+  "name": "HINAMI dark paper",
+  "metadata": {
+    "hinami:regionZoom": 8.7
+  },
+  "glyphs": "GLYPHS_URL/{fontstack}/{range}.pbf",
+  "sources": {
+    "protomaps": {
+      "type": "vector",
+      "url": "pmtiles://TILES_URL",
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap</a>"
+    },
+    "rail": {
+      "type": "geojson",
+      "data": "RAIL_URL"
+    },
+    "stations": {
+      "type": "geojson",
+      "data": "STATIONS_URL"
+    }
+  },
+  "layers": [
+    {
+      "id": "sea",
+      "type": "background",
+      "paint": {
+        "background-color": "#221E19"
+      }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "earth",
+      "paint": {
+        "fill-color": "#16130F"
+      }
+    },
+    {
+      "id": "parks",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "minzoom": 8.7,
+      "filter": [
+        "in",
+        ["get", "kind"],
+        [
+          "literal",
+          [
+            "park",
+            "garden",
+            "wood",
+            "forest",
+            "nature_reserve",
+            "grass",
+            "meadow",
+            "cemetery",
+            "golf_course",
+            "national_park",
+            "protected_area",
+            "zoo"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#3A342C",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": ["==", ["geometry-type"], "Polygon"],
+      "paint": {
+        "fill-color": "#221E19"
+      }
+    },
+    {
+      "id": "water-edge",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": [
+        "all",
+        ["==", ["geometry-type"], "Polygon"],
+        ["!=", ["get", "kind"], "ocean"]
+      ],
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": 0.8
+      }
+    },
+    {
+      "id": "coast",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "earth",
+      "maxzoom": 8.7,
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": 1
+      }
+    },
+    {
+      "id": "stream-edge",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "water",
+      "minzoom": 13,
+      "filter": ["==", ["geometry-type"], "LineString"],
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.6, 16, 4.6]
+      }
+    },
+    {
+      "id": "stream",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "water",
+      "minzoom": 13,
+      "filter": ["==", ["geometry-type"], "LineString"],
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "#221E19",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 16, 3]
+      }
+    },
+    {
+      "id": "paths",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 15,
+      "filter": [
+        "all",
+        ["==", ["get", "kind"], "path"],
+        ["!=", ["get", "is_tunnel"], true]
+      ],
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": 0.6,
+        "line-opacity": 0.595
+      }
+    },
+    {
+      "id": "mesh",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 8.7,
+      "filter": [
+        "all",
+        ["==", ["get", "kind"], "minor_road"],
+        ["!=", ["get", "is_tunnel"], true]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          12,
+          0.5,
+          14,
+          0.9,
+          16,
+          2.2
+        ],
+        "line-opacity": 0.85
+      }
+    },
+    {
+      "id": "mesh-secondary",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 8.7,
+      "maxzoom": 13,
+      "filter": [
+        "all",
+        [
+          "in",
+          ["get", "kind_detail"],
+          [
+            "literal",
+            ["secondary", "secondary_link", "tertiary", "tertiary_link"]
+          ]
+        ],
+        ["!=", ["get", "is_tunnel"], true]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": 0.9,
+        "line-opacity": 0.85
+      }
+    },
+    {
+      "id": "road-casing",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 8.7,
+      "filter": [
+        "all",
+        ["in", ["get", "kind"], ["literal", ["highway", "major_road"]]],
+        ["!=", ["get", "is_tunnel"], true],
+        [
+          "any",
+          [">=", ["zoom"], 13],
+          [
+            "!",
+            [
+              "in",
+              ["get", "kind_detail"],
+              [
+                "literal",
+                ["secondary", "secondary_link", "tertiary", "tertiary_link"]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#3A342C",
+        "line-width": [
+          "*",
+          [
+            "match",
+            ["get", "kind_detail"],
+            ["tertiary", "tertiary_link"],
+            0.7,
+            1
+          ],
+          [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            9,
+            1,
+            11,
+            2.5,
+            13,
+            5.5,
+            15,
+            8,
+            17,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "id": "road",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 8.7,
+      "filter": [
+        "all",
+        ["in", ["get", "kind"], ["literal", ["highway", "major_road"]]],
+        ["!=", ["get", "is_tunnel"], true],
+        [
+          "any",
+          [">=", ["zoom"], 13],
+          [
+            "!",
+            [
+              "in",
+              ["get", "kind_detail"],
+              [
+                "literal",
+                ["secondary", "secondary_link", "tertiary", "tertiary_link"]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#16130F",
+        "line-width": [
+          "*",
+          [
+            "match",
+            ["get", "kind_detail"],
+            ["tertiary", "tertiary_link"],
+            0.7,
+            1
+          ],
+          [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            9,
+            0,
+            11,
+            1.2,
+            13,
+            3.5,
+            15,
+            6,
+            17,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rail-private-ticks-low",
+      "type": "line",
+      "source": "rail",
+      "minzoom": 11,
+      "maxzoom": 12,
+      "filter": ["==", ["get", "sort"], "private"],
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 4.5,
+        "line-dasharray": [0.22, 2.6]
+      }
+    },
+    {
+      "id": "rail-private-low",
+      "type": "line",
+      "source": "rail",
+      "minzoom": 8.7,
+      "maxzoom": 12,
+      "filter": ["==", ["get", "sort"], "private"],
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 1.1
+      }
+    },
+    {
+      "id": "rail-unnamed-low",
+      "type": "line",
+      "source": "rail",
+      "minzoom": 8.7,
+      "maxzoom": 12,
+      "filter": ["literal", false],
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 1.1
+      }
+    },
+    {
+      "id": "rail-jr-casing-low",
+      "type": "line",
+      "source": "rail",
+      "minzoom": 8.7,
+      "maxzoom": 12,
+      "filter": ["in", ["get", "sort"], ["literal", ["jr", "shinkansen"]]],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": ["case", ["==", ["get", "sort"], "shinkansen"], 3.6, 3]
+      }
+    },
+    {
+      "id": "rail-jr-dash-low",
+      "type": "line",
+      "source": "rail",
+      "minzoom": 8.7,
+      "maxzoom": 12,
+      "filter": ["in", ["get", "sort"], ["literal", ["jr", "shinkansen"]]],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#16130F",
+        "line-width": 1.6,
+        "line-dasharray": [4.375, 4.375]
+      }
+    },
+    {
+      "id": "rail-private-ticks-high",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 12,
+      "filter": [
+        "all",
+        [
+          "all",
+          ["==", ["get", "kind"], "rail"],
+          ["!", ["has", "service"]],
+          ["!=", ["get", "is_tunnel"], true],
+          [
+            "in",
+            ["get", "kind_detail"],
+            [
+              "literal",
+              ["rail", "narrow_gauge", "light_rail", "monorail", "preserved"]
+            ]
+          ]
+        ],
+        ["has", "name"],
+        [
+          "any",
+          [
+            "any",
+            ["in", "京王", ["coalesce", ["get", "name"], ""]],
+            ["in", "小田急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東急", ["coalesce", ["get", "name"], ""]],
+            ["in", "西武", ["coalesce", ["get", "name"], ""]],
+            ["in", "東武", ["coalesce", ["get", "name"], ""]],
+            ["in", "京急", ["coalesce", ["get", "name"], ""]],
+            ["in", "京浜急行", ["coalesce", ["get", "name"], ""]],
+            ["in", "京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "相鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "相模鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "メトロ", ["coalesce", ["get", "name"], ""]],
+            ["in", "都営", ["coalesce", ["get", "name"], ""]],
+            ["in", "臨海", ["coalesce", ["get", "name"], ""]],
+            ["in", "りんかい", ["coalesce", ["get", "name"], ""]],
+            ["in", "ゆりかもめ", ["coalesce", ["get", "name"], ""]],
+            ["in", "多摩", ["coalesce", ["get", "name"], ""]],
+            ["in", "つくば", ["coalesce", ["get", "name"], ""]],
+            ["in", "首都圏新都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "埼玉高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜市営", ["coalesce", ["get", "name"], ""]],
+            ["in", "みなとみらい", ["coalesce", ["get", "name"], ""]],
+            ["in", "江ノ", ["coalesce", ["get", "name"], ""]],
+            ["in", "湘南モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "箱根", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊豆", ["coalesce", ["get", "name"], ""]],
+            ["in", "富士急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東葉", ["coalesce", ["get", "name"], ""]],
+            ["in", "北総", ["coalesce", ["get", "name"], ""]],
+            ["in", "新京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "流鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "秩父", ["coalesce", ["get", "name"], ""]],
+            ["in", "舞浜", ["coalesce", ["get", "name"], ""]],
+            ["in", "千葉都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "山万", ["coalesce", ["get", "name"], ""]],
+            ["in", "関東鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "上信", ["coalesce", ["get", "name"], ""]],
+            ["in", "上毛", ["coalesce", ["get", "name"], ""]],
+            ["in", "銚子", ["coalesce", ["get", "name"], ""]],
+            ["in", "いすみ", ["coalesce", ["get", "name"], ""]],
+            ["in", "小湊", ["coalesce", ["get", "name"], ""]],
+            ["in", "真岡", ["coalesce", ["get", "name"], ""]],
+            ["in", "わたらせ", ["coalesce", ["get", "name"], ""]],
+            ["in", "野岩", ["coalesce", ["get", "name"], ""]],
+            ["in", "会津", ["coalesce", ["get", "name"], ""]],
+            ["in", "シーサイド", ["coalesce", ["get", "name"], ""]],
+            ["in", "モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "舎人", ["coalesce", ["get", "name"], ""]],
+            ["in", "芝山", ["coalesce", ["get", "name"], ""]],
+            ["in", "東京都交通局", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢原", ["coalesce", ["get", "name"], ""]],
+            ["in", "大山", ["coalesce", ["get", "name"], ""]],
+            ["in", "高尾登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "御岳登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "ケーブル", ["coalesce", ["get", "name"], ""]],
+            ["in", "鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "電鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "鐵道", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢崎", ["coalesce", ["get", "name"], ""]],
+            ["in", "桐生線", ["coalesce", ["get", "name"], ""]],
+            ["in", "まきば", ["coalesce", ["get", "name"], ""]],
+            ["in", "リニア", ["coalesce", ["get", "name"], ""]],
+            ["in", "Parked", ["coalesce", ["get", "name"], ""]]
+          ],
+          ["!=", ["get", "kind_detail"], "rail"]
+        ]
+      ],
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 4.5,
+        "line-dasharray": [0.22, 2.6]
+      }
+    },
+    {
+      "id": "rail-private-high",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 12,
+      "filter": [
+        "all",
+        [
+          "all",
+          ["==", ["get", "kind"], "rail"],
+          ["!", ["has", "service"]],
+          ["!=", ["get", "is_tunnel"], true],
+          [
+            "in",
+            ["get", "kind_detail"],
+            [
+              "literal",
+              ["rail", "narrow_gauge", "light_rail", "monorail", "preserved"]
+            ]
+          ]
+        ],
+        ["has", "name"],
+        [
+          "any",
+          [
+            "any",
+            ["in", "京王", ["coalesce", ["get", "name"], ""]],
+            ["in", "小田急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東急", ["coalesce", ["get", "name"], ""]],
+            ["in", "西武", ["coalesce", ["get", "name"], ""]],
+            ["in", "東武", ["coalesce", ["get", "name"], ""]],
+            ["in", "京急", ["coalesce", ["get", "name"], ""]],
+            ["in", "京浜急行", ["coalesce", ["get", "name"], ""]],
+            ["in", "京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "相鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "相模鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "メトロ", ["coalesce", ["get", "name"], ""]],
+            ["in", "都営", ["coalesce", ["get", "name"], ""]],
+            ["in", "臨海", ["coalesce", ["get", "name"], ""]],
+            ["in", "りんかい", ["coalesce", ["get", "name"], ""]],
+            ["in", "ゆりかもめ", ["coalesce", ["get", "name"], ""]],
+            ["in", "多摩", ["coalesce", ["get", "name"], ""]],
+            ["in", "つくば", ["coalesce", ["get", "name"], ""]],
+            ["in", "首都圏新都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "埼玉高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜市営", ["coalesce", ["get", "name"], ""]],
+            ["in", "みなとみらい", ["coalesce", ["get", "name"], ""]],
+            ["in", "江ノ", ["coalesce", ["get", "name"], ""]],
+            ["in", "湘南モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "箱根", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊豆", ["coalesce", ["get", "name"], ""]],
+            ["in", "富士急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東葉", ["coalesce", ["get", "name"], ""]],
+            ["in", "北総", ["coalesce", ["get", "name"], ""]],
+            ["in", "新京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "流鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "秩父", ["coalesce", ["get", "name"], ""]],
+            ["in", "舞浜", ["coalesce", ["get", "name"], ""]],
+            ["in", "千葉都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "山万", ["coalesce", ["get", "name"], ""]],
+            ["in", "関東鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "上信", ["coalesce", ["get", "name"], ""]],
+            ["in", "上毛", ["coalesce", ["get", "name"], ""]],
+            ["in", "銚子", ["coalesce", ["get", "name"], ""]],
+            ["in", "いすみ", ["coalesce", ["get", "name"], ""]],
+            ["in", "小湊", ["coalesce", ["get", "name"], ""]],
+            ["in", "真岡", ["coalesce", ["get", "name"], ""]],
+            ["in", "わたらせ", ["coalesce", ["get", "name"], ""]],
+            ["in", "野岩", ["coalesce", ["get", "name"], ""]],
+            ["in", "会津", ["coalesce", ["get", "name"], ""]],
+            ["in", "シーサイド", ["coalesce", ["get", "name"], ""]],
+            ["in", "モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "舎人", ["coalesce", ["get", "name"], ""]],
+            ["in", "芝山", ["coalesce", ["get", "name"], ""]],
+            ["in", "東京都交通局", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢原", ["coalesce", ["get", "name"], ""]],
+            ["in", "大山", ["coalesce", ["get", "name"], ""]],
+            ["in", "高尾登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "御岳登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "ケーブル", ["coalesce", ["get", "name"], ""]],
+            ["in", "鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "電鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "鐵道", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢崎", ["coalesce", ["get", "name"], ""]],
+            ["in", "桐生線", ["coalesce", ["get", "name"], ""]],
+            ["in", "まきば", ["coalesce", ["get", "name"], ""]],
+            ["in", "リニア", ["coalesce", ["get", "name"], ""]],
+            ["in", "Parked", ["coalesce", ["get", "name"], ""]]
+          ],
+          ["!=", ["get", "kind_detail"], "rail"]
+        ]
+      ],
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 1.1
+      }
+    },
+    {
+      "id": "rail-unnamed-high",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 12,
+      "filter": [
+        "all",
+        [
+          "all",
+          ["==", ["get", "kind"], "rail"],
+          ["!", ["has", "service"]],
+          ["!=", ["get", "is_tunnel"], true],
+          [
+            "in",
+            ["get", "kind_detail"],
+            [
+              "literal",
+              ["rail", "narrow_gauge", "light_rail", "monorail", "preserved"]
+            ]
+          ]
+        ],
+        ["!", ["has", "name"]]
+      ],
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 1.1
+      }
+    },
+    {
+      "id": "rail-jr-casing-high",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 12,
+      "filter": [
+        "all",
+        [
+          "all",
+          ["==", ["get", "kind"], "rail"],
+          ["!", ["has", "service"]],
+          ["!=", ["get", "is_tunnel"], true],
+          [
+            "in",
+            ["get", "kind_detail"],
+            [
+              "literal",
+              ["rail", "narrow_gauge", "light_rail", "monorail", "preserved"]
+            ]
+          ]
+        ],
+        ["has", "name"],
+        ["==", ["get", "kind_detail"], "rail"],
+        [
+          "!",
+          [
+            "any",
+            ["in", "京王", ["coalesce", ["get", "name"], ""]],
+            ["in", "小田急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東急", ["coalesce", ["get", "name"], ""]],
+            ["in", "西武", ["coalesce", ["get", "name"], ""]],
+            ["in", "東武", ["coalesce", ["get", "name"], ""]],
+            ["in", "京急", ["coalesce", ["get", "name"], ""]],
+            ["in", "京浜急行", ["coalesce", ["get", "name"], ""]],
+            ["in", "京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "相鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "相模鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "メトロ", ["coalesce", ["get", "name"], ""]],
+            ["in", "都営", ["coalesce", ["get", "name"], ""]],
+            ["in", "臨海", ["coalesce", ["get", "name"], ""]],
+            ["in", "りんかい", ["coalesce", ["get", "name"], ""]],
+            ["in", "ゆりかもめ", ["coalesce", ["get", "name"], ""]],
+            ["in", "多摩", ["coalesce", ["get", "name"], ""]],
+            ["in", "つくば", ["coalesce", ["get", "name"], ""]],
+            ["in", "首都圏新都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "埼玉高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜市営", ["coalesce", ["get", "name"], ""]],
+            ["in", "みなとみらい", ["coalesce", ["get", "name"], ""]],
+            ["in", "江ノ", ["coalesce", ["get", "name"], ""]],
+            ["in", "湘南モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "箱根", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊豆", ["coalesce", ["get", "name"], ""]],
+            ["in", "富士急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東葉", ["coalesce", ["get", "name"], ""]],
+            ["in", "北総", ["coalesce", ["get", "name"], ""]],
+            ["in", "新京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "流鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "秩父", ["coalesce", ["get", "name"], ""]],
+            ["in", "舞浜", ["coalesce", ["get", "name"], ""]],
+            ["in", "千葉都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "山万", ["coalesce", ["get", "name"], ""]],
+            ["in", "関東鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "上信", ["coalesce", ["get", "name"], ""]],
+            ["in", "上毛", ["coalesce", ["get", "name"], ""]],
+            ["in", "銚子", ["coalesce", ["get", "name"], ""]],
+            ["in", "いすみ", ["coalesce", ["get", "name"], ""]],
+            ["in", "小湊", ["coalesce", ["get", "name"], ""]],
+            ["in", "真岡", ["coalesce", ["get", "name"], ""]],
+            ["in", "わたらせ", ["coalesce", ["get", "name"], ""]],
+            ["in", "野岩", ["coalesce", ["get", "name"], ""]],
+            ["in", "会津", ["coalesce", ["get", "name"], ""]],
+            ["in", "シーサイド", ["coalesce", ["get", "name"], ""]],
+            ["in", "モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "舎人", ["coalesce", ["get", "name"], ""]],
+            ["in", "芝山", ["coalesce", ["get", "name"], ""]],
+            ["in", "東京都交通局", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢原", ["coalesce", ["get", "name"], ""]],
+            ["in", "大山", ["coalesce", ["get", "name"], ""]],
+            ["in", "高尾登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "御岳登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "ケーブル", ["coalesce", ["get", "name"], ""]],
+            ["in", "鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "電鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "鐵道", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢崎", ["coalesce", ["get", "name"], ""]],
+            ["in", "桐生線", ["coalesce", ["get", "name"], ""]],
+            ["in", "まきば", ["coalesce", ["get", "name"], ""]],
+            ["in", "リニア", ["coalesce", ["get", "name"], ""]],
+            ["in", "Parked", ["coalesce", ["get", "name"], ""]]
+          ]
+        ]
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": [
+          "case",
+          ["in", "新幹線", ["coalesce", ["get", "name"], ""]],
+          3.6,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rail-jr-dash-high",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 12,
+      "filter": [
+        "all",
+        [
+          "all",
+          ["==", ["get", "kind"], "rail"],
+          ["!", ["has", "service"]],
+          ["!=", ["get", "is_tunnel"], true],
+          [
+            "in",
+            ["get", "kind_detail"],
+            [
+              "literal",
+              ["rail", "narrow_gauge", "light_rail", "monorail", "preserved"]
+            ]
+          ]
+        ],
+        ["has", "name"],
+        ["==", ["get", "kind_detail"], "rail"],
+        [
+          "!",
+          [
+            "any",
+            ["in", "京王", ["coalesce", ["get", "name"], ""]],
+            ["in", "小田急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東急", ["coalesce", ["get", "name"], ""]],
+            ["in", "西武", ["coalesce", ["get", "name"], ""]],
+            ["in", "東武", ["coalesce", ["get", "name"], ""]],
+            ["in", "京急", ["coalesce", ["get", "name"], ""]],
+            ["in", "京浜急行", ["coalesce", ["get", "name"], ""]],
+            ["in", "京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "相鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "相模鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "メトロ", ["coalesce", ["get", "name"], ""]],
+            ["in", "都営", ["coalesce", ["get", "name"], ""]],
+            ["in", "臨海", ["coalesce", ["get", "name"], ""]],
+            ["in", "りんかい", ["coalesce", ["get", "name"], ""]],
+            ["in", "ゆりかもめ", ["coalesce", ["get", "name"], ""]],
+            ["in", "多摩", ["coalesce", ["get", "name"], ""]],
+            ["in", "つくば", ["coalesce", ["get", "name"], ""]],
+            ["in", "首都圏新都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "埼玉高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜市営", ["coalesce", ["get", "name"], ""]],
+            ["in", "みなとみらい", ["coalesce", ["get", "name"], ""]],
+            ["in", "江ノ", ["coalesce", ["get", "name"], ""]],
+            ["in", "湘南モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "箱根", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊豆", ["coalesce", ["get", "name"], ""]],
+            ["in", "富士急", ["coalesce", ["get", "name"], ""]],
+            ["in", "東葉", ["coalesce", ["get", "name"], ""]],
+            ["in", "北総", ["coalesce", ["get", "name"], ""]],
+            ["in", "新京成", ["coalesce", ["get", "name"], ""]],
+            ["in", "流鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "秩父", ["coalesce", ["get", "name"], ""]],
+            ["in", "舞浜", ["coalesce", ["get", "name"], ""]],
+            ["in", "千葉都市", ["coalesce", ["get", "name"], ""]],
+            ["in", "山万", ["coalesce", ["get", "name"], ""]],
+            ["in", "関東鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "上信", ["coalesce", ["get", "name"], ""]],
+            ["in", "上毛", ["coalesce", ["get", "name"], ""]],
+            ["in", "銚子", ["coalesce", ["get", "name"], ""]],
+            ["in", "いすみ", ["coalesce", ["get", "name"], ""]],
+            ["in", "小湊", ["coalesce", ["get", "name"], ""]],
+            ["in", "真岡", ["coalesce", ["get", "name"], ""]],
+            ["in", "わたらせ", ["coalesce", ["get", "name"], ""]],
+            ["in", "野岩", ["coalesce", ["get", "name"], ""]],
+            ["in", "会津", ["coalesce", ["get", "name"], ""]],
+            ["in", "シーサイド", ["coalesce", ["get", "name"], ""]],
+            ["in", "モノレール", ["coalesce", ["get", "name"], ""]],
+            ["in", "舎人", ["coalesce", ["get", "name"], ""]],
+            ["in", "芝山", ["coalesce", ["get", "name"], ""]],
+            ["in", "東京都交通局", ["coalesce", ["get", "name"], ""]],
+            ["in", "横浜高速", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢原", ["coalesce", ["get", "name"], ""]],
+            ["in", "大山", ["coalesce", ["get", "name"], ""]],
+            ["in", "高尾登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "御岳登山", ["coalesce", ["get", "name"], ""]],
+            ["in", "ケーブル", ["coalesce", ["get", "name"], ""]],
+            ["in", "鉄道", ["coalesce", ["get", "name"], ""]],
+            ["in", "電鉄", ["coalesce", ["get", "name"], ""]],
+            ["in", "鐵道", ["coalesce", ["get", "name"], ""]],
+            ["in", "伊勢崎", ["coalesce", ["get", "name"], ""]],
+            ["in", "桐生線", ["coalesce", ["get", "name"], ""]],
+            ["in", "まきば", ["coalesce", ["get", "name"], ""]],
+            ["in", "リニア", ["coalesce", ["get", "name"], ""]],
+            ["in", "Parked", ["coalesce", ["get", "name"], ""]]
+          ]
+        ]
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#16130F",
+        "line-width": 1.6,
+        "line-dasharray": [4.375, 4.375]
+      }
+    },
+    {
+      "id": "shinkansen-casing",
+      "type": "line",
+      "source": "rail",
+      "maxzoom": 8.7,
+      "filter": ["==", ["get", "sort"], "shinkansen"],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#A39B8F",
+        "line-width": 2.2
+      }
+    },
+    {
+      "id": "shinkansen-dash",
+      "type": "line",
+      "source": "rail",
+      "maxzoom": 8.7,
+      "filter": ["==", ["get", "sort"], "shinkansen"],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#16130F",
+        "line-width": 1,
+        "line-dasharray": [5, 5]
+      }
+    },
+    {
+      "id": "wards",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "minzoom": 9.7,
+      "maxzoom": 12.3,
+      "filter": [
+        "all",
+        ["==", ["get", "kind"], "locality"],
+        ["in", ["get", "kind_detail"], ["literal", ["city", "town", "ward"]]]
+      ],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:ja"], ["get", "name"]],
+        "text-font": ["Hiragino Mincho ProN W3", "Noto Sans Regular"],
+        "text-size": 12,
+        "text-letter-spacing": 0.33,
+        "text-padding": 8
+      },
+      "paint": {
+        "text-color": "#A39B8F",
+        "text-opacity": 0.55
+      }
+    },
+    {
+      "id": "towns",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "minzoom": 12.3,
+      "filter": [
+        "all",
+        ["in", ["get", "kind"], ["literal", ["macrohood", "neighbourhood"]]],
+        ["<=", ["get", "min_zoom"], ["+", ["zoom"], 0.5]]
+      ],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:ja"], ["get", "name"]],
+        "text-font": ["Hiragino Mincho ProN W3", "Noto Sans Regular"],
+        "text-size": 11,
+        "text-letter-spacing": 0.25,
+        "text-padding": 10
+      },
+      "paint": {
+        "text-color": "#A39B8F",
+        "text-opacity": 0.6
+      }
+    },
+    {
+      "id": "stations",
+      "type": "symbol",
+      "source": "stations",
+      "minzoom": 8.7,
+      "filter": ["<=", ["get", "min_zoom"], ["+", ["zoom"], 0.5]],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:ja"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 10.5,
+        "text-letter-spacing": 0.05,
+        "text-variable-anchor": [
+          "top-left",
+          "bottom-left",
+          "top-right",
+          "bottom-right"
+        ],
+        "text-radial-offset": 0.45,
+        "text-justify": "auto",
+        "text-padding": 4,
+        "symbol-sort-key": ["get", "min_zoom"]
+      },
+      "paint": {
+        "text-color": "#A39B8F",
+        "text-halo-color": "#16130F",
+        "text-halo-width": 1.5,
+        "text-halo-blur": 0.5
+      }
+    },
+    {
+      "id": "cities",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "maxzoom": 8.7,
+      "filter": [
+        "all",
+        ["==", ["get", "kind"], "locality"],
+        [
+          "any",
+          [">=", ["coalesce", ["get", "population_rank"], 0], 12],
+          ["in", ["get", "capital"], ["literal", ["yes", "4"]]]
+        ],
+        ["<=", ["get", "min_zoom"], ["+", ["zoom"], 1]]
+      ],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:ja"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-letter-spacing": 0.05,
+        "text-variable-anchor": [
+          "top-left",
+          "bottom-left",
+          "top-right",
+          "bottom-right"
+        ],
+        "text-radial-offset": 0.4,
+        "text-padding": 6,
+        "symbol-sort-key": [
+          "-",
+          20,
+          ["coalesce", ["get", "population_rank"], 0]
+        ]
+      },
+      "paint": {
+        "text-color": "#A39B8F",
+        "text-halo-color": "#16130F",
+        "text-halo-width": 1.5,
+        "text-halo-blur": 0.5
+      }
+    }
+  ]
+}
