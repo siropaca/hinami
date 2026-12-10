@@ -5,11 +5,9 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import { TextLink } from '../../components/Controls'
-import { Icon } from '../../components/Icon'
-import { FadeIn, PressableScale } from '../../components/Motion'
+import { FadeIn } from '../../components/Motion'
 import { useSideBand } from '../../components/PhoneFrame'
-import { OriginalPhoto, Thumb } from '../../components/Photo'
-import { PhotoCorners } from '../../components/PhotoCorners'
+import { OriginalPhoto } from '../../components/Photo'
 import { PreviousLine } from '../../components/PreviousLine'
 import { Slip } from '../../components/Slip'
 import { Spread } from '../../components/Spread'
@@ -38,62 +36,13 @@ export interface ConfirmScreenProps {
   readonly onDiscard?: () => void
   readonly onKeepEditing?: () => void
   readonly onRetake?: () => void
-  readonly onNamePhoto?: () => void
   readonly onAlsoIn?: (name: string) => void
   readonly onMeal?: () => void
   readonly onKind?: () => void
   readonly onPlace?: () => void
   readonly onShare?: () => void
   readonly onMemo?: (text: string) => void
-  readonly onCandidate?: (name: string) => void
   readonly onPrevious?: (itemId: string) => void
-}
-
-/** Size of the name photo slot. */
-const slotSize = 56
-
-/**
- * The place for the name photo, kept the way an album keeps an empty place: photo corners
- * waiting for a print (or the name photo itself once it is added), with a text link beside it.
- * @returns Slot with its link.
- */
-function NamePhotoSlot({
-  vm,
-  onPress,
-}: {
-  readonly vm: ConfirmVM
-  readonly onPress?: () => void
-}) {
-  const s = useSpace()
-  return (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={
-        vm.namePhoto ? '名前を読む写真を撮り直す' : '名前を読む写真を足す'
-      }
-      accessibilityHint="ラベル、札、包装を撮ると、名前の候補が出ます。品は1つのままです"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
-    >
-      {vm.namePhoto ? (
-        <Thumb photo={vm.namePhoto} size={slotSize} />
-      ) : (
-        <PhotoCorners size={slotSize}>
-          <Icon name="labelScan" size={20} color="inkSecondary" />
-        </PhotoCorners>
-      )}
-      <View style={{ flex: 1, gap: 1 }}>
-        <Text variant="footnote" color="gold" style={{ fontWeight: '500' }}>
-          {vm.namePhoto ? '名前を読む写真を撮り直す' : '名前を読む写真を足す'}
-        </Text>
-        <Text variant="caption" color="inkSecondary">
-          {vm.namePhoto
-            ? '2枚目として追加しました。品は1つのままです。'
-            : 'ラベルや札、包装を撮ると、名前の候補が出ます。'}
-        </Text>
-      </View>
-    </PressableScale>
-  )
 }
 
 /**
@@ -173,7 +122,7 @@ function ConfirmPhoto({
 
 /**
  * What is answered on the card: the fields (種類, 場所, 見せ方), 前にも, 一緒に写っているもの,
- * and 名前 · メモ with the names read from the photos.
+ * and 名前 · メモ.
  * @returns The answers.
  */
 export function ConfirmAnswers({
@@ -183,7 +132,6 @@ export function ConfirmAnswers({
   onPlace,
   onShare,
   onMemo,
-  onCandidate,
   onPrevious,
 }: ConfirmScreenProps) {
   const s = useSpace()
@@ -243,27 +191,6 @@ export function ConfirmAnswers({
         <Text variant="caption" color="inkSecondary">
           1行目が、この品の名前になります。
         </Text>
-        {vm.candidates.length > 0 ? (
-          <View style={{ gap: s('space2'), marginTop: s('space2') }}>
-            <PartLabel title="写真から読めた名前" />
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: s('space2'),
-              }}
-            >
-              {vm.candidates.map((c) => (
-                <NameChip
-                  key={c}
-                  name={c}
-                  a11yLabel={`${c}を名前に入れる`}
-                  onPress={() => onCandidate?.(c)}
-                />
-              ))}
-            </View>
-          </View>
-        ) : null}
       </View>
     </>
   )
@@ -316,7 +243,6 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
     onDiscard,
     onKeepEditing,
     onRetake,
-    onNamePhoto,
     onMeal,
   } = props
   const { colors } = useTheme()
@@ -350,9 +276,6 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
           <View style={{ marginTop: s('space4') }}>
             <ConfirmAnswers {...props} />
           </View>
-          <View style={{ marginTop: s('space6') }}>
-            <NamePhotoSlot vm={vm} onPress={onNamePhoto} />
-          </View>
         </ScrollView>
         <CardFooter label={action} onPress={onDone} />
       </KeyboardAvoidingView>
@@ -363,14 +286,16 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
   )
 }
 
-/** Room under the photo on the left page of the spread: the date and the name photo's place. */
-const photoCaptionRoom = 150
+/**
+ * Room under the photo on the left page of the spread: the date with 撮り直す beside it, and the
+ * page's bottom margin.
+ */
+const photoCaptionRoom = 64
 
 /**
  * 残すときの画面 across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
  * what is shown on the left page, what is answered on the right. The left page holds the photo,
- * as large as the page allows, with its date under it and the place for the name photo; the right
- * page holds the meal's pill and × at its top, the fields and 名前 · メモ, and 完了 (残す) at its
+ * as large as the page allows, with its date under it; the right page holds the meal's pill and × at its top, the fields and 名前 · メモ, and 完了 (残す) at its
  * bottom, under the right thumb. Nothing lies on the fold. The confirmation before closing is
  * centred on the whole screen.
  * @returns Spread.
@@ -384,7 +309,6 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
     onDiscard,
     onKeepEditing,
     onRetake,
-    onNamePhoto,
     onMeal,
   } = props
   const { colors } = useTheme()
@@ -393,13 +317,7 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <Spread
-        left={
-          <ConfirmPhotoPage
-            vm={vm}
-            onRetake={onRetake}
-            onNamePhoto={onNamePhoto}
-          />
-        }
+        left={<ConfirmPhotoPage vm={vm} onRetake={onRetake} />}
         right={
           <AnswerPage
             bar={<ConfirmBar vm={vm} onMeal={onMeal} closable={false} />}
@@ -432,18 +350,16 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
 }
 
 /**
- * The left page of the confirm spread: the photo fitted to the page, its date, the name photo.
- * It stays when a sheet opened from the card is laid on the right page.
+ * The left page of the confirm spread: the photo fitted to the page, and its date. It stays when
+ * a sheet opened from the card is laid on the right page.
  * @returns Page.
  */
 export function ConfirmPhotoPage({
   vm,
   onRetake,
-  onNamePhoto,
 }: {
   readonly vm: ConfirmVM
   readonly onRetake?: () => void
-  readonly onNamePhoto?: () => void
 }) {
   const s = useSpace()
   const frame = useSafeAreaFrame()
@@ -462,9 +378,6 @@ export function ConfirmPhotoPage({
         maxHeight={maxHeight}
         onRetake={onRetake}
       />
-      <View style={{ marginTop: s('space5') }}>
-        <NamePhotoSlot vm={vm} onPress={onNamePhoto} />
-      </View>
     </PhotoPage>
   )
 }

@@ -11,7 +11,7 @@ import { openOsSettings } from './nav'
 /**
  * HINAMI's camera, opened from the strip's camera button (or 品を足す). The shutter keeps the
  * record and returns to the screen the record was started from. Nothing is asked before the
- * first shot: sending photos to the AI was agreed on ようこそ, so even the first is read at once.
+ * first shot: sending photos to the AI was agreed on ようこそ, so even the first is judged at once.
  * With 写真を AI に送る off in 設定, the shot is kept with its kind left to be chosen by hand.
  * ?denied=1 shows the camera without permission, ?locked=1 the camera opened from the lock
  * screen, ?place= the camera opened from ここで残す on その場所の食事 (what is kept goes to a

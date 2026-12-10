@@ -2,19 +2,11 @@ import type { Item, Meal } from '@hinami/domain'
 import type { ReactNode } from 'react'
 import { Spread } from '../../components/Spread'
 import { Strip } from '../../components/Strip'
-import {
-  type LabelRoutePhase,
-  selectLabelSearch,
-  selectSearchPage,
-} from '../../mock/search'
+import { selectSearchPage } from '../../mock/search'
 import { selectKindPage, selectStrip } from '../../mock/selectors'
 import type { MockState } from '../../mock/store'
 import { selectKindPageView } from '../../mock/taste'
 import { KindPageScreen } from '../../screens/KindPageScreen'
-import {
-  LabelSearchScreen,
-  LabelSearchSpread,
-} from '../../screens/search/LabelSearchScreen'
 import type { SearchFieldMode } from '../../screens/search/SearchField'
 import {
   type SearchPagePart,
@@ -99,11 +91,11 @@ function openedResult(
 /**
  * 検索 on the book (direction.md "広い画面"): the field at the top right of the content area, and
  * on the left page the first section of the start page (recent words), the results, or what was
- * not found. The right page holds the rest of the start page (the kinds recorded most, label
- * search) until a result is opened: while typing (the keyboard up) it stays as it was before
- * typing, so the page being read does not change with every key. A result opened (pressed, or the
- * keyboard's search key) is the right page, with the ribbon at its row; when nothing matched, the
- * right page offers the kinds to try and label search.
+ * not found. The right page holds the rest of the start page (the kinds recorded most) until a
+ * result is opened: while typing (the keyboard up) it stays as it was before typing, so the page
+ * being read does not change with every key. A result opened (pressed, or the keyboard's search
+ * key) is the right page, with the ribbon at its row; when nothing matched, the right page offers
+ * the kinds to try.
  * @param s - Mock state.
  * @param query - What is typed.
  * @param field - Keyboard up (typing), or down (the search was made).
@@ -135,34 +127,6 @@ function searchSpread(
       selected={opened?.id}
     />
   )
-}
-
-/**
- * Draws ラベルで探す for a photo and a phase.
- * @param s - Mock state.
- * @param photoKey - Photo in the viewfinder.
- * @param phase - Route phase.
- * @param word - Word picked among those read.
- * @returns The screen.
- */
-function label(
-  s: MockState,
-  photoKey: string,
-  phase: LabelRoutePhase,
-  word?: string,
-) {
-  return <LabelSearchScreen vm={selectLabelSearch(s, photoKey, phase, word)} />
-}
-
-/**
- * ラベルで探す on the book: the viewfinder on the left page, what was read on the right page.
- * @param s - Mock state.
- * @param photoKey - Photo in the viewfinder.
- * @param phase - Route phase.
- * @returns The spread.
- */
-function labelSpread(s: MockState, photoKey: string, phase: LabelRoutePhase) {
-  return <LabelSearchSpread vm={selectLabelSearch(s, photoKey, phase)} />
 }
 
 /**
@@ -207,23 +171,6 @@ function withLongNames(s: MockState): MockState {
 }
 
 /**
- * Names yesterday's sake after the label in its photo (尾瀬の雪どけ 純米大吟醸), so label search
- * finds it. The shared mock data names it 而今 though its photo shows this bottle.
- * @param s - Mock state.
- * @returns State with the renamed sake.
- */
-function withLabelledSake(s: MockState): MockState {
-  return {
-    ...s,
-    items: s.items.map((i) =>
-      i.id === 'm-1128-kuraya-i1'
-        ? { ...i, name: '尾瀬の雪どけ 純米大吟醸', subKind: '純米大吟醸' }
-        : i,
-    ),
-  }
-}
-
-/**
  * Keeps only today's coffee: the index with a single record.
  * @param s - Mock state.
  * @returns State with one record.
@@ -239,13 +186,13 @@ function oneRecord(s: MockState): MockState {
   }
 }
 
-/** Gallery entries of 検索 and ラベルで探す. */
+/** Gallery entries of 検索. */
 export const entries: readonly GalleryEntry[] = [
   {
     id: 'search',
     area: 'search',
     title: '検索 (押した直後)',
-    note: 'タブを押すと、すぐ欄にカーソルが入り、キーボードが上がる。打つ前は、最近探した言葉、よく残す種類、ラベルで探す',
+    note: 'タブを押すと、すぐ欄にカーソルが入り、キーボードが上がる。打つ前は、最近探した言葉と、よく残す種類',
     wide: (s) => searchSpread(s, '', 'keyboard'),
     render: (s) => search(s, '', 'keyboard'),
   },
@@ -253,7 +200,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-idle',
     area: 'search',
     title: '検索 (打つ前、キーボードを閉じた)',
-    note: 'iOS 26 の形。タブバーは左の丸 (前のタブ) にたたまれ、検索欄になる。帯はその上に残る。欄の右の記号でラベルを撮って探す',
+    note: 'iOS 26 の形。タブバーは左の丸 (前のタブ) にたたまれ、検索欄になる。帯はその上に残る',
     wide: (s) => searchSpread(s, '', 'tabBar'),
     render: (s) => search(s, '', 'tabBar'),
   },
@@ -322,7 +269,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-results-none',
     area: 'search',
     title: '検索の結果 (合う記録がない「ボルドー」)',
-    note: 'そう伝えて、言葉を直す道 (言葉を消す、種類の名前、ラベル) を出す',
+    note: 'そう伝えて、言葉を直す道 (言葉を消す、種類の名前) を出す',
     wide: (s) => searchSpread(s, 'ボルドー', 'tabBar'),
     render: (s) => search(s, 'ボルドー', 'tabBar'),
   },
@@ -330,7 +277,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-first',
     area: 'search',
     title: '検索 (最初の記録の前)',
-    note: '何で引けるようになるかを、索引の空いた行 (フォトコーナーとうっすらのシンボル、罫) で見せる。ラベルで探すは、記録がなくても入口を見せる',
+    note: '何で引けるようになるかを、索引の空いた行 (フォトコーナーとうっすらのシンボル、罫) で見せる',
     fresh: true,
     state: (s) => ({ ...s, meals: [], items: [] }),
     wide: (s) => searchSpread(s, '', 'tabBar', { recent: [] }),
@@ -345,52 +292,5 @@ export const entries: readonly GalleryEntry[] = [
     state: oneRecord,
     wide: (s) => searchSpread(s, '', 'tabBar', { recent: [] }),
     render: (s) => search(s, '', 'tabBar', { recent: [] }),
-  },
-  {
-    id: 'label-search',
-    area: 'search',
-    title: 'ラベルで探す',
-    note: '検索欄の右の記号から。いつも暗い。枠の四隅はアルバムのフォトコーナー。ラベルを見つけると、金の角で寄っていく。撮った写真は残さない',
-    lightStatus: true,
-    wide: (s) => labelSpread(s, 'sakeBottle', 'locked'),
-    render: (s) => label(s, 'sakeBottle', 'locked'),
-  },
-  {
-    id: 'label-search-reading',
-    area: 'search',
-    title: 'ラベルで探す (文字を読んでいる)',
-    note: '往復する線は出さない。四隅のフォトコーナーが、ラベルを押さえるようにゆっくり締まる。読めたら、読めた言葉が1つずつ置かれる',
-    lightStatus: true,
-    variants: ['light', 'large'],
-    wide: (s) => labelSpread(s, 'sakeBottle', 'reading'),
-    render: (s) => label(s, 'sakeBottle', 'reading'),
-  },
-  {
-    id: 'label-search-found',
-    area: 'search',
-    title: 'ラベルで探す (前にも残していた)',
-    note: '撮ると窓が狭まり、読めた言葉が1つずつ置かれ、下に同じ名前の記録が出る。読めた文字を押して、探す言葉を替えられる。2タップで「前にも」が分かる',
-    lightStatus: true,
-    state: withLabelledSake,
-    wide: (s) => labelSpread(s, 'sakeBottle', 'result'),
-    render: (s) => label(s, 'sakeBottle', 'result'),
-  },
-  {
-    id: 'label-search-none',
-    area: 'search',
-    title: 'ラベルで探す (まだ記録がない)',
-    note: '読めたが、同じ名前の記録はない。はじめての名前と、やわらかく伝える。写真から選んだときも同じ',
-    lightStatus: true,
-    wide: (s) => labelSpread(s, 'wineLabel', 'result'),
-    render: (s) => label(s, 'wineLabel', 'result'),
-  },
-  {
-    id: 'label-search-unreadable',
-    area: 'search',
-    title: 'ラベルで探す (読めなかった)',
-    note: '筆で書いた器の文字。撮り直しの手がかり (正面から、明るいところで) と、縦書きや筆の文字は読めないことがあると正直に',
-    lightStatus: true,
-    wide: (s) => labelSpread(s, 'sake', 'result'),
-    render: (s) => label(s, 'sake', 'result'),
   },
 ]

@@ -1,5 +1,5 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { Stack, useRouter } from 'expo-router'
+import { useRef, useState } from 'react'
 import { Platform } from 'react-native'
 import type { SearchBarCommands } from 'react-native-screens'
 import { useSearchLeave } from '../../containers/searchLeave'
@@ -24,27 +24,18 @@ const recentMax = 6
 /**
  * 検索, connected to the mock store and the router. On iOS the field is the OS search field of
  * the search tab (UISearchTab, iOS 26.1+): selecting the tab activates it, so the cursor is in
- * the field at once. Elsewhere the screen draws a stand-in. `?q=` fills the field (from ラベルで探す).
+ * the field at once. Elsewhere the screen draws a stand-in.
  */
 export default function SearchRoute() {
   const router = useRouter()
   const { state } = useMockStore()
   const { colors } = useTheme()
-  const params = useLocalSearchParams<{ q?: string }>()
   const [query, setQuery] = useState('')
   const [recent, setRecent] = useState<readonly string[]>(mockRecentSearches)
   const bar = useRef<SearchBarCommands>(null)
   const native = Platform.OS === 'ios'
   // Web: the folded tab button returns to the tab open before 検索 (the OS does it on iOS).
   const out = useSearchLeave()
-
-  useEffect(() => {
-    if (params.q === undefined) return
-    setQuery(params.q)
-    bar.current?.setText(params.q)
-    // Consumed: the same word can be sent again later.
-    router.setParams({ q: undefined })
-  }, [params.q, router])
 
   const fill = (q: string) => {
     setQuery(q)
@@ -97,7 +88,6 @@ export default function SearchRoute() {
         onRecent={fill}
         onClearRecent={() => setRecent([])}
         onKindChip={fill}
-        onLabel={() => router.push('/label-search')}
         onKind={(kindId, sub) => {
           remember()
           router.push({

@@ -1,7 +1,6 @@
 /**
- * View models of 検索 and ラベルで探す. Screens only draw these; src/mock/search.ts builds them.
+ * View models of 検索. Screens only draw these; src/mock/search.ts builds them.
  */
-import type { Photo } from '@hinami/domain'
 import type { ThumbVM } from '../types'
 
 /** The part of a text that matched what was typed (UTF-16 offsets, end exclusive). */
@@ -121,40 +120,3 @@ export interface SearchNoneVM {
 
 /** What 検索 shows. */
 export type SearchPageVM = SearchStartVM | SearchResultsVM | SearchNoneVM
-
-/** A part of a photo, in 0..1 of its width and height. */
-export interface PhotoRect {
-  readonly x: number
-  readonly y: number
-  readonly w: number
-  readonly h: number
-}
-
-/**
- * Where ラベルで探す is: aiming, the frame found the label, reading the words, or the result
- * (found / none / unreadable).
- */
-export type LabelPhase =
-  | 'aim'
-  | 'locked'
-  | 'reading'
-  | 'found'
-  | 'none'
-  | 'unreadable'
-
-/** ラベルで探す. */
-export interface LabelSearchVM {
-  readonly photo: Photo
-  readonly phase: LabelPhase
-  /** Where the label is in the photo (the frame closes in on it). */
-  readonly label: PhotoRect
-  /** Words read from the label, in reading order. */
-  readonly words: readonly string[]
-  /** The word the records are looked up by. */
-  readonly selected?: string
-  readonly names: readonly NameHitVM[]
-  /** Meals, when the word is a shop (ベーカリー むぎ on a bag). */
-  readonly meals: readonly MealHitVM[]
-  /** Records found in all. */
-  readonly count: number
-}

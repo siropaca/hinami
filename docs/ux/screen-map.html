@@ -515,7 +515,7 @@
                           ><span class="taps">2 (帯から)</span>
                         </div>
                         <p>
-                          直したいときだけ開く。写真、一緒に写っているもの、種類、場所、シェア (友だちがいるとき)、メモと名前の候補、前にも、名前を読む写真を足す、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。
+                          直したいときだけ開く。写真、一緒に写っているもの、種類、場所、シェア (友だちがいるとき)、メモ、前にも、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。
                         </p>
                         <p class="to">
                           開く所: <a href="#meal-sheet">シートの「編集する」</a>、写真を 1 枚選んだとき、<a href="#confirm-multi">確認 (複数枚) の品</a><br />
@@ -596,13 +596,6 @@
                       ><span class="taps">3</span>
                     </div>
                     <p>食事の表示 (同じ食事 · 2 品目) をタップ。「新しい食事にする / 前の食事に入れる」。</p>
-                  </div>
-                  <div class="node" id="name-photo">
-                    <div class="nh">
-                      <span class="kt kt-modal">重ねる</span><b>名前を読む写真を撮る</b
-                      ><span class="taps">3</span>
-                    </div>
-                    <p>ラベル、札、包装の 2 枚目。品は 1 つのまま。</p>
                   </div>
                   <p class="group-label">OS から入るもの</p>
                   <div class="node" id="lock">
@@ -852,13 +845,12 @@
                             ><span class="taps">2</span>
                           </div>
                           <p>
-                            品の名前の右の「…」から。編集する (確認カードと同じ形。写真 (写真のない品は写真を足す)、名前を読む写真、一緒に写っているもの、種類、買った店、メモと名前の候補)、前の品にまとめる、1 品にまとめる、好みに入れない、品を消す。品だけを見るページは置かない (2026-12-04)。
+                            品の名前の右の「…」から。編集する (確認カードと同じ形。写真 (写真のない品は写真を足す)、一緒に写っているもの、種類、買った店、メモ)、前の品にまとめる、1 品にまとめる、好みに入れない、品を消す。品だけを見るページは置かない (2026-12-04)。
                           </p>
                           <p class="to">
                             → <a href="#kind-sheet">種類を選ぶ</a> /
                             <a href="#place-sheet">場所を選ぶ</a> (買った店) /
-                            <a href="#split-sheet">食事の分け直し</a> /
-                            <a href="#name-photo">名前を読む写真</a>
+                            <a href="#split-sheet">食事の分け直し</a>
                           </p>
                         </div>
                         <div class="kids">
@@ -1136,8 +1128,7 @@
                     押すとすぐ打てる。探す先は品のメモ、食事のメモ、店名、地域名、種類名。ひらがな・カタカナ・全角半角・長音の違いはそろえる。打つ前は、最近探した言葉と、よく残す種類を出す。端末の中で動く (電波がなく判定がまだの記録は、種類では見つからない)。
                   </p>
                   <p class="to">
-                    → <a href="#search-results">検索の結果</a> (打つ) /
-                    <a href="#label-search">ラベルで探す</a> (検索欄の右の記号)
+                    → <a href="#search-results">検索の結果</a> (打つ)
                   </p>
                 </div>
                 <div class="kids">
@@ -1156,14 +1147,6 @@
                       <a href="#map">地図</a> (地図の記号)
                     </p>
                   </div>
-                  <div class="node" id="label-search">
-                    <div class="nh">
-                      <span class="kt kt-modal">重ねる</span><b>ラベルで探す</b
-                      ><span class="taps">2</span>
-                    </div>
-                    <p>ラベルや袋を撮る。写真の文字を読み、同じ名前の記録を出す。撮った写真は記録に残さない。</p>
-                    <p class="to">→ <a href="#search-results">検索の結果</a></p>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1177,7 +1160,7 @@
         <div class="strip">
           <div class="node root" id="welcome">
             <div class="nh"><span class="kt">画面</span><b>ようこそ</b></div>
-            <p>何ができるかを 3 行で。「Google で続ける」。規約とプライバシーへの同意の言葉に、写真を AI に送って読み取ることも 1 文で添える (同意のための画面は作らない)。</p>
+            <p>何ができるかを 3 行で。「Google で続ける」。規約とプライバシーへの同意の言葉に、写真を AI に送って種類を判定することも 1 文で添える (同意のための画面は作らない)。</p>
           </div>
           <div class="arr"></div>
           <div class="node" id="notif">

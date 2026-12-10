@@ -67,6 +67,9 @@ const shutterRoom = 20
 /** How far the finder's corner marks stay in from its edges. */
 const cornerInset = 14
 
+/** Length of each arm of the finder's corner marks. */
+const cornerArm = 22
+
 /** Where the shot lands: the center of the strip's first print and its size. */
 interface FlightTarget {
   readonly x: number
@@ -127,21 +130,12 @@ async function measureTarget(
 function AlbumCorners({
   width,
   height,
-  insetX = cornerInset,
-  insetY = cornerInset,
-  insetTop = insetY,
-  arm = 22,
-  dim,
+  insetTop = cornerInset,
 }: {
   readonly width: number
   readonly height: number
-  readonly insetX?: number
-  readonly insetY?: number
   /** The top marks, when the bar lies on the finder (a short screen): below the bar. */
   readonly insetTop?: number
-  readonly arm?: number
-  /** Dim outside the frame (the name photo frames a label). */
-  readonly dim?: boolean
 }) {
   const { colors, reduceMotion } = useTheme()
   const v = useRef(new Animated.Value(0)).current
@@ -159,11 +153,11 @@ function AlbumCorners({
     inputRange: [0, 1],
     outputRange: [reduceMotion ? 1 : 1.05, 1],
   })
-  const i = insetX
+  const i = cornerInset
   const t = insetTop
-  const r = width - insetX
-  const b = height - insetY
-  const scrim = 'rgba(0,0,0,0.38)'
+  const r = width - cornerInset
+  const b = height - cornerInset
+  const arm = cornerArm
   const d = [
     `M${i} ${t + arm}V${t}H${i + arm}`,
     `M${r - arm} ${t}H${r}V${t + arm}`,
@@ -181,13 +175,6 @@ function AlbumCorners({
       }}
     >
       <Svg width={width} height={height} aria-hidden>
-        {dim ? (
-          <Path
-            d={`M0 0H${width}V${height}H0Z M${i} ${t}V${b}H${r}V${t}Z`}
-            fill={scrim}
-            fillRule="evenodd"
-          />
-        ) : null}
         <Path
           d={d}
           stroke={colors.ink}
@@ -493,7 +480,7 @@ function CameraBody({
   const cornerTop = place.overlaid
     ? Math.max(cornerInset, insets.top + barHeight - top + 10)
     : cornerInset
-  const fly = flyToStrip && vm.mode === 'item' && !vm.locked
+  const fly = flyToStrip && !vm.locked
   // Where the shot lands, in camera points. Set just before the flight from the strip's real
   // position; the fallback is the strip's place above the tab bar.
   const fallback = fallbackTarget(W, frame.height, insets.bottom, band)
@@ -577,8 +564,6 @@ function CameraBody({
   const shotOpacity = reduceMotion
     ? shot.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
     : 1
-  const shutterLabel =
-    vm.mode === 'namePhoto' ? '名前を読む写真を撮る' : '撮って残す'
 
   return (
     <View ref={root} collapsable={false} style={{ flex: 1 }}>
@@ -607,11 +592,7 @@ function CameraBody({
           zIndex: 5,
         }}
       >
-        {vm.mode === 'item' ? (
-          <FlashButton on={flash} onToggle={() => setFlash((f) => !f)} />
-        ) : (
-          <View style={{ width: 44 }} />
-        )}
+        <FlashButton on={flash} onToggle={() => setFlash((f) => !f)} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           {vm.keptStamp ? (
             <Glass style={{ borderRadius: 24, minHeight: 44 }}>
@@ -648,10 +629,7 @@ function CameraBody({
               </View>
             </Glass>
           ) : (
-            <JoinPill
-              join={vm.forName ? { ...vm.join, title: vm.forName } : vm.join}
-              icon={vm.locked ? 'lock' : undefined}
-            />
+            <JoinPill join={vm.join} icon={vm.locked ? 'lock' : undefined} />
           )}
         </View>
         <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
@@ -696,18 +674,7 @@ function CameraBody({
                 accessibilityLabel="カメラのプレビュー"
               />
             </Animated.View>
-            {vm.mode === 'namePhoto' ? (
-              <AlbumCorners
-                width={vfW}
-                height={vfH}
-                insetX={vfW * 0.16}
-                insetY={vfH * 0.24}
-                arm={26}
-                dim
-              />
-            ) : (
-              <AlbumCorners width={vfW} height={vfH} insetTop={cornerTop} />
-            )}
+            <AlbumCorners width={vfW} height={vfH} insetTop={cornerTop} />
             <Animated.View
               pointerEvents="none"
               style={{
@@ -730,25 +697,7 @@ function CameraBody({
                 opacity: chrome,
               }}
             >
-              {vm.mode === 'namePhoto' ? (
-                <Glass
-                  style={{
-                    borderRadius: 18,
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                  }}
-                >
-                  <Text
-                    variant="footnote"
-                    align="center"
-                    maxFontSizeMultiplier={1.3}
-                  >
-                    ラベル・札・包装を枠に入れてください
-                  </Text>
-                </Glass>
-              ) : (
-                <ZoomPill zoom={zoom} onZoom={setZoom} />
-              )}
+              <ZoomPill zoom={zoom} onZoom={setZoom} />
             </Animated.View>
           </Animated.View>
         )}
@@ -779,11 +728,11 @@ function CameraBody({
           />
         )}
         <Shutter
-          label={shutterLabel}
+          label="撮って残す"
           onPress={shoot}
           disabled={vm.permission === 'denied'}
         />
-        {vm.locked || vm.mode === 'namePhoto' ? (
+        {vm.locked ? (
           <View style={{ width: 72 }} />
         ) : (
           <SideButton
@@ -980,8 +929,7 @@ function CameraSpreadBody({
 
 /**
  * The left page of the camera spread: the 3:4 viewfinder across the page's width, in the middle
- * of its height, with the album corners, the flash at its top left and 1× · 2× at its foot (or,
- * for a name photo, the frame drawn in and its hint).
+ * of its height, with the album corners, the flash at its top left and 1× · 2× at its foot.
  * @returns Page.
  */
 function FinderPage({
@@ -1055,18 +1003,7 @@ function FinderPage({
                 accessibilityLabel="カメラのプレビュー"
               />
             </Animated.View>
-            {vm.mode === 'namePhoto' ? (
-              <AlbumCorners
-                width={vfW}
-                height={vfH}
-                insetX={vfW * 0.16}
-                insetY={vfH * 0.24}
-                arm={26}
-                dim
-              />
-            ) : (
-              <AlbumCorners width={vfW} height={vfH} />
-            )}
+            <AlbumCorners width={vfW} height={vfH} />
             <Animated.View
               pointerEvents="none"
               style={{
@@ -1079,11 +1016,9 @@ function FinderPage({
                 }),
               }}
             />
-            {vm.mode === 'item' ? (
-              <View style={{ position: 'absolute', top: 16, left: 16 }}>
-                <FlashButton on={flash} onToggle={onFlash} />
-              </View>
-            ) : null}
+            <View style={{ position: 'absolute', top: 16, left: 16 }}>
+              <FlashButton on={flash} onToggle={onFlash} />
+            </View>
             <View
               style={{
                 position: 'absolute',
@@ -1093,25 +1028,7 @@ function FinderPage({
                 alignItems: 'center',
               }}
             >
-              {vm.mode === 'namePhoto' ? (
-                <Glass
-                  style={{
-                    borderRadius: 18,
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                  }}
-                >
-                  <Text
-                    variant="footnote"
-                    align="center"
-                    maxFontSizeMultiplier={1.3}
-                  >
-                    ラベル・札・包装を枠に入れてください
-                  </Text>
-                </Glass>
-              ) : (
-                <ZoomPill zoom={zoom} onZoom={onZoom} />
-              )}
+              <ZoomPill zoom={zoom} onZoom={onZoom} />
             </View>
           </>
         )}
@@ -1152,13 +1069,10 @@ function ShotsPage({
   const width = frame.width - screenMargin * 2
   const gap = s('space2')
   const size = Math.floor((width - gap * (pageColumns - 1)) / pageColumns)
-  const named = vm.mode === 'namePhoto'
   const title = page?.title ?? page?.label ?? vm.join.label
-  const note = named
-    ? 'ラベルや札、包装を撮ると、名前の候補が出ます。品は1つのままです。'
-    : page?.title
-      ? [page.label, page.note].filter(Boolean).join(' · ')
-      : '撮ると、ここから新しい食事になります。'
+  const note = page?.title
+    ? [page.label, page.note].filter(Boolean).join(' · ')
+    : '撮ると、ここから新しい食事になります。'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <NavBar onClose={onClose} />
@@ -1181,7 +1095,7 @@ function ShotsPage({
         >
           <View style={{ flex: 1, gap: s('space1') }}>
             <Text variant="caption" color="inkSecondary">
-              {named ? page?.label : page?.day}
+              {page?.day}
             </Text>
             <Text variant="title" accessibilityRole="header" numberOfLines={2}>
               {title}
@@ -1199,16 +1113,10 @@ function ShotsPage({
             ref={slotRef}
             collapsable={false}
             accessible
-            accessibilityLabel={
-              named ? '名前を読む写真が入る場所' : '次の写真が貼られる場所'
-            }
+            accessibilityLabel="次の写真が貼られる場所"
           >
             <PhotoCorners size={size}>
-              <Icon
-                name={named ? 'labelScan' : 'camera'}
-                size={20}
-                color="inkSecondary"
-              />
+              <Icon name="camera" size={20} color="inkSecondary" />
             </PhotoCorners>
           </View>
         </View>
@@ -1236,7 +1144,7 @@ function ShotsPage({
             onPress={onLibrary}
           />
         )}
-        {vm.locked || named ? null : (
+        {vm.locked ? null : (
           <SideButton
             icon="edit"
             label="写真なし"
@@ -1246,7 +1154,7 @@ function ShotsPage({
         )}
         <View style={{ flex: 1 }} />
         <Shutter
-          label={named ? '名前を読む写真を撮る' : '撮って残す'}
+          label="撮って残す"
           onPress={onShoot}
           disabled={vm.permission === 'denied'}
         />

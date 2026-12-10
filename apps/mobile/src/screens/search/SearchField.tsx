@@ -104,14 +104,12 @@ export interface SearchFieldProps {
   readonly onChangeText?: (q: string) => void
   readonly onSubmit?: () => void
   readonly onFocus?: () => void
-  readonly onLabel?: () => void
   readonly autoFocus?: boolean
 }
 
 /**
- * The glass search field: the magnifier, the words, and on the right the label symbol (ラベルで
- * 探す) while empty, or the clear button once something is typed. This follows UIKit's search
- * bar, whose trailing button gives way to the clear button while there is text.
+ * The glass search field: the magnifier, the words, and on the right the clear button once
+ * something is typed, as UIKit's search bar shows it.
  */
 export function SearchField({
   query,
@@ -120,7 +118,6 @@ export function SearchField({
   onChangeText,
   onSubmit,
   onFocus,
-  onLabel,
   autoFocus,
 }: SearchFieldProps) {
   const { colors, platform, textScale } = useTheme()
@@ -141,7 +138,8 @@ export function SearchField({
         flexDirection: 'row',
         alignItems: 'center',
         paddingLeft: 16,
-        paddingRight: 6,
+        // The clear button brings its own room; without it the words end as far in as they start.
+        paddingRight: empty ? 16 : 6,
         gap: 8,
       }}
     >
@@ -212,22 +210,7 @@ export function SearchField({
           ) : null}
         </View>
       )}
-      {empty ? (
-        <Pressable
-          onPress={onLabel}
-          accessibilityRole="button"
-          accessibilityLabel="ラベルや袋を撮って探す"
-          hitSlop={6}
-          style={{
-            width: 40,
-            height: 40,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name="labelScan" size={22} color="ink" />
-        </Pressable>
-      ) : (
+      {empty ? null : (
         <Pressable
           onPress={() => onChangeText?.('')}
           accessibilityRole="button"

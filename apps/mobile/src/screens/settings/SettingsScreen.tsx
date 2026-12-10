@@ -146,7 +146,7 @@ export function SettingsScreen({
       >
         <SwitchRow
           label="写真を AI に送る"
-          note="種類と名前を、写真から読み取ります。"
+          note="種類を、写真から判定します。"
           value={vm.sendToAI}
           onChange={(on) => onSwitch?.('sendToAI', on)}
         />

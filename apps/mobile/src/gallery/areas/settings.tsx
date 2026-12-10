@@ -471,7 +471,7 @@ const screens: readonly GalleryEntry[] = [
       <ContactScreen
         onBack={noop}
         vm={selectContact(initialSettings, '0.1.0')}
-        text="このケーキの写真が、パンと読み取られました。"
+        text="このケーキの写真が、パンと判定されました。"
         images={contactSampleImages.slice(0, 1)}
       />
     ),

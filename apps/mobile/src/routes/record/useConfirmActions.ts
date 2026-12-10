@@ -13,13 +13,11 @@ import {
  * The confirm card's field actions, shared by the kept and the picked card: each field opens its
  * sheet for this record, and taps on chips change the record's draft.
  * @param key - Draft key of the record (item:<id>, picked:<photo>).
- * @param memo - The memo being written.
  * @param setMemo - Changes the memo being written.
  * @returns Callbacks for ConfirmScreen.
  */
 export function useConfirmActions(
   key: string,
-  memo: string,
   setMemo: (m: string) => void,
 ): Pick<
   ConfirmScreenProps,
@@ -29,8 +27,6 @@ export function useConfirmActions(
   | 'onShare'
   | 'onAlsoIn'
   | 'onMemo'
-  | 'onCandidate'
-  | 'onNamePhoto'
   | 'onPrevious'
 > {
   const router = useRouter()
@@ -59,13 +55,6 @@ export function useConfirmActions(
     onAlsoIn: (name) =>
       updateEdit(key, { added: [...(edit.added ?? []), name] }),
     onMemo: setMemo,
-    // A name read from the photo becomes the first line (the item's name); the memo stays.
-    onCandidate: (name) => {
-      const [, ...rest] = memo.split('\n')
-      setMemo([name, ...rest].join('\n'))
-    },
-    onNamePhoto: () =>
-      router.push({ pathname: '/name-photo', params: { target: key } }),
     // これまでの記録 opens over the card; the card stays under it until a time is opened.
     onPrevious: (itemId) =>
       router.push({ pathname: '/previous/[id]', params: { id: itemId } }),

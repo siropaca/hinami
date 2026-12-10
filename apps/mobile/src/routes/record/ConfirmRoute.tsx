@@ -24,7 +24,7 @@ export default function ConfirmRoute() {
   const { state } = useMockStore()
   const draft = useRecordDraft()
   const { settings } = useSettings()
-  // With 写真を AI に送る off, nothing is read: the kind is chosen by hand.
+  // With 写真を AI に送る off, nothing is judged: the kind is chosen by hand.
   const opts: ConfirmOptions = settings.sendToAI ? {} : { ai: 'off' }
   const key = `item:${id}`
   const edit = editOf(draft, key)
@@ -32,7 +32,7 @@ export default function ConfirmRoute() {
   const initialMemo = useRef(base?.memo ?? '').current
   const [memo, setMemo] = useState(initialMemo)
   const [asking, setAsking] = useState(false)
-  const actions = useConfirmActions(key, memo, setMemo)
+  const actions = useConfirmActions(key, setMemo)
   if (!base) return <NotFound />
   const vm = selectConfirm(state, id, { ...edit, memo }, opts) ?? base
   const dialog = asking
@@ -56,12 +56,7 @@ export default function ConfirmRoute() {
             updateEdit(key, { memo })
             router.back()
           }}
-          onRetake={() =>
-            router.push({
-              pathname: '/name-photo',
-              params: { target: key, retake: '1' },
-            })
-          }
+          onRetake={() => router.push({ pathname: '/retake', params: { id } })}
         />
       </CardFrame>
     </>

@@ -33,8 +33,8 @@ const imageSize = 64
 
 /**
  * The images under the box: each added one with a × to take it off, then the place to add
- * another, kept the way the confirm card keeps the name photo (photo corners and a gold link).
- * Once the limit is reached the place stays, dimmed, and says how to choose another.
+ * another, kept the way an album keeps an empty place (photo corners and a gold link). Once the
+ * limit is reached the place stays, dimmed, and says how to choose another.
  * @returns Images and the place to add one.
  */
 function Attachments({

@@ -22,7 +22,6 @@ import {
   selectConfirm,
   selectKindSheet,
   selectMultiConfirm,
-  selectNamePhotoCamera,
   selectNoPhoto,
   selectPickedConfirm,
   selectPicker,
@@ -931,36 +930,6 @@ const screens: readonly GalleryEntry[] = [
       />
     ),
   },
-  {
-    ...cameraEntry,
-    id: 'name-photo',
-    title: '名前を読む写真を撮る',
-    note: '残すときの画面から。ラベル・札・包装の2枚目。枠の印を内側に寄せ、品は1つのまま',
-    variants: ['light', 'large'],
-    state: kept,
-    wide: (s) => (
-      <CameraSpread
-        vm={selectNamePhotoCamera(
-          s,
-          { type: 'item', itemId: lastKeptId(s) },
-          {},
-        )}
-        onClose={noop}
-        onLibrary={noop}
-      />
-    ),
-    render: (s) => (
-      <CameraScreen
-        vm={selectNamePhotoCamera(
-          s,
-          { type: 'item', itemId: lastKeptId(s) },
-          {},
-        )}
-        onClose={noop}
-        onLibrary={noop}
-      />
-    ),
-  },
 
   /* ---- picker and confirm ---- */
   {
@@ -990,7 +959,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm',
     area: 'record',
     title: '残すときの画面 (撮って残した品)',
-    note: 'シートの「編集する」から。写真は撮ったまま、下にアルバムのような日時。名前を読む写真の空き枠、一緒に写っているもの、種類・場所・シェア、メモ',
+    note: 'シートの「編集する」から。写真は撮ったまま、下にアルバムのような日時。一緒に写っているもの、種類・場所・シェア、メモ',
     state: kept,
     wide: (s) => {
       const vm = selectConfirm(s, lastKeptId(s))
@@ -1027,7 +996,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm-area',
     area: 'record',
     title: '残すときの画面 (店の候補が複数)',
-    note: 'ビルの中など。店を決め打ちせず「道玄坂 · 候補4件」。券売機の写真から読めた名前を候補に出す',
+    note: 'ビルの中など。店を決め打ちせず「道玄坂 · 候補4件」',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
     wide: (s) => {
@@ -1065,13 +1034,11 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm-second',
     area: 'record',
     title: '残すときの画面 (同じ食事 · 2品目、前にも)',
-    note: '前の品の店が最初から入る。同じ名前を前にも残していれば、時期と好みと何度目か',
+    note: '前の品の店が最初から入る。打った名前 (ブレンド) を前にも残していれば、時期と好みと何度目か',
     variants: ['light', 'dark'],
     state: second,
     wide: (s) => {
-      const vm = selectConfirm(s, lastKeptId(s), {
-        namePhoto: 'paperCup',
-      })
+      const vm = selectConfirm(s, lastKeptId(s), { memo: 'ブレンド' })
       return vm ? (
         <ConfirmSpread
           vm={vm}
@@ -1086,9 +1053,7 @@ const screens: readonly GalleryEntry[] = [
       ) : null
     },
     render: (s) => {
-      const vm = selectConfirm(s, lastKeptId(s), {
-        namePhoto: 'paperCup',
-      })
+      const vm = selectConfirm(s, lastKeptId(s), { memo: 'ブレンド' })
       return vm ? (
         <OverCard state={s}>
           <ConfirmScreen
@@ -1197,7 +1162,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm-ai-off',
     area: 'record',
     title: '残すときの画面 (写真を AI に送らない設定)',
-    note: '設定で止めた人の画面。写真は読み取らず、種類は自分で選ぶ。名前の候補も出さない。はじめての1品も、ようこそで同意を済ませているので、ふだんは撮ってすぐ読み取る',
+    note: '設定で止めた人の画面。写真を AI に送らず、種類は自分で選ぶ。一緒に写っているものも出さない。はじめての1品も、ようこそで同意を済ませているので、ふだんは撮ってすぐ種類を判定する',
     variants: ['light', 'dark'],
     state: aiOffShot,
     wide: (s) => {

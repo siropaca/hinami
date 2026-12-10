@@ -72,8 +72,6 @@ export interface RecordEdit {
   readonly share?: 'self' | 'friends'
   /** Names in 一緒に写っているもの that were made into items. */
   readonly added?: readonly string[]
-  /** Photo key of the second photo that reads the name. */
-  readonly namePhoto?: string
   /** 食事の分け直し. */
   readonly meal?: 'previous' | 'new'
 }
@@ -182,40 +180,16 @@ const alsoInPhoto: Readonly<Record<string, readonly string[]>> = {
   curry2: ['ラッシー'],
 }
 
-/** Names the AI reads from labels, tags and packages in a photo. */
-const readFromPhoto: Readonly<Record<string, readonly string[]>> = {
-  sakeBottle: ['而今 純米吟醸'],
-  wineLabel: ['シャブリ プルミエ・クリュ'],
-  breadBag: ['自家製いちごジャム'],
-  paperCup: ['本日のブレンド'],
-}
-
-/** Names read from a meal's menu or ticket machine photos. */
-const readFromMeal: Readonly<Record<string, readonly string[]>> = {
-  'm-1128-kuraya': ['寒ぶり', 'だし巻き', '白子ポン酢'],
-  'demo-dogenzaka': ['特製醤油らーめん', '味玉らーめん'],
-}
-
 /**
- * The label to photograph for an item, by kind (the mock's stand-in for the live preview).
- * @param kindId - Kind of the item.
- * @returns Photo key.
+ * What the camera sees for each shot of the mock session, in order, and the kind the AI judges
+ * from it. The photo gives no name: names are typed by the person (the memo's first line).
  */
-export function namePhotoFor(kindId: string | undefined): string {
-  if (kindId === 'wine') return 'wineLabel'
-  if (kindId === 'sake') return 'sakeBottle'
-  if (kindId === 'coffee') return 'paperCup'
-  return 'breadBag'
-}
-
-/** What the camera sees for each shot of the mock session, in order. */
 export const cameraSubjects: ReadonlyArray<{
   readonly photo: string
   readonly kindId: string
-  readonly name?: string
 }> = [
-  { photo: 'bread', kindId: 'bread', name: 'ジャムトースト' },
-  { photo: 'coffee2', kindId: 'coffee', name: 'ブレンド' },
+  { photo: 'bread', kindId: 'bread' },
+  { photo: 'coffee2', kindId: 'coffee' },
   { photo: 'donut', kindId: 'donut' },
   { photo: 'fruit', kindId: 'cake' },
 ]
@@ -223,7 +197,7 @@ export const cameraSubjects: ReadonlyArray<{
 /**
  * The subject of the next shot.
  * @param state - Mock state.
- * @returns Photo, kind and (sometimes) name.
+ * @returns Photo and kind.
  */
 export function nextSubject(state: MockState) {
   const n = state.keptThisSession.length % cameraSubjects.length
@@ -231,14 +205,15 @@ export function nextSubject(state: MockState) {
 }
 
 /**
- * The kind id of a record whose photo is not read (写真を AI に送る is off in 設定). The store's
+ * The kind id of a record whose photo is not judged (写真を AI に送る is off in 設定). The store's
  * keep takes a kind id; an empty one reads as "not decided" everywhere.
  */
 export const unreadKind = ''
 
 /**
- * The keep action of the shutter. With 写真を AI に送る off, the record is kept with only its
- * photo: no kind, no name, no achievements (until a kind is chosen by hand).
+ * The keep action of the shutter: the photo, with the kind the AI judges from it and no name.
+ * With 写真を AI に送る off, the record is kept with only its photo: no kind, no achievements
+ * (until a kind is chosen by hand).
  * @param state - Mock state.
  * @param sendToAI - Whether photos are sent to the AI (設定).
  * @param place - The place chosen before the camera opened (ここで残す), if any.
@@ -250,13 +225,10 @@ export function shutterKeepAction(
   place?: Place,
 ): MockAction {
   const s = nextSubject(state)
-  if (!sendToAI)
-    return { type: 'keep', photoId: s.photo, kindId: unreadKind, place }
   return {
     type: 'keep',
     photoId: s.photo,
-    kindId: s.kindId,
-    name: s.name,
+    kindId: sendToAI ? s.kindId : unreadKind,
     place,
   }
 }
@@ -420,8 +392,8 @@ function whereOf(meal: Meal | undefined): Where {
 /** Options the gallery uses to show the moments before AI and the location answer. */
 export interface ConfirmOptions {
   /**
-   * pending: just kept, still being read. offline: no signal yet. off: 写真を AI に送る is off
-   * in 設定, so nothing is read and the kind is chosen by hand.
+   * pending: just kept, still being judged. offline: no signal yet. off: 写真を AI に送る is off
+   * in 設定, so nothing is judged and the kind is chosen by hand.
    */
   readonly ai?: 'pending' | 'offline' | 'off'
   /** Location is off (or the photo has none). */
@@ -556,25 +528,6 @@ function shareField(
 }
 
 /**
- * Candidates for the memo: names read from the photos and the meal, not yet in the memo.
- * @param keys - Photo keys of the item (the photo and the name photo).
- * @param mealId - The meal, for its menu and ticket photos.
- * @param memo - What is in the memo now.
- * @returns Names.
- */
-function candidatesFor(
-  keys: readonly (string | undefined)[],
-  mealId: string | undefined,
-  memo: string,
-): string[] {
-  const all = [
-    ...keys.flatMap((k) => (k ? (readFromPhoto[k] ?? []) : [])),
-    ...(mealId ? (readFromMeal[mealId] ?? []) : []),
-  ]
-  return [...new Set(all)].filter((n) => !memo.includes(n)).slice(0, 3)
-}
-
-/**
  * The 一緒に写っているもの of a photo.
  * @param key - Photo key.
  * @param edit - The edit (what was made into items).
@@ -653,7 +606,7 @@ function cameraPage(state: MockState, place?: Place): CameraPageVM {
 /**
  * Builds the camera.
  * @param state - Mock state.
- * @param opts - Permission, the lock screen, or the name photo of an item.
+ * @param opts - Permission, the lock screen, or the place chosen before it opened.
  * @returns The camera.
  */
 export function selectCamera(
@@ -662,25 +615,13 @@ export function selectCamera(
     readonly permission?: 'granted' | 'denied'
     readonly locked?: boolean
     readonly lockedKept?: boolean
-    readonly namePhotoOf?: { readonly name: string; readonly kindId?: string }
     /** The place chosen before the camera opened (ここで残す on その場所の食事). */
     readonly place?: Place
   } = {},
 ): CameraVM {
   const permission = opts.permission ?? 'granted'
-  if (opts.namePhotoOf) {
-    const key = namePhotoFor(opts.namePhotoOf.kindId)
-    return {
-      mode: 'namePhoto',
-      join: { label: '名前を読む写真', thumbs: [] },
-      preview: photos[key] ?? photoFallback(),
-      permission,
-      forName: opts.namePhotoOf.name,
-    }
-  }
   const subject = nextSubject(state)
   return {
-    mode: 'item',
     join: opts.locked
       ? { label: 'ロック中', title: '撮るとそのまま残ります', thumbs: [] }
       : selectJoin(state, opts.place),
@@ -766,9 +707,8 @@ export function selectConfirm(
     when: dayNote(dayOf(at), t),
     photo: item.photoId ? photos[item.photoId] : undefined,
     crop: item.crop,
-    namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
     meal: mealLabel(state, meal, index, edit, sameShop),
-    // Nothing is read from a photo that was not sent: no other things in it, no names.
+    // Nothing is judged from a photo that was not sent: no other things in it.
     alsoIn: unread ? [] : alsoInOf(item.photoId, edit),
     kind: kindField(item.kindId || undefined, edit.kindId, opts),
     place: placeField(where, edit.place, opts),
@@ -778,10 +718,6 @@ export function selectConfirm(
       opts,
     ),
     memo,
-    candidates:
-      opts.ai === 'pending' || unread
-        ? []
-        : candidatesFor([item.photoId, edit.namePhoto], meal?.id, memo),
     previous: previousOf(
       state,
       memo.split('\n')[0],
@@ -867,7 +803,6 @@ export function selectPickedConfirm(
     title: kindLabel(edit.kindId ?? lib.kindId) || '写真',
     kindGroup: kindGroup(edit.kindId ?? lib.kindId),
     photo,
-    namePhoto: edit.namePhoto ? photos[edit.namePhoto] : undefined,
     meal: edit.meal === 'previous' ? '同じ食事 · 2品目' : '新しい食事',
     when: `${libraryWhen(state, lib.at)} · 写真の日時`,
     alsoIn: alsoInOf(photoKey, edit),
@@ -875,7 +810,6 @@ export function selectPickedConfirm(
     place: placeField(lib.where, edit.place),
     share: shareField(edit.share ?? 'self', opts),
     memo,
-    candidates: candidatesFor([photoKey, edit.namePhoto], undefined, memo),
     previous: previousOf(state, memo.split('\n')[0], lib.at),
   }
 }
@@ -1410,12 +1344,11 @@ export function play(
   return actions.reduce(reducer, state)
 }
 
-/** The first shot of the session, as the camera keeps it. */
+/** The first shot of the session, as the camera keeps it (the kind judged, no name). */
 export const keepFirst: MockAction = {
   type: 'keep',
   photoId: 'bread',
   kindId: 'bread',
-  name: 'ジャムトースト',
 }
 
 /** The second shot of the same meal. */
@@ -1423,7 +1356,6 @@ export const keepSecond: MockAction = {
   type: 'keep',
   photoId: 'coffee2',
   kindId: 'coffee',
-  name: 'ブレンド',
 }
 
 /** The strip moves to its next beat. */
@@ -1476,44 +1408,28 @@ export function noPhotoKeepAction(name: string, edit: RecordEdit): MockAction {
 }
 
 /**
- * The camera for the name photo of a record.
+ * The camera of 撮り直す, on the confirm card of a kept item: the pill names the item shot again.
+ * The viewfinder shows the item's photo (the mock keeps the photo it has).
  * @param state - Mock state.
- * @param target - The record.
- * @param edit - Its edit.
- * @returns Camera in name photo mode.
+ * @param itemId - The item.
+ * @param edit - Its edit (the name being written, the kind chosen).
+ * @returns The camera, or undefined when the item is gone.
  */
-export function selectNamePhotoCamera(
+export function selectRetakeCamera(
   state: MockState,
-  target: RecordTarget,
+  itemId: string,
   edit: RecordEdit,
-): CameraVM {
-  if (target.type === 'item') {
-    const item = state.items.find((i) => i.id === target.itemId)
-    const memo = edit.memo ?? item?.name ?? ''
-    const name = memo.split('\n')[0] || kindLabel(edit.kindId ?? item?.kindId)
-    const camera = selectCamera(state, {
-      namePhotoOf: { name, kindId: edit.kindId ?? item?.kindId },
-    })
-    return {
-      ...camera,
-      page: {
-        label: '名前を読む写真',
-        day: todayLine(state),
-        title: name,
-        prints: item ? [thumbOf(item)] : [],
-      },
-    }
+): CameraVM | undefined {
+  const item = state.items.find((i) => i.id === itemId)
+  if (!item) return undefined
+  const memo = edit.memo ?? item.name ?? ''
+  const name = memo.split('\n')[0] || kindLabel(edit.kindId ?? item.kindId)
+  return {
+    join: { label: '撮り直し', title: name || undefined, thumbs: [] },
+    preview:
+      (item.photoId ? photos[item.photoId] : undefined) ?? photoFallback(),
+    permission: 'granted',
   }
-  const lib =
-    target.type === 'picked'
-      ? library.find((l) => l.key === target.photoKey)
-      : undefined
-  return selectCamera(state, {
-    namePhotoOf: {
-      name: kindLabel(edit.kindId ?? lib?.kindId) || 'この品',
-      kindId: edit.kindId ?? lib?.kindId,
-    },
-  })
 }
 
 /* ------------------------------------------------------------------ gallery: long and sparse */

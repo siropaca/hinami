@@ -13,25 +13,20 @@ import type {
   HitRange,
   KindChipVM,
   KindHitVM,
-  LabelPhase,
-  LabelSearchVM,
   MealHitVM,
   MonthHitVM,
   NameHitVM,
-  PhotoRect,
   PlaceHitVM,
   SearchPageVM,
 } from '../screens/search/types'
 import { kinds } from './data'
-import { photo } from './photos'
 import { kindName, placeTitle, selectKindPage, thumbOf } from './selectors'
 import type { MockState } from './store'
 
 /*
  * 検索 runs on the device (docs/ux/history.md "検索"). Words are compared after folding the
  * differences people do not mean: hiragana and katakana, full and half width, upper and lower
- * case, long vowel marks, middle dots and spaces. Readings kept with names (だっさい) are
- * searched too.
+ * case, long vowel marks, middle dots and spaces. Kind names are searched by their readings too.
  */
 
 /** Characters dropped before comparing (long vowels, dots, dashes, spaces). */
@@ -114,16 +109,6 @@ function hitIn(text: string | undefined, fq: string): HitRange | undefined {
  */
 function anyHit(fq: string, ...texts: (string | undefined)[]): boolean {
   return texts.some((t) => t !== undefined && fold(t).text.includes(fq))
-}
-
-/** Readings kept when a name candidate was put in (docs/ux/history.md "名前の候補"). */
-const nameReadings: Readonly<Record<string, string>> = {
-  '而今 純米吟醸': 'じこん じゅんまいぎんじょう',
-  '十四代 本丸': 'じゅうよんだい ほんまる',
-  '白州 12年': 'はくしゅう',
-  寒ぶり: 'かんぶり',
-  栗きんとん: 'くりきんとん',
-  抹茶: 'まっちゃ',
 }
 
 /** Readings of kind names that are written in kanji. */
@@ -300,7 +285,7 @@ function nameNote(
 }
 
 /**
- * Items that match: by name, reading or memo, or because their kind (or fine kind) matched.
+ * Items that match: by name or memo, or because their kind (or fine kind) matched.
  * Same names fold into one line, newest first.
  * @param state - Mock state.
  * @param fq - Folded query.
@@ -320,7 +305,7 @@ function nameHits(
   const matched = state.items
     .map((i) => {
       const name = i.name ?? kindName(i.kindId)
-      const viaName = anyHit(fq, name, i.name ? nameReadings[i.name] : '')
+      const viaName = anyHit(fq, name)
       const viaMemo = !viaName && anyHit(fq, i.memo)
       return { i, name, viaName, viaMemo, ok: viaName || viaMemo || byKind(i) }
     })
@@ -607,75 +592,4 @@ export function selectSearchMealIds(
 ): readonly string[] {
   const page = selectSearchPage(state, query)
   return page.type === 'results' ? page.mapMealIds : []
-}
-
-/**
- * What the mock "reads" from each placeholder photo (the words really printed on it) and where
- * the label sits in the photo.
- */
-const labelReads: Readonly<
-  Record<string, { words: readonly string[]; label: PhotoRect }>
-> = {
-  /** A sake bottle: 尾瀬の雪どけ 純米大吟醸 on a vertical label. */
-  sakeBottle: {
-    words: ['尾瀬の雪どけ', '純米大吟醸'],
-    label: { x: 0.69, y: 0.17, w: 0.23, h: 0.48 },
-  },
-  /** An Italian wine label. */
-  wineLabel: {
-    words: ['Vino e Visciole', 'di Pergola', 'Selezione'],
-    label: { x: 0.3, y: 0.24, w: 0.62, h: 0.42 },
-  },
-  /** Sake cups with brush lettering: not readable on the device. */
-  sake: { words: [], label: { x: 0.06, y: 0.46, w: 0.42, h: 0.31 } },
-}
-
-/** Route phases of ラベルで探す (the result is decided by what was read). */
-export type LabelRoutePhase = 'aim' | 'locked' | 'reading' | 'result'
-
-/**
- * Builds ラベルで探す for a photo. Production reads the words on the device (Vision text
- * recognition); the mock has the words of each placeholder photo.
- * @param state - Mock state.
- * @param photoKey - Photo in the viewfinder (or chosen from the library).
- * @param phase - Where the route is.
- * @param selected - Word picked among those read (defaults to the first).
- * @returns The screen.
- */
-export function selectLabelSearch(
-  state: MockState,
-  photoKey: string,
-  phase: LabelRoutePhase,
-  selected?: string,
-): LabelSearchVM {
-  const read = labelReads[photoKey] ?? {
-    words: [],
-    label: { x: 0.2, y: 0.3, w: 0.6, h: 0.4 },
-  }
-  const base = {
-    photo: photo(photoKey),
-    label: read.label,
-    words: [] as readonly string[],
-    names: [] as readonly NameHitVM[],
-    meals: [] as readonly MealHitVM[],
-    count: 0,
-  }
-  if (phase !== 'result') return { ...base, phase }
-  if (read.words.length === 0) return { ...base, phase: 'unreadable' }
-  const word = selected ?? read.words[0] ?? ''
-  const fq = foldQuery(word)
-  const names = nameHits(state, fq, [])
-  const meals = names.length === 0 ? placeMeals(state, fq) : []
-  const count =
-    names.reduce((n, x) => n + x.count, 0) + (names.length ? 0 : meals.length)
-  const resultPhase: LabelPhase = count > 0 ? 'found' : 'none'
-  return {
-    ...base,
-    phase: resultPhase,
-    words: read.words,
-    selected: word,
-    names,
-    meals: meals.slice(0, 3).map((m) => mealHit(state, m, fq)),
-    count,
-  }
 }

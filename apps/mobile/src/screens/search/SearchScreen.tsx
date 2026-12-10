@@ -56,7 +56,7 @@ import type {
 const namesShown = 5
 
 /** A link in a wrapping row may take the whole line and wrap its words at large text. */
-export const linkInRow = { maxWidth: '100%' } as const
+const linkInRow = { maxWidth: '100%' } as const
 
 /** The browser's underline fine-tuning (iOS draws its own underline below the baseline). */
 const webUnderline = {
@@ -190,54 +190,11 @@ function KindChip({
   )
 }
 
-/** The way to search by photographing a label or a bag, explained once in words. */
-function LabelCard({ onPress }: { readonly onPress?: () => void }) {
-  const { colors } = useTheme()
-  const s = useSpace()
-  return (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="ラベルや袋を撮って探す。写真の文字を読んで、同じ名前の記録を出します"
-      style={{
-        backgroundColor: colors.surface,
-        borderRadius: radius.radiusSlip,
-        padding: s('space4'),
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: s('space4'),
-      }}
-    >
-      <View
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: radius.radiusPhoto,
-          borderWidth: 1,
-          borderColor: colors.ink,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name="labelScan" size={28} color="ink" />
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="name">ラベルや袋を撮って探す</Text>
-        <Text variant="caption" color="inkSecondary">
-          写真の文字を読んで、同じ名前の記録を出します。撮った写真は残りません。
-        </Text>
-      </View>
-      <Icon name="forward" size={16} color="inkSecondary" />
-    </PressableScale>
-  )
-}
-
 /** Handlers of the start page. */
 interface StartHandlers {
   readonly onRecent?: (w: string) => void
   readonly onClearRecent?: () => void
   readonly onKindChip?: (name: string) => void
-  readonly onLabel?: () => void
 }
 
 /**
@@ -325,16 +282,37 @@ function KindsPlaceholder() {
 }
 
 /**
+ * The kinds to search by as chips, or the room held for them before any kind has two records.
+ */
+function KindChips({
+  kinds,
+  onKindChip,
+}: {
+  readonly kinds: SearchStartVM['kinds']
+  readonly onKindChip?: (name: string) => void
+}) {
+  const s = useSpace()
+  if (kinds.length === 0) return <KindsPlaceholder />
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space2') }}>
+      {kinds.map((k) => (
+        <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
+      ))}
+    </View>
+  )
+}
+
+/**
  * Which part of the page before the results to draw (the start page, or the page when nothing
  * matched). On a spread (iPhone Duo, open like a book) it is split: what is read as a list on the
  * left page under the field (recent words, or what the index will hold; what was not found), the
- * rest on the right page (the kinds and label search).
+ * rest on the right page (the kinds).
  */
 export type SearchPagePart = 'first' | 'rest'
 
 /**
- * 検索 before typing: words searched lately, the kinds recorded most, and label search. Before the
- * first record: what the index will hold, and label search.
+ * 検索 before typing: words searched lately and the kinds recorded most. Before the first record:
+ * what the index will hold.
  */
 function SearchStart({
   vm,
@@ -342,14 +320,23 @@ function SearchStart({
   onRecent,
   onClearRecent,
   onKindChip,
-  onLabel,
 }: {
   readonly vm: SearchStartVM
   /** Draw only this part (all of it unless given). */
   readonly part?: SearchPagePart
 } & StartHandlers) {
   const s = useSpace()
-  const label = <LabelCard onPress={onLabel} />
+  // The kinds are on the page in every state, held by photo corners until a kind has two records,
+  // so the page (and a spread's right page) keeps one structure before and after the first record.
+  const kindsSection = {
+    key: 'kinds',
+    node: (
+      <View>
+        <SectionHeading title="よく残す種類" />
+        <KindChips kinds={vm.kinds} onKindChip={onKindChip} />
+      </View>
+    ),
+  }
   const sections: ReadonlyArray<{
     readonly key: string
     readonly node: ReactNode
@@ -372,7 +359,7 @@ function SearchStart({
               </View>
             ),
           },
-          { key: 'label', node: label },
+          kindsSection,
         ]
       : [
           ...(vm.recent.length > 0
@@ -396,34 +383,10 @@ function SearchStart({
                 },
               ]
             : []),
-          {
-            key: 'kinds',
-            node: (
-              <View>
-                <SectionHeading title="よく残す種類" />
-                {vm.kinds.length > 0 ? (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      gap: s('space2'),
-                    }}
-                  >
-                    {vm.kinds.map((k) => (
-                      <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
-                    ))}
-                  </View>
-                ) : (
-                  <KindsPlaceholder />
-                )}
-              </View>
-            ),
-          },
-          { key: 'label', node: label },
+          kindsSection,
         ]
   // On a spread the left page keeps only what is read as a list (recent words, or what the index
-  // will hold), so the kinds and label search stay on the right page whether or not there are
-  // recent words.
+  // will hold), so the kinds stay on the right page whether or not there are recent words.
   const first = (key: string) => key === 'recent' || key === 'index'
   const shown =
     part === 'first'
@@ -444,9 +407,9 @@ function SearchStart({
 
 /**
  * The rest of the page before the results as the right page of a spread, beside the field and
- * the first section on the left page (iPhone Duo, open like a book): the kinds recorded most and
- * label search, before typing and while typing (the right page changes only when a result is
- * opened); the kinds to try and label search when nothing matched.
+ * the first section on the left page (iPhone Duo, open like a book): the kinds recorded most,
+ * before typing and while typing (the right page changes only when a result is opened); the
+ * kinds to try when nothing matched.
  */
 export function SearchRestPage({
   vm,
@@ -464,12 +427,7 @@ export function SearchRestPage({
       {vm.type === 'start' ? (
         <SearchStart vm={vm} part="rest" {...handlers} />
       ) : (
-        <SearchNone
-          vm={vm}
-          part="rest"
-          onLabel={handlers.onLabel}
-          onKindChip={handlers.onKindChip}
-        />
+        <SearchNone vm={vm} part="rest" onKindChip={handlers.onKindChip} />
       )}
     </Screen>
   )
@@ -529,7 +487,7 @@ function KindHitCard({
 }
 
 /** One name: the print, the name (the hit a step stronger), where and when, and the memo hit. */
-export function NameRow({
+function NameRow({
   hit,
   onPress,
 }: {
@@ -643,7 +601,7 @@ function NameFeature({
 }
 
 /** One meal under 店と地域: the place, when, and its prints. */
-export function MealHitRow({
+function MealHitRow({
   meal,
   onPress,
   size,
@@ -852,50 +810,30 @@ function SearchResults({
 }
 
 /**
- * Nothing matched: say so, and offer ways to change the words. On a spread the kinds to try and
- * label search are the right page (part rest), what was not found stays under the field.
+ * Nothing matched: say so, and offer ways to change the words. On a spread the kinds to try are
+ * the right page (part rest), what was not found stays under the field.
  */
 function SearchNone({
   vm,
   part,
   onClear,
-  onLabel,
   onKindChip,
 }: {
   readonly vm: SearchNoneVM
   /** Draw only this part (all of it unless given). */
   readonly part?: SearchPagePart
   readonly onClear?: () => void
-  readonly onLabel?: () => void
   readonly onKindChip?: (name: string) => void
 }) {
   const s = useSpace()
   const query = vm.query
-  if (part === 'rest') {
-    return (
-      <View style={{ gap: s('space8') }}>
-        {vm.kinds.length > 0 ? (
-          <FadeIn>
-            <SectionHeading title="種類から探す" />
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: s('space2'),
-              }}
-            >
-              {vm.kinds.map((k) => (
-                <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
-              ))}
-            </View>
-          </FadeIn>
-        ) : null}
-        <FadeIn index={1}>
-          <LabelCard onPress={onLabel} />
-        </FadeIn>
-      </View>
-    )
-  }
+  const kinds = (
+    <>
+      <SectionHeading title="種類から探す" />
+      <KindChips kinds={vm.kinds} onKindChip={onKindChip} />
+    </>
+  )
+  if (part === 'rest') return <FadeIn>{kinds}</FadeIn>
   return (
     <View style={{ gap: s('space10') }}>
       <FadeIn style={{ gap: s('space3'), paddingTop: s('space4') }}>
@@ -918,25 +856,9 @@ function SearchNone({
           <TextLink variant="subhead" onPress={onClear} style={linkInRow}>
             言葉を消す
           </TextLink>
-          {part === 'first' ? null : (
-            <TextLink variant="subhead" onPress={onLabel} style={linkInRow}>
-              ラベルを撮って探す
-            </TextLink>
-          )}
         </View>
       </FadeIn>
-      {part !== 'first' && vm.kinds.length > 0 ? (
-        <FadeIn index={1}>
-          <SectionHeading title="種類から探す" />
-          <View
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s('space2') }}
-          >
-            {vm.kinds.map((k) => (
-              <KindChip key={k.kindId} chip={k} onPress={onKindChip} />
-            ))}
-          </View>
-        </FadeIn>
-      ) : null}
+      {part !== 'first' ? <FadeIn index={1}>{kinds}</FadeIn> : null}
     </View>
   )
 }
@@ -976,8 +898,8 @@ export interface SearchScreenProps extends StartHandlers, ResultHandlers {
 
 /**
  * 検索: the iOS 26 search tab. Pressing the tab puts the cursor in the field at once. Before
- * typing it offers recent words, the kinds recorded most and label search; while typing, the
- * results settle in section by section: kind pages, names, then shops and areas by month.
+ * typing it offers recent words and the kinds recorded most; while typing, the results settle in
+ * section by section: kind pages, names, then shops and areas by month.
  */
 export function SearchScreen(props: SearchScreenProps) {
   const { vm, field } = props
@@ -1036,7 +958,6 @@ export function SearchScreen(props: SearchScreenProps) {
               onChangeText={props.onQuery}
               onSubmit={props.onSubmit}
               onFocus={props.onFocus}
-              onLabel={props.onLabel}
               autoFocus={props.autoFocus}
             />
           </View>
@@ -1052,7 +973,6 @@ export function SearchScreen(props: SearchScreenProps) {
             onRecent={props.onRecent}
             onClearRecent={props.onClearRecent}
             onKindChip={props.onKindChip}
-            onLabel={props.onLabel}
           />
         ) : null}
         {vm.type === 'results' ? (
@@ -1069,7 +989,6 @@ export function SearchScreen(props: SearchScreenProps) {
             vm={vm}
             part={props.part}
             onClear={() => props.onQuery?.('')}
-            onLabel={props.onLabel}
             onKindChip={props.onKindChip}
           />
         ) : null}
@@ -1081,7 +1000,6 @@ export function SearchScreen(props: SearchScreenProps) {
           onChangeText={props.onQuery}
           onSubmit={props.onSubmit}
           onFocus={props.onFocus}
-          onLabel={props.onLabel}
           onCancel={props.onCancel}
           onLeave={props.onLeave}
           backTab={props.backTab}

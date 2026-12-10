@@ -29,7 +29,7 @@ export default function PickedConfirmRoute() {
   const edit = editOf(draft, key)
   const [memo, setMemo] = useState(edit.memo ?? '')
   const [asking, setAsking] = useState(false)
-  const actions = useConfirmActions(key, memo, setMemo)
+  const actions = useConfirmActions(key, setMemo)
   const vm = selectPickedConfirm(state, photo, { ...edit, memo }, inMulti)
   if (!vm) return <NotFound />
   const leave = () => {

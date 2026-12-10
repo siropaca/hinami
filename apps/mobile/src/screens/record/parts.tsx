@@ -396,8 +396,8 @@ export function Fields({ children }: { readonly children: ReactNode }) {
 }
 
 /**
- * A name on a tag (一緒に写っているもの, names read from the photo): square corners and a thin ink
- * frame, like a small paper tag, with ＋ (or a check once it is done). Pressed area ≥ 44pt.
+ * A name on a tag (一緒に写っているもの): square corners and a thin ink frame, like a small paper
+ * tag, with ＋ (or a check once it is done). Pressed area ≥ 44pt.
  */
 export function NameChip({
   name,
