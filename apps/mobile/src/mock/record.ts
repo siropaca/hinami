@@ -190,7 +190,7 @@ const readFromPhoto: Readonly<Record<string, readonly string[]>> = {
   paperCup: ['本日のブレンド'],
 }
 
-/** Names read from a meal's menu, ticket machine or receipt photos. */
+/** Names read from a meal's menu or ticket machine photos. */
 const readFromMeal: Readonly<Record<string, readonly string[]>> = {
   'm-1128-kuraya': ['寒ぶり', 'だし巻き', '白子ポン酢'],
   'demo-dogenzaka': ['特製醤油らーめん', '味玉らーめん'],
