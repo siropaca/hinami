@@ -9,7 +9,7 @@ import type { ThumbVM } from '../types'
 /** One field of the confirm card (種類, 場所, シェア): what is in it, and where it came from. */
 export interface FieldVM {
   readonly value: string
-  /** Where the value came from, or what tapping does (自動で付きました, 選ばなくても残ります). */
+  /** Where the value came from, or what tapping does (自動入力されました, 選ばなくても残ります). */
   readonly note?: string
   /** Being decided (判定中, 推定中, 西荻窪 · 候補4件): drawn in the secondary ink. */
   readonly pending?: boolean

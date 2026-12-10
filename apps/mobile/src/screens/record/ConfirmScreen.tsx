@@ -88,7 +88,7 @@ function NamePhotoSlot({
         </Text>
         <Text variant="caption" color="inkSecondary">
           {vm.namePhoto
-            ? '2枚目として付きました。品は1つのままです。'
+            ? '2枚目として追加しました。品は1つのままです。'
             : 'ラベルや札、包装を撮ると、名前の候補が出ます。'}
         </Text>
       </View>
@@ -221,9 +221,11 @@ export function ConfirmAnswers({
                 key={a.name}
                 name={a.name}
                 done={a.added}
-                doneLabel="品にしました"
+                doneLabel="品に追加しました"
                 a11yLabel={
-                  a.added ? `${a.name}、品にしました` : `${a.name}を品にする`
+                  a.added
+                    ? `${a.name}を品に追加しました`
+                    : `${a.name}を品にする`
                 }
                 onPress={() => onAlsoIn?.(a.name)}
               />

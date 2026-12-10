@@ -500,7 +500,7 @@ function kindField(
       note: '写真を AI に送らない設定です。選ばなくても残ります',
     }
   if (opts.ai === 'pending')
-    return { value: '判定中', pending: true, note: 'まもなく入ります' }
+    return { value: '判定中', pending: true, note: 'まもなく自動入力されます' }
   if (opts.ai === 'offline')
     return {
       value: '電波が戻ったら判定します',
@@ -510,7 +510,7 @@ function kindField(
   if (aiKind)
     return {
       value: kindLabel(aiKind),
-      note: from === 'name' ? '名前から推しました' : '自動で付きました',
+      note: from === 'name' ? '名前から推定しました' : '自動入力されました',
     }
   return {
     value: '種類を選ぶ',
@@ -546,7 +546,7 @@ function shareField(
   if (friends.length === 0 || opts.noFriends) return undefined
   return {
     value: edit.share === 'friends' ? '友だち' : '自分だけ',
-    note: '食事ごとに決まります',
+    note: '食事ごとに選べます',
   }
 }
 
@@ -1222,7 +1222,7 @@ export function selectKindSheet(
           if (!q) return row(k.id)
           if (k.name.includes(q)) return row(k.id)
           const sub = k.subKinds.find((s) => s.includes(q))
-          if (sub) return row(k.id, `${sub} は ${k.name} に入ります`)
+          if (sub) return row(k.id, `「${sub}」は${k.name}に含まれます`)
           return undefined
         })
         .filter((r): r is KindRowVM => r !== undefined)

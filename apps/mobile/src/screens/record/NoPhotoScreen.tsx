@@ -98,7 +98,7 @@ function NameField({
         placeholder="何を口にしましたか？"
         placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="名前"
-        accessibilityHint="入れると、種類を名前から推します"
+        accessibilityHint="名前を入力すると、種類を推定します"
         returnKeyType="done"
         multiline
         scrollEnabled={false}

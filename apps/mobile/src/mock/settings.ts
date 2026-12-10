@@ -510,7 +510,7 @@ export function selectHomes(
 ): SettingsListVM {
   return {
     title: '覚えた家',
-    lead: '家で残した場所を覚えて、次からは「家」と入れています。違う場所を覚えていたら、消してください。',
+    lead: '家で残した場所を覚えて、次からは自動で「家」と入力します。違う場所を覚えていたら、消してください。',
     groups: [
       {
         entries: settings.homes.map((h) => {
