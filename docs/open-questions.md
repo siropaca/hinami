@@ -39,7 +39,7 @@
 - ログインは、まず Google だけ ([`ux/onboarding.md`](ux/onboarding.md) で決めた)。App Store に出す前に、Sign in with Apple など同等のログインを足す。審査ガイドライン 4.8 は、名前とメールだけを集め、メールを隠せて、広告のための追跡をしないログインも出すことを求めている
 - 地図と店の情報。地図は紙面の色で描き (OpenStreetMap のタイルを MapLibre で描く)、店の正本はオープンデータ (Overture を主に、OpenStreetMap を別の表で) にすると決めた ([ADR-0006](adr/0006-paper-map-and-open-shop-data.md))。エンジニアの段で確かめること
   - 鉄道: Protomaps の地図の作りに事業者と路線を足し、自前でビルドする (旅先でも出るよう、世界を配る)。いまの公開のビルドは、広い所に鉄道がなく、JR とほかの会社を名前でしか分けられない ([`research/2026-12-10/map-render.md`](research/2026-12-10/map-render.md))
-  - Foursquare のオープンデータ (FSQ OS Places) の日本の網羅。2025-10 からアカウントが要り、測っていない。作るかは作り手が決める ([`research/2026-12-10/map-places.md`](research/2026-12-10/map-places.md))
+  - 店の表を厚くする方法と、見つからない店に位置を付ける方法。網羅的に調べた ([`research/2026-12-10/shop-sources.md`](research/2026-12-10/shop-sources.md))。FSQ OS Places を 3 つ目の表に足す、営業許可の一覧を足す、AI のネット検索で住所から位置を付ける、を測ってから決める。測るのに、Foursquare の Places Portal と Anthropic の API の登録を作り手に頼んだ (2026-12-10)。厚労省と NTT タウンページへの問い合わせも頼んだ
   - 実機での描く速さ、電池、メモリ (ピンが 100 を超えたとき、明暗の切り替え)。配信 (Cloudflare R2 と Worker) と、圏外での取り置き
   - 地名がピンを避ける形 (ピンの層を地名の衝突の判定に入れる)。ピンの読み上げの要素を自前で足す形
   - 店名を自動で入れる「自分の記録に合った」とみなす距離と、GPS の誤差のしきい値。実際に撮った写真の位置で測る
