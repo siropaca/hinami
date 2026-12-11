@@ -22,7 +22,7 @@ export interface PlaceSheetProps {
   readonly onQuery?: (q: string) => void
   /** The search field was touched: the sheet opens to its full height. */
   readonly onSearchFocus?: () => void
-  /** A row, 家 (`home`), 店ではない (`notShop`) or 名前の分からない店 (`unknown`). */
+  /** A row, 家 (`home`), the area (`chosenArea`) or 名前の分からない店 (`unknown`). */
   readonly onChoose?: (rowId: string) => void
   /** The way out of the notice (位置情報の設定を開く). */
   readonly onNoticeAction?: () => void
@@ -30,10 +30,12 @@ export interface PlaceSheetProps {
 
 /**
  * 場所の変更: the place of a record. The same sheet wherever it is opened (the preview's place
- * box, 場所を変更 on 日々, the strip, a meal). It has no title: 場所を変更 was just pressed, and the
- * search field says what to do. It keeps 場所を変更 as its name for VoiceOver. The search field,
- * then 家 and 店ではない always under it however many shops there are, then 以前記録した店 (only
- * when there are any) and 近くの店. One press chooses and closes; closing without one leaves the
+ * line, 場所を変更 on 日々, the strip, a meal). It has no title: 場所を変更 was just pressed, and
+ * the search field says what to do. It keeps 場所を変更 as its name for VoiceOver. The search
+ * field, then 家 and the area (西荻窪) always under it however many shops there are, then
+ * 以前記録した店 (only when there are any) and 近くの店. Choosing the area keeps the meal at the
+ * area with no shop: for a meal that is not at a shop (an office, a friend's home, a park), and to
+ * take off a shop put on by itself. One press chooses and closes; closing without one leaves the
  * place as it was.
  * Production: 地図で選ぶ when the location is rough, and the buildings of a busy street with their
  * shops inside, come in at the top of 近くの店 (recording.md "場所の変更"); the mock does not draw
@@ -96,12 +98,15 @@ export function PlaceSheet({
           selected={vm.home}
           onPress={() => onChoose?.('home')}
         />
-        <PlaceChip
-          icon="pin"
-          label="店ではない"
-          selected={vm.notShop}
-          onPress={() => onChoose?.('notShop')}
-        />
+        {vm.area ? (
+          <PlaceChip
+            icon="pin"
+            label={vm.area}
+            hint="店を選ばず、地域名で記録します"
+            selected={vm.chosenArea}
+            onPress={() => onChoose?.('chosenArea')}
+          />
+        ) : null}
       </View>
       {vm.homeHint ? (
         <Text
@@ -178,18 +183,21 @@ function Rows({
 }
 
 /**
- * 家 or 店ではない, as a chip under the search field: always there, however many shops are near.
+ * 家 or the area, as a chip under the search field: always there, however many shops are near.
  * The one that is the value now is filled with ink.
  * @returns Chip.
  */
 function PlaceChip({
   icon,
   label,
+  hint,
   selected,
   onPress,
 }: {
   readonly icon: IconName
   readonly label: string
+  /** Read after the label: what choosing it does, when the label alone does not say. */
+  readonly hint?: string
   readonly selected: boolean
   readonly onPress?: () => void
 }) {
@@ -200,6 +208,7 @@ function PlaceChip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={label}
+      accessibilityHint={hint}
       style={({ pressed }) => ({
         minHeight: 40,
         borderRadius: 20,

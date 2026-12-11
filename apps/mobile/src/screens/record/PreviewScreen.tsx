@@ -15,7 +15,6 @@ import {
 } from 'react-native-safe-area-context'
 import { GlassIconButton, PrimaryButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
-import { Icon } from '../../components/Icon'
 import { MenuPanel } from '../../components/Menu'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
@@ -487,10 +486,11 @@ function PreviewToast({
 
 /**
  * The place, under the photo and above 保存 (and over 保存 on the right page of a spread): the
- * shop, 家, a remembered place or the area in the shop's ink, the gold 場所を変更 while no shop
- * is decided (a chevron once one is), and under it what the value is (店ではない) or the home
- * hint. The line is one button, read as 那須、場所を変更 (or 喫茶 ゆげ with the hint 場所を変更
- * します), and opens 場所の変更, where shops recorded before come first.
+ * shop, 家, a remembered place or the area in the shop's ink, the gold 場所を変更 at the right
+ * always (a shop found by itself can be wrong, so the way to change it stays in sight), and under
+ * it what the value is (追加した店) or the home hint. The line is one button, read as 喫茶 ゆげ、
+ * 場所を変更, and opens 場所の変更, where shops recorded before come first. From the lock screen
+ * the place is chosen after unlocking: no 場所を変更.
  * @returns Place line.
  */
 export function PreviewPlace({
@@ -502,7 +502,7 @@ export function PreviewPlace({
 }) {
   const s = useSpace()
   const p = vm.place
-  const label = [p.name, p.action].filter(Boolean).join('、')
+  const label = vm.locked ? p.name : `${p.name}、場所を変更`
   const under = [p.note, p.hint].filter(Boolean)
   return (
     <Pressable
@@ -510,7 +510,6 @@ export function PreviewPlace({
       disabled={vm.locked}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={p.action ? undefined : '場所を変更します'}
       style={({ pressed }) => ({
         minHeight: 44,
         justifyContent: 'center',
@@ -529,12 +528,10 @@ export function PreviewPlace({
         >
           {p.name}
         </Text>
-        {p.action ? (
+        {vm.locked ? null : (
           <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
-            {p.action}
+            場所を変更
           </Text>
-        ) : vm.locked ? null : (
-          <Icon name="forward" size={16} color="inkSecondary" />
         )}
       </View>
       {under.map((t) => (

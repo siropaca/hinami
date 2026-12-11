@@ -66,7 +66,7 @@ export type PlaceChoice =
       readonly name: string
     }
   | { readonly type: 'home' }
-  | { readonly type: 'notShop' }
+  | { readonly type: 'chosenArea' }
 
 /** What the person changed on one record before the store holds it. */
 export interface RecordEdit {
@@ -277,7 +277,7 @@ export function choiceOfPlace(place: Place): PlaceChoice | undefined {
   if (place.type === 'shop')
     return { type: 'shop', shopId: place.shopId, name: place.name }
   if (place.type === 'home') return { type: 'home' }
-  if (place.type === 'notShop') return { type: 'notShop' }
+  if (place.type === 'chosenArea') return { type: 'chosenArea' }
   return undefined
 }
 
@@ -441,7 +441,7 @@ export type Where =
   | { readonly type: 'shop'; readonly name: string; readonly area: string }
   | { readonly type: 'area'; readonly area: string }
   | { readonly type: 'home' }
-  | { readonly type: 'notShop'; readonly area: string }
+  | { readonly type: 'chosenArea'; readonly area: string }
   /** On a train or in a car: no area is given to the meal, and no shops are offered. */
   | { readonly type: 'moving' }
   | { readonly type: 'none' }
@@ -454,7 +454,7 @@ export type Where =
 function whereOfPlace(p: Place): Where {
   if (p.type === 'shop') return { type: 'shop', name: p.name, area: p.area }
   if (p.type === 'home') return { type: 'home' }
-  if (p.type === 'notShop') return { type: 'notShop', area: p.area }
+  if (p.type === 'chosenArea') return { type: 'chosenArea', area: p.area }
   return { type: 'area', area: p.area }
 }
 
@@ -476,7 +476,7 @@ function whereOf(meal: Meal | undefined): Where {
 function areaOf(where: Where): string | undefined {
   return where.type === 'shop' ||
     where.type === 'area' ||
-    where.type === 'notShop'
+    where.type === 'chosenArea'
     ? where.area
     : undefined
 }
@@ -495,7 +495,8 @@ function placeOfWhere(where: Where): Place {
       area: where.area,
     }
   if (where.type === 'home') return { type: 'home' }
-  if (where.type === 'notShop') return { type: 'notShop', area: where.area }
+  if (where.type === 'chosenArea')
+    return { type: 'chosenArea', area: where.area }
   return { type: 'area', area: areaOf(where) ?? mockArea }
 }
 
@@ -518,7 +519,7 @@ function nearbyIdOf(name: string): string | undefined {
  */
 export function placeOfChoice(choice: PlaceChoice, area: string): Place {
   if (choice.type === 'home') return { type: 'home' }
-  if (choice.type === 'notShop') return { type: 'notShop', area }
+  if (choice.type === 'chosenArea') return { type: 'chosenArea', area }
   return { type: 'shop', shopId: choice.shopId, name: choice.name, area }
 }
 
@@ -606,8 +607,8 @@ function placeField(
       note: choiceNote(choice.shopId) ?? '選択しました',
     }
   if (choice?.type === 'home') return { value: '家', note: '選択しました' }
-  if (choice?.type === 'notShop')
-    return { value: '店ではない', note: '選択しました' }
+  if (choice?.type === 'chosenArea')
+    return { value: areaOf(where) ?? mockArea, note: '選択しました' }
   if (opts.noLocation || where.type === 'none')
     return {
       value: '店を検索',
@@ -626,7 +627,7 @@ function placeField(
   if (where.type === 'shop')
     return { value: where.name, note: `${where.area} · 自動入力されました` }
   if (where.type === 'home') return { value: '家' }
-  if (where.type === 'notShop') return { value: '店ではない', note: where.area }
+  if (where.type === 'chosenArea') return { value: where.area }
   if (where.type === 'moving') return { value: '移動中' }
   // The area in the shop's ink, with no count and no guess: pressing the field chooses.
   return { value: where.area }
@@ -838,18 +839,16 @@ function previewPlace(
   if (choice?.type === 'shop')
     return { name: choice.name, note: choiceNote(choice.shopId) }
   if (choice?.type === 'home') return { name: '家' }
-  if (choice?.type === 'notShop')
-    return area ? { name: area, note: '店ではない' } : { name: '店ではない' }
+  // The area itself, chosen: no shop is put on the meal (an office over a café).
+  if (choice?.type === 'chosenArea') return { name: area ?? mockArea }
   if (where.type === 'shop') return { name: where.name }
   if (where.type === 'home') return { name: '家' }
-  if (where.type === 'notShop') return { name: where.area, note: '店ではない' }
+  if (where.type === 'chosenArea') return { name: where.area }
   // The area is passed through on a train: no shop is offered for it.
   if (where.type === 'moving') return { name: '移動中' }
-  if (where.type === 'none')
-    return { name: '場所なし', none: true, action: '場所を変更' }
+  if (where.type === 'none') return { name: '場所なし', none: true }
   return {
     name: where.area,
-    action: '場所を変更',
     hint: opts.homeUnknown ? '家なら、押して「家」を選べます。' : undefined,
   }
 }
@@ -1313,7 +1312,7 @@ export interface PlaceSheetOptions {
 }
 
 /**
- * The notice at the top of 変更, if any: no location, no signal, はしご, or a meal whose shop is
+ * The notice at the top of 場所の変更, if any: no location, no signal, はしご, or a meal whose shop is
  * not decided yet (the chosen shop becomes every item's).
  * @param target - The record being edited.
  * @param where - Where it was made.
@@ -1384,7 +1383,9 @@ export function selectPlaceSheet(
       : target.type !== 'shot' && id === mealShop
   const listed =
     !opts.offline &&
-    (where.type === 'shop' || where.type === 'area' || where.type === 'notShop')
+    (where.type === 'shop' ||
+      where.type === 'area' ||
+      where.type === 'chosenArea')
   const area = areaOf(where) ?? mockArea
   const shopRow = (s: NearbyShop) => {
     const visits = visitsOf(state, s.id).count
@@ -1423,7 +1424,10 @@ export function selectPlaceSheet(
   return {
     query,
     home: value === 'home',
-    notShop: value === 'notShop',
+    // The area as a choice of its own, beside 家: not while moving (the area is only passed
+    // through) or with no location (there is none to name).
+    area: where.type === 'moving' || where.type === 'none' ? undefined : area,
+    chosenArea: value === 'chosenArea',
     homeHint: opts.homeUnknown
       ? '家を選ぶと、次からここでは家が自動入力されます。'
       : undefined,
@@ -1463,12 +1467,12 @@ export function areaOfTarget(state: MockState, target: RecordTarget): string {
 
 /**
  * Reads a place row id back into a choice.
- * @param id - Row id (shop:<id>, new:<name>, unknown:<area>, home, notShop).
+ * @param id - Row id (shop:<id>, new:<name>, unknown:<area>, home, chosenArea).
  * @returns The choice, or undefined.
  */
 export function placeChoiceOf(id: string): PlaceChoice | undefined {
   if (id === 'home') return { type: 'home' }
-  if (id === 'notShop') return { type: 'notShop' }
+  if (id === 'chosenArea') return { type: 'chosenArea' }
   // A shop the person added by its name (not in the open data).
   if (id.startsWith('new:')) {
     const name = id.slice('new:'.length)

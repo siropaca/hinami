@@ -261,7 +261,7 @@ const specs: MealSpec[] = [
   {
     id: 'm-1126-onigiri',
     at: '2026-11-26T12:40',
-    place: { type: 'notShop', area: '渋谷' },
+    place: { type: 'chosenArea', area: '渋谷' },
     items: [
       {
         kind: 'onigiri',
@@ -499,7 +499,7 @@ const specs: MealSpec[] = [
   {
     id: 'm-1116-bento',
     at: '2026-11-16T12:30',
-    place: { type: 'notShop', area: '品川' },
+    place: { type: 'chosenArea', area: '品川' },
     items: [
       { kind: 'bento', name: '幕の内弁当', photo: 'bento', feeling: 'okay' },
     ],

@@ -533,7 +533,7 @@ function placeOf(
 /**
  * The place a pin stands for, as a record keeps it (ここで記録 on その場所の食事).
  * @param state - Mock state.
- * @param key - The pin's place key (shop-yuge, home, notShop-西荻窪).
+ * @param key - The pin's place key (shop-yuge, home, chosenArea-西荻窪).
  * @returns The place, or undefined for a key no meal has.
  */
 export function placeAtKey(state: MockState, key: string): Place | undefined {
@@ -652,9 +652,7 @@ export function selectPinSheet(
       ? `${p.area} · ${count}回`
       : p.type === 'area'
         ? `店が決まっていない食事 · ${count}回`
-        : p.type === 'notShop'
-          ? `店ではない場所 · ${count}回`
-          : `${count}回`
+        : `${count}回`
   return {
     key: keys.join(','),
     title,

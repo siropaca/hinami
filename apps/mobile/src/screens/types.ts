@@ -22,7 +22,7 @@ export interface MealRowVM {
   readonly id: string
   /** Shop name, 家, or the area. */
   readonly title: string
-  readonly placeType: 'shop' | 'home' | 'notShop' | 'area'
+  readonly placeType: 'shop' | 'home' | 'chosenArea' | 'area'
   readonly area?: string
   readonly time: string
   readonly thumbs: readonly ThumbVM[]

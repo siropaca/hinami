@@ -65,9 +65,7 @@ export interface PreviewPlaceVM {
   readonly name: string
   /** Nothing is known (場所なし): drawn in the pencil ink. */
   readonly none?: boolean
-  /** 場所を変更, in gold at the right. None once chosen, while moving, or at a remembered place. */
-  readonly action?: string
-  /** What the value is, under it: 名前の分からない店, 追加した店, 店ではない. */
+  /** What the value is, under it: 名前の分からない店, 追加した店. */
   readonly note?: string
   /** 家なら、押して「家」を選べます。 (the first three previews while home is not remembered). */
   readonly hint?: string
@@ -195,14 +193,20 @@ export interface PlaceNoticeVM {
 }
 
 /**
- * 場所の変更 (the place sheet): the search field, 家 and 店ではない always under it, then 以前記録した店
+ * 場所の変更 (the place sheet): the search field, 家 and the area always under it, then 以前記録した店
  * and 近くの店. The same contents wherever it opens (the preview, 日々's 場所を変更, the confirm card).
  */
 export interface PlaceSheetVM {
   readonly query: string
-  /** Which of 家 and 店ではない is the value now. */
+  /** Which of 家 and the area is the value now. */
   readonly home: boolean
-  readonly notShop: boolean
+  readonly chosenArea: boolean
+  /**
+   * The area where the photo was taken (西荻窪), as a choice beside 家: the meal keeps the area
+   * and no shop (an office over a café, a friend's home, a park). None while moving or with no
+   * location.
+   */
+  readonly area?: string
   /** 家を選ぶと、次からここでは家が自動入力されます。 while home is not remembered. */
   readonly homeHint?: string
   /** No signal, はしご, moving, no location. */

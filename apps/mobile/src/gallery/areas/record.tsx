@@ -999,7 +999,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-shop',
     title: 'プレビュー (店を選んだあと)',
-    note: '場所の変更で店を選んだあと。場所の行に店名が墨で入り、金の「場所を変更」は > に替わる',
+    note: '場所の変更で店を選んだあと。場所の行に店名が墨で入る。金の「場所を変更」は、店が決まっても出したまま',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s, { choice: yuge })),
     render: (s) => <PreviewScreen vm={selectPreview(s, { choice: yuge })} />,
@@ -1570,7 +1570,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'place-sheet',
     title: '場所の変更 (プレビューから)',
-    note: '場所の行を押すと、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。題は置かず、検索の欄から始まる。検索の下に家と店ではない、その下に以前記録した店と近くの店。検索の欄に触れると上まで広がる',
+    note: '場所の行を押すと、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。題は置かず、検索の欄から始まる。検索の下に家と地域名 (押すと、店を選ばずに地域名で決まる)、その下に以前記録した店と近くの店。検索の欄に触れると上まで広がる',
     variants: ['light', 'large'],
     wide: (s) =>
       placeBeside(
@@ -1616,7 +1616,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'place-sheet-offline',
     title: '場所の変更 (電波がない)',
-    note: '近くの店を出せないと知らせ、家・店ではない・店名の検索だけにする。入れた名前は仮の店にし、電波が戻ったら近くの同じ名前の店に結ぶ',
+    note: '近くの店を出せないと知らせ、家・地域名・店名の検索だけにする。入れた名前は仮の店にし、電波が戻ったら近くの同じ名前の店に結ぶ',
     variants: ['light'],
     render: (s) => (
       <OverPreview

@@ -75,8 +75,9 @@ export type Place =
       readonly area: string
     }
   | { readonly type: 'home' }
-  | { readonly type: 'notShop'; readonly area: string }
-  /** The shop could not be decided; only the area is known. */
+  /** The person chose the area itself: no shop (an office, a friend's home, a park). */
+  | { readonly type: 'chosenArea'; readonly area: string }
+  /** The shop could not be decided; only the area is known (not chosen yet). */
   | { readonly type: 'area'; readonly area: string }
 
 /** A meal: one sitting at one place. */
