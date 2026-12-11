@@ -15,7 +15,11 @@ export interface MenuItem {
   readonly hint?: string
   /** Draw a line above it: the actions under it are of another kind (for good, not for now). */
   readonly section?: boolean
-  /** The symbol at the row's right, as the OS menu draws an item's image. */
+  /**
+   * The symbol before the label, where the iOS 26 menu draws an item's image (the icon comes
+   * first, then the title). Give every item of a menu a symbol, or none of them (HIG "Menus":
+   * a uniform treatment across the items of a group).
+   */
   readonly icon?: IconName
   readonly onPress: () => void
 }
@@ -30,10 +34,11 @@ const rowInset = 16
 const iconSize = 20
 
 /**
- * The glass menu a 「…」 opens (the album's pages, the card at the top of 日々). On iOS it is the
- * OS menu (UIMenu); this draws it the same way: an optional title in small grey (whose menu it
- * is, when it covers what it belongs to), rows of 44pt or more, a line between kinds of actions,
- * and a line under a label that says what it does.
+ * The glass menu a 「…」 or ＋ opens (the album's pages, the card at the top of 日々, the strip's
+ * ＋, the preview's 「…」). On iOS it is the OS menu (UIMenu) and follows UIKit; this draws it
+ * the same way: an optional title in small grey (whose menu it is, when it covers what it belongs
+ * to), rows of 44pt or more, the item's symbol before its label (iOS 26), a line between kinds of
+ * actions, and a line under a label that says what it does.
  * @returns The menu, positioned by the caller.
  */
 export function MenuPanel({
@@ -61,8 +66,9 @@ export function MenuPanel({
     ),
     title ? emWidth(title) * 13 : 0,
   )
-  // Room for the symbols at the right, when the items have them.
-  const iconRoom = items.some((i) => i.icon) ? iconSize + 16 : 0
+  // A column for the symbols before the labels, when the items have them.
+  const withIcons = items.some((i) => i.icon)
+  const iconRoom = withIcons ? iconSize + 12 : 0
   const width = Math.min(
     menuMaxWidth,
     Math.ceil(longest * textScale) + rowInset * 2 + 4 + iconRoom,
@@ -129,6 +135,20 @@ export function MenuPanel({
               opacity: pressed ? 0.6 : 1,
             })}
           >
+            {withIcons ? (
+              <View
+                style={{
+                  width: iconSize,
+                  alignItems: 'center',
+                  alignSelf: item.note ? 'flex-start' : 'center',
+                  marginTop: item.note ? 2 : 0,
+                }}
+              >
+                {item.icon ? (
+                  <Icon name={item.icon} size={iconSize} color="ink" />
+                ) : null}
+              </View>
+            ) : null}
             <View style={{ flex: 1 }}>
               <Text variant="body">{item.label}</Text>
               {item.note ? (
@@ -137,9 +157,6 @@ export function MenuPanel({
                 </Text>
               ) : null}
             </View>
-            {item.icon ? (
-              <Icon name={item.icon} size={iconSize} color="ink" />
-            ) : null}
           </Pressable>
         </Fragment>
       ))}

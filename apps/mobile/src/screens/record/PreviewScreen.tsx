@@ -29,7 +29,7 @@ import {
 import { stripFrame, stripHeight } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import { cameraBarHeight, useFinderBox, usePageFinder } from './finder'
+import { cameraBarHeight, useFinderBox } from './finder'
 import { DarkTheme, JoinPill } from './parts'
 import type { PreviewVM } from './types'
 
@@ -47,7 +47,7 @@ export interface PreviewScreenProps {
   readonly onRetake?: () => void
   /** ダウンロード in 「…」: the photo goes to the photos app only, not into the record. */
   readonly onDownload?: () => void
-  /** The place box: opens 場所の変更. */
+  /** The place line: opens 場所の変更. */
   readonly onPlace?: () => void
   /** 保存: the record is made (once the photo has flown into the strip). */
   readonly onSave?: () => void
@@ -135,11 +135,11 @@ function usePressGuard(): boolean {
 
 /**
  * The preview: after the shutter, and for one photo picked from the library. Like the stories
- * of Instagram, the photo is checked before it is posted: it stays where the viewfinder was, ×
- * (top left) takes it again, which meal it joins is between them as on the camera, 「…」 (top
- * right) holds ダウンロード, and the place rides on the photo's foot in a glass box, as the tab
- * bar floats over a page. The ink 保存 makes the record: the photo flies into
- * the strip's first print, trimmed on the way from 3:4 to a square, and the screen it was started
+ * of Instagram, the photo is checked before it is posted: it reaches the top of the screen with
+ * its foot where the viewfinder's was (cut a little at the sides), × (top left) takes it again,
+ * which meal it joins is between them as on the camera, 「…」 (top right) holds ダウンロード, and
+ * under the photo the place line says where. The ink 保存 makes the record: the photo flies into
+ * the strip's first print, trimmed on the way to a square, and the screen it was started
  * from comes back with 保存しました stamped. Always dark, as the camera it continues.
  * Production: pinch to zoom into the photo; the magic tap saves (as it takes the photo in the OS
  * camera); the camera control or a volume button pressed again saves.
@@ -168,10 +168,14 @@ function PreviewBody({
   menuOpen,
 }: PreviewScreenProps) {
   const { colors, reduceMotion } = useTheme()
+  const s = useSpace()
   const insets = useSafeAreaInsets()
   const frame = useSafeAreaFrame()
   const band = useSideBand()
   const box = useFinderBox()
+  // The photo reaches the top of the screen, under the clock and the bar; its foot stays where
+  // the viewfinder's was. Taller than 3:4, it is cut a little at the sides, never squeezed.
+  const photoHeight = box.top + box.height
   const ready = usePressGuard()
   const [menu, setMenu] = useState(menuOpen ?? false)
   const [saving, setSaving] = useState(false)
@@ -194,7 +198,7 @@ function PreviewBody({
   /** Points the flight at a target (offsets from the photo's center, and the end size). */
   function aimAt(t: FlightTarget) {
     dx.setValue(t.x - box.width / 2)
-    dy.setValue(t.y - (box.top + box.height / 2))
+    dy.setValue(t.y - photoHeight / 2)
     shrink.setValue(t.size / box.width - 1)
   }
 
@@ -261,9 +265,9 @@ function PreviewBody({
     outputRange: [1, 1, 0],
     extrapolate: 'clamp',
   })
-  // On the way, the 3:4 photo is trimmed to a square (the print the strip holds): the frame's
-  // height shrinks while its content is scaled back, so the picture is cut, never squeezed.
-  const square = box.width / box.height
+  // On the way, the photo is trimmed to a square (the print the strip holds): the frame's height
+  // shrinks while its content is scaled back, so the picture is cut, never squeezed.
+  const square = box.width / photoHeight
   const cropY = shot.interpolate({
     inputRange: [0, 0.7, 1],
     outputRange: [1, square, square],
@@ -301,10 +305,10 @@ function PreviewBody({
         {...swipe.panHandlers}
         style={{
           position: 'absolute',
-          top: box.top,
+          top: 0,
           left: 0,
           width: box.width,
-          height: box.height,
+          height: photoHeight,
           overflow: 'hidden',
           backgroundColor: colors.surface,
           opacity: shotOpacity,
@@ -319,8 +323,8 @@ function PreviewBody({
           }}
         >
           <Image
-            source={photoUri(vm.photo, box.width, box.height)}
-            style={{ width: box.width, height: box.height }}
+            source={photoUri(vm.photo, box.width, photoHeight)}
+            style={{ width: box.width, height: photoHeight }}
             contentFit="cover"
             accessible
             accessibilityLabel="撮った写真"
@@ -393,32 +397,28 @@ function PreviewBody({
       <Animated.View
         style={{
           position: 'absolute',
-          left: placeBoxInset,
-          right: placeBoxInset,
-          bottom: frame.height - (box.top + box.height) + placeBoxInset,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          // Under the photo, where the shutter was: the place first, as the photo's caption, and
+          // 保存 at the foot. On a short screen (iPhone SE) or with large text the panel lies over
+          // the photo's foot, as the bar lies over its top.
+          minHeight: frame.height - photoHeight,
+          paddingTop: s('space3'),
+          paddingBottom: edge,
+          paddingHorizontal: screenMargin,
+          gap: s('space4'),
+          justifyContent: 'space-between',
+          backgroundColor: colors.paper,
           opacity: chrome,
-          // The box rides on the photo: it goes down with it when the photo is pulled to retake.
-          transform: [{ translateY: pull }],
-          zIndex: 4,
         }}
       >
-        <PreviewPlaceBox
+        <PreviewPlace
           vm={vm}
           onPlace={() => {
             if (live) onPlace?.()
           }}
         />
-      </Animated.View>
-
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: screenMargin,
-          right: screenMargin,
-          bottom: edge,
-          opacity: chrome,
-        }}
-      >
         <PrimaryButton label="保存" onPress={save} />
       </Animated.View>
     </View>
@@ -485,18 +485,15 @@ function PreviewToast({
   )
 }
 
-/** How far the place box stays in from the photo's sides and foot. */
-const placeBoxInset = 12
-
 /**
- * The place, on glass over the photo's foot as the tab bar floats over a page: the shop, 家, a
- * remembered place or the area in the shop's ink, the gold 場所を変更 while no shop is decided,
- * and under it what the value is (店ではない) or the home hint. The whole box is one button, read
- * as 那須、場所を変更 (or 喫茶 ゆげ with the hint 場所を変更します), and opens 場所の変更. Shops
- * recorded before are chosen there, at the top of its list.
- * @returns Box.
+ * The place, under the photo and above 保存 (and over 保存 on the right page of a spread): the
+ * shop, 家, a remembered place or the area in the shop's ink, the gold 場所を変更 while no shop
+ * is decided (a chevron once one is), and under it what the value is (店ではない) or the home
+ * hint. The line is one button, read as 那須、場所を変更 (or 喫茶 ゆげ with the hint 場所を変更
+ * します), and opens 場所の変更, where shops recorded before come first.
+ * @returns Place line.
  */
-export function PreviewPlaceBox({
+export function PreviewPlace({
   vm,
   onPlace,
 }: {
@@ -508,53 +505,44 @@ export function PreviewPlaceBox({
   const label = [p.name, p.action].filter(Boolean).join('、')
   const under = [p.note, p.hint].filter(Boolean)
   return (
-    <Glass interactive style={{ borderRadius: 24 }}>
-      <Pressable
-        onPress={onPlace}
-        disabled={vm.locked}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={p.action ? undefined : '場所を変更します'}
-        style={({ pressed }) => ({
-          minHeight: 52,
-          paddingVertical: s('space2'),
-          paddingLeft: s('space4'),
-          paddingRight: s('space4'),
-          justifyContent: 'center',
-          gap: 2,
-          opacity: pressed ? 0.6 : 1,
-        })}
+    <Pressable
+      onPress={onPlace}
+      disabled={vm.locked}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={p.action ? undefined : '場所を変更します'}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        justifyContent: 'center',
+        gap: 2,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: s('space3'),
-          }}
+        <Text
+          variant="heading"
+          color={p.none ? 'inkPlaceholder' : 'ink'}
+          numberOfLines={2}
+          style={{ flex: 1 }}
         >
-          <Text
-            variant="heading"
-            color={p.none ? 'inkPlaceholder' : 'ink'}
-            numberOfLines={2}
-            style={{ flex: 1 }}
-          >
-            {p.name}
+          {p.name}
+        </Text>
+        {p.action ? (
+          <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
+            {p.action}
           </Text>
-          {p.action ? (
-            <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
-              {p.action}
-            </Text>
-          ) : vm.locked ? null : (
-            <Icon name="forward" size={16} color="inkSecondary" />
-          )}
-        </View>
-        {under.map((t) => (
-          <Text key={t} variant="caption" color="inkSecondary">
-            {t}
-          </Text>
-        ))}
-      </Pressable>
-    </Glass>
+        ) : vm.locked ? null : (
+          <Icon name="forward" size={16} color="inkSecondary" />
+        )}
+      </View>
+      {under.map((t) => (
+        <Text key={t} variant="caption" color="inkSecondary">
+          {t}
+        </Text>
+      ))}
+    </Pressable>
   )
 }
 
@@ -571,10 +559,10 @@ export interface PreviewPagesProps {
 }
 
 /**
- * The left page of the preview on a spread (iPhone Duo, open like a book): the photo where the
- * viewfinder was, with × and 「…」 above it and the place box on its foot, as on an iPhone. Which
- * meal it joins is the right page's heading, as on the camera's spread; 保存 is at the right
- * page's foot.
+ * The left page of the preview on a spread (iPhone Duo, open like a book): the photo over the
+ * whole page (cut a little at the sides, as on an iPhone it reaches the top), with × and 「…」 on
+ * it. What answers is on the right page: which meal it joins as the heading, the place and 保存
+ * at the foot (direction.md "全面を覆う画面").
  * @returns Page.
  */
 export function PreviewPhotoPage({
@@ -583,7 +571,6 @@ export function PreviewPhotoPage({
   hidden,
   onRetake,
   onDownload,
-  onPlace,
   menuOpen,
 }: PreviewPagesProps & {
   readonly photoRef?: RefObject<HostInstance | null>
@@ -592,7 +579,8 @@ export function PreviewPhotoPage({
 }) {
   const { colors } = useTheme()
   const [menu, setMenu] = useState(menuOpen ?? false)
-  const box = usePageFinder()
+  const frame = useSafeAreaFrame()
+  const insets = useSafeAreaInsets()
   const more = vm.source === 'camera' && !vm.locked
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -601,18 +589,15 @@ export function PreviewPhotoPage({
         collapsable={false}
         style={{
           position: 'absolute',
-          top: box.top,
-          left: box.left,
-          width: box.width,
-          height: box.height,
+          inset: 0,
           overflow: 'hidden',
           backgroundColor: colors.surface,
           opacity: hidden ? 0 : 1,
         }}
       >
         <Image
-          source={photoUri(vm.photo, box.width, box.height)}
-          style={{ width: box.width, height: box.height }}
+          source={photoUri(vm.photo, frame.width, frame.height)}
+          style={{ width: '100%', height: '100%' }}
           contentFit="cover"
           accessible
           accessibilityLabel="撮った写真"
@@ -620,7 +605,7 @@ export function PreviewPhotoPage({
         <View
           style={{
             position: 'absolute',
-            top: 16,
+            top: insets.top + 16,
             left: 16,
             right: 16,
             flexDirection: 'row',
@@ -657,17 +642,6 @@ export function PreviewPhotoPage({
             </View>
           ) : null}
         </View>
-        <View
-          style={{
-            position: 'absolute',
-            left: placeBoxInset,
-            right: placeBoxInset,
-            bottom: placeBoxInset,
-            zIndex: 4,
-          }}
-        >
-          <PreviewPlaceBox vm={vm} onPlace={onPlace} />
-        </View>
       </View>
     </View>
   )
@@ -675,11 +649,11 @@ export function PreviewPhotoPage({
 
 /**
  * The right page of the preview on a spread, for a photo from the library (nothing is pasted on
- * a page yet): which meal it joins as the page's heading, and 保存 at the foot, under the right
- * thumb where the shutter was.
+ * a page yet): which meal it joins as the page's heading, and at the foot the place over 保存,
+ * under the right thumb where the shutter was.
  * @returns Page.
  */
-export function PreviewAnswerPage({ vm, onSave }: PreviewPagesProps) {
+export function PreviewAnswerPage({ vm, onPlace, onSave }: PreviewPagesProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const insets = useSafeAreaInsets()
@@ -706,7 +680,10 @@ export function PreviewAnswerPage({ vm, onSave }: PreviewPagesProps) {
           {vm.join.label}
         </Text>
       </View>
-      <PrimaryButton label="保存" onPress={onSave} />
+      <View style={{ gap: s('space4') }}>
+        <PreviewPlace vm={vm} onPlace={onPlace} />
+        <PrimaryButton label="保存" onPress={onSave} />
+      </View>
     </View>
   )
 }

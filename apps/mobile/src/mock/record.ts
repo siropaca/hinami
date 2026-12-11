@@ -794,8 +794,6 @@ export function selectCamera(
     readonly lockedKept?: boolean
     /** The place chosen before the camera opened (ここで記録 on その場所の食事). */
     readonly place?: Place
-    /** The photo thrown away by 撮り直す, shown small until the next shot. */
-    readonly discarded?: string
   } = {},
 ): CameraVM {
   const permission = opts.permission ?? 'granted'
@@ -809,7 +807,6 @@ export function selectCamera(
     locked: opts.locked,
     keptStamp: opts.lockedKept ? stampDateOf(state.now) : undefined,
     page: opts.locked ? undefined : cameraPage(state, opts.place),
-    discarded: opts.discarded ? photos[opts.discarded] : undefined,
   }
 }
 

@@ -18,7 +18,6 @@ import {
   lastKeptId,
   longItemName,
   nextBeat,
-  nextSubject,
   type PlaceChoice,
   play,
   selectCamera,
@@ -724,7 +723,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'add-menu',
     area: 'record',
     title: '帯の ＋ のメニュー',
-    note: 'OS のメニュー (UIMenu)。＋ から上に開き、＋ にいちばん近いのが写真を撮る。カメラは撮るだけにし、写真の選択と写真なしで記録はここで選ぶ。後ろは暗くしない。地図のピンの「ここで記録」からも同じメニューが開く',
+    note: 'OS のメニュー (UIMenu)。記号は iOS 26 と同じく名前の前 (左)。＋ から上に開き、＋ にいちばん近いのが写真を撮る。カメラは撮るだけにし、写真の選択と写真なしで記録はここで選ぶ。後ろは暗くしない。地図のピンの「ここで記録」からも同じメニューが開く',
     variants: ['light', 'dark', 'large'],
     state: settled,
     render: (s) => (
@@ -966,25 +965,6 @@ const screens: readonly GalleryEntry[] = [
   },
   {
     ...cameraEntry,
-    id: 'camera-discarded',
-    title: 'カメラ (撮り直したあと)',
-    note: 'プレビューの × で捨てた写真は、シャッターの左に小さく置く。押すとプレビューに戻る。次に撮るか、カメラを閉じると消える',
-    variants: ['light'],
-    wide: (s) => (
-      <CameraSpread
-        vm={selectCamera(s, { discarded: nextSubject(s).photo })}
-        onClose={noop}
-      />
-    ),
-    render: (s) => (
-      <CameraScreen
-        vm={selectCamera(s, { discarded: nextSubject(s).photo })}
-        onClose={noop}
-      />
-    ),
-  },
-  {
-    ...cameraEntry,
     id: 'os-settings',
     title: 'カメラ (許可がないとき)',
     note: '断ったあとに開いたとき。その場で OS の設定へ案内し、写真の選択と写真なしで記録は帯の ＋ から使えると添える',
@@ -1010,7 +990,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview',
     title: 'プレビュー (新しい食事)',
-    note: 'シャッターのあと。写真はファインダーの位置のまま。左上の × で撮り直す、右上の「…」にダウンロード、その間にカメラと同じくどの食事に入るか。場所 (地名と金の「場所を変更」) は、タブバーと同じぼかしの箱で写真の下の端に乗せる。墨の「保存」は下のまま。以前記録した店は、場所の箱を押して開く場所の変更の中で選ぶ。保存すると写真が帯へ飛ぶ',
+    note: 'シャッターのあと。写真は画面の上までのばし、下の端はファインダーと同じ位置。左右は少し切れる。左上の × で撮り直す、右上の「…」にダウンロード、その間にカメラと同じくどの食事に入るか。写真の下、墨の「保存」の上に場所の行 (地名と金の「場所を変更」)。以前記録した店は、場所の行を押して開く場所の変更の中で選ぶ。保存すると写真が帯へ飛ぶ',
     variants: ['light', 'large'],
     wide: (s) => previewSpread(s, selectPreview(s)),
     render: (s) => <PreviewScreen vm={selectPreview(s)} />,
@@ -1019,7 +999,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-shop',
     title: 'プレビュー (店を選んだあと)',
-    note: '場所の変更で店を選んだあと。場所の箱に店名が墨で入り、金の「場所を変更」は > に替わる',
+    note: '場所の変更で店を選んだあと。場所の行に店名が墨で入り、金の「場所を変更」は > に替わる',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s, { choice: yuge })),
     render: (s) => <PreviewScreen vm={selectPreview(s, { choice: yuge })} />,
@@ -1028,7 +1008,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-current',
     title: 'プレビュー (いまの食事に足す)',
-    note: '同じ食事の2品目から。上の真ん中に「いまの食事に足す 2品目」と、その食事の写真を小さく並べ、ほかの店と気づけるようにする。場所の箱は、いまの食事の店',
+    note: '同じ食事の2品目から。上の真ん中に「いまの食事に足す 2品目」と、その食事の写真を小さく並べ、ほかの店と気づけるようにする。場所の行は、いまの食事の店',
     variants: ['light', 'large'],
     state: settled,
     wide: (s) => previewSpread(s, selectPreview(s)),
@@ -1038,7 +1018,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-home-hint',
     title: 'プレビュー (家をまだ覚えていない)',
-    note: 'はじめの 3 回まで。場所の箱の中、地名の下に、押すと家を選べることを添える',
+    note: 'はじめの 3 回まで。場所の行の下に、押すと家を選べることを添える',
     variants: ['light'],
     render: (s) => (
       <PreviewScreen vm={selectPreview(s, { homeUnknown: true })} />
@@ -1058,7 +1038,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-menu',
     title: 'プレビュー (「…」のメニュー)',
-    note: '「…」にはダウンロードだけ。OS のメニューと同じく、右に記号を添える。カメラロールに保存し、記録にはならない',
+    note: '「…」にはダウンロードだけ。iOS 26 の OS のメニューと同じく、記号は名前の前 (左) に置く。カメラロールに保存し、記録にはならない',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s), true),
     render: (s) => <PreviewScreen vm={selectPreview(s)} menuOpen />,
@@ -1590,7 +1570,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'place-sheet',
     title: '場所の変更 (プレビューから)',
-    note: '場所の箱を押すと、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。題は置かず、検索の欄から始まる。検索の下に家と店ではない、その下に以前記録した店と近くの店。検索の欄に触れると上まで広がる',
+    note: '場所の行を押すと、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。題は置かず、検索の欄から始まる。検索の下に家と店ではない、その下に以前記録した店と近くの店。検索の欄に触れると上まで広がる',
     variants: ['light', 'large'],
     wide: (s) =>
       placeBeside(

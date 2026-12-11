@@ -1,5 +1,4 @@
 import { screenMargin } from '@hinami/design'
-import type { Photo } from '@hinami/domain'
 import { Image } from 'expo-image'
 import {
   type ReactNode,
@@ -25,7 +24,6 @@ import { GlassIconButton, PrimaryButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
-import { PressableScale } from '../../components/Motion'
 import { photoUri } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { bottomEdge, HeadingGroup } from '../../components/Screen'
@@ -43,7 +41,7 @@ import {
   usePageFinder,
   usePinchZoom,
 } from './finder'
-import { PreviewPhotoPage } from './PreviewScreen'
+import { PreviewPhotoPage, PreviewPlace } from './PreviewScreen'
 import { DarkTheme, JoinPill } from './parts'
 import type { CameraVM, PreviewVM } from './types'
 
@@ -53,13 +51,8 @@ export interface CameraScreenProps {
   readonly onClose?: () => void
   /** Called once the shot is taken (the frame has blinked): the preview takes over. */
   readonly onShutter?: () => void
-  /** The photo thrown away by 撮り直す was pressed: its preview comes back. */
-  readonly onDiscarded?: () => void
   readonly onSettings?: () => void
 }
-
-/** Width of the slots at each side of the shutter. */
-const sideSlot = 72
 
 /** Length of each arm of the finder's corner marks. */
 const cornerArm = 22
@@ -256,48 +249,6 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
 }
 
 /**
- * The photo thrown away by 撮り直す, small at the left of the shutter (where the OS camera keeps
- * its last photo) until the next shot or the camera closes. Pressing it brings its preview back,
- * so a press of × by mistake is undone without a question in between.
- * @returns Thumbnail.
- */
-function DiscardedShot({
-  photo,
-  onPress,
-}: {
-  readonly photo: Photo
-  readonly onPress?: () => void
-}) {
-  const { colors } = useTheme()
-  return (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="撮り直す前の写真"
-      accessibilityHint="プレビューに戻ります"
-    >
-      <View
-        style={{
-          width: 42,
-          height: 56,
-          borderRadius: 6,
-          overflow: 'hidden',
-          borderWidth: 1.5,
-          borderColor: colors.ink,
-        }}
-      >
-        <Image
-          source={photoUri(photo, 42, 56)}
-          style={{ width: '100%', height: '100%' }}
-          contentFit="cover"
-          accessible={false}
-        />
-      </View>
-    </PressableScale>
-  )
-}
-
-/**
  * HINAMI's camera. Always dark. A 3:4 viewfinder (the ratio it captures), which meal the shot
  * joins on top, and the shutter: the camera only shoots (写真を選択 and 写真なしで記録 are chosen
  * from the strip's ＋ before it opens). The shutter blinks the frame softly and the preview takes
@@ -317,13 +268,7 @@ export function CameraScreen(props: CameraScreenProps) {
  * The camera drawn inside the dark theme.
  * @returns Camera.
  */
-function CameraBody({
-  vm,
-  onClose,
-  onShutter,
-  onDiscarded,
-  onSettings,
-}: CameraScreenProps) {
+function CameraBody({ vm, onClose, onShutter, onSettings }: CameraScreenProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const box = useFinderBox()
@@ -482,23 +427,15 @@ function CameraBody({
           right: 0,
           top: box.top + box.height,
           bottom: edge,
-          paddingHorizontal: 28,
-          flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: 'center',
         }}
       >
-        <View style={{ width: sideSlot, alignItems: 'flex-start' }}>
-          {vm.discarded ? (
-            <DiscardedShot photo={vm.discarded} onPress={onDiscarded} />
-          ) : null}
-        </View>
         <Shutter
           label="写真を撮る"
           onPress={shoot}
           disabled={vm.permission === 'denied'}
         />
-        <View style={{ width: sideSlot }} />
       </View>
     </View>
   )
@@ -550,7 +487,6 @@ function CameraSpreadBody({
   vm,
   onClose,
   onShutter,
-  onDiscarded,
   onSettings,
   preview,
   onRetake,
@@ -649,7 +585,6 @@ function CameraSpreadBody({
               hidden={flight !== undefined}
               onRetake={onRetake}
               onDownload={onDownload}
-              onPlace={onPlace}
               menuOpen={menuOpen}
             />
           ) : (
@@ -670,18 +605,18 @@ function CameraSpreadBody({
             slotRef={slot}
             foot={
               preview ? (
-                <PrimaryButton label="保存" onPress={save} />
+                <View style={{ gap: 16 }}>
+                  <PreviewPlace vm={preview} onPlace={onPlace} />
+                  <PrimaryButton label="保存" onPress={save} />
+                </View>
               ) : (
                 <View
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
+                    justifyContent: 'flex-end',
                   }}
                 >
-                  {vm.discarded ? (
-                    <DiscardedShot photo={vm.discarded} onPress={onDiscarded} />
-                  ) : null}
-                  <View style={{ flex: 1 }} />
                   <Shutter
                     label="写真を撮る"
                     onPress={shoot}

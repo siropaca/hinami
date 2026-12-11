@@ -3,7 +3,6 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { placeAtKey, withSeasonRecords } from '../../mock/days'
 import {
-  nextSubject,
   selectCamera,
   selectPreview,
   shutterKeepAction,
@@ -48,7 +47,6 @@ export default function CameraRoute() {
   const locked = params.locked === '1'
   const [lockedKept, setLockedKept] = useState(false)
   const [previewing, setPreviewing] = useState(false)
-  const [discarded, setDiscarded] = useState<string | undefined>()
   const [toast, setToast] = useState<PreviewToastVM | undefined>()
   // The place chosen on the preview is forgotten when the camera closes.
   useEffect(() => () => clearEdit(shotKey), [])
@@ -84,8 +82,7 @@ export default function CameraRoute() {
           flyToStrip={!locked}
           toast={toast}
           onRetake={() => {
-            // The place chosen stays for the next shot.
-            setDiscarded(nextSubject(state).photo)
+            // The photo is thrown away; the place chosen stays for the next shot.
             setToast(undefined)
             setPreviewing(false)
           }}
@@ -102,7 +99,6 @@ export default function CameraRoute() {
             clearEdit(shotKey)
             if (locked) {
               setLockedKept(true)
-              setDiscarded(undefined)
               setPreviewing(false)
               return
             }
@@ -118,7 +114,6 @@ export default function CameraRoute() {
     locked,
     lockedKept,
     place,
-    discarded,
   })
   return (
     <>
@@ -127,12 +122,7 @@ export default function CameraRoute() {
         vm={vm}
         onClose={() => router.back()}
         onShutter={() => {
-          setDiscarded(undefined)
           setLockedKept(false)
-          setPreviewing(true)
-        }}
-        onDiscarded={() => {
-          setDiscarded(undefined)
           setPreviewing(true)
         }}
         onSettings={openOsSettings}

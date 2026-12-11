@@ -57,11 +57,6 @@ export interface CameraVM {
   readonly keptStamp?: string
   /** The page the shots are pasted on, beside the viewfinder on a spread. */
   readonly page?: CameraPageVM
-  /**
-   * The photo thrown away by × on the preview (撮り直す): small at the left of the shutter until
-   * the next shot or the camera closes, so a press by mistake is undone without a question.
-   */
-  readonly discarded?: Photo
 }
 
 /** The place line of the preview. */
