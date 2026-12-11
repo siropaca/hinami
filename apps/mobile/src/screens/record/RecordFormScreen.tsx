@@ -1,4 +1,5 @@
 import { emWidth, screenMargin } from '@hinami/design'
+import type { Photo } from '@hinami/domain'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -7,7 +8,9 @@ import {
   View,
 } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
+import { TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
+import { OriginalPhoto, Thumb } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { PreviousLine } from '../../components/PreviousLine'
 import { Slip } from '../../components/Slip'
@@ -16,47 +19,58 @@ import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { CardBar, CardFooter, FieldRow, Fields, JoinPill } from './parts'
 import { AnswerPage, PhotoPage } from './SpreadPages'
-import type { NoPhotoVM } from './types'
+import type { RecordFormVM } from './types'
 
-/** Props of NoPhotoScreen. */
-export interface NoPhotoScreenProps {
-  readonly vm: NoPhotoVM
+/** Props of RecordFormScreen. */
+export interface RecordFormScreenProps {
+  readonly vm: RecordFormVM
   readonly onName?: (name: string) => void
   readonly onKind?: () => void
   readonly onPlace?: () => void
   readonly onTime?: () => void
   readonly onPrevious?: (itemId: string) => void
+  /** 選び直す under the photo: back to the picker (only with a photo). */
+  readonly onPickAgain?: () => void
   readonly onKeep?: () => void
   readonly onClose?: () => void
-  /** Open the keyboard at once (off in the gallery). */
+  /** Open the keyboard at once (写真なしで記録; off in the gallery). */
   readonly autoFocus?: boolean
 }
 
-/** Size of the slip preview. */
-const slipSize = 104
+/** Size of the photo, or of the slip in its place. */
+const slotSize = 104
 
 /**
- * The slip as it will stand in 日々, written while the name is typed. Before anything is typed
- * its place waits the way an album keeps an empty place: four photo corners and the symbol
- * faintly between them. The slip is never named on screen: the name filling the frame says what it is.
- * @returns Slip or slot.
+ * What stands left of the name: the photo picked, with 選び直す under it; else the slip as it will
+ * stand in 日々, written while the name is typed. Before anything is typed its place waits the way
+ * an album keeps an empty place: four photo corners and the symbol faintly between them. The
+ * slip is never named on screen: the name filling the frame says what it is.
+ * @returns Photo, slip or slot.
  */
-function SlipPreview({
-  name,
-  group,
+function Slot({
+  vm,
+  onPickAgain,
 }: {
-  readonly name: string
-  readonly group?: string
+  readonly vm: RecordFormVM
+  readonly onPickAgain?: () => void
 }) {
-  if (name)
+  const s = useSpace()
+  if (vm.photo)
     return (
-      <View importantForAccessibility="no-hide-descendants">
-        <Slip name={name} size={slipSize} group={group} />
+      <View style={{ alignItems: 'center', gap: s('space1') }}>
+        <Thumb photo={vm.photo} size={slotSize} />
+        <TextLink onPress={onPickAgain} style={{ minHeight: 28 }}>
+          選び直す
+        </TextLink>
       </View>
     )
   return (
     <View importantForAccessibility="no-hide-descendants">
-      <PhotoCorners size={slipSize} />
+      {vm.slipName ? (
+        <Slip name={vm.slipName} size={slotSize} group={vm.kindGroup} />
+      ) : (
+        <PhotoCorners size={slotSize} />
+      )}
     </View>
   )
 }
@@ -71,7 +85,7 @@ function NameField({
   onName,
   autoFocus,
 }: {
-  readonly vm: NoPhotoVM
+  readonly vm: RecordFormVM
   /** Width of the field, to size it to its lines. */
   readonly width: number
   readonly onName?: (name: string) => void
@@ -97,7 +111,9 @@ function NameField({
         placeholder="何を口にしましたか？"
         placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="名前"
-        accessibilityHint="名前を入力すると、種類を推定します"
+        accessibilityHint={
+          vm.photo ? undefined : '名前を入力すると、種類を推定します'
+        }
         returnKeyType="done"
         multiline
         scrollEnabled={false}
@@ -123,34 +139,16 @@ function NameField({
 }
 
 /**
- * The heading of the card: what it is for, and that a name or a kind is enough.
- * @returns Heading.
- */
-function NoPhotoHeading() {
-  const s = useSpace()
-  return (
-    <>
-      <Text variant="title" accessibilityRole="header">
-        写真なしで記録
-      </Text>
-      <Text variant="footnote" color="inkSecondary" style={{ marginTop: s(2) }}>
-        名前か種類のどちらかで記録できます。写真の代わりに、名前が並びます。
-      </Text>
-    </>
-  )
-}
-
-/**
  * The fields under the name (種類, 場所, 時刻) and 前にも when the name was kept before.
  * @returns Fields.
  */
-function NoPhotoFields({
+function FormFields({
   vm,
   onKind,
   onPlace,
   onTime,
   onPrevious,
-}: NoPhotoScreenProps) {
+}: RecordFormScreenProps) {
   const s = useSpace()
   return (
     <>
@@ -175,14 +173,14 @@ function NoPhotoFields({
 }
 
 /**
- * The card's one action: 保存, with what is missing said above it until it can be saved.
+ * The form's one action: 保存, with what is missing said above it until it can be saved.
  * @returns Footer.
  */
 function KeepFooter({
   vm,
   onKeep,
 }: {
-  readonly vm: NoPhotoVM
+  readonly vm: RecordFormVM
   readonly onKeep?: () => void
 }) {
   return (
@@ -200,19 +198,22 @@ function KeepFooter({
 }
 
 /**
- * 写真なしで記録: for the bites that were not photographed (forgot, a dark bar, a counter, a
- * dinner where a camera would be awkward). Either a name or a kind is enough. The slip that will
- * stand in for the photo is written as the name is typed; the kind is guessed from the name;
- * place and time come from now, and can be chosen again after getting home.
+ * The record form, where 写真を選択 (one photo) and 写真なしで記録 both land. It starts with what
+ * is recorded, with no heading: the photo picked (選び直す under it) or, without one, the slip
+ * written as the name is typed. With a photo, the kind comes from the photo, the place from where
+ * it was taken and the time is when it was taken; the photo alone can be saved. Without one (forgot,
+ * a dark bar, a counter, a dinner where a camera would be awkward), a name or a kind is enough;
+ * the kind is guessed from the name, and place and time come from now and can be chosen again
+ * after getting home.
  */
-export function NoPhotoScreen(props: NoPhotoScreenProps) {
-  const { vm, onName, onKeep, onClose, autoFocus } = props
+export function RecordFormScreen(props: RecordFormScreenProps) {
+  const { vm, onName, onKeep, onClose, onPickAgain, autoFocus } = props
   const { colors } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
   const stack = scale >= 1.3
   const frame = useSafeAreaFrame()
-  const fieldWidth = frame.width - 40 - (stack ? 0 : slipSize + 16)
+  const fieldWidth = frame.width - 40 - (stack ? 0 : slotSize + 16)
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <KeyboardAvoidingView
@@ -230,17 +231,14 @@ export function NoPhotoScreen(props: NoPhotoScreenProps) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <NoPhotoHeading />
-
           <FadeIn
             style={{
-              marginTop: s('space6'),
               flexDirection: stack ? 'column' : 'row',
               alignItems: stack ? 'flex-start' : 'center',
               gap: s('space4'),
             }}
           >
-            <SlipPreview name={vm.slipName} group={vm.kindGroup} />
+            <Slot vm={vm} onPickAgain={onPickAgain} />
             <View
               style={{
                 flex: stack ? undefined : 1,
@@ -256,7 +254,7 @@ export function NoPhotoScreen(props: NoPhotoScreenProps) {
             </View>
           </FadeIn>
 
-          <NoPhotoFields {...props} />
+          <FormFields {...props} />
         </ScrollView>
         <KeepFooter vm={vm} onKeep={onKeep} />
       </KeyboardAvoidingView>
@@ -264,35 +262,30 @@ export function NoPhotoScreen(props: NoPhotoScreenProps) {
   )
 }
 
-/** Largest size of the slip on the left page of the spread. */
-const spreadSlipMax = 280
+/** Largest size of the photo or the slip on the left page of the spread. */
+const spreadSlotMax = 280
 
 /**
- * 写真なしで記録 across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
- * on the left page, where the photo would be, the name set in its place as large as a print
- * (photo corners waiting before a name is typed), with the meal it joins; on the right page the
- * heading, the name field, the fields and 保存 at its bottom, × at its top right. Nothing lies on
- * the fold.
+ * The record form across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * on the left page the photo picked, or the name set in its place as large as a print (photo
+ * corners waiting before a name is typed), with the meal it joins; on the right page the name
+ * field, the fields and 保存 at its bottom, × at its top right. Nothing lies on the fold.
  * @returns Spread.
  */
-export function NoPhotoSpread(props: NoPhotoScreenProps) {
-  const { vm, onName, onKeep, onClose, autoFocus } = props
+export function RecordFormSpread(props: RecordFormScreenProps) {
+  const { vm, onName, onKeep, onClose, onPickAgain, autoFocus } = props
   const { colors } = useTheme()
-  const s = useSpace()
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <Spread
-        left={<NoPhotoSlipPage vm={vm} />}
+        left={<RecordFormPhotoPage vm={vm} onPickAgain={onPickAgain} />}
         right={
           <AnswerPage
             onClose={onClose}
             footer={<KeepFooter vm={vm} onKeep={onKeep} />}
           >
-            <NoPhotoHeading />
-            <View style={{ marginTop: s('space6') }}>
-              <SpreadNameField vm={vm} onName={onName} autoFocus={autoFocus} />
-            </View>
-            <NoPhotoFields {...props} />
+            <SpreadNameField vm={vm} onName={onName} autoFocus={autoFocus} />
+            <FormFields {...props} />
           </AnswerPage>
         }
       />
@@ -301,27 +294,37 @@ export function NoPhotoSpread(props: NoPhotoScreenProps) {
 }
 
 /**
- * The left page of the no-photo spread: the meal the item joins, and the name in the photo's
- * place. It stays when a sheet opened from the card is laid on the right page.
+ * The left page of the form's spread: the meal the item joins, and the photo picked or the name
+ * in the photo's place. It stays when a sheet opened from the form is laid on the right page.
  * @returns Page.
  */
-export function NoPhotoSlipPage({ vm }: { readonly vm: NoPhotoVM }) {
+export function RecordFormPhotoPage({
+  vm,
+  onPickAgain,
+}: {
+  readonly vm: RecordFormVM
+  readonly onPickAgain?: () => void
+}) {
   const s = useSpace()
   return (
     <PhotoPage>
       <JoinLine vm={vm} />
       <View style={{ marginTop: s('space6'), alignItems: 'center' }}>
-        <SpreadSlip name={vm.slipName} group={vm.kindGroup} />
+        {vm.photo ? (
+          <SpreadPhoto photo={vm.photo} onPickAgain={onPickAgain} />
+        ) : (
+          <SpreadSlip name={vm.slipName} group={vm.kindGroup} />
+        )}
       </View>
     </PhotoPage>
   )
 }
 
 /**
- * Which meal the item joins, written on the left page above the name (いまの食事 · 喫茶 ゆげ).
+ * Which meal the item joins, written on the left page above the photo (いまの食事 · 喫茶 ゆげ).
  * @returns Line.
  */
-function JoinLine({ vm }: { readonly vm: NoPhotoVM }) {
+function JoinLine({ vm }: { readonly vm: RecordFormVM }) {
   const s = useSpace()
   return (
     <View style={{ gap: s(2) }}>
@@ -333,6 +336,34 @@ function JoinLine({ vm }: { readonly vm: NoPhotoVM }) {
           {vm.join.title}
         </Text>
       ) : null}
+    </View>
+  )
+}
+
+/**
+ * The photo picked on the left page, in the ratio it was taken, with 選び直す under it.
+ * @returns Photo.
+ */
+function SpreadPhoto({
+  photo,
+  onPickAgain,
+}: {
+  readonly photo: Photo
+  readonly onPickAgain?: () => void
+}) {
+  const s = useSpace()
+  const frame = useSafeAreaFrame()
+  const width = frame.width - screenMargin * 2
+  return (
+    <View style={{ alignItems: 'center', gap: s('space2') }}>
+      <OriginalPhoto
+        photo={photo}
+        width={width}
+        maxHeight={Math.max(width * 0.5, frame.height * 0.6)}
+      />
+      <TextLink onPress={onPickAgain} style={{ minHeight: 28 }}>
+        選び直す
+      </TextLink>
     </View>
   )
 }
@@ -350,7 +381,7 @@ function SpreadSlip({
   readonly group?: string
 }) {
   const frame = useSafeAreaFrame()
-  const size = Math.min(spreadSlipMax, frame.width - screenMargin * 2)
+  const size = Math.min(spreadSlotMax, frame.width - screenMargin * 2)
   return (
     <View importantForAccessibility="no-hide-descendants">
       {name ? (
@@ -371,7 +402,7 @@ function SpreadNameField({
   onName,
   autoFocus,
 }: {
-  readonly vm: NoPhotoVM
+  readonly vm: RecordFormVM
   readonly onName?: (name: string) => void
   readonly autoFocus?: boolean
 }) {

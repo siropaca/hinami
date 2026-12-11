@@ -7,11 +7,11 @@ import type { RecordWay } from '../../screens/record/AddMenu'
 const wayPaths = {
   shoot: '/camera',
   pick: '/picker',
-  noPhoto: '/no-photo',
+  noPhoto: '/record-form',
 } as const
 
 /**
- * Opens a way to record: the camera, the photo picker, or 写真なしで記録.
+ * Opens a way to record: the camera, the photo picker, or the record form (写真なしで記録).
  * @param router - The router.
  * @param way - Which one.
  * @param opts - The place key chosen before (ここで記録), and whether this replaces the screen

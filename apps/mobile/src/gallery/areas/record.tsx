@@ -24,9 +24,9 @@ import {
   selectConfirm,
   selectKindSheet,
   selectMultiConfirm,
-  selectNoPhoto,
+  selectNoPhotoForm,
   selectPickedConfirm,
-  selectPickedPreview,
+  selectPickedForm,
   selectPicker,
   selectPlaceSheet,
   selectPreview,
@@ -57,11 +57,6 @@ import {
   MultiConfirmSpread,
 } from '../../screens/record/MultiConfirmScreen'
 import {
-  NoPhotoScreen,
-  NoPhotoSlipPage,
-  NoPhotoSpread,
-} from '../../screens/record/NoPhotoScreen'
-import {
   ControlCenterStandIn,
   LockScreenStandIn,
   NotificationsStandIn,
@@ -71,9 +66,13 @@ import { overPreviewDetent, PlaceSheet } from '../../screens/record/PlaceSheet'
 import {
   PreviewPhotoPage,
   PreviewScreen,
-  PreviewSpread,
 } from '../../screens/record/PreviewScreen'
 import { CardFrame, DarkTheme } from '../../screens/record/parts'
+import {
+  RecordFormPhotoPage,
+  RecordFormScreen,
+  RecordFormSpread,
+} from '../../screens/record/RecordFormScreen'
 import { SplitSheet } from '../../screens/record/SplitSheet'
 import type {
   ConfirmVM,
@@ -257,14 +256,22 @@ function besideConfirm(vm: ConfirmVM | undefined, sheet: ReactNode): ReactNode {
 }
 
 /**
- * A sheet opened from 写真なしで記録, on the book: the name in the photo's place stays on the left
- * page, the sheet is laid on the right page over the fields.
+ * A sheet opened from the record form, on the book: the photo picked, or the name in its place,
+ * stays on the left page, and the sheet is laid on the right page over the fields.
  * @param s - Mock state.
  * @param sheet - The sheet's content, without its own ×.
+ * @param photoKey - The photo picked, if any (写真なしで記録 without it).
  * @returns Spread.
  */
-function besideNoPhoto(s: MockState, sheet: ReactNode): ReactNode {
-  return sheetBeside(<NoPhotoSlipPage vm={selectNoPhoto(s, '')} />, sheet)
+function besideForm(
+  s: MockState,
+  sheet: ReactNode,
+  photoKey?: string,
+): ReactNode {
+  const vm = photoKey
+    ? selectPickedForm(s, photoKey, '')
+    : selectNoPhotoForm(s, '')
+  return sheetBeside(vm ? <RecordFormPhotoPage vm={vm} /> : null, sheet)
 }
 
 /** A shop chosen before the camera opened (ここで記録 on a pin of 地図). */
@@ -1064,21 +1071,6 @@ const screens: readonly GalleryEntry[] = [
   },
   {
     ...cameraEntry,
-    id: 'preview-picked',
-    title: 'プレビュー (写真を選択で1枚)',
-    note: '撮ったあとと同じ画面。× は選び直す、「…」はない (カメラロールにある写真のため)。上の真ん中は「新しい食事」と撮った日時。場所は写真の位置から',
-    variants: ['light', 'large'],
-    wide: (s) => {
-      const vm = selectPickedPreview(s, 'curry2')
-      return vm ? <PreviewSpread vm={vm} /> : null
-    },
-    render: (s) => {
-      const vm = selectPickedPreview(s, 'curry2')
-      return vm ? <PreviewScreen vm={vm} /> : null
-    },
-  },
-  {
-    ...cameraEntry,
     id: 'preview-locked',
     title: 'プレビュー (ロック中)',
     note: 'ロック画面から撮ったとき。場所は選べず、ロックを解除すると選べると添える。「…」も出さない',
@@ -1465,15 +1457,85 @@ const screens: readonly GalleryEntry[] = [
     ),
   },
 
-  /* ---- no photo ---- */
+  /* ---- record form (写真を選択 with one photo, 写真なしで記録) ---- */
+  {
+    id: 'form-picked',
+    area: 'record',
+    title: '写真を選択 (1枚)',
+    note: '写真を 1 枚選ぶと、写真なしで記録と同じ画面に入る。題と説明の文は置かず、選んだ写真から始まる。写真の下の「選び直す」で写真の選択に戻る。種類は写真から、場所は写真の位置から、時刻は写真を撮った日時。写真だけで保存できるので、キーボードは開かない。上の真ん中は「新しい食事」',
+    variants: ['light', 'dark', 'large'],
+    wide: (s) => {
+      const vm = selectPickedForm(s, 'curry2', '')
+      return vm ? (
+        <RecordFormSpread
+          vm={vm}
+          onClose={noop}
+          onKeep={noop}
+          onKind={noop}
+          onPlace={noop}
+          onPickAgain={noop}
+        />
+      ) : null
+    },
+    render: (s) => {
+      const vm = selectPickedForm(s, 'curry2', '')
+      return vm ? (
+        <OverCard state={s}>
+          <RecordFormScreen
+            vm={vm}
+            onClose={noop}
+            onKeep={noop}
+            onKind={noop}
+            onPlace={noop}
+            onPickAgain={noop}
+          />
+        </OverCard>
+      ) : null
+    },
+  },
+  {
+    id: 'form-picked-no-location',
+    area: 'record',
+    title: '写真を選択 (位置も種類もない写真)',
+    note: '受け取った写真やスクリーンショットなど。場所は検索で選べると添え、種類は選ばなくてもよい。名前を入れなくても保存できる',
+    variants: ['light'],
+    wide: (s) => {
+      const vm = selectPickedForm(s, 'steak', '')
+      return vm ? (
+        <RecordFormSpread
+          vm={vm}
+          onClose={noop}
+          onKeep={noop}
+          onKind={noop}
+          onPlace={noop}
+          onPickAgain={noop}
+        />
+      ) : null
+    },
+    render: (s) => {
+      const vm = selectPickedForm(s, 'steak', '')
+      return vm ? (
+        <OverCard state={s}>
+          <RecordFormScreen
+            vm={vm}
+            onClose={noop}
+            onKeep={noop}
+            onKind={noop}
+            onPlace={noop}
+            onPickAgain={noop}
+          />
+        </OverCard>
+      ) : null
+    },
+  },
   {
     id: 'no-photo',
     area: 'record',
     title: '写真なしで記録',
-    note: '帯の ＋ のメニューから (カメラは開かない)。空いた写真の枠に、名前を入れるとその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで保存できる',
+    note: '帯の ＋ のメニューから (カメラは開かない)。写真を選択と同じ画面で、題と説明の文は置かず、空いた写真の枠と名前から始まる。名前を入れると、枠にその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで保存でき、それまでは保存の上で知らせる。開くとすぐキーボードが出る',
     wide: (s) => (
-      <NoPhotoSpread
-        vm={selectNoPhoto(s, '')}
+      <RecordFormSpread
+        vm={selectNoPhotoForm(s, '')}
         onClose={noop}
         onKeep={noop}
         onKind={noop}
@@ -1483,8 +1545,8 @@ const screens: readonly GalleryEntry[] = [
     ),
     render: (s) => (
       <OverCard state={s}>
-        <NoPhotoScreen
-          vm={selectNoPhoto(s, '')}
+        <RecordFormScreen
+          vm={selectNoPhotoForm(s, '')}
           onClose={noop}
           onKeep={noop}
           onKind={noop}
@@ -1501,8 +1563,8 @@ const screens: readonly GalleryEntry[] = [
     note: '名前を入れると、AI が種類を推定し、前にも記録していれば「前にも」を出す',
     variants: ['light', 'dark'],
     wide: (s) => (
-      <NoPhotoSpread
-        vm={selectNoPhoto(s, '而今 純米吟醸')}
+      <RecordFormSpread
+        vm={selectNoPhotoForm(s, '而今 純米吟醸')}
         onClose={noop}
         onKeep={noop}
         onKind={noop}
@@ -1513,8 +1575,8 @@ const screens: readonly GalleryEntry[] = [
     ),
     render: (s) => (
       <OverCard state={s}>
-        <NoPhotoScreen
-          vm={selectNoPhoto(s, '而今 純米吟醸')}
+        <RecordFormScreen
+          vm={selectNoPhotoForm(s, '而今 純米吟醸')}
           onClose={noop}
           onKeep={noop}
           onKind={noop}
@@ -1532,8 +1594,8 @@ const screens: readonly GalleryEntry[] = [
     note: '長い名前も札に収める (札の文字を小さくして 3 行まで)',
     variants: ['light', 'large'],
     wide: (s) => (
-      <NoPhotoSpread
-        vm={selectNoPhoto(s, longItemName)}
+      <RecordFormSpread
+        vm={selectNoPhotoForm(s, longItemName)}
         onClose={noop}
         onKeep={noop}
         onKind={noop}
@@ -1543,8 +1605,8 @@ const screens: readonly GalleryEntry[] = [
     ),
     render: (s) => (
       <OverCard state={s}>
-        <NoPhotoScreen
-          vm={selectNoPhoto(s, longItemName)}
+        <RecordFormScreen
+          vm={selectNoPhotoForm(s, longItemName)}
           onClose={noop}
           onKeep={noop}
           onKind={noop}
@@ -1685,25 +1747,38 @@ const screens: readonly GalleryEntry[] = [
     ),
   },
   {
-    ...cameraEntry,
     id: 'place-sheet-no-location',
+    area: 'record',
     title: '場所の変更 (位置情報がない)',
-    note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する',
+    note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する。写真を選択で入る画面からは、上まで開く',
     variants: ['light'],
-    render: (s) => {
-      const preview = selectPickedPreview(s, 'steak')
-      return preview ? (
-        <OverPreview
-          preview={preview}
-          sheet={selectPlaceSheet(
+    wide: (s) =>
+      besideForm(
+        s,
+        <PlaceSheet
+          vm={selectPlaceSheet(
             s,
             { type: 'picked', photoKey: 'steak' },
             {},
             '',
           )}
+          onChoose={noop}
+        />,
+        'steak',
+      ),
+    render: (s) => (
+      <OverSheet state={s} detent={largeDetent}>
+        <PlaceSheet
+          vm={selectPlaceSheet(
+            s,
+            { type: 'picked', photoKey: 'steak' },
+            {},
+            '',
+          )}
+          onChoose={noop}
         />
-      ) : null
-    },
+      </OverSheet>
+    ),
   },
   {
     id: 'kind-sheet',
@@ -1745,7 +1820,7 @@ const screens: readonly GalleryEntry[] = [
     note: '「醤油」と打つと、細かい種類からラーメンが見つかる。順位は種類ごとに1つのまま',
     variants: ['light', 'dark'],
     wide: (s) =>
-      besideNoPhoto(
+      besideForm(
         s,
         <KindSheet
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '醤油')}
@@ -1768,7 +1843,7 @@ const screens: readonly GalleryEntry[] = [
     note: '一覧にない言葉のとき。新しい種類は作らず、近い大分類の「その他」に入れる',
     variants: ['light', 'large'],
     wide: (s) =>
-      besideNoPhoto(
+      besideForm(
         s,
         <KindSheet
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, 'ガレット')}
@@ -1792,7 +1867,7 @@ const screens: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     state: freshStart,
     wide: (s) =>
-      besideNoPhoto(
+      besideForm(
         s,
         <KindSheet
           vm={selectKindSheet(s, { type: 'noPhoto' }, {}, '')}

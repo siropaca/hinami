@@ -10,9 +10,9 @@ import { editOf, updateEdit, useRecordDraft } from './draft'
 import { openOsSettings, useTarget } from './nav'
 
 /**
- * 変更 for the record named by ?target=. Over the preview (?target=shot, picked:<photo>) it opens
- * dark at two thirds of the screen and rises to the top when the search field is touched; from
- * 日々, the strip or a meal it opens to the top at once.
+ * 変更 for the record named by ?target=. Over the preview (?target=shot) it opens dark at two
+ * thirds of the screen and rises to the top when the search field is touched; from the record
+ * form, 日々, the strip or a meal it opens to the top at once.
  */
 export default function PlaceRoute() {
   const router = useRouter()

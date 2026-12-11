@@ -1,6 +1,7 @@
 /**
  * View models of the record area: the camera, the preview after the shutter, the confirm card,
- * 写真なしで記録, the sheets that open from them, and the OS surfaces drawn as stand-ins.
+ * the record form (写真を選択 with one photo, 写真なしで記録), the sheets that open from them, and the
+ * OS surfaces drawn as stand-ins.
  */
 import type { IconName } from '@hinami/design'
 import type { Crop, Photo } from '@hinami/domain'
@@ -20,7 +21,7 @@ export interface FieldVM {
   readonly placeholder?: boolean
 }
 
-/** Which meal the next record joins (top of the camera and of 写真なしで記録). */
+/** Which meal the next record joins (top of the camera and of the record form). */
 export interface JoinVM {
   /** いまの食事, 新しい食事, ロック中, or 撮り直し. */
   readonly label: string
@@ -72,20 +73,16 @@ export interface PreviewPlaceVM {
 }
 
 /**
- * The preview: after the shutter (source camera), or of one photo picked from the library. The
- * photo stays where the viewfinder was; the place is checked and 保存 makes the record.
+ * The preview after the shutter. The photo stays where the viewfinder was; the place is checked
+ * and 保存 makes the record. × takes it again (撮り直す) and 「…」 offers ダウンロード. A photo picked
+ * from the library goes to the record form instead (RecordFormVM).
  */
 export interface PreviewVM {
   readonly photo: Photo
   /**
-   * camera: × takes it again (撮り直す) and 「…」 offers ダウンロード. library: × picks again
-   * (選び直す) and there is no 「…」 (the photo is in the photos app already).
-   */
-  readonly source: 'camera' | 'library'
-  /**
    * Which meal it joins, in the same capsule as the camera's, between × and 「…」: 新しい食事,
    * いまの食事に足す · 2品目 with that meal's prints (so another shop is noticed before reading,
-   * はしご), 新しい食事 · 昨日 21:00 for a photo from the library, ロック中.
+   * はしご), ロック中.
    */
   readonly join: JoinVM
   readonly place: PreviewPlaceVM
@@ -161,18 +158,24 @@ export interface MultiConfirmVM {
   readonly count: number
 }
 
-/** 写真なしで記録. */
-export interface NoPhotoVM {
+/**
+ * The record form: 写真を選択 with one photo, and 写真なしで記録. The same fields either way; the
+ * photo, when there is one, stands where the name would be set.
+ */
+export interface RecordFormVM {
   readonly join: JoinVM
+  /** The photo picked from the library. Without it the name is set in the photo's place. */
+  readonly photo?: Photo
   readonly name: string
   readonly kind: FieldVM
   readonly previous?: PreviousVM
   readonly place: FieldVM
   readonly time: FieldVM
-  /** What the slip shows: the name, else the kind. */
+  /** What the slip shows when there is no photo: the name, else the kind. */
   readonly slipName: string
   /** The chosen kind's top kind (Kind.group): its mark stands faintly behind the name. */
   readonly kindGroup?: string
+  /** A photo is enough; without one, a name or a kind. */
   readonly canKeep: boolean
 }
 

@@ -1,6 +1,6 @@
 /**
- * The record area of the mock: what the camera, the preview, the confirm card, 写真なしで記録
- * and their sheets show. Every selector is a pure function of MockState (plus the edit being made, which
+ * The record area of the mock: what the camera, the preview, the confirm card, the record form
+ * (写真を選択 with one photo, 写真なしで記録) and their sheets show. Every selector is a pure function of MockState (plus the edit being made, which
  * lives in the route layer's draft until the store can hold it).
  */
 import {
@@ -23,13 +23,13 @@ import type {
   KindRowVM,
   KindSheetVM,
   MultiConfirmVM,
-  NoPhotoVM,
   PickerVM,
   PlaceNoticeVM,
   PlaceRowVM,
   PlaceSheetVM,
   PreviewPlaceVM,
   PreviewVM,
+  RecordFormVM,
   SplitSheetVM,
 } from '../screens/record/types'
 import { friends, kinds } from './data'
@@ -879,7 +879,6 @@ export function selectPreview(
     : previewPlace(where, choice, opts)
   return {
     photo: photos[subject.photo] ?? photoFallback(),
-    source: 'camera',
     join: opts.locked
       ? { label: 'ロック中', thumbs: [] }
       : joins
@@ -1076,34 +1075,6 @@ export function selectPickedConfirm(
 }
 
 /**
- * The preview of one photo picked from the library: the small line gives when it was taken, the
- * place line where (from the photo's location). × picks again; there is no 「…」.
- * @param state - Mock state.
- * @param photoKey - The photo.
- * @param choice - The place chosen in 変更, if any.
- * @returns The preview, or undefined for an unknown photo.
- */
-export function selectPickedPreview(
-  state: MockState,
-  photoKey: string,
-  choice?: PlaceChoice,
-): PreviewVM | undefined {
-  const lib = library.find((l) => l.key === photoKey)
-  const photo = photos[photoKey]
-  if (!lib || !photo) return undefined
-  return {
-    photo,
-    source: 'library',
-    join: {
-      label: '新しい食事',
-      title: libraryWhen(state, lib.at),
-      thumbs: [],
-    },
-    place: previewPlace(lib.where, choice, {}),
-  }
-}
-
-/**
  * The words of the × confirmation, or undefined when × can close at once.
  * @param mode - The card's mode.
  * @param memoChanged - Whether a memo was written in this card.
@@ -1234,17 +1205,18 @@ export function selectPicker(
 /* ------------------------------------------------------------------ no photo */
 
 /**
- * Builds 写真なしで記録.
+ * Builds the record form for 写真なしで記録: the kind is guessed from the name, place and time come
+ * from now, and a name or a kind is needed to save.
  * @param state - Mock state.
  * @param name - The name typed so far.
  * @param edit - Kind and place chosen in the sheets.
- * @returns The screen.
+ * @returns The form.
  */
-export function selectNoPhoto(
+export function selectNoPhotoForm(
   state: MockState,
   name: string,
   edit: RecordEdit = {},
-): NoPhotoVM {
+): RecordFormVM {
   const guessed = kindFromName(name)
   const kindId = edit.kindId ?? guessed
   const current = currentMeal(state)
@@ -1262,6 +1234,51 @@ export function selectNoPhoto(
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
     canKeep: name.trim().length > 0 || kindId !== undefined,
+  }
+}
+
+/**
+ * Builds the record form for one photo picked from the library: the kind comes from the photo
+ * (else from the name), the place from where it was taken, the time is when it was taken, and the
+ * photo alone is enough to save.
+ * @param state - Mock state.
+ * @param photoKey - The photo.
+ * @param name - The name typed so far.
+ * @param edit - Kind and place chosen in the sheets.
+ * @returns The form, or undefined for an unknown photo.
+ */
+export function selectPickedForm(
+  state: MockState,
+  photoKey: string,
+  name: string,
+  edit: RecordEdit = {},
+): RecordFormVM | undefined {
+  const lib = library.find((l) => l.key === photoKey)
+  const photo = photos[photoKey]
+  if (!lib || !photo) return undefined
+  const guessed = name.trim() ? kindFromName(name) : undefined
+  const kindId = edit.kindId ?? lib.kindId ?? guessed
+  const at = new Date(lib.at)
+  return {
+    // A photo from another day starts its own meal (the mock never joins it to one).
+    join: { label: '新しい食事', thumbs: [] },
+    photo,
+    name,
+    kind: kindField(
+      lib.kindId ?? guessed,
+      edit.kindId,
+      {},
+      lib.kindId ? 'photo' : 'name',
+    ),
+    previous: previousOf(state, name, lib.at),
+    place: placeField(lib.where, edit.place),
+    time: {
+      value: `${shortDay(dayOf(at), dayOf(new Date(state.now)))} · ${clockTime(at)}`,
+      note: '写真を撮った日時です',
+    },
+    slipName: name.trim() || kindLabel(kindId),
+    kindGroup: kindGroup(kindId),
+    canKeep: true,
   }
 }
 
@@ -1433,7 +1450,7 @@ export function selectPlaceSheet(
     visited,
     near,
     noMatch,
-    overPreview: target.type === 'shot' || target.type === 'picked',
+    overPreview: target.type === 'shot',
   }
 }
 
@@ -1682,7 +1699,8 @@ export function lastKeptId(state: MockState): string {
 /**
  * The keep action of 保存 for a photo picked from the library, at the time it was taken.
  * @param photoKey - The photo.
- * @param edit - What was changed (the place on its preview; the kind and memo in 確認 (複数枚)).
+ * @param edit - What was changed (the kind, the place and the name as memo on the record form;
+ *   the kind and memo in 確認 (複数枚)).
  * @returns Action for the store.
  */
 export function pickedKeepAction(

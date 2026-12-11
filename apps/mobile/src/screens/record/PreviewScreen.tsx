@@ -19,7 +19,6 @@ import { MenuPanel } from '../../components/Menu'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
 import { bottomEdge } from '../../components/Screen'
-import { Spread } from '../../components/Spread'
 import { stripPrintSize } from '../../components/StripPrints'
 import {
   measureInWindow,
@@ -42,7 +41,7 @@ export interface PreviewToastVM {
 /** Props of PreviewScreen. */
 export interface PreviewScreenProps {
   readonly vm: PreviewVM
-  /** × (top left): 撮り直す, or 選び直す for a photo from the library. Swiping down does the same. */
+  /** × (top left): 撮り直す. Swiping down does the same. */
   readonly onRetake?: () => void
   /** ダウンロード in 「…」: the photo goes to the photos app only, not into the record. */
   readonly onDownload?: () => void
@@ -133,13 +132,13 @@ function usePressGuard(): boolean {
 }
 
 /**
- * The preview: after the shutter, and for one photo picked from the library. Like the stories
- * of Instagram, the photo is checked before it is posted: it reaches the top of the screen with
- * its foot where the viewfinder's was (cut a little at the sides), × (top left) takes it again,
- * which meal it joins is between them as on the camera, 「…」 (top right) holds ダウンロード, and
- * under the photo the place line says where. The ink 保存 makes the record: the photo flies into
- * the strip's first print, trimmed on the way to a square, and the screen it was started
- * from comes back with 保存しました stamped. Always dark, as the camera it continues.
+ * The preview after the shutter (a photo picked from the library goes to the record form). Like
+ * the stories of Instagram, the photo is checked before it is posted: it reaches the top of the
+ * screen with its foot where the viewfinder's was (cut a little at the sides), × (top left) takes
+ * it again, which meal it joins is between them as on the camera, 「…」 (top right) holds
+ * ダウンロード, and under the photo the place line says where. The ink 保存 makes the record: the
+ * photo flies into the strip's first print, trimmed on the way to a square, and the screen it was
+ * started from comes back with 保存しました stamped. Always dark, as the camera it continues.
  * Production: pinch to zoom into the photo; the magic tap saves (as it takes the photo in the OS
  * camera); the camera control or a volume button pressed again saves.
  */
@@ -286,7 +285,7 @@ function PreviewBody({
     fly && reduceMotion
       ? shot.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
       : 1
-  const more = vm.source === 'camera' && !vm.locked
+  const more = !vm.locked
 
   return (
     <View ref={root} collapsable={false} style={{ flex: 1 }} onMagicTap={save}>
@@ -346,11 +345,7 @@ function PreviewBody({
           zIndex: 5,
         }}
       >
-        <GlassIconButton
-          icon="close"
-          label={vm.source === 'library' ? '選び直す' : '撮り直す'}
-          onPress={retake}
-        />
+        <GlassIconButton icon="close" label="撮り直す" onPress={retake} />
         {/* Which meal it joins, where the camera says it (the same capsule). */}
         <View style={{ flex: 1, alignItems: 'center' }}>
           <JoinPill join={vm.join} icon={vm.locked ? 'lock' : undefined} />
@@ -380,7 +375,7 @@ function PreviewBody({
             ) : null}
           </View>
         ) : (
-          // Keeps the capsule in the middle when there is no 「…」 (a photo from the library).
+          // Keeps the capsule in the middle when there is no 「…」 (ロック中).
           <View style={{ width: 44 }} />
         )}
       </Animated.View>
@@ -578,7 +573,7 @@ export function PreviewPhotoPage({
   const [menu, setMenu] = useState(menuOpen ?? false)
   const frame = useSafeAreaFrame()
   const insets = useSafeAreaInsets()
-  const more = vm.source === 'camera' && !vm.locked
+  const more = !vm.locked
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <View
@@ -610,11 +605,7 @@ export function PreviewPhotoPage({
             zIndex: 5,
           }}
         >
-          <GlassIconButton
-            icon="close"
-            label={vm.source === 'library' ? '選び直す' : '撮り直す'}
-            onPress={onRetake}
-          />
+          <GlassIconButton icon="close" label="撮り直す" onPress={onRetake} />
           {more ? (
             <View>
               <GlassIconButton
@@ -640,77 +631,6 @@ export function PreviewPhotoPage({
           ) : null}
         </View>
       </View>
-    </View>
-  )
-}
-
-/**
- * The right page of the preview on a spread, for a photo from the library (nothing is pasted on
- * a page yet): which meal it joins as the page's heading, and at the foot the place over 保存,
- * under the right thumb where the shutter was.
- * @returns Page.
- */
-export function PreviewAnswerPage({ vm, onPlace, onSave }: PreviewPagesProps) {
-  const { colors } = useTheme()
-  const s = useSpace()
-  const insets = useSafeAreaInsets()
-  const edge = bottomEdge(insets.bottom)
-  return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.paper,
-        paddingTop: insets.top + s('space8'),
-        paddingBottom: edge,
-        paddingHorizontal: screenMargin,
-        justifyContent: 'space-between',
-        gap: s('space5'),
-      }}
-    >
-      <View style={{ gap: s('space1') }}>
-        {vm.join.title ? (
-          <Text variant="caption" color="inkSecondary">
-            {vm.join.title}
-          </Text>
-        ) : null}
-        <Text variant="title" accessibilityRole="header">
-          {vm.join.label}
-        </Text>
-      </View>
-      <View style={{ gap: s('space4') }}>
-        <PreviewPlace vm={vm} onPlace={onPlace} />
-        <PrimaryButton label="保存" onPress={onSave} />
-      </View>
-    </View>
-  )
-}
-
-/**
- * The preview across a spread, on its own (one photo picked from the library: nothing is pasted
- * on a page yet). After the shutter, the camera's spread shows these pages itself (CameraSpread).
- * @returns Spread.
- */
-export function PreviewSpread(props: PreviewPagesProps) {
-  return (
-    <DarkTheme>
-      <PreviewSpreadBody {...props} />
-    </DarkTheme>
-  )
-}
-
-/**
- * The preview's spread drawn inside the dark theme, so the fold between the pages is the same
- * dark paper.
- * @returns Spread.
- */
-function PreviewSpreadBody(props: PreviewPagesProps) {
-  const { colors } = useTheme()
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <Spread
-        left={<PreviewPhotoPage {...props} />}
-        right={<PreviewAnswerPage {...props} />}
-      />
     </View>
   )
 }
