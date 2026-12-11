@@ -38,7 +38,6 @@ import {
   shutterRoom,
   shutterSize,
   useFinderBox,
-  usePageFinder,
   usePinchZoom,
 } from './finder'
 import { PreviewPhotoPage, PreviewPlace } from './PreviewScreen'
@@ -214,7 +213,14 @@ function FlashButton({
  * way to the OS settings (settings.md: the permission lives in the OS settings).
  * @returns Notice.
  */
-function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
+function CameraDenied({
+  onSettings,
+  top,
+}: {
+  readonly onSettings?: () => void
+  /** Where the content may start: below the bar, which lies on the finder. */
+  readonly top: number
+}) {
   const { colors } = useTheme()
   // Scrolls inside the viewfinder, so the largest text sizes are never cut by its frame.
   return (
@@ -225,7 +231,8 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 36,
-        paddingVertical: 24,
+        paddingTop: top,
+        paddingBottom: 24,
         gap: 14,
       }}
       showsVerticalScrollIndicator={false}
@@ -361,7 +368,7 @@ function CameraBody({ vm, onClose, onShutter, onSettings }: CameraScreenProps) {
       <View
         style={{
           position: 'absolute',
-          top: box.top,
+          top: 0,
           left: 0,
           width: box.width,
           height: box.height,
@@ -370,7 +377,7 @@ function CameraBody({ vm, onClose, onShutter, onSettings }: CameraScreenProps) {
         }}
       >
         {vm.permission === 'denied' ? (
-          <CameraDenied onSettings={onSettings} />
+          <CameraDenied onSettings={onSettings} top={box.cornerTop} />
         ) : (
           <>
             <Animated.View
@@ -425,7 +432,7 @@ function CameraBody({ vm, onClose, onShutter, onSettings }: CameraScreenProps) {
           position: 'absolute',
           left: 0,
           right: 0,
-          top: box.top + box.height,
+          top: box.height,
           bottom: edge,
           alignItems: 'center',
           justifyContent: 'center',
@@ -697,8 +704,12 @@ function FinderPage({
   readonly onSettings?: () => void
 }) {
   const { colors } = useTheme()
-  const box = usePageFinder()
+  const frame = useSafeAreaFrame()
+  const insets = useSafeAreaInsets()
   const pinch = usePinchZoom()
+  // The whole left page, as the preview's photo after the shutter (the shot does not move).
+  const box = { width: frame.width, height: frame.height }
+  const buttonsTop = insets.top + 16
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <View
@@ -706,16 +717,13 @@ function FinderPage({
         collapsable={false}
         style={{
           position: 'absolute',
-          top: box.top,
-          left: box.left,
-          width: box.width,
-          height: box.height,
+          inset: 0,
           overflow: 'hidden',
           backgroundColor: colors.surface,
         }}
       >
         {vm.permission === 'denied' ? (
-          <CameraDenied onSettings={onSettings} />
+          <CameraDenied onSettings={onSettings} top={buttonsTop + 44} />
         ) : (
           <>
             <Animated.View
@@ -744,7 +752,11 @@ function FinderPage({
                 accessible={false}
               />
             </Animated.View>
-            <AlbumCorners width={box.width} height={box.height} />
+            <AlbumCorners
+              width={box.width}
+              height={box.height}
+              insetTop={buttonsTop + 44 + 10}
+            />
             <Animated.View
               pointerEvents="none"
               style={{
@@ -757,12 +769,14 @@ function FinderPage({
                 }),
               }}
             />
-            <View style={{ position: 'absolute', top: 16, right: 16 }}>
+            <View style={{ position: 'absolute', top: buttonsTop, right: 16 }}>
               <FlashButton on={flash} onToggle={onFlash} />
             </View>
           </>
         )}
-        <View style={{ position: 'absolute', top: 16, left: 16, zIndex: 5 }}>
+        <View
+          style={{ position: 'absolute', top: buttonsTop, left: 16, zIndex: 5 }}
+        >
           <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
         </View>
       </View>

@@ -25,73 +25,42 @@ export const shutterRoom = 20
 export const cornerInset = 14
 
 /**
- * Where the 3:4 viewfinder sits, and where the preview keeps the photo after the shutter (the
- * same place and size, so the shot does not move when the preview takes over).
+ * The frame of the viewfinder, and of the photo on the preview after the shutter: the same, so
+ * the shot does not move when the preview takes over. It runs from the top of the screen, under
+ * the clock and the bar, to where a 3:4 finder under the bar would end, across the full width.
+ * Taller than 3:4, it shows the middle of the shot, cut a little at the sides; the photo kept is
+ * 3:4 (direction.md "写真の比率").
  */
 export interface FinderBox {
-  readonly top: number
   readonly width: number
+  /** From the top of the screen to the finder's foot. */
   readonly height: number
-  /** The bar above lies on the photo (a short screen). */
-  readonly overlaid: boolean
-  /** Where the top corner marks go: below the bar when it lies on the photo. */
+  /** Where the top corner marks go: below the bar, which lies on the photo. */
   readonly cornerTop: number
 }
 
 /**
- * The viewfinder's box on this screen. The 3:4 finder always spans the full width. On a short
- * screen it moves up under the bar (the bar's glass lies on the photo) rather than shrinking by
- * height, which would leave black bars at its sides (小さな画面の決まり).
- * @returns The box.
+ * The viewfinder's frame on this screen. Its foot is where a full-width 3:4 finder under the bar
+ * would end; on a short screen that finder moves up under the bar rather than shrinking by
+ * height (小さな画面の決まり), so the shutter keeps its room.
+ * @returns The frame.
  */
 export function useFinderBox(): FinderBox {
   const insets = useSafeAreaInsets()
   const frame = useSafeAreaFrame()
   const edge = bottomEdge(insets.bottom)
   const width = frame.width
-  const height = width / photoRatio.photoCapture
   const place = placeFinder(
     frame.height,
     insets.top,
     cameraBarHeight + 8,
-    height,
+    width / photoRatio.photoCapture,
     edge + shutterSize + shutterRoom * 2,
   )
   return {
-    top: place.top,
     width,
-    height,
-    overlaid: place.overlaid,
-    cornerTop: place.overlaid
-      ? Math.max(cornerInset, insets.top + cameraBarHeight - place.top + 10)
-      : cornerInset,
-  }
-}
-
-/** Where the viewfinder sits on a page of a spread (and the preview's photo after it). */
-export interface PageFinderBox {
-  readonly top: number
-  readonly left: number
-  readonly width: number
-  readonly height: number
-}
-
-/**
- * The viewfinder's box on the left page of a spread: 3:4 across the page's width, in the middle
- * of its height. Only a page too short for it would narrow it.
- * @returns The box.
- */
-export function usePageFinder(): PageFinderBox {
-  const frame = useSafeAreaFrame()
-  const insets = useSafeAreaInsets()
-  const room = frame.height - insets.top - insets.bottom
-  const height = Math.min(frame.width / photoRatio.photoCapture, room)
-  const width = height * photoRatio.photoCapture
-  return {
-    top: insets.top + (room - height) / 2,
-    left: (frame.width - width) / 2,
-    width,
-    height,
+    height: place.top + width / photoRatio.photoCapture,
+    cornerTop: insets.top + cameraBarHeight + 10,
   }
 }
 

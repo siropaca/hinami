@@ -172,9 +172,9 @@ function PreviewBody({
   const frame = useSafeAreaFrame()
   const band = useSideBand()
   const box = useFinderBox()
-  // The photo reaches the top of the screen, under the clock and the bar; its foot stays where
-  // the viewfinder's was. Taller than 3:4, it is cut a little at the sides, never squeezed.
-  const photoHeight = box.top + box.height
+  // The photo keeps the viewfinder's frame: from the top of the screen, under the clock and the
+  // bar, to the finder's foot. Taller than 3:4, it is cut a little at the sides, never squeezed.
+  const photoHeight = box.height
   const ready = usePressGuard()
   const [menu, setMenu] = useState(menuOpen ?? false)
   const [saving, setSaving] = useState(false)
