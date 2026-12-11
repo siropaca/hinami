@@ -115,7 +115,7 @@ export function SettingsScreen({
       <SettingsGroup title="記録">
         <SwitchRow
           label="写真を端末に保存する"
-          note="撮った写真を、写真アプリにも保存します。"
+          note="撮った写真を、カメラロールにも保存します。"
           value={vm.keepPhotos}
           onChange={(on) => onSwitch?.('keepPhotos', on)}
         />

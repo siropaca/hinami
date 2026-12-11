@@ -766,7 +766,7 @@ export function selectDeleteAccount(
       ? [
           {
             label: '端末に保存した写真',
-            note: '写真アプリに保存した写真は、そのまま残ります。',
+            note: 'カメラロールに保存した写真は、そのまま残ります。',
           },
         ]
       : [],

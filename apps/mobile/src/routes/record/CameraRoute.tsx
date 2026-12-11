@@ -21,7 +21,7 @@ import { openOsSettings } from './nav'
 /** The draft key of the shot being checked on the preview. */
 const shotKey = 'shot'
 
-/** How long the preview's toast stays (写真アプリに保存しました). */
+/** How long the preview's toast stays (カメラロールに保存しました). */
 const toastMs = 2400
 
 /**
@@ -89,7 +89,7 @@ export default function CameraRoute() {
             setToast(undefined)
             setPreviewing(false)
           }}
-          onDownload={() => setToast({ text: '写真アプリに保存しました' })}
+          onDownload={() => setToast({ text: 'カメラロールに保存しました' })}
           onPlace={() =>
             router.push({ pathname: '/place', params: { target: shotKey } })
           }

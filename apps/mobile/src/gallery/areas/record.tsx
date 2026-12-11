@@ -934,7 +934,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'camera',
     title: 'カメラ',
-    note: 'いつも暗い。撮るだけにし、写真の選択と写真なしで記録は帯の ＋ のメニューで選ぶ。3:4 のファインダーに、アルバムの写真の角のような印。上の真ん中にどの食事に入るか、× は左上、フラッシュは右上 (シャッターのあとのプレビューの × と同じ位置)',
+    note: 'いつも暗い。撮るだけにし、写真の選択と写真なしで記録は帯の ＋ のメニューで選ぶ。3:4 のファインダーに、アルバムの写真の角のような印。上の真ん中にどの食事に入るか、× は左上、フラッシュは右上 (シャッターのあとのプレビューの × と同じ位置)。1× と 2× のボタンは置かず、2 本の指で広げてズームする',
     wide: (s) => <CameraSpread vm={selectCamera(s)} onClose={noop} />,
     render: (s) => <CameraScreen vm={selectCamera(s)} onClose={noop} />,
   },
@@ -1010,7 +1010,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview',
     title: 'プレビュー (新しい食事)',
-    note: 'シャッターのあと。写真はファインダーの位置のまま。左上の × で撮り直す、右上の「…」にダウンロード。下に上の行、場所の行 (地名と金の「場所を変更」)、墨の「保存」。以前記録した店は、場所の行を押して開く変更の中で選ぶ。保存すると写真が帯へ飛ぶ',
+    note: 'シャッターのあと。写真はファインダーの位置のまま。左上の × で撮り直す、右上の「…」にダウンロード、その間にカメラと同じくどの食事に入るか。場所 (地名と金の「場所を変更」) は、タブバーと同じぼかしの箱で写真の下の端に乗せる。墨の「保存」は下のまま。以前記録した店は、場所の箱を押して開く場所の変更の中で選ぶ。保存すると写真が帯へ飛ぶ',
     variants: ['light', 'large'],
     wide: (s) => previewSpread(s, selectPreview(s)),
     render: (s) => <PreviewScreen vm={selectPreview(s)} />,
@@ -1019,7 +1019,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-shop',
     title: 'プレビュー (店を選んだあと)',
-    note: '変更で店を選んだあと。場所の行に店名が墨で入り、金の「場所を変更」は > に替わる',
+    note: '場所の変更で店を選んだあと。場所の箱に店名が墨で入り、金の「場所を変更」は > に替わる',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s, { choice: yuge })),
     render: (s) => <PreviewScreen vm={selectPreview(s, { choice: yuge })} />,
@@ -1028,7 +1028,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-current',
     title: 'プレビュー (いまの食事に足す)',
-    note: '同じ食事の2品目から。上の行に「いまの食事に足す · 2品目」と、その食事の写真を小さく並べ、ほかの店と気づけるようにする。場所の行は、いまの食事の店',
+    note: '同じ食事の2品目から。上の真ん中に「いまの食事に足す 2品目」と、その食事の写真を小さく並べ、ほかの店と気づけるようにする。場所の箱は、いまの食事の店',
     variants: ['light', 'large'],
     state: settled,
     wide: (s) => previewSpread(s, selectPreview(s)),
@@ -1038,7 +1038,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-home-hint',
     title: 'プレビュー (家をまだ覚えていない)',
-    note: 'はじめの 3 回まで。場所の行の下に、押すと家を選べることを添える',
+    note: 'はじめの 3 回まで。場所の箱の中、地名の下に、押すと家を選べることを添える',
     variants: ['light'],
     render: (s) => (
       <PreviewScreen vm={selectPreview(s, { homeUnknown: true })} />
@@ -1048,7 +1048,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-moving',
     title: 'プレビュー (移動中)',
-    note: '電車や車で速く動いているとき。店の候補は出さず、場所は「移動中」。押すと変更が開き、店名で検索できる',
+    note: '電車や車で速く動いているとき。店の候補は出さず、場所は「移動中」。押すと場所の変更が開き、店名で検索できる',
     variants: ['light'],
     render: (s) => (
       <PreviewScreen vm={selectPreview(s, { here: { type: 'moving' } })} />
@@ -1058,7 +1058,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-menu',
     title: 'プレビュー (「…」のメニュー)',
-    note: '「…」にはダウンロードだけ。OS のメニューと同じく、右に記号を添える。写真アプリに保存し、記録にはならない',
+    note: '「…」にはダウンロードだけ。OS のメニューと同じく、右に記号を添える。カメラロールに保存し、記録にはならない',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s), true),
     render: (s) => <PreviewScreen vm={selectPreview(s)} menuOpen />,
@@ -1067,12 +1067,12 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-downloaded',
     title: 'プレビュー (ダウンロードしたあと)',
-    note: '写真アプリに入ったことを、写真の上に短く知らせる。記録の「保存しました」と分けるため、行き先を添える',
+    note: 'カメラロールに入ったことを、写真の上に短く知らせる。記録の「保存しました」と分けるため、行き先を添える',
     variants: ['light'],
     render: (s) => (
       <PreviewScreen
         vm={selectPreview(s)}
-        toast={{ text: '写真アプリに保存しました' }}
+        toast={{ text: 'カメラロールに保存しました' }}
       />
     ),
   },
@@ -1080,7 +1080,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-download-denied',
     title: 'プレビュー (写真への追加が許可されていない)',
-    note: 'ダウンロードしようとして、写真アプリへの追加を許していなかったとき。その場で OS の設定へ案内する',
+    note: 'ダウンロードしようとして、写真への追加を許していなかったとき。その場で OS の設定へ案内する',
     variants: ['light'],
     render: (s) => (
       <PreviewScreen
@@ -1096,7 +1096,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-picked',
     title: 'プレビュー (写真を選択で1枚)',
-    note: '撮ったあとと同じ画面。× は選び直す、「…」はない (写真アプリにある写真のため)。上の行は撮った日時。場所は写真の位置から',
+    note: '撮ったあとと同じ画面。× は選び直す、「…」はない (カメラロールにある写真のため)。上の真ん中は「新しい食事」と撮った日時。場所は写真の位置から',
     variants: ['light', 'large'],
     wide: (s) => {
       const vm = selectPickedPreview(s, 'curry2')
@@ -1589,8 +1589,8 @@ const screens: readonly GalleryEntry[] = [
   {
     ...cameraEntry,
     id: 'place-sheet',
-    title: '変更 (プレビューから)',
-    note: '場所の行を押すと、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。検索の下に家と店ではない、その下に以前記録した店と近くの店。検索の欄に触れると上まで広がる',
+    title: '場所の変更 (プレビューから)',
+    note: '場所の箱を押すと、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。題は置かず、検索の欄から始まる。検索の下に家と店ではない、その下に以前記録した店と近くの店。検索の欄に触れると上まで広がる',
     variants: ['light', 'large'],
     wide: (s) =>
       placeBeside(
@@ -1607,7 +1607,7 @@ const screens: readonly GalleryEntry[] = [
   {
     ...cameraEntry,
     id: 'place-sheet-hashigo',
-    title: '変更 (いまの食事と違う店へ)',
+    title: '場所の変更 (いまの食事と違う店へ)',
     note: 'はしごの 2 軒目など。ほかの場所を選ぶと、この品から新しい食事になることを先に知らせる',
     variants: ['light'],
     state: settled,
@@ -1621,7 +1621,7 @@ const screens: readonly GalleryEntry[] = [
   {
     ...cameraEntry,
     id: 'place-sheet-search',
-    title: '変更 (検索して見つからないとき)',
+    title: '場所の変更 (検索して見つからないとき)',
     note: 'オープンデータにない店。打った名前で、その場で店を追加できる。追加した店は自分の記録にだけ入る',
     variants: ['light'],
     render: (s) => (
@@ -1635,7 +1635,7 @@ const screens: readonly GalleryEntry[] = [
   {
     ...cameraEntry,
     id: 'place-sheet-offline',
-    title: '変更 (電波がない)',
+    title: '場所の変更 (電波がない)',
     note: '近くの店を出せないと知らせ、家・店ではない・店名の検索だけにする。入れた名前は仮の店にし、電波が戻ったら近くの同じ名前の店に結ぶ',
     variants: ['light'],
     render: (s) => (
@@ -1650,8 +1650,8 @@ const screens: readonly GalleryEntry[] = [
   {
     id: 'place-sheet-meal',
     area: 'record',
-    title: '変更 (確認カードや日々から)',
-    note: '日々の「場所を変更」や確認カードからは、上まで開く。中身と題はプレビューからと同じ。選んだ店は、同じ食事の品すべてに入る',
+    title: '場所の変更 (確認カードや日々から)',
+    note: '日々の「場所を変更」や確認カードからは、上まで開く。中身はプレビューからと同じ (題は置かない)。選んだ店は、同じ食事の品すべてに入る',
     state: withRecordDemo,
     wide: (s) =>
       besideConfirm(
@@ -1683,7 +1683,7 @@ const screens: readonly GalleryEntry[] = [
   {
     id: 'place-sheet-home',
     area: 'record',
-    title: '変更 (家で撮った)',
+    title: '場所の変更 (家で撮った)',
     note: '家の記録。家が選ばれていて、近くの店も選べる',
     variants: ['light', 'dark', 'large'],
     state: withRecordDemo,
@@ -1717,7 +1717,7 @@ const screens: readonly GalleryEntry[] = [
   {
     ...cameraEntry,
     id: 'place-sheet-no-location',
-    title: '変更 (位置情報がない)',
+    title: '場所の変更 (位置情報がない)',
     note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する',
     variants: ['light'],
     render: (s) => {

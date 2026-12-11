@@ -1,4 +1,4 @@
-import { quietMotion, screenMargin } from '@hinami/design'
+import { screenMargin } from '@hinami/design'
 import type { Photo } from '@hinami/domain'
 import { Image } from 'expo-image'
 import {
@@ -41,8 +41,9 @@ import {
   shutterSize,
   useFinderBox,
   usePageFinder,
+  usePinchZoom,
 } from './finder'
-import { PreviewPhotoPage, PreviewPlace } from './PreviewScreen'
+import { PreviewPhotoPage } from './PreviewScreen'
 import { DarkTheme, JoinPill } from './parts'
 import type { CameraVM, PreviewVM } from './types'
 
@@ -126,58 +127,6 @@ function AlbumCorners({
         />
       </Svg>
     </Animated.View>
-  )
-}
-
-/**
- * The 1× · 2× choice on glass. 2× keeps plates from bending at the edges, which suits food.
- * @returns Zoom pill.
- */
-function ZoomPill({
-  zoom,
-  onZoom,
-}: {
-  readonly zoom: 1 | 2
-  readonly onZoom: (z: 1 | 2) => void
-}) {
-  const { appearance } = useTheme()
-  const pill =
-    appearance === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)'
-  return (
-    <Glass
-      interactive
-      style={{ flexDirection: 'row', borderRadius: 20, padding: 3, gap: 2 }}
-    >
-      {([1, 2] as const).map((z) => {
-        const on = z === zoom
-        return (
-          <Pressable
-            key={z}
-            onPress={() => onZoom(z)}
-            accessibilityRole="button"
-            accessibilityLabel={`${z} 倍`}
-            accessibilityState={{ selected: on }}
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: on ? pill : 'transparent',
-            }}
-          >
-            <Text
-              variant="caption"
-              color={on ? 'gold' : 'ink'}
-              allowFontScaling={false}
-              style={{ fontWeight: '600', fontSize: 12, lineHeight: 15 }}
-            >
-              {`${z}×`}
-            </Text>
-          </Pressable>
-        )
-      })}
-    </Glass>
   )
 }
 
@@ -375,22 +324,13 @@ function CameraBody({
   onDiscarded,
   onSettings,
 }: CameraScreenProps) {
-  const { colors, reduceMotion } = useTheme()
+  const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const box = useFinderBox()
   const [flash, setFlash] = useState(false)
-  const [zoom, setZoom] = useState<1 | 2>(1)
   const [busy, setBusy] = useState(false)
   const blink = useRef(new Animated.Value(0)).current
-  const zoomV = useRef(new Animated.Value(1)).current
-  useEffect(() => {
-    Animated.timing(zoomV, {
-      toValue: zoom,
-      duration: reduceMotion ? 0 : quietMotion.slideMs,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start()
-  }, [zoom, reduceMotion, zoomV])
+  const pinch = usePinchZoom()
   const edge = bottomEdge(insets.bottom)
 
   const shoot = () => {
@@ -489,10 +429,21 @@ function CameraBody({
         ) : (
           <>
             <Animated.View
+              {...pinch.handlers}
+              accessible
+              accessibilityLabel="カメラのプレビュー"
+              accessibilityRole="adjustable"
+              accessibilityValue={{ text: pinch.label }}
+              accessibilityHint="2 本の指で広げると、ズームします"
+              accessibilityActions={[
+                { name: 'increment' },
+                { name: 'decrement' },
+              ]}
+              onAccessibilityAction={pinch.onAccessibilityAction}
               style={{
                 position: 'absolute',
                 inset: 0,
-                transform: [{ scale: zoomV }],
+                transform: [{ scale: pinch.scale }],
               }}
             >
               <Image
@@ -500,8 +451,7 @@ function CameraBody({
                 style={{ width: box.width, height: box.height }}
                 contentFit="cover"
                 transition={160}
-                accessible
-                accessibilityLabel="カメラのプレビュー"
+                accessible={false}
               />
             </Animated.View>
             <AlbumCorners
@@ -521,17 +471,6 @@ function CameraBody({
                 }),
               }}
             />
-            <View
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 14,
-                alignItems: 'center',
-              }}
-            >
-              <ZoomPill zoom={zoom} onZoom={setZoom} />
-            </View>
           </>
         )}
       </View>
@@ -622,7 +561,6 @@ function CameraSpreadBody({
 }: CameraSpreadProps) {
   const { colors, reduceMotion } = useTheme()
   const [flash, setFlash] = useState(false)
-  const [zoom, setZoom] = useState<1 | 2>(1)
   const [busy, setBusy] = useState(false)
   const [flight, setFlight] = useState<
     { readonly from: WindowBox; readonly to: WindowBox } | undefined
@@ -711,14 +649,13 @@ function CameraSpreadBody({
               hidden={flight !== undefined}
               onRetake={onRetake}
               onDownload={onDownload}
+              onPlace={onPlace}
               menuOpen={menuOpen}
             />
           ) : (
             <FinderPage
               vm={vm}
               finderRef={finder}
-              zoom={zoom}
-              onZoom={setZoom}
               flash={flash}
               onFlash={() => setFlash((f) => !f)}
               blink={blink}
@@ -733,10 +670,7 @@ function CameraSpreadBody({
             slotRef={slot}
             foot={
               preview ? (
-                <View style={{ gap: 20 }}>
-                  <PreviewPlace vm={preview} onPlace={onPlace} />
-                  <PrimaryButton label="保存" onPress={save} />
-                </View>
+                <PrimaryButton label="保存" onPress={save} />
               ) : (
                 <View
                   style={{
@@ -807,14 +741,12 @@ function CameraSpreadBody({
 /**
  * The left page of the camera spread: the 3:4 viewfinder across the page's width, in the middle
  * of its height, with the album corners, × at its top left (where the preview's × comes after the
- * shutter), the flash at its top right and 1× · 2× at its foot.
+ * shutter) and the flash at its top right. Two fingers zoom in (usePinchZoom).
  * @returns Page.
  */
 function FinderPage({
   vm,
   finderRef,
-  zoom,
-  onZoom,
   flash,
   onFlash,
   blink,
@@ -824,24 +756,14 @@ function FinderPage({
   readonly vm: CameraVM
   readonly onClose?: () => void
   readonly finderRef: RefObject<HostInstance | null>
-  readonly zoom: 1 | 2
-  readonly onZoom: (z: 1 | 2) => void
   readonly flash: boolean
   readonly onFlash: () => void
   readonly blink: Animated.Value
   readonly onSettings?: () => void
 }) {
-  const { colors, reduceMotion } = useTheme()
-  const zoomV = useRef(new Animated.Value(zoom)).current
+  const { colors } = useTheme()
   const box = usePageFinder()
-  useEffect(() => {
-    Animated.timing(zoomV, {
-      toValue: zoom,
-      duration: reduceMotion ? 0 : quietMotion.slideMs,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start()
-  }, [zoom, reduceMotion, zoomV])
+  const pinch = usePinchZoom()
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <View
@@ -862,10 +784,21 @@ function FinderPage({
         ) : (
           <>
             <Animated.View
+              {...pinch.handlers}
+              accessible
+              accessibilityLabel="カメラのプレビュー"
+              accessibilityRole="adjustable"
+              accessibilityValue={{ text: pinch.label }}
+              accessibilityHint="2 本の指で広げると、ズームします"
+              accessibilityActions={[
+                { name: 'increment' },
+                { name: 'decrement' },
+              ]}
+              onAccessibilityAction={pinch.onAccessibilityAction}
               style={{
                 position: 'absolute',
                 inset: 0,
-                transform: [{ scale: zoomV }],
+                transform: [{ scale: pinch.scale }],
               }}
             >
               <Image
@@ -873,8 +806,7 @@ function FinderPage({
                 style={{ width: box.width, height: box.height }}
                 contentFit="cover"
                 transition={160}
-                accessible
-                accessibilityLabel="カメラのプレビュー"
+                accessible={false}
               />
             </Animated.View>
             <AlbumCorners width={box.width} height={box.height} />
@@ -892,17 +824,6 @@ function FinderPage({
             />
             <View style={{ position: 'absolute', top: 16, right: 16 }}>
               <FlashButton on={flash} onToggle={onFlash} />
-            </View>
-            <View
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 16,
-                alignItems: 'center',
-              }}
-            >
-              <ZoomPill zoom={zoom} onZoom={onZoom} />
             </View>
           </>
         )}

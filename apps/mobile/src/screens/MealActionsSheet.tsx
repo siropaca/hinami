@@ -76,7 +76,7 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
           <HeadingGroup>
             <Text variant="heading">この食事を消しますか？</Text>
             <Text variant="body" color="inkSecondary">
-              写真と品の記録、付けた好みも消えます。元には戻せません。端末の写真アプリに保存した写真は、そのまま残ります。
+              写真と品の記録、付けた好みも消えます。元には戻せません。カメラロールに保存した写真は、そのまま残ります。
             </Text>
           </HeadingGroup>
         </ScrollView>

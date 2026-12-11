@@ -4,18 +4,14 @@ import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
-import {
-  GroupLabel,
-  SheetHeading,
-  SheetSearchField,
-} from '../../components/SheetParts'
+import { GroupLabel, SheetSearchField } from '../../components/SheetParts'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { ChoiceRow } from './parts'
 import type { PlaceRowVM, PlaceSheetVM } from './types'
 
 /**
- * Height of 変更 over the preview: about two thirds of the screen, so the top of the photo stays
+ * Height of 場所の変更 over the preview: about two thirds of the screen, so the top of the photo stays
  * in view (recording.md "場所の変更").
  */
 export const overPreviewDetent = 0.66
@@ -33,11 +29,12 @@ export interface PlaceSheetProps {
 }
 
 /**
- * 変更: the place of a record. The same sheet and title wherever it is opened (the preview's
- * place line, 場所を変更 on 日々, the strip, a meal), so what was pressed and the title agree for a
- * shop, home or 店ではない alike. The search field, then 家 and 店ではない always under it however
- * many shops there are, then 以前記録した店 (only when there are any) and 近くの店. One press
- * chooses and closes; closing without one leaves the place line as it was.
+ * 場所の変更: the place of a record. The same sheet wherever it is opened (the preview's place
+ * box, 場所を変更 on 日々, the strip, a meal). It has no title: 場所を変更 was just pressed, and the
+ * search field says what to do. It keeps 場所を変更 as its name for VoiceOver. The search field,
+ * then 家 and 店ではない always under it however many shops there are, then 以前記録した店 (only
+ * when there are any) and 近くの店. One press chooses and closes; closing without one leaves the
+ * place as it was.
  * Production: 地図で選ぶ when the location is rough, and the buildings of a busy street with their
  * shops inside, come in at the top of 近くの店 (recording.md "場所の変更"); the mock does not draw
  * them yet.
@@ -53,16 +50,17 @@ export function PlaceSheet({
   return (
     <ScrollView
       style={{ flex: 1 }}
+      accessibilityLabel="場所を変更"
       contentContainerStyle={{
+        paddingTop: s('space3'),
         paddingHorizontal: 20,
         paddingBottom: s('space10'),
       }}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <SheetHeading title="変更" />
       {vm.notice ? (
-        <View style={{ marginTop: s('space3'), gap: s('space2') }}>
+        <View style={{ gap: s('space2') }}>
           <Text variant="subhead" color="inkSecondary">
             {vm.notice.text}
           </Text>
@@ -76,7 +74,7 @@ export function PlaceSheet({
           ) : null}
         </View>
       ) : null}
-      <View style={{ marginTop: s('space4') }}>
+      <View style={{ marginTop: vm.notice ? s('space4') : 0 }}>
         <SheetSearchField
           value={vm.query}
           onChangeText={onQuery}

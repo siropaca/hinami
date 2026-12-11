@@ -269,7 +269,7 @@ function keepPlace(
 }
 
 /**
- * A meal's place as a choice in 変更 (ここで記録 starts with it chosen).
+ * A meal's place as a choice in 場所の変更 (ここで記録 starts with it chosen).
  * @param place - The place.
  * @returns The choice, or undefined for an area (nothing was chosen there).
  */
@@ -889,8 +889,15 @@ export function selectPreview(
   return {
     photo: photos[subject.photo] ?? photoFallback(),
     source: 'camera',
-    join: joins ? `いまの食事に足す · ${prints.length + 1}品目` : '新しい食事',
-    joinThumbs: joins ? prints.slice(-3).map(thumbOf) : [],
+    join: opts.locked
+      ? { label: 'ロック中', thumbs: [] }
+      : joins
+        ? {
+            label: 'いまの食事に足す',
+            title: `${prints.length + 1}品目`,
+            thumbs: prints.slice(-3).map(thumbOf),
+          }
+        : { label: '新しい食事', thumbs: [] },
     place,
     locked: opts.locked,
   }
@@ -1096,8 +1103,11 @@ export function selectPickedPreview(
   return {
     photo,
     source: 'library',
-    join: `新しい食事 · ${libraryWhen(state, lib.at)}`,
-    joinThumbs: [],
+    join: {
+      label: '新しい食事',
+      title: libraryWhen(state, lib.at),
+      thumbs: [],
+    },
     place: previewPlace(lib.where, choice, {}),
   }
 }
@@ -1346,7 +1356,7 @@ function placeNotice(
 }
 
 /**
- * Builds 変更 (the place sheet).
+ * Builds 場所の変更 (the place sheet).
  * @param state - Mock state.
  * @param target - The record being edited.
  * @param edit - Its edit (the chosen place is checked).

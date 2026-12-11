@@ -89,10 +89,12 @@ export interface PreviewVM {
    * (選び直す) and there is no 「…」 (the photo is in the photos app already).
    */
   readonly source: 'camera' | 'library'
-  /** The small line: 新しい食事, いまの食事に足す · 2品目, 新しい食事 · 昨日 21:00. */
-  readonly join: string
-  /** Prints of the meal it joins, so another shop is noticed before reading (はしご). */
-  readonly joinThumbs: readonly ThumbVM[]
+  /**
+   * Which meal it joins, in the same capsule as the camera's, between × and 「…」: 新しい食事,
+   * いまの食事に足す · 2品目 with that meal's prints (so another shop is noticed before reading,
+   * はしご), 新しい食事 · 昨日 21:00 for a photo from the library, ロック中.
+   */
+  readonly join: JoinVM
   readonly place: PreviewPlaceVM
   /** Shot from the lock screen: the place is chosen after unlocking, and there is no 「…」. */
   readonly locked?: boolean
@@ -181,7 +183,7 @@ export interface NoPhotoVM {
   readonly canKeep: boolean
 }
 
-/** One row of 変更 (the place sheet). */
+/** One row of 場所の変更 (the place sheet). */
 export interface PlaceRowVM {
   readonly id: string
   readonly icon: IconName
@@ -198,7 +200,7 @@ export interface PlaceNoticeVM {
 }
 
 /**
- * 変更 (the place sheet): the search field, 家 and 店ではない always under it, then 以前記録した店
+ * 場所の変更 (the place sheet): the search field, 家 and 店ではない always under it, then 以前記録した店
  * and 近くの店. The same contents wherever it opens (the preview, 日々's 場所を変更, the confirm card).
  */
 export interface PlaceSheetVM {

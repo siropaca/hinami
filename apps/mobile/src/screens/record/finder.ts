@@ -1,4 +1,11 @@
 import { photo as photoRatio } from '@hinami/design'
+import { useMemo, useRef, useState } from 'react'
+import {
+  type AccessibilityActionEvent,
+  Animated,
+  type GestureResponderHandlers,
+  PanResponder,
+} from 'react-native'
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -85,5 +92,81 @@ export function usePageFinder(): PageFinderBox {
     left: (frame.width - width) / 2,
     width,
     height,
+  }
+}
+
+/** How far two fingers zoom the viewfinder in. */
+export const maxZoom = 5
+
+/** The viewfinder's zoom by pinching, and the same for VoiceOver. */
+export interface PinchZoom {
+  /** The viewfinder's scale (1 to maxZoom). */
+  readonly scale: Animated.Value
+  /** Give to the view the fingers touch (the viewfinder). */
+  readonly handlers: GestureResponderHandlers
+  /** The zoom as read aloud: 1倍, 2.5倍. */
+  readonly label: string
+  /** VoiceOver: swiping up or down on the viewfinder zooms by one step (adjustable). */
+  readonly onAccessibilityAction: (e: AccessibilityActionEvent) => void
+}
+
+/**
+ * Zoom by spreading two fingers on the viewfinder, as the OS camera does: there are no 1× and 2×
+ * buttons. The zoom keeps where the fingers left it, between 1 and maxZoom. VoiceOver zooms by
+ * one step with the adjustable swipes, so the zoom stays reachable without the gesture.
+ * Production: expo-camera's zoom, from the same value.
+ * @returns The scale and the handlers.
+ */
+export function usePinchZoom(): PinchZoom {
+  const scale = useRef(new Animated.Value(1)).current
+  const now = useRef(1)
+  const [shown, setShown] = useState(1)
+  const responder = useMemo(() => {
+    let from: { distance: number; zoom: number } | undefined
+    const end = () => {
+      from = undefined
+      setShown(now.current)
+    }
+    return PanResponder.create({
+      onStartShouldSetPanResponder: (e) => e.nativeEvent.touches.length >= 2,
+      onMoveShouldSetPanResponder: (e) => e.nativeEvent.touches.length >= 2,
+      onPanResponderMove: (e) => {
+        const [a, b] = e.nativeEvent.touches
+        if (!a || !b) {
+          from = undefined
+          return
+        }
+        const distance = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY)
+        if (!from || from.distance === 0) {
+          from = { distance, zoom: now.current }
+          return
+        }
+        const z = Math.min(
+          maxZoom,
+          Math.max(1, (from.zoom * distance) / from.distance),
+        )
+        now.current = z
+        scale.setValue(z)
+      },
+      onPanResponderRelease: end,
+      onPanResponderTerminate: end,
+    })
+  }, [scale])
+  const onAccessibilityAction = (e: AccessibilityActionEvent) => {
+    const z =
+      e.nativeEvent.actionName === 'increment'
+        ? Math.min(maxZoom, Math.floor(now.current) + 1)
+        : e.nativeEvent.actionName === 'decrement'
+          ? Math.max(1, Math.ceil(now.current) - 1)
+          : now.current
+    now.current = z
+    scale.setValue(z)
+    setShown(z)
+  }
+  return {
+    scale,
+    handlers: responder.panHandlers,
+    label: `${Math.round(shown * 10) / 10}倍`,
+    onAccessibilityAction,
   }
 }
