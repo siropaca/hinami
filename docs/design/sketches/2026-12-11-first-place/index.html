@@ -77,6 +77,12 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .place small .th { display: inline-flex; gap: 3px; vertical-align: -4px; margin-left: 6px; }
 .place small .th img { width: 16px; height: 16px; border-radius: 2px; }
 .place .note.hint { color: var(--ink); }
+/* shops chosen here before: small chips under the place line (2nd visit) */
+.visit { margin-top: 7px; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.visit small { display: inline; flex: none; white-space: nowrap; font-size: 10px; color: var(--sub); margin-right: 2px; }
+.visit .vc { flex: none; height: 28px; border-radius: 14px; border: 1px solid var(--sub); padding: 0 11px 0 3px; display: flex; align-items: center; gap: 6px; font-family: "Hiragino Mincho ProN", serif; font-size: 12px; white-space: nowrap; }
+.visit .vc img { width: 22px; height: 22px; border-radius: 50%; }
+.visit .vc.next { border-radius: 14px; }
 .discard { position: absolute; left: 14px; top: 372px; width: 42px; height: 56px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1.5px #F2EDE4; z-index: 3; }
 .discard img { width: 42px; height: 56px; border-radius: 0; }
 .toast .ta { margin-left: 10px; color: var(--gold); font-weight: 600; }
@@ -204,6 +210,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
       <li>家と覚えた場所 (職場) で行を押すと、「買ってきたもの」を先頭に開き、同じ建物と近くの店を出す。選ぶと、行は家のまま、下に「パン屋 こむぎ · 買ってきた」</li>
       <li>選ばずに残せば、地名のまま記録は完成し、日々の行に金の「店を選ぶ」が出る。あとから開くシートも、同じ中身と同じ題「場所を選ぶ」。その食事の写真をすべて上に並べ、候補は撮った時の位置で出す</li>
       <li>同じ食事の 2 枚目からは、食事の場所が入っている。店が決まっている食事で別の場所を選ぶと、その品から新しい食事に分かれ、上の行が「新しい食事」に変わる (はしご)。店が決まっていない食事で店を選ぶと、食事の店になる</li>
+      <li>2 回目からは、行ったことのある店が撮った位置のまわりにあれば、場所の行の下に「前に選んだ店」と、写真を添えた小さな選びを多くて 2 つ出す。押せば 1 回で店が入り、押さなければ何も入らない。オープンデータの候補は出さない (作り手の判断)</li>
       <li>残す前に離れても、写真は失わない。シャッターの時点で端末に書いておき、アプリが閉じられていたら、次に開いたときに同じプレビューに戻る。自動で記録にはしない</li>
       <li>写真から 1 枚選んだときも、同じプレビューにする (前は確認カード)。場所は写真に残った位置から出し、上の行に撮った日時を出す。左上は「選び直す」。写真に保存は出さない</li>
       <li>プレビューに出さないもの: 種類、メモ、好み、シェア。今と同じく、帯 → 編集する の確認カードで直す。取り消すは、いまの食事のシートだけ。帯の印は、残してもとの画面に戻ったときに押す (今と同じ)</li>
@@ -239,17 +246,16 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
       <li>位置が粗いとき: 知らせの右に「地図で選ぶ」を置き、地図で決めたあとはまわりの一覧に戻す (8)</li>
       <li>写真から選んだ写真が、もう残した食事と同じ夜なら、「昨日の食事に足す」と出す (10)。速く動いているときの行は「移動中」にした (12)</li>
       <li>小さな直し: 節の名「ここで食べた」を「この場所で」に (飲み物にも合うように)。帯の「最後の記録」を「前の食事」に。文の中の店名を「」で括る。いまの食事の店に印を付ける。プレビューが出てから 0.3 秒は押下を受けない。種類の判定は残してから写真を送る。読み上げは写真、上の行、場所の行、残すの順で、2 本指の 2 回たたきで残す。本体のボタンの 2 押し目で残す (作れるかは技術の確認)</li>
+      <li>2 回目からの訪問: 場所の行の下に、行ったことのある店を写真を添えた小さな選びで出す (13)。外した「〇〇 かもしれません」の申し出に当たるかを作り手に確かめ、出すと決まった (作り手の判断「a. 出す」)。根拠は自分で選んだ店だけで、押すまで何も入らない</li>
       <li>文書の食い違いを直した: onboarding.md の写真の許可の時、direction.md の書く欄のあるシートの段 (場所を選ぶを例外に)、Duo の見開きのカメラ</li>
     </ul>
     <h2>見送ったこと</h2>
     <ul>
-      <li>2 回目からの訪問で、場所の行の下に、自分で選んだことのある店を小さな選びで出す手 (レビューの D)。2026-12-11 に外した「〇〇 かもしれません」の申し出に当たるかを、作り手に確かめてから決める。それまでは、シートの先頭に行った店が来る今の形のまま</li>
       <li>残したあともカメラのままにして、続けて撮る形。残したら記録を始めた画面に戻る、の作り手の判断 (2026-11-28) に触れるため。コースや家ごはんで 1 品ごとに行き来が増える重さは残る</li>
     </ul>
     <h2>まだ描いていないもの (次に描く順)</h2>
-    <p>1. 2 回目からの訪問。店の多い所のいつもの店は、毎回、地名と「店を選ぶ」になる。選びたい人は、店を選ぶ → 行った店 (先頭) の 2 回が毎回足される。前の名前の分からない店と同じかを聞く場面もここで描く<br>
-    2. 写真から複数枚選んだとき (今は、食事ごとにまとめた一覧)。ロック画面から撮ったとき (ロック中に撮る拡張は通信も共有の入れ物も使えないので、場所の行は「ロックを解除すると、場所を選べます」)。背の低い画面 (iPhone SE) と、iPhone Duo の見開きのプレビュー。電波がないときに行に出す地名<br>
-    3. 店のページ (名前の編集、まとめる、記録を移す)、食事の詳細と地図のピンから直す、1 つの食事で品ごとに店が違う場面、データにないチェーンの支店</p>
+    <p>1. 写真から複数枚選んだとき (今は、食事ごとにまとめた一覧)。ロック画面から撮ったとき (ロック中に撮る拡張は通信も共有の入れ物も使えないので、場所の行は「ロックを解除すると、場所を選べます」)。背の低い画面 (iPhone SE) と、iPhone Duo の見開きのプレビュー。電波がないときに行に出す地名<br>
+    2. 店のページ (名前の編集、まとめる、記録を移す)、食事の詳細と地図のピンから直す、1 つの食事で品ごとに店が違う場面、データにないチェーンの支店</p>
   </section>
 </div>
 <script>
@@ -335,7 +341,8 @@ function cameraPhone(o) {
 /**
  * The preview's inner markup: the photo where the viewfinder was, 撮り直す and 保存 on top, the place line and 残す below.
  * @param {{pic: string, join?: string, joinPics?: string[], place: string, none?: boolean, action?: string, note?: string, hint?: string, back?: string,
- *   save?: boolean, saved?: boolean, toast?: string, toastAction?: string, next?: string}} o - Contents; next is one of back, save, place, keep.
+ *   save?: boolean, saved?: boolean, toast?: string, toastAction?: string, visits?: {pic: string, name: string, next?: boolean}[], next?: string}} o
+ *   - Contents; visits are the shops chosen here before; next is one of back, save, place, keep.
  * @returns {string} Markup.
  */
 function previewInner(o) {
@@ -345,11 +352,14 @@ function previewInner(o) {
   const toast = o.toast ? `<div class="toast">${o.toast}${o.toastAction ? `<span class="ta">${o.toastAction}</span>` : ''}</div>` : ''
   const right = o.action ? `<span class="a">${o.action}</span>` : icon('chev')
   const note = (o.note ? `<div class="note">${o.note}</div>` : '') + (o.hint ? `<div class="note hint">${o.hint}</div>` : '')
+  const visits = o.visits
+    ? `<div class="visit"><small>前に選んだ店</small>${o.visits.map((v) => `<span class="vc${nx(v.next)}"><img src="${photo(v.pic, 22)}" alt="">${v.name}</span>`).join('')}</div>`
+    : ''
   const th = o.joinPics ? `<span class="th">${o.joinPics.map((k) => `<img src="${photo(k, 16)}" alt="">`).join('')}</span>` : ''
   return `<div class="vf"><img src="${photo(o.pic, 300, 400)}" alt=""></div>
     <div class="ctop"><span class="pill${nx(o.next === 'back')}">${icon('back')}${o.back ?? '撮り直す'}</span>${save}</div>${toast}
     <div class="place"><small>${o.join ?? '新しい食事 · 今日 12:10'}${th}</small>
-      <div class="l${nx(o.next === 'place')}"><span class="n${o.none ? ' none' : ''}">${o.place}</span>${right}</div>${note}</div>
+      <div class="l${nx(o.next === 'place')}"><span class="n${o.none ? ' none' : ''}">${o.place}</span>${right}</div>${note}${visits}</div>
     <div class="keep${nx(o.next === 'keep')}">残す</div>`
 }
 
@@ -756,7 +766,7 @@ const PATTERNS = [
     facts: [
       ['選ぶ手間', '店を選ぶ → ビル → 「このビルの、名前の分からない店にする」→ 残す。建物の外では、シートのいちばん下の「名前の分からない店にする」。名前が分かるなら、ビルの中で名前を入れて追加する'],
       ['呼び名', '建物の中なら「ミナトビルの店」、建物の外なら「善福寺の店」のように、建物か地域の名で呼ぶ'],
-      ['そのあと', '名前の分からない店も、自分で選んだ店として数える。帯を押して開くシートの題の右の「名前を入れる」から、いつでも名前を入れられる。同じビルで 2 回目に名前の分からない店を選ぶとき、前の店と同じかを写真を添えて聞く (2 回目からの訪問で描く)'],
+      ['そのあと', '名前の分からない店も、自分で選んだ店として数える。帯を押して開くシートの題の右の「名前を入れる」から、いつでも名前を入れられる。次に同じビルで撮ると、プレビューに「前に選んだ店」として写真を添えて出るので、前と同じ店かが分かる (13)'],
       ['何もしないと', '6 と同じく「道玄坂」のまま完成'],
     ],
     cells: [
@@ -868,6 +878,26 @@ const PATTERNS = [
         body: bought(placeRow({ ic: 'shop', name: 'カフェ 東京駅 八重洲口', note: '東京駅 · カフェ', next: true }) + placeRow({ ic: 'shop', name: 'エキナカ ベーカリー', note: '東京駅 · パン' })),
       })),
       cell('<b>3. 選んだあと</b>。行は「移動中」のまま、買った店を添える', previewPhone({ pic: 'latte', place: '移動中', note: 'カフェ 東京駅 八重洲口 · 買ってきた', join: '新しい食事 · 今日 10:20', time: '10:20', next: 'keep' })),
+    ],
+  },
+  {
+    id: 'revisit', title: '2 回目からの訪問 (店の多い所の、いつもの店)',
+    sit: '道玄坂の BAR 灯に、また来た。同じビルにはワインバー 澪もあり、どちらも前に選んだことがある。まわりは店が多いので、店名は自動では入らない。ミナトビルの、名前の分からないバーにも前に一度行った。',
+    facts: [
+      ['気づくとき', 'プレビューの場所の行の下に、「前に選んだ店」と、行ったことのある店が写真を添えて並ぶ。撮った位置のまわりにある、自分で選んだ店だけ。多くて 2 つで、行った回数の多い順'],
+      ['選ぶ手間', '店を押す 1 回。前は、場所の行 → 行った店 (シートの先頭) の 2 回が、毎回かかっていた。並ばない店は、今と同じく場所の行から'],
+      ['何もしないと', '押さなければ何も入らず、「道玄坂」のまま完成する。オープンデータの候補は出さず、行にも入れないので、外した「〇〇 かもしれません」の申し出とは違う'],
+      ['名前の分からない店', '前に選んだ名前の分からない店も、写真を添えて並ぶ。写真で前と同じ店かが分かるので、別に聞かない'],
+      ['同じビルの新しい店', 'いつもの店の名は黙って入らない (自動入力の条件は緩めない)。新しい店なら、場所の行から選ぶ'],
+    ],
+    cells: [
+      cell('<b>1. プレビュー</b>。行の下に、前に選んだ店', previewPhone({ pic: 'cocktail', place: '道玄坂', action: '店を選ぶ', join: '新しい食事 · 今日 20:40', time: '20:40',
+        visits: [{ pic: 'cocktail2', name: 'BAR 灯', next: true }, { pic: 'wine', name: 'ワインバー 澪' }] })),
+      cell('<b>2. 押したあと</b>。行に店名。残す', previewPhone({ pic: 'cocktail', place: 'BAR 灯', note: '道玄坂 ミナトビル 2階', join: '新しい食事 · 今日 20:40', time: '20:40', next: 'keep' })),
+      cell('<b>名前の分からない店</b>。写真で、前と同じ店か分かる', previewPhone({ pic: 'cocktail2', place: '道玄坂', action: '店を選ぶ', join: '新しい食事 · 12月20日 21:10', time: '21:10',
+        visits: [{ pic: 'cocktail', name: 'BAR 灯' }, { pic: 'cocktail2', name: 'ミナトビルの店', next: true }] })),
+      cell('<b>毎日のコーヒー</b>。駅ナカのいつもの店', previewPhone({ pic: 'latte', place: '渋谷', action: '店を選ぶ', join: '新しい食事 · 今日 8:20', time: '8:20',
+        visits: [{ pic: 'coffee', name: 'カフェ 改札横', next: true }] })),
     ],
   },
 ]
