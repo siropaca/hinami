@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>初めての場所で、初めての 1 枚: パターン</title>
+<title>初めての場所で、初めての 1 枚: パターン (3 回目)</title>
 <style>
 /* Throwaway sketch page: where the place goes when the first photo is taken at a new place. Not the app's code.
    Colors follow the light paper in docs/design/tokens.md. Kept rough on purpose (作り手: 作り込まなくてもいい). */
@@ -86,12 +86,25 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .ms-t .n { font-family: "Hiragino Mincho ProN", serif; font-size: 22px; line-height: 1.35; flex: 0 1 auto; min-width: 0; }
 .ms-t .a { font-size: 13px; color: var(--gold); flex: none; margin-left: auto; }
 .ms-note { margin-top: 2px; font-size: 11px; color: var(--sub); }
-/* the app's guess, offered under the title (never the title itself) */
-.offer { margin-top: 10px; padding: 8px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; gap: 10px; align-items: center; }
-.offer .tx { flex: 1; min-width: 0; line-height: 1.4; }
-.offer .tx b { display: block; font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: 14px; color: var(--pencil); }
-.offer .tx small { font-size: 10.5px; color: var(--sub); }
-.offer .a { font-size: 12.5px; color: var(--gold); flex: none; }
+/* the sheet that rises right after the first photo of a new meal; the page behind stays visible */
+.scrim { position: absolute; inset: 0; background: rgba(22,19,15,.3); z-index: 4; }
+.sheet.ask { top: 50px; z-index: 5; }
+/* medium detent: opens at about two thirds, so the strip's stamp is seen first and a tap above closes it */
+.sheet.ask.medium { top: 214px; }
+.sec small { font-family: -apple-system, "Hiragino Sans", sans-serif; font-size: 10.5px; color: var(--sub); margin-left: 6px; }
+.chips.sm { margin-top: 10px; }
+.chips.sm span { height: 30px; padding: 0 14px; font-size: 12px; }
+.thumbs { display: flex; gap: 4px; }
+.thumbs img { width: 32px; height: 32px; }
+.ask-meal { display: flex; gap: 10px; align-items: center; }
+.ask-meal img { width: 32px; height: 32px; }
+.ask-meal .tx { font-size: 11px; color: var(--sub); line-height: 1.45; }
+.ask-meal .tx b { display: block; font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: 13px; color: var(--ink); }
+.ask-t { margin-top: 10px; display: flex; align-items: baseline; gap: 10px; }
+.ask-t .n { font-family: "Hiragino Mincho ProN", serif; font-size: 19px; flex: 1; min-width: 0; }
+.ask-t .a { font-size: 13px; color: var(--gold); flex: none; }
+.chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--ink); display: flex; align-items: center; font-size: 12.5px; }
 .ms-pic { margin-top: 12px; width: 76px; height: 76px; }
 .ms-undo { margin-top: 12px; font-size: 11px; color: var(--sub); }
 .ms-item { margin-top: 10px; padding: 10px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; gap: 10px; align-items: center; }
@@ -131,41 +144,51 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 <body>
 <div class="page">
   <header>
-    <h1>初めての場所で、初めての 1 枚: パターン (使い捨て、2 回目)</h1>
-    <p class="lead">店が 1 軒に決まらないときの体験の見直し (<a href="../../../reviews/2026-12-10-place/README.md">レビューの記録</a>) を、ユースケースで描きます。まずは、初めて来た場所で、その食事の最初の写真を撮ったときだけです。2 回目からの訪問、はしご、店のページなどは、まだ描いていません。作り込まず、場所の欄の出方と、選ぶ・直す流れだけを見るためのページです。点線の枠は、次に押す所です。<br>
-    1 回目を別の目のデザイナーに確かめてもらい、推定した店を題にしない形に改めました (下の「1 回目から変えたこと」)。</p>
+    <h1>初めての場所で、初めての 1 枚: パターン (使い捨て、3 回目)</h1>
+    <p class="lead">作り手の判断 (2026-12-11、「店はその場所で最初に写真を撮ったときにユーザーに選ばせたいかな。簡単に店を設定できる、スキップして後から設定も簡単に。」) を受け、店を、新しい食事の 1 枚目を撮った直後に聞く形で描き直しました。初めて来た場所での 1 枚目と、あとで選ぶ道を描いています。作り込まず、流れだけを見るためのページです。点線の枠は、次に押す所です。<br>
+    別の目のデザイナーのレビュー (<a href="review-3.md">review-3.md</a>) を受けて直しています (下の「レビューで変えたこと」)。この形になる前の、帯から店を選ぶ形と、そのときのレビューは <a href="review.md">review.md</a> にあります。</p>
     <ul class="rules">
-      <li>分かるところまで書き、そこで記録は完成とする。題はいつも分かっていること (店名、家、地名) にし、推定した店を題にしない</li>
-      <li>店が 1 軒に決まらないときは、地名を店名と同じ墨と組みで書き、右に金の「店を選ぶ」を置く (2026-12-11、作り手の判断で残す)。「候補 4 件」の件数は出さない。位置が粗いときは「渋谷」のように粗くする</li>
-      <li>まわりの店 (データ) が 1 軒だけのときは、題の下に「〇〇 かもしれません」と種類と距離を添えて申し出、「この店にする」で決まる。決まるまで、順位、前にも、しるしに数えない</li>
-      <li>申し出は、いまの食事のシート (その食事のあいだ) と、場所を選ぶシートのいちばん上にだけ出す。帯、日々の行、食事の詳細、順位には出さない</li>
-      <li>電車や車で速く動いているときは、申し出を出さない (線路沿いの 1 軒を推定しないため)</li>
-      <li>場所を選ぶシートは、上にその食事の写真を出し、近い 3 棟の建物と、店を中に持つ所 (地下街、駅ナカ、百貨店) から入る。近くにないときは、ほかの建物か、地図で選ぶ</li>
-      <li>建物の中は、行った店、種類と業種が合う店、ほかの店の順。階は分かる店にだけ添え、階が分からないことは見出しにしない</li>
-      <li>名前の検索は近くに絞らない。データにない店は、名前を入れて追加する (今と同じ)。名前の分からない店は、建物の中でも外でも作れ、あとで名前を入れられる</li>
-      <li>塗りのボタンは墨にし、押せる言葉は右に寄せる (direction.md)。読み上げでは、申し出を「らーめん つばめ かもしれません。ラーメン、12 メートル」と読む</li>
+      <li>新しい食事の 1 枚目を撮ると、記録が残り、いつもどおり帯に印が押される。一拍おいて、「どこにいますか？」のシートが画面の 3 分の 2 ほどの高さで上がる。上に残した写真と「残しました」を出し、閉じても記録が消えないと分かるようにする (撮ったら残る)</li>
+      <li>答えるのは 1 回。「あとで」、下に払う、シートの外を押す、のどれでも閉じる。探すときと建物の中へ入るときだけ、シートを上まで広げる。しるしとはじめての種類は、シートを閉じたあとの帯で出す (場所で決まるしるしもあるため)</li>
+      <li>家と店ではないは、候補の数によらず、検索の欄のすぐ下にいつも置く。家をまだ覚えていないときだけ、「家を選ぶと、次からここでは聞きません。」と添える</li>
+      <li>候補は「ここで食べた」と「買ってきたもの」に分ける (今と同じ)。ここで食べたは、行った店、種類と業種が合う店、近さの順。店の多い所では、近い 3 棟の建物と、店を中に持つ所 (地下街、駅ナカ、百貨店) から入る。名前の検索は近くに絞らない。種類の判定が間に合わなくても、見せたあとで並びを入れ替えない</li>
+      <li>聞かないとき: 同じ食事の 2 枚目から。覚えた家や職場。前に選んだ店が近くに 1 軒だけで、ほかに店がないとき (店名を自動入力する。今と同じ)。電車や車で速く動いているとき。写真から選ぶとき、写真なしで残すとき (どちらも画面に場所の欄がある)。地図の「ここで残す」から始めたとき</li>
+      <li>あとでにした食事は、地名を店名と同じ墨で書き、右に金の「店を選ぶ」を置く (作り手の判断で残す)。件数は出さず、ためず、通知もしない。シートを出したまま食事が終わったら、あとでと同じに閉じる</li>
+      <li>「店を選ぶ」から開くシートは、題が「場所を選ぶ」になり、その食事の写真をすべて並べる。中身は同じで、候補は撮った時の位置で出すので、家に帰ってからでも同じ店が並ぶ</li>
+      <li>推定は、候補の並びの先頭に来るだけにする。題にも、申し出にもしない。選ぶまで、順位、前にも、しるしに数えない</li>
+      <li>建物の中は、行った店、種類と業種が合う店、ほかの店の順。階は分かる店にだけ添える。データにない店は名前を入れて追加し、名前の分からない店は建物の中でも外でも作れる。電波がないときは、入れた名前を仮の店にし、電波が戻ったら近くの店と結ぶ (今と同じ)</li>
+      <li>同じ所で 2 回目に「店ではない」を選ぶと、覚えるかを聞く。覚えたら、そこでは聞かない</li>
+      <li>塗りのボタンは墨にし、押せる言葉は右に寄せる。場所の名前の前にピンを置かない。数と助数詞の間は空けない (direction.md)。読み上げは、シートの最初で「残しました。ラーメン。どこにいますか？」と続けて読む</li>
     </ul>
     <nav class="toc" id="toc"></nav>
   </header>
   <main id="patterns"></main>
   <section class="later">
-    <h2>1 回目から変えたこと (別の目のデザイナーのレビューを受けた)</h2>
+    <h2>2 回目から変えたこと (作り手の判断)</h2>
     <ul>
-      <li>推定した店を「らーめん つばめ？」と題にしていたのをやめ、題は地名と「店を選ぶ」のまま、その下に申し出として出す。題を推定にすると、作り手が残すと決めた「店を選ぶ」が消え、別の店を選ぶ入口が見えなくなり、外れた名前が題に残るため。種類と距離を添え、確かめずに押して外れた店を選ぶのを減らす</li>
-      <li>帯には推定を出さない。残した直後だけ「〇〇？」を出すと、ふだんの帯で地名に戻り、推定が消えたように見えるため</li>
-      <li>職場の 1 階のカフェを「選べる」としていたのを、「買ってきたもの」の買った店に改める。場所は食事が持ち、買ってきた品だけが買った店を持つ (2026-11-28、作り手の判断)</li>
-      <li>店ではないを選んだら、その場で「覚えますか？」と聞いていたのをやめる。同じ所で 2 回目に店ではないを選んだときに聞く。1 回きりの公園や車の中で聞かないため。実家は「家」として覚える決まり (recording.md の「家」) なので、覚える名前から外す</li>
-      <li>初めて家で撮る (多くの人の最初の記録) を足した</li>
-      <li>建物の中を「階の分かる店 / 階の分からない店」に分けていたのをやめ、種類と業種が合う店から並べる。データの欠けを見出しにしないため。近い 3 棟にないときの道を、平たい店の一覧から、ほかの建物と地図に改める</li>
-      <li>位置が粗いときに、地下街や駅ナカのような店を中に持つ所を出す。名前の分からない店を、建物の外でも作れるようにし、選んだあとに「名前を入れる」を置く</li>
-      <li>「この位置にする」を金の塗りから墨の塗りに、「ほか 5 軒」を右寄せの「ほか 5 軒を見る」に、「候補に出ます」を「候補に表示されます」に</li>
+      <li>店を、撮った直後に聞く形にした。前は、撮ったら帯に地名を出し、店は選びたいときに帯から選ぶ形 (2026-11-28 の「そっと出すだけ」) だった。店をいちばん確かめやすいのは、その店にいるときで、あとからでは名前を思い出せないことがあるため</li>
+      <li>「〇〇 かもしれません」の申し出と、2 回答えると店名が墨で入る決まりを外した。推定は候補の先頭に来るだけになる。種類と業種で 1 軒に絞って申し出る手 (前は、測ってから決めるとして見送った) も、申し出をやめたので要らなくなり、並び順にだけ使う</li>
+      <li>はじめて残したときのヒント「種類と場所は自動入力されます。違うときだけ編集してください」は、場所を聞くようになったので、種類だけを言う文に改める</li>
+      <li>1 回目のレビューで決めたこと (職場で買った品は「買ってきたもの」、実家は家、覚えるかは 2 回目に聞く、建物の中の並び、店を中に持つ所、名前の分からない店、墨の塗り) は、そのまま引き継ぐ</li>
+    </ul>
+    <h2>レビューで変えたこと (<a href="review-3.md">review-3.md</a>。8 つとも「手を入れれば使える」だった)</h2>
+    <ul>
+      <li>シートで帯を覆っていたので、印を帯に押す瞬間 (作り手の判断。direction.md) が見えなかった。先に帯に印を押し、一拍おいてシートを半分ほどの高さで上げる。外の明るい所を押せば閉じ、2 品目を続けて撮るときも片手で済む</li>
+      <li>シートに「買ってきたもの」がなかった。買った店も場所の欄で選ぶ (2026-11-28、作り手の判断) ので、「ここで食べた」と「買ってきたもの」に分ける。家や職場のビルの店を、買った店のつもりで食べた所に選ぶのを防ぐ</li>
+      <li>家と店ではないが行の下にあり、店の多い所や小さい画面では見えなかった。検索のすぐ下にいつも置く。はじめての人が家で「あとで」を押し、家で毎食聞かれ続けるのを防ぐ</li>
+      <li>題を「どこで食べていますか？」から「どこにいますか？」に。コーヒーやバーで「食べて」が合わないため (特定の種類に寄せない)</li>
+      <li>「店ではない」の前のピン、「飲食店 9 軒」の空き、「選びました」、「食べた建物を押すか」、案内の「店名で探す」を、決まりに合わせて直した。建物の行に番地を添えた</li>
+      <li>決まりを足した: 写真なしで残すときは聞かない。出したまま食事が終わったシートは閉じる。種類の判定が間に合わなくても並びを入れ替えない。電波がないときの出し方。あとから開くときは、その食事の写真をすべて並べ、思い出す手がかりにする</li>
     </ul>
     <h2>見送ったこと</h2>
     <ul>
-      <li>まわりに店が 2 軒以上でも、写真の種類と業種が合うのが 1 軒なら申し出る: 店のデータの業種は粗く (和食が 26 万件あるのに、ラーメンは 7,500 件ほど)、外れやすいので、当たり方を測ってから決める</li>
+      <li>電車や車で食べた食事の行には「店を選ぶ」を出さない: 駅弁のように、買った店を選びたい食事もある。店が決まっていない食事に「店を選ぶ」を出すのは作り手の判断なので、そのままにする</li>
+      <li>帯から上に紙片を伸ばして候補を出す形: 帯は OS の部品で、上に伸ばせるかは技術の確認が要る。いまは途中の高さのシートで足りる</li>
     </ul>
-    <h2>まだ描いていないもの</h2>
-    <p>2 回目からの訪問 (申し出に何回か答えると店名で入る、前の名前の分からない店と結ぶ、店ではないの 2 回目で場所を覚える)、はしご、店のページ (名前の編集、まとめる、記録を移す)、食事の詳細と地図のピンから直す、電波がないとき、1 つの食事で品ごとに店が違う場面、データにないチェーンの支店。</p>
+    <h2>まだ描いていないもの (次に描く順)</h2>
+    <p>1. 2 回目からの訪問。レビューで、いちばん重さが出る所と言われた。店の多い所のいつもの店は、今の決まりでは毎回聞かれる (毎日のコーヒーの人で 2 週間に 10 回ほど)。前に選んだ店を先頭に大きく出して軽く聞く形と、「あとで」にした前の食事を、次に同じ所で店を選んだときに結ぶ手を描く。前の名前の分からない店と同じかを聞く場面、職場を覚えたあとの同じビルのカフェも、ここで描く<br>
+    2. はしご (同じビルで店を変える、近くの 2 次会。同じ食事になって聞かれないので、帯から新しい食事に分ける道)<br>
+    3. 店のページ (名前の編集、まとめる、記録を移す)、食事の詳細と地図のピンから直す、1 つの食事で品ごとに店が違う場面、データにないチェーンの支店、ロック画面から撮ったとき (解除したあとに「どこにいましたか？」と過去の形で聞く)</p>
   </section>
 </div>
 <script>
@@ -188,7 +211,6 @@ function photo(key, w) {
 const ICON = {
   shop: '<path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/>',
   building: '<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M11 21v-3h2v3"/>',
-  home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
   pin: '<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
   camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-2h3L15 7"/>',
@@ -212,11 +234,29 @@ function icon(name) {
 /**
  * Wraps screen parts in a phone frame.
  * @param {string} inner - Markup inside the phone.
- * @param {boolean} [dim] - Darkens the page behind a sheet.
+ * @param {{dim?: boolean, time?: string}} [o] - Darkens the page behind a full sheet; clock in the status bar.
  * @returns {string} Phone markup.
  */
-function phone(inner, dim = false) {
-  return `<div class="ph${dim ? ' dim' : ''}"><div class="st"><span>12:10</span><span>●●● ▮</span></div>${inner}<div class="homebar"></div></div>`
+function phone(inner, o = {}) {
+  return `<div class="ph${o.dim ? ' dim' : ''}"><div class="st"><span>${o.time ?? '12:10'}</span><span>●●● ▮</span></div>${inner}<div class="homebar"></div></div>`
+}
+
+/**
+ * The 日々 page content (logo, day heading, meal rows) without the strip.
+ * @param {string} [rows] - Meal rows; placeholders when omitted.
+ * @returns {string} Markup.
+ */
+function daysPage(rows) {
+  const r = rows ?? '<div class="ghost" style="width:70%"></div><div class="ghost" style="width:45%"></div><div class="ghost" style="width:60%;margin-top:40px"></div>'
+  return `<div class="days"><div class="logo">HINAMI</div><div class="dh"><b>今日</b><span>12月11日 木曜日</span></div>${r}</div>`
+}
+
+/**
+ * The tab bar.
+ * @returns {string} Markup.
+ */
+function tabs() {
+  return `<div class="tabs"><div class="bar"><span class="on">日々</span><span>好み</span><span>友だち</span></div><div class="sr">${icon('search')}</div></div>`
 }
 
 /**
@@ -225,14 +265,22 @@ function phone(inner, dim = false) {
  * @returns {string} Markup.
  */
 function daysWithStrip(o) {
-  const rows = o.rows ?? '<div class="ghost" style="width:70%"></div><div class="ghost" style="width:45%"></div><div class="ghost" style="width:60%;margin-top:40px"></div>'
-  return `<div class="days"><div class="logo">HINAMI</div><div class="dh"><b>今日</b><span>12月11日 木曜日</span></div>${rows}</div>
-    ${o.strip}
-    <div class="tabs"><div class="bar"><span class="on">日々</span><span>好み</span><span>友だち</span></div><div class="sr">${icon('search')}</div></div>`
+  return `${daysPage(o.rows)}${o.strip}${tabs()}`
 }
 
 /**
- * The strip right after the shutter: 残しました and the place (never a guess).
+ * A meal row on 日々.
+ * @param {{place: string, action?: string, next?: boolean, time: string, pics: string[]}} o - Row contents.
+ * @returns {string} Markup.
+ */
+function mealRow(o) {
+  const action = o.action ? `<span class="a${o.next ? ' next' : ''}">${o.action}</span>` : ''
+  const pics = o.pics.map((p) => `<img src="${photo(p, 62)}" alt="">`).join('')
+  return `<div class="meal"><div class="l1"><span class="n">${o.place}</span>${action}<span class="t">${o.time}</span></div><div class="pics">${pics}</div></div>`
+}
+
+/**
+ * The strip right after the shutter: the date stamp, 残しました and the place.
  * @param {{pic: string, place: string, next?: boolean}} o - Photo key and place.
  * @returns {string} Markup.
  */
@@ -243,35 +291,26 @@ function keptStrip(o) {
 }
 
 /**
- * The everyday strip (いまの食事).
- * @param {{pic: string, place: string}} o - Photo key and place.
+ * The everyday strip: いまの食事 or 最後の記録.
+ * @param {{pic: string, place: string, label?: string, time?: string}} o - Photo key, place, label and time.
  * @returns {string} Markup.
  */
 function plainStrip(o) {
   return `<div class="strip"><img src="${photo(o.pic, 30)}" alt="">
-    <span class="tx"><small>いまの食事</small><span class="m" style="font-size:14px">${o.place}</span> <small style="display:inline">今日 12:10</small></span>
+    <span class="tx"><small>${o.label ?? 'いまの食事'}</small><span class="m" style="font-size:14px">${o.place}</span> <small style="display:inline">今日 ${o.time ?? '12:10'}</small></span>
     <span class="cam">${icon('camera')}</span></div>`
 }
 
 /**
- * The guess offered under a title: name in pencil, kind and distance, and この店にする at the right.
- * @param {{name: string, note: string, next?: boolean}} o - Offer.
- * @returns {string} Markup.
- */
-function offer(o) {
-  return `<div class="offer"><span class="tx"><b>${o.name} かもしれません</b><small>${o.note}</small></span><span class="a${o.next ? ' next' : ''}">この店にする</span></div>`
-}
-
-/**
- * いまの食事のシート.
- * @param {{pic: string, title: string, action?: string, note?: string, offer?: {name: string, note: string, next?: boolean}, item: string, nextAction?: boolean}} o - Contents.
+ * いまの食事のシート (opened by pressing the strip).
+ * @param {{pic: string, title: string, action?: string, note?: string, item: string, nextAction?: boolean}} o - Contents.
  * @returns {string} Markup.
  */
 function mealSheet(o) {
   const action = o.action ? `<span class="a${o.nextAction ? ' next' : ''}">${o.action}</span>` : ''
   const note = o.note ? `<div class="ms-note">${o.note}</div>` : ''
   return `<div class="sheet"><div class="ms-h">いまの食事 · 今日 12:10 · 1品</div>
-    <div class="ms-t"><span class="n">${o.title}</span>${action}</div>${note}${o.offer ? offer(o.offer) : ''}
+    <div class="ms-t"><span class="n">${o.title}</span>${action}</div>${note}
     <img class="ms-pic" src="${photo(o.pic, 76)}" alt="">
     <div class="ms-undo">この記録を取り消す</div>
     <div class="ms-item">${icon('edit')}<span class="tx"><b>${o.item}</b><small>種類は自動入力されました</small></span>${icon('chev')}</div>
@@ -279,7 +318,7 @@ function mealSheet(o) {
 }
 
 /**
- * A row in 場所を選ぶ.
+ * A row in the place sheet.
  * @param {{ic?: string, name: string, note?: string, chev?: boolean, next?: boolean, floor?: string}} r - Row.
  * @returns {string} Markup.
  */
@@ -289,29 +328,64 @@ function placeRow(r) {
 }
 
 /**
- * 場所を選ぶ. The meal's photo on top, then search, then the guess, then sections.
- * @param {{pic?: string, item?: string, area?: string, query?: string, placeholder?: string, notice?: string, offer?: object, body: string, back?: string, title?: string, sub?: string}} o - Contents.
+ * 家 and 店ではない, always right under the search field.
+ * @param {{next?: string, hint?: boolean}} [o] - Which one is pressed next (home, notShop); the first-time note.
  * @returns {string} Markup.
  */
-function placeSheet(o) {
-  const back = o.back ? `<div class="ps-back">‹ ${o.back}</div>` : ''
-  const meal = o.pic ? `<div class="ps-meal"><img src="${photo(o.pic, 40)}" alt=""><span class="tx"><b>${o.item}</b>今日 12:10 · ${o.area}</span></div>` : ''
-  const sub = o.sub ? `<div class="ms-note">${o.sub}</div>` : ''
-  const q = o.query === undefined ? '' : `<div class="search${o.query ? ' typed' : ''}">${icon('search')}${o.query || (o.placeholder ?? '店名で検索')}</div>`
-  const notice = o.notice ? `<div class="notice">${o.notice}</div>` : ''
-  return `<div class="sheet">${back}<div class="ps-t">${o.title ?? '場所を選ぶ'}</div>${sub}${meal}${q}${notice}${o.offer ? offer(o.offer) : ''}${o.body}</div>`
+function fixedChoices(o = {}) {
+  const hint = o.hint ? '<div class="ms-note" style="margin-top:6px">家を選ぶと、次からここでは聞きません。</div>' : ''
+  return `<div class="chips sm"><span${o.next === 'home' ? ' class="next"' : ''}>家</span><span${o.next === 'notShop' ? ' class="next"' : ''}>店ではない</span></div>${hint}`
 }
 
 /**
- * The rows every place sheet ends with.
- * @param {{next?: string}} [o] - Which row is pressed next: map, unknown, home, notShop.
+ * The ここで食べた section.
+ * @param {string} rows - Rows.
  * @returns {string} Markup.
  */
-function tailRows(o = {}) {
+function here(rows) {
+  return `<div class="sec">ここで食べた</div>${rows}`
+}
+
+/**
+ * The rows under the candidates, seen when the sheet is pulled up: map and unknown shop.
+ * @param {{next?: string}} [o] - Which row is pressed next: map, unknown.
+ * @returns {string} Markup.
+ */
+function moreWays(o = {}) {
   return placeRow({ ic: 'map', name: '地図で選ぶ', next: o.next === 'map' }) +
-    placeRow({ ic: 'unknown', name: '名前の分からない店にする', next: o.next === 'unknown' }) +
-    placeRow({ ic: 'home', name: '家', next: o.next === 'home' }) +
-    placeRow({ ic: 'pin', name: '店ではない', note: '公園、職場、車の中など', next: o.next === 'notShop' })
+    placeRow({ ic: 'unknown', name: '名前の分からない店にする', next: o.next === 'unknown' })
+}
+
+/**
+ * The 買ってきたもの section (outside home: search only, as now).
+ * @returns {string} Markup.
+ */
+function bought() {
+  return `<div class="sec">買ってきたもの<small>買った店を選べます</small></div>` +
+    placeRow({ ic: 'search', name: '買った店を検索', note: '近くにない店も選べます' })
+}
+
+/**
+ * The place sheet, over the page the user came from. Rises by itself at about 60% after the first photo of a new meal
+ * (title どこにいますか？ with あとで), or opens from 店を選ぶ (title 場所を選ぶ). Same contents either way.
+ * @param {{pic: string, item: string, area?: string, pics?: string[], head?: string, title?: string, later?: boolean, nextLater?: boolean, back?: string, sub?: string,
+ *   detent?: string, query?: string, nextSearch?: boolean, placeholder?: string, choices?: false|{next?: string, hint?: boolean},
+ *   notice?: string, body: string, behind?: string, time?: string}} o - Contents.
+ * @returns {string} Phone markup.
+ */
+function askPhone(o) {
+  const later = o.later === false ? '' : `<span class="a${o.nextLater ? ' next' : ''}">あとで</span>`
+  const back = o.back ? `<div class="ps-back" style="margin-top:8px">‹ ${o.back}</div>` : ''
+  const sub = o.sub ? `<div class="ms-note">${o.sub}</div>` : ''
+  const q = o.query === undefined ? '' : `<div class="search${o.query ? ' typed' : ''}${o.nextSearch ? ' next' : ''}">${icon('search')}${o.query || (o.placeholder ?? '店名で検索')}</div>`
+  const choices = o.choices === false ? '' : fixedChoices(o.choices)
+  const notice = o.notice ? `<div class="notice">${o.notice}</div>` : ''
+  const pics = (o.pics ?? [o.pic]).map((p) => `<img src="${photo(p, 40)}" alt="">`).join('')
+  const sheet = `<div class="sheet ask ${o.detent ?? 'medium'}">
+    <div class="ask-meal"><span class="thumbs">${pics}</span><span class="tx"><b>${o.item}</b>${o.head ?? `残しました · 今日 ${o.time ?? '12:10'}`}</span></div>
+    ${back}<div class="ask-t"><span class="n">${o.title ?? 'どこにいますか？'}</span>${later}</div>${sub}${q}${choices}${notice}${o.body}</div>`
+  const behind = o.behind ?? daysWithStrip({ strip: keptStrip({ pic: o.pic, place: o.area ?? '' }) })
+  return phone(`${behind}<div class="scrim"></div>${sheet}`, { time: o.time })
 }
 
 /**
@@ -319,14 +393,14 @@ function tailRows(o = {}) {
  * @returns {string} Markup.
  */
 function paperMap() {
-  return `<div class="map"><svg width="264" height="280" viewBox="0 0 264 280">
-    <rect width="264" height="280" fill="#EAE4D9"/>
-    <path d="M0 120 L264 90" stroke="#F8F5EF" stroke-width="14"/><path d="M90 0 L120 280" stroke="#F8F5EF" stroke-width="12"/>
-    <path d="M0 220 L264 240" stroke="#F8F5EF" stroke-width="8"/><path d="M200 0 L180 280" stroke="#F8F5EF" stroke-width="8"/>
-    <path d="M0 60 L264 30" stroke="#6B645B" stroke-width="2" stroke-dasharray="10 4"/>
-    <g fill="#DED7C9" stroke="#C9C0B0"><rect x="20" y="140" width="56" height="62"/><rect x="132" y="104" width="40" height="46"/><rect x="132" y="160" width="40" height="50"/><rect x="206" y="104" width="44" height="40"/><rect x="20" y="20" width="58" height="34"/></g>
-    <text x="210" y="22" font-size="11" fill="#6B645B" font-family="Hiragino Mincho ProN">渋谷駅</text>
-    <text x="130" y="232" font-size="10" fill="#6B645B" font-family="Hiragino Mincho ProN">道玄坂</text>
+  return `<div class="map"><svg width="264" height="230" viewBox="0 0 264 230">
+    <rect width="264" height="230" fill="#EAE4D9"/>
+    <path d="M0 110 L264 80" stroke="#F8F5EF" stroke-width="14"/><path d="M90 0 L115 230" stroke="#F8F5EF" stroke-width="12"/>
+    <path d="M0 190 L264 205" stroke="#F8F5EF" stroke-width="8"/><path d="M200 0 L182 230" stroke="#F8F5EF" stroke-width="8"/>
+    <path d="M0 50 L264 24" stroke="#6B645B" stroke-width="2" stroke-dasharray="10 4"/>
+    <g fill="#DED7C9" stroke="#C9C0B0"><rect x="20" y="128" width="56" height="50"/><rect x="128" y="96" width="40" height="40"/><rect x="128" y="144" width="40" height="40"/><rect x="204" y="94" width="44" height="36"/><rect x="20" y="16" width="58" height="28"/></g>
+    <text x="206" y="18" font-size="11" fill="#6B645B" font-family="Hiragino Mincho ProN">渋谷駅</text>
+    <text x="126" y="212" font-size="10" fill="#6B645B" font-family="Hiragino Mincho ProN">道玄坂</text>
   </svg><span class="pinc">${icon('pin')}</span></div>`
 }
 
@@ -340,153 +414,222 @@ function cell(cap, ph) {
   return `<div class="cell"><div class="cap">${cap}</div>${ph}</div>`
 }
 
-const buildingsNear = (next) =>
-  `<div class="sec">近くの建物と店</div>` +
-  placeRow({ ic: 'building', name: '道玄坂 ミナトビル', note: '15 m · 飲食店 9 軒', chev: true, next }) +
-  placeRow({ ic: 'building', name: '百軒店 会館', note: '25 m · 飲食店 6 軒', chev: true }) +
-  placeRow({ ic: 'shop', name: 'らーめん 坂上', note: '30 m · ラーメン' }) +
-  `<div class="more">ほかの建物を見る</div>`
+/**
+ * The nearest buildings and shops in 道玄坂.
+ * @param {boolean} [next] - Marks the first building as pressed next.
+ * @returns {string} Markup.
+ */
+function buildingsNear(next) {
+  return placeRow({ ic: 'building', name: '道玄坂 ミナトビル', note: '15 m · 道玄坂2-6 · 飲食店9軒', chev: true, next }) +
+    placeRow({ ic: 'building', name: '百軒店 会館', note: '25 m · 道玄坂2-20 · 飲食店6軒', chev: true }) +
+    placeRow({ ic: 'shop', name: 'らーめん 坂上', note: '30 m · ラーメン' }) +
+    `<div class="more">ほかの建物を見る</div>`
+}
 
-const minato = (o) => placeSheet({
-  back: '場所を選ぶ', title: '道玄坂 ミナトビル', sub: '道玄坂 2-6 · 飲食店 9 軒', query: o.query ?? '', placeholder: 'このビルの店を名前で探す',
-  notice: o.notice,
-  body: o.body ?? (
-    `<div style="margin-top:8px"></div>` +
-    placeRow({ floor: '2階', name: 'BAR 灯', note: 'バー', next: o.nextShop }) +
-    placeRow({ floor: '5階', name: 'ワインバー 澪', note: 'ワインバー' }) +
-    placeRow({ floor: '', name: '居酒屋 とり吉', note: '居酒屋' }) +
-    placeRow({ floor: '', name: '焼鳥 さかい', note: '焼鳥' }) +
-    `<div class="more">ほか 5 軒を見る</div>` +
-    placeRow({ ic: 'unknown', name: 'このビルの、名前の分からない店にする', next: o.nextUnknown })
-  ),
-})
+/**
+ * Inside 道玄坂 ミナトビル, within the same sheet pulled up.
+ * @param {{pic: string, item: string, query?: string, notice?: string, body?: string, nextShop?: boolean, nextUnknown?: boolean}} o - Contents.
+ * @returns {string} Phone markup.
+ */
+function minato(o) {
+  return askPhone({
+    pic: o.pic, item: o.item, area: '道玄坂', detent: 'large', back: '戻る', title: '道玄坂 ミナトビル', sub: '道玄坂2-6 · 飲食店9軒',
+    query: o.query ?? '', placeholder: 'このビルで検索', choices: false, notice: o.notice,
+    body: o.body ?? (
+      `<div style="margin-top:6px"></div>` +
+      placeRow({ floor: '2階', name: 'BAR 灯', note: 'バー', next: o.nextShop }) +
+      placeRow({ floor: '5階', name: 'ワインバー 澪', note: 'ワインバー' }) +
+      placeRow({ floor: '', name: '居酒屋 とり吉', note: '居酒屋' }) +
+      `<div class="more">ほか6軒を見る</div>` +
+      placeRow({ ic: 'unknown', name: 'このビルの、名前の分からない店にする', next: o.nextUnknown })
+    ),
+  })
+}
+
+/**
+ * The nearest buildings and shops in 中目黒.
+ * @param {boolean} [nextShop] - Marks バー 水辺 as pressed next.
+ * @returns {string} Markup.
+ */
+function nakame(nextShop) {
+  return placeRow({ ic: 'building', name: '中目黒 高架下', note: '10 m · 上目黒1-4 · 飲食店14軒', chev: true }) +
+    placeRow({ ic: 'shop', name: 'バー 水辺', note: '15 m · バー', next: nextShop }) +
+    placeRow({ ic: 'building', name: '目黒川 テラス', note: '30 m · 上目黒1-9 · 飲食店5軒', chev: true })
+}
 
 const PATTERNS = [
   {
     id: 'one-right', title: '旅先の一軒家の店 (近くの店が 1 軒だけで、当たり)',
-    sit: '那須の街道沿いのラーメン屋。まわりの店のデータは、この 1 軒だけ。',
+    sit: '那須の街道沿いのラーメン屋に、初めて来た。まわりの店のデータは、この 1 軒だけ。',
     facts: [
-      ['気づくとき', '撮った直後の帯は「那須」。帯を押すと、題の下に「らーめん つばめ かもしれません」と、種類と距離が出る'],
-      ['決める手間', '帯 → 「この店にする」の 2 回'],
-      ['何もしないと', '「那須」のまま記録は完成し、順位にも「那須」で載る。数えないので、外れていても害はない。日々の行は「那須」と金の「店を選ぶ」。あとで店を選ぶを押すと、場所を選ぶのいちばん上に同じ申し出が出る'],
+      ['聞くとき', 'シャッターを押すと記録が残り、もとの画面に戻って帯に印が押される。一拍おいて「どこにいますか？」が画面の 3 分の 2 ほどの高さで上がる。近くの店はこの 1 軒なので、ここで食べたのいちばん上に出る'],
+      ['決める手間', '店を押す 1 回。シャッターから数えると、前より 1 回増える'],
+      ['何もしないと', '「あとで」で閉じれば、「那須」のまま記録は完成。日々の行に金の「店を選ぶ」が出る (2 で描く)'],
+      ['電波がないとき', '山あいでは電波がないことがある。近くの店は出せないと知らせ、家・店ではない・店名の検索だけを出す。店名を入れれば仮の店にし、電波が戻ったら近くの同じ名前の店と結ぶ (今と同じ)'],
     ],
     cells: [
-      cell('<b>1. 撮った直後</b>。帯は地名。推定は帯に出さない', phone(daysWithStrip({ strip: keptStrip({ pic: 'ramen', place: '那須', next: true }) }))),
-      cell('<b>2. 帯を押す</b>。題は地名と「店を選ぶ」。その下に推定した店を申し出る', phone(mealSheet({ pic: 'ramen', title: '那須', action: '店を選ぶ', offer: { name: 'らーめん つばめ', note: 'ラーメン · 12 m', next: true }, item: 'ラーメン' }), true)),
-      cell('<b>3. 「この店にする」のあと</b>。店名が題になり、数える', phone(mealSheet({ pic: 'ramen', title: 'らーめん つばめ', item: 'ラーメン' }), true)),
-      cell('<b>押さなかったとき</b>。日々の行も帯も地名のまま', phone(daysWithStrip({
-        strip: plainStrip({ pic: 'ramen', place: '那須' }),
-        rows: `<div class="meal"><div class="l1"><span class="n">那須</span><span class="a">店を選ぶ</span><span class="t">12:10</span></div><div class="pics"><img src="${photo('ramen', 62)}" alt=""></div></div>`,
-      }))),
+      cell('<b>1. シャッターのあと</b>。先に帯に印を押す (今と同じ)', phone(daysWithStrip({ strip: keptStrip({ pic: 'ramen', place: '那須' }) }))),
+      cell('<b>2. 一拍おいて</b>、シートが 3 分の 2 ほどの高さで上がる。上の暗い所を押しても閉じる', askPhone({
+        pic: 'ramen', item: 'ラーメン', area: '那須', query: '',
+        body: here(placeRow({ ic: 'shop', name: 'らーめん つばめ', note: '12 m · ラーメン', next: true }) + moreWays()),
+      })),
+      cell('<b>3. 選んだあと</b>。帯に店名', phone(daysWithStrip({ strip: keptStrip({ pic: 'ramen', place: 'らーめん つばめ' }) }))),
+      cell('<b>電波がないとき</b>', askPhone({
+        pic: 'ramen', item: 'ラーメン', area: '那須', query: '',
+        notice: '電波がないため、近くの店を表示できません。店名を入れておくと、電波が戻ったときに近くの店と結びます。', body: '',
+      })),
+    ],
+  },
+  {
+    id: 'later', title: 'あとで選ぶ (話の途中で、帰ってから選ぶ)',
+    sit: '中目黒の、ビルの多い通りのバーで、友だちと飲んでいる。1 杯目を撮ったが、話の途中なので店はあとにする。帰りの電車か、家で選ぶ。',
+    facts: [
+      ['聞くとき', '1 杯目のあとに上がる。「あとで」か、シートの外を押して閉じる'],
+      ['2 杯目', '同じ食事なので聞かない。帯は「残しました」と地名'],
+      ['あとで選ぶ手間', '日々の行の「店を選ぶ」→ 店の 2 回。シートの上に、その食事の写真をすべて並べ、思い出す手がかりにする。候補は撮った時の位置で出すので、家からでも中目黒の店が並ぶ。選んだ店は、食事の 2 品ともに入る'],
+      ['何もしないと', '「中目黒」のまま記録は完成し、順位にも「中目黒」で載る。件数は出さず、ためず、通知もしない'],
+    ],
+    cells: [
+      cell('<b>1. 1 杯目のあと</b>。「あとで」で閉じる', askPhone({
+        pic: 'cocktail2', item: 'ハイボール', area: '中目黒', nextLater: true, query: '', body: here(nakame()),
+      })),
+      cell('<b>2. 閉じたあと</b>。地名を店名と同じ墨で', phone(daysWithStrip({ strip: keptStrip({ pic: 'cocktail2', place: '中目黒' }) }))),
+      cell('<b>3. 2 杯目のあと</b>。同じ食事なので、聞かない', phone(daysWithStrip({ strip: keptStrip({ pic: 'cocktail', place: '中目黒' }) }))),
+      cell('<b>4. 帰ってから</b>。日々の行の「店を選ぶ」', phone(daysWithStrip({
+        strip: plainStrip({ pic: 'cocktail', place: '中目黒', label: '最後の記録', time: '19:40' }),
+        rows: mealRow({ place: '中目黒', action: '店を選ぶ', next: true, time: '19:10', pics: ['cocktail2', 'cocktail'] }) +
+          mealRow({ place: '家', time: '12:10', pics: ['bread'] }),
+      }), { time: '22:30' })),
+      cell('<b>5. 場所を選ぶ</b>。食事の写真をすべて並べる。撮った所の近くの店が並ぶ', askPhone({
+        pic: 'cocktail2', pics: ['cocktail2', 'cocktail'], item: 'ハイボール ほか1品', head: '今日 19:10 · 中目黒で撮影', title: '場所を選ぶ', later: false, time: '22:30',
+        detent: 'large', query: '',
+        behind: daysWithStrip({ strip: plainStrip({ pic: 'cocktail', place: '中目黒', label: '最後の記録', time: '19:40' }), rows: mealRow({ place: '中目黒', action: '店を選ぶ', time: '19:10', pics: ['cocktail2', 'cocktail'] }) }),
+        body: here(nakame(true) + `<div class="more">ほかの建物を見る</div>` + moreWays()) + bought(),
+      })),
+      cell('<b>6. 選んだあと</b>。2 品とも、その店に', phone(daysWithStrip({
+        strip: plainStrip({ pic: 'cocktail', place: 'バー 水辺', label: '最後の記録', time: '19:40' }),
+        rows: mealRow({ place: 'バー 水辺', time: '19:10', pics: ['cocktail2', 'cocktail'] }) + mealRow({ place: '家', time: '12:10', pics: ['bread'] }),
+      }), { time: '22:30' })),
     ],
   },
   {
     id: 'one-wrong', title: '近くの店が 1 軒だけだが、外れ (本当の店はデータにない)',
     sit: '住宅街に新しくできたコーヒースタンド「汀」。データにあるのは、隣の「喫茶 ゆげ」だけ。店の約半分はデータにないので、よく起きる。',
     facts: [
-      ['気づくとき', '帯を押すと「喫茶 ゆげ かもしれません · カフェ · 15 m」と出て、違うと分かる。種類と距離を添えるので、確かめずに押しにくい'],
-      ['直す手間', '帯 → 店を選ぶ → 名前を入れる → 追加の 3 回と文字'],
-      ['何もしないと', '「善福寺」のまま完成。外れた推定は数えず、その食事が終われば、いまの食事のシートからも消える'],
+      ['気づくとき', '上がったシートに「喫茶 ゆげ」だけが出る。距離と種類を添えるので、違う店だと分かる。1 行だけだと、確かめずに押しやすい。押すと自分で選んだ店になり、次に汀に来たときも、ゆげが先頭に出る。編集すれば、どの記録からも直せる'],
+      ['決める手間', '検索の欄に名前を入れる → 追加の 1 回と文字。入れ始めると、シートが上まで広がる'],
+      ['何もしないと', '「あとで」で「善福寺」のまま。ゆげは選ばれていないので、数えない'],
     ],
     cells: [
-      cell('<b>1. 帯を押す</b>。外れた店が申し出に出る。「店を選ぶ」を押す', phone(mealSheet({ pic: 'latte', title: '善福寺', action: '店を選ぶ', nextAction: true, offer: { name: '喫茶 ゆげ', note: 'カフェ · 15 m' }, item: 'カフェラテ' }), true)),
-      cell('<b>2. 名前を入れる</b>。近くになければ、追加の行が出る', phone(placeSheet({
-        pic: 'latte', item: 'カフェラテ', area: '善福寺', query: '汀',
+      cell('<b>1. シャッターのあと</b>。隣の店しか出ない。名前で探す', askPhone({
+        pic: 'latte', item: 'カフェラテ', area: '善福寺', query: '', nextSearch: true,
+        body: here(placeRow({ ic: 'shop', name: '喫茶 ゆげ', note: '15 m · カフェ' }) + moreWays()),
+      })),
+      cell('<b>2. 名前を入れる</b>。上まで広がり、近くになければ追加の行が出る', askPhone({
+        pic: 'latte', item: 'カフェラテ', area: '善福寺', detent: 'large', query: '汀', choices: false,
         notice: '「汀」という名前の店は、近くに見つかりませんでした。この名前で店を追加できます。',
         body: placeRow({ ic: 'plus', name: '汀', note: 'この名前で店を追加します', next: true }),
-      }), true)),
-      cell('<b>3. 追加したあと</b>。店名が題になる', phone(mealSheet({ pic: 'latte', title: '汀', item: 'カフェラテ' }), true)),
+      })),
+      cell('<b>3. 追加したあと</b>', phone(daysWithStrip({ strip: keptStrip({ pic: 'latte', place: '汀' }) }))),
     ],
   },
   {
     id: 'home', title: '初めて家で撮る (多くの人の最初の記録)',
     sit: '家で、近所のパン屋で買ったパン。家はまだ覚えていない。マンションの 1 階に「パン屋 こむぎ」が 1 軒だけある。',
     facts: [
-      ['気づくとき', '帯を押すと「パン屋 こむぎ かもしれません」と出る。はじめて残したときのヒントは、今の「違うときだけ編集してください」を、店が決まらないときは地名が入り、あとから選べると伝える文に改める (推定を押さなくてよいと読めるため)'],
-      ['直す手間', '帯 → 店を選ぶ → 家の 3 回。家を選んだ場所は覚え、次からその近くでは家になる (今と同じ)。買ったパン屋は、家で残したときに「買ってきたもの」で選べる (今と同じ)'],
-      ['何もしないと', '「西荻窪」のまま完成。1 階のパン屋は数えない'],
+      ['聞くとき', '最初の記録のあとに上がる。家はまだ覚えていないので、家の下に「家を選ぶと、次からここでは聞きません。」と添える。1 階のパン屋は「ここで食べた」の側に出るが、見出しで食べた所の候補だと分かる'],
+      ['決める手間', '家の 1 回。家を選んだ場所は覚え、次からその近くでは聞かずに家にする (今と同じ)。買ったパン屋は、帯 → 編集する → 場所の「買ってきたもの」で選べる (今と同じ)。家ではじめて残したときのヒント「買ってきたものなら、場所に買った店を選べます」も今と同じ'],
+      ['ヒント', 'はじめて残したときのヒントは「種類と場所は自動入力されます。違うときだけ編集してください」から、種類だけを言う文に改める。場所は、ここで聞いたため'],
+      ['何もしないと', '「あとで」で「西荻窪」のまま。家を覚えないので、次に家で撮ったときも聞く。家は検索の下にいつもあるので、次は 1 回で済む'],
     ],
     cells: [
-      cell('<b>1. 帯を押す</b>。1 階の店が申し出に出る。「店を選ぶ」を押す', phone(mealSheet({ pic: 'bread', title: '西荻窪', action: '店を選ぶ', nextAction: true, offer: { name: 'パン屋 こむぎ', note: 'パン · 8 m' }, item: 'クロワッサン' }), true)),
-      cell('<b>2. 家を選ぶ</b>', phone(placeSheet({
-        pic: 'bread', item: 'クロワッサン', area: '西荻窪', query: '', offer: { name: 'パン屋 こむぎ', note: 'パン · 8 m' },
-        body: `<div class="sec">近くの建物と店</div>` + placeRow({ ic: 'building', name: '西荻 南ハイツ', note: '8 m · 飲食店 1 軒', chev: true }) + tailRows({ next: 'home' }),
-      }), true)),
-      cell('<b>3. 選んだあと</b>。場所は「家」', phone(mealSheet({ pic: 'bread', title: '家', item: 'クロワッサン' }), true)),
+      cell('<b>1. シャッターのあと</b>。家を選ぶ', askPhone({
+        pic: 'bread', item: 'クロワッサン', area: '西荻窪', query: '', choices: { next: 'home', hint: true },
+        body: here(placeRow({ ic: 'shop', name: 'パン屋 こむぎ', note: '8 m · パン' }) + moreWays()),
+      })),
+      cell('<b>2. 選んだあと</b>。帯に「家」。はじめての家ごはんのしるしは、このあとの一拍で帯に出る', phone(daysWithStrip({ strip: keptStrip({ pic: 'bread', place: '家' }) }))),
+      cell('<b>次に家で撮ったとき</b>。覚えたので、聞かない', phone(daysWithStrip({ strip: keptStrip({ pic: 'coffee', place: '家' }) }))),
     ],
   },
   {
-    id: 'office', title: '職場で初めて撮る (同じビルのカフェが 1 軒だけ)',
-    sit: '職場の机で、家からいれてきたコーヒー。データにあるのは、同じビルの 1 階の「カフェ 小径」だけ。',
+    id: 'office', title: '職場で撮る (同じビルのカフェが 1 軒だけ)',
+    sit: '職場の机で、家からいれてきたコーヒー。データにあるのは、同じビルの 1 階の「カフェ 小径」だけ。次の日も、同じ机で撮る。',
     facts: [
-      ['気づくとき', '帯を押すと「カフェ 小径 かもしれません」と出る'],
-      ['直す手間', '帯 → 店を選ぶ → 店ではないの 3 回。同じ所で 2 回目に店ではないを選ぶと、職場などとして覚えるかを聞く (2 回目からのパターンで描く)。覚えたあとは、家と同じく推定を出さず、1 階のカフェで買った品は「買ってきたもの」で買った店として選べる。食事の場所は職場のまま'],
-      ['何もしないと', '「虎ノ門」のまま完成。カフェは数えない'],
+      ['1 日目', '店ではないの 1 回で「虎ノ門」'],
+      ['2 日目', 'また聞く。店ではないを選ぶと、同じ所で 2 回目なので、覚えるかを聞く。職場の 1 回。1 回きりの公園や車の中では聞かないため、2 回目にしている。シートは閉じずに、写真の行を残したまま中身だけを替える'],
+      ['3 日目から', '聞かずに「職場」。1 階のカフェで買った品は、「買ってきたもの」で買った店を選べる。食事の場所は職場のまま'],
+      ['覚えないとき', '「覚えない」を選んだ所では、覚えるかをもう聞かない。店は毎回聞くので、「あとで」か「店ではない」で閉じる'],
     ],
     cells: [
-      cell('<b>1. 帯を押す</b>。1 階のカフェが申し出に出る。「店を選ぶ」を押す', phone(mealSheet({ pic: 'coffee', title: '虎ノ門', action: '店を選ぶ', nextAction: true, offer: { name: 'カフェ 小径', note: 'カフェ · 10 m' }, item: 'コーヒー' }), true)),
-      cell('<b>2. 店ではないを選ぶ</b>', phone(placeSheet({
-        pic: 'coffee', item: 'コーヒー', area: '虎ノ門', query: '', offer: { name: 'カフェ 小径', note: 'カフェ · 10 m' },
-        body: `<div class="sec">近くの建物と店</div>` + placeRow({ ic: 'building', name: '虎ノ門 西ビル', note: '10 m · 飲食店 1 軒', chev: true }) + tailRows({ next: 'notShop' }),
-      }), true)),
-      cell('<b>3. 選んだあと</b>。地名のまま、「店を選ぶ」が消える', phone(mealSheet({ pic: 'coffee', title: '虎ノ門', item: 'コーヒー' }), true)),
+      cell('<b>1 日目</b>。店ではないを選ぶ', askPhone({
+        pic: 'coffee', item: 'コーヒー', area: '虎ノ門', query: '', choices: { next: 'notShop', hint: false },
+        body: here(placeRow({ ic: 'shop', name: 'カフェ 小径', note: '10 m · カフェ' }) + moreWays()),
+      })),
+      cell('<b>1 日目、選んだあと</b>。地名のまま。「店を選ぶ」は出さない', phone(daysWithStrip({ strip: keptStrip({ pic: 'coffee', place: '虎ノ門' }) }))),
+      cell('<b>2 日目</b>。同じ所で 2 回目の店ではない。中身だけ替えて、覚えるかを聞く', askPhone({
+        pic: 'coffee', item: 'コーヒー', area: '虎ノ門', title: 'この場所を覚えますか？', later: false, choices: false,
+        body: `<div class="notice">前にも、ここで「店ではない」を選択しています。覚えると、次からここでは聞きません。</div>
+          <div class="chips sm"><span class="next">職場</span><span>友だちの家</span><span>名前を入れる</span></div>
+          <div class="more" style="margin-top:8px">覚えない</div>`,
+      })),
+      cell('<b>3 日目から</b>。聞かずに「職場」', phone(daysWithStrip({ strip: keptStrip({ pic: 'coffee', place: '職場' }) }))),
     ],
   },
   {
     id: 'building-known', title: 'ビルの中の店 (名前を知っていて、データにある)',
-    sit: '道玄坂の雑居ビルの 2 階のバー。まわりに店が何十軒もあり、1 軒に決まらない。',
+    sit: '道玄坂の雑居ビルの 2 階のバー。まわりに店が何十軒もあり、近くの店を並べても 1 軒に決まらない。',
     facts: [
-      ['気づくとき', '撮った直後の帯に「道玄坂」と出る。店名でないことは見て分かるが、件数を出さないので、やり残しには見せない'],
-      ['選ぶ手間', '帯 → 店を選ぶ → ビル → 店の 4 回。あとからなら、日々の行の「店を選ぶ」から同じ。ビルが近い 3 棟に入らないとき (3 割ほど) は、「ほかの建物を見る」か、地図で建物を選ぶか、名前で探す'],
-      ['何もしないと', '「道玄坂」のまま記録は完成。順位にも「道玄坂」で載る。店を気にしない人は、これで終わり'],
+      ['聞くとき', '1 杯目のあとに上がる。店が多いので、近い建物から入る。建物には番地を添え、看板の名とデータのビル名が違っても見分けられるようにする'],
+      ['選ぶ手間', 'ビル → 店の 2 回。ビルを押すと、シートが上まで広がる。ビルが近い 3 棟に入らないとき (3 割ほど) は、シートを上に引いて「ほかの建物を見る」か、地図で建物を選ぶか、名前で探す'],
+      ['何もしないと', '「あとで」で「道玄坂」のまま完成。順位にも「道玄坂」で載る。店を気にしない人は、これで終わり'],
     ],
     cells: [
-      cell('<b>1. 撮った直後</b>。地名を店名と同じ墨で', phone(daysWithStrip({ strip: keptStrip({ pic: 'cocktail', place: '道玄坂' }) }))),
-      cell('<b>2. 帯を押す</b>。件数は出さない。申し出もない (店が多いため)', phone(mealSheet({ pic: 'cocktail', title: '道玄坂', action: '店を選ぶ', item: 'ギムレット', nextAction: true }), true)),
-      cell('<b>3. 場所を選ぶ</b>。上に食事の写真。近い建物から入る', phone(placeSheet({ pic: 'cocktail', item: 'ギムレット', area: '道玄坂', query: '', body: buildingsNear(true) + tailRows() }), true)),
-      cell('<b>4. ビルの中</b>。種類と業種が合う店から。階は分かる店にだけ添える', phone(minato({ nextShop: true }), true)),
-      cell('<b>5. 選んだあと</b>', phone(mealSheet({ pic: 'cocktail', title: 'BAR 灯', item: 'ギムレット' }), true)),
+      cell('<b>1. シャッターのあと</b>。近い建物から', askPhone({ pic: 'cocktail', item: 'ギムレット', area: '道玄坂', query: '', body: here(buildingsNear(true)) })),
+      cell('<b>上に引いたとき</b>。ほかの建物、地図、名前の分からない店、買ってきたもの', askPhone({ pic: 'cocktail', item: 'ギムレット', area: '道玄坂', detent: 'large', query: '', body: here(buildingsNear() + moreWays()) + bought() })),
+      cell('<b>2. ビルの中</b>。種類と業種が合う店から。階は分かる店にだけ添える', minato({ pic: 'cocktail', item: 'ギムレット', nextShop: true })),
+      cell('<b>3. 選んだあと</b>', phone(daysWithStrip({ strip: keptStrip({ pic: 'cocktail', place: 'BAR 灯' }) }))),
     ],
   },
   {
     id: 'building-unknown', title: '名前の分からない店、データにない店',
     sit: '同じビルの 5 階あたりの、看板の小さなバー。名前を覚えていない。または名前は「月」と分かるが、データにない。建物の外 (屋台、住宅街のスタンド) でも同じことが起きる。',
     facts: [
-      ['選ぶ手間', '5 の 3 まで同じ。ビル → 「このビルの、名前の分からない店にする」で 4 回。建物の外では、場所を選ぶの「名前の分からない店にする」で 3 回。名前が分かるなら、ビルの中で名前を入れて追加する'],
-      ['そのあと', '名前の分からない店も、自分で選んだ店として数える。題の右の「名前を入れる」から、いつでも名前を入れられる。同じビルに名前の分からない店が 2 軒になると、どちらも「ミナトビルの店」で見分けにくいので、2 軒目を作るときは、前の店を写真付きで出し、別の店なら名前を入れるよう促す (2 回目からのパターンで描く)'],
-      ['何もしないと', '5 と同じく「道玄坂」のまま完成'],
+      ['選ぶ手間', 'ビル → 「このビルの、名前の分からない店にする」の 2 回。建物の外では、シートを上に引いて「名前の分からない店にする」の 1 回。名前が分かるなら、ビルの中で名前を入れて追加する'],
+      ['そのあと', '名前の分からない店も、自分で選んだ店として数える。帯を押して開くシートの題の右の「名前を入れる」から、いつでも名前を入れられる。同じビルで 2 回目に名前の分からない店を選ぶとき、前の店と同じかを写真を添えて聞く (2 回目からの訪問で描く)'],
+      ['何もしないと', '6 と同じく「道玄坂」のまま完成'],
     ],
     cells: [
-      cell('<b>1. ビルの中</b>。いちばん下で、名前の分からない店にする', phone(minato({ nextUnknown: true }), true)),
-      cell('<b>2. 選んだあと</b>。ビルの名前で呼び、右に「名前を入れる」', phone(mealSheet({ pic: 'cocktail2', title: 'ミナトビルの店', action: '名前を入れる', note: '名前の分からない店', item: 'ハイボール' }), true)),
-      cell('<b>名前は分かるが、データにないとき</b>。ビルの中で名前を入れる', phone(minato({
-        query: '月', notice: '「月」という名前の店は、このビルに見つかりませんでした。この名前で店を追加できます。',
+      cell('<b>1. ビルの中</b>。いちばん下で、名前の分からない店にする', minato({ pic: 'cocktail2', item: 'ハイボール', nextUnknown: true })),
+      cell('<b>2. 選んだあと</b>。ビルの名前で呼ぶ', phone(daysWithStrip({ strip: keptStrip({ pic: 'cocktail2', place: 'ミナトビルの店' }) }))),
+      cell('<b>帯を押すと</b>。右に「名前を入れる」', phone(mealSheet({ pic: 'cocktail2', title: 'ミナトビルの店', action: '名前を入れる', note: '名前の分からない店', item: 'ハイボール' }), { dim: true })),
+      cell('<b>名前は分かるが、データにないとき</b>。ビルの中で名前を入れる', minato({
+        pic: 'cocktail2', item: 'ハイボール', query: '月', notice: '「月」という名前の店は、このビルに見つかりませんでした。この名前で店を追加できます。',
         body: placeRow({ ic: 'plus', name: '月', note: 'この名前で、このビルに店を追加します', next: true }),
-      }), true)),
-      cell('<b>追加したあと</b>', phone(mealSheet({ pic: 'cocktail2', title: '月', item: 'ハイボール' }), true)),
+      })),
     ],
   },
   {
     id: 'coarse', title: '位置が粗い (地下街、屋内、おおよその位置だけ許可)',
     sit: '渋谷の地下街のラーメン屋。位置が 200 m ほどずれ、近い建物は当てにならない。',
     facts: [
-      ['気づくとき', '撮った直後の帯に「渋谷」と広い地名で出る'],
-      ['選ぶ手間', '帯 → 店を選ぶ → 店を中に持つ所 (地下街) → 店。または名前で探す (近くに絞らないので、位置がずれていても出る)。地図で建物を選ぶと、近い建物が出る。おおよその位置だけを許可している人には、知らせの下に「位置情報の設定を開く」を添える'],
-      ['何もしないと', '「渋谷」のまま完成。順位にも「渋谷」で載る'],
+      ['聞くとき', '1 枚目のあとに上がる。位置が粗いことを知らせ、建物は出さず、店を中に持つ所から入る'],
+      ['選ぶ手間', '店を中に持つ所 (地下街) → 店の 2 回。または名前で探す (近くに絞らないので、位置がずれていても出る)。地図で建物を選ぶと、その近くの店が出る'],
+      ['おおよその位置だけ許可している人', '毎食この形になる。設定を開かせるより、OS の「一時的に正確な位置を求める」仕組みで、このときだけ正確な位置を求める (技術の確認で確かめる)'],
+      ['何もしないと', '「あとで」で「渋谷」のまま完成。広い地名で、順位にも「渋谷」で載る'],
     ],
     cells: [
-      cell('<b>1. 撮った直後</b>。位置が粗いので、広い地名', phone(daysWithStrip({ strip: keptStrip({ pic: 'ramen2', place: '渋谷' }) }))),
-      cell('<b>2. 帯 → 店を選ぶ</b>。建物は出さず、店を中に持つ所と、探す・地図', phone(placeSheet({
+      cell('<b>1. シャッターのあと</b>。店を中に持つ所から', askPhone({
         pic: 'ramen2', item: 'ラーメン', area: '渋谷', query: '',
         notice: 'いまの位置は、おおよそしか分かりません。店名で探すか、地図で選んでください。',
-        body: `<div class="sec">店を中に持つ所</div>` +
-          placeRow({ ic: 'under', name: '渋谷の地下街', note: '地下街 · 飲食店 24 軒', chev: true, next: true }) +
-          placeRow({ ic: 'building', name: '渋谷駅の構内', note: '駅ナカ · 飲食店 18 軒', chev: true }) +
-          placeRow({ ic: 'building', name: '百貨店 渋谷店', note: '食品売り場 · 30 軒', chev: true }) + tailRows(),
-      }), true)),
-      cell('<b>地図で選ぶとき</b>。食べた建物を押すか、ピンを合わせる', phone(placeSheet({
-        back: '場所を選ぶ', title: '地図で選ぶ', body: paperMap() + `<div class="ms-note" style="margin-top:8px">食べた建物を押すか、地図を動かしてピンを合わせてください。</div><div class="btn next">この位置にする</div>`,
-      }), true)),
+        body: here(
+          placeRow({ ic: 'under', name: '渋谷の地下街', note: '地下街 · 飲食店24軒', chev: true, next: true }) +
+          placeRow({ ic: 'building', name: '渋谷駅の構内', note: '駅ナカ · 飲食店18軒', chev: true }) +
+          placeRow({ ic: 'building', name: '百貨店 渋谷店', note: '食品売り場 · 30軒', chev: true }) + moreWays()),
+      })),
+      cell('<b>地図で選ぶとき</b>。いた建物を押すか、ピンを合わせる', askPhone({
+        pic: 'ramen2', item: 'ラーメン', area: '渋谷', detent: 'large', back: '戻る', title: '地図で選ぶ', choices: false,
+        body: paperMap() + `<div class="ms-note" style="margin-top:8px">いた建物を押すか、地図を動かしてピンを合わせてください。</div><div class="btn next">この位置にする</div>`,
+      })),
     ],
   },
 ]
