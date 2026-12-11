@@ -132,7 +132,7 @@ export interface PinMealVM {
   readonly place?: string
   readonly thumbs: readonly ThumbVM[]
   readonly more: number
-  /** The shop was not decided (店を選ぶ). */
+  /** The shop was not decided (場所を変更). */
   readonly undecided: boolean
   readonly a11yLabel: string
 }

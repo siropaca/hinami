@@ -26,7 +26,6 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
-import { NavBar } from '../../components/NavBar'
 import { photoUri } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { bottomEdge, HeadingGroup } from '../../components/Screen'
@@ -431,7 +430,7 @@ function CameraBody({
           zIndex: 5,
         }}
       >
-        <FlashButton on={flash} onToggle={() => setFlash((f) => !f)} />
+        <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           {vm.keptStamp ? (
             <Glass style={{ borderRadius: 24, minHeight: 44 }}>
@@ -471,7 +470,7 @@ function CameraBody({
             <JoinPill join={vm.join} icon={vm.locked ? 'lock' : undefined} />
           )}
         </View>
-        <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
+        <FlashButton on={flash} onToggle={() => setFlash((f) => !f)} />
       </View>
 
       <View
@@ -578,7 +577,6 @@ export interface CameraSpreadProps extends CameraScreenProps {
   readonly onRetake?: () => void
   readonly onDownload?: () => void
   readonly onPlace?: () => void
-  readonly onVisit?: (id: string) => void
   /** 保存: called once the photo is pasted on the right page. The camera stays open. */
   readonly onSave?: () => void
   /** The preview's 「…」 menu open from the start (the gallery shows it open). */
@@ -619,7 +617,6 @@ function CameraSpreadBody({
   onRetake,
   onDownload,
   onPlace,
-  onVisit,
   onSave,
   menuOpen,
 }: CameraSpreadProps) {
@@ -725,6 +722,7 @@ function CameraSpreadBody({
               flash={flash}
               onFlash={() => setFlash((f) => !f)}
               blink={blink}
+              onClose={onClose}
               onSettings={onSettings}
             />
           )
@@ -733,15 +731,10 @@ function CameraSpreadBody({
           <ShotsPage
             vm={vm}
             slotRef={slot}
-            onClose={onClose}
             foot={
               preview ? (
                 <View style={{ gap: 20 }}>
-                  <PreviewPlace
-                    vm={preview}
-                    onPlace={onPlace}
-                    onVisit={onVisit}
-                  />
+                  <PreviewPlace vm={preview} onPlace={onPlace} />
                   <PrimaryButton label="保存" onPress={save} />
                 </View>
               ) : (
@@ -813,7 +806,8 @@ function CameraSpreadBody({
 
 /**
  * The left page of the camera spread: the 3:4 viewfinder across the page's width, in the middle
- * of its height, with the album corners, the flash at its top left and 1× · 2× at its foot.
+ * of its height, with the album corners, × at its top left (where the preview's × comes after the
+ * shutter), the flash at its top right and 1× · 2× at its foot.
  * @returns Page.
  */
 function FinderPage({
@@ -824,9 +818,11 @@ function FinderPage({
   flash,
   onFlash,
   blink,
+  onClose,
   onSettings,
 }: {
   readonly vm: CameraVM
+  readonly onClose?: () => void
   readonly finderRef: RefObject<HostInstance | null>
   readonly zoom: 1 | 2
   readonly onZoom: (z: 1 | 2) => void
@@ -894,7 +890,7 @@ function FinderPage({
                 }),
               }}
             />
-            <View style={{ position: 'absolute', top: 16, left: 16 }}>
+            <View style={{ position: 'absolute', top: 16, right: 16 }}>
               <FlashButton on={flash} onToggle={onFlash} />
             </View>
             <View
@@ -910,6 +906,9 @@ function FinderPage({
             </View>
           </>
         )}
+        <View style={{ position: 'absolute', top: 16, left: 16, zIndex: 5 }}>
+          <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
+        </View>
       </View>
     </View>
   )
@@ -917,19 +916,18 @@ function FinderPage({
 
 /**
  * The right page of the camera spread: the meal the records join, opened as a page (the day, the
- * place, the prints pasted so far and the place where the next one lands), × at its top right,
- * and at its foot what the moment asks: the shutter, or the place and 保存 after a shot.
+ * place, the prints pasted so far and the place where the next one lands), and at its foot what
+ * the moment asks: the shutter, or the place and 保存 after a shot. × is on the left page, as on
+ * an iPhone.
  * @returns Page.
  */
 function ShotsPage({
   vm,
   slotRef,
-  onClose,
   foot,
 }: {
   readonly vm: CameraVM
   readonly slotRef: RefObject<HostInstance | null>
-  readonly onClose?: () => void
   readonly foot: ReactNode
 }) {
   const { colors } = useTheme()
@@ -948,7 +946,6 @@ function ShotsPage({
     : '保存すると、ここから新しい食事になります。'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <NavBar onClose={onClose} />
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{

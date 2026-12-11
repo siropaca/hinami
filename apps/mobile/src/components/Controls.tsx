@@ -119,7 +119,7 @@ export function GlassSegments<K extends string>({
   )
 }
 
-/** A text link in gold (店を選ぶ, すべて見る); in shu when it removes something (消す). */
+/** A text link in gold (場所を変更, すべて見る); in shu when it removes something (消す). */
 export function TextLink({
   children,
   onPress,

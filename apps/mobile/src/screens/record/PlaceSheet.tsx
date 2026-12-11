@@ -34,7 +34,7 @@ export interface PlaceSheetProps {
 
 /**
  * 変更: the place of a record. The same sheet and title wherever it is opened (the preview's
- * place line, 店を選ぶ on 日々, the strip, a meal), so what was pressed and the title agree for a
+ * place line, 場所を変更 on 日々, the strip, a meal), so what was pressed and the title agree for a
  * shop, home or 店ではない alike. The search field, then 家 and 店ではない always under it however
  * many shops there are, then 以前記録した店 (only when there are any) and 近くの店. One press
  * chooses and closes; closing without one leaves the place line as it was.

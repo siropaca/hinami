@@ -5,7 +5,6 @@ import { placeAtKey, withSeasonRecords } from '../../mock/days'
 import {
   choiceOfPlace,
   pickedKeepAction,
-  placeChoiceOf,
   selectPickedPreview,
 } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
@@ -60,10 +59,6 @@ export default function PickedPreviewRoute() {
         onPlace={() =>
           router.push({ pathname: '/place', params: { target: key } })
         }
-        onVisit={(id) => {
-          const p = placeChoiceOf(id)
-          if (p) updateEdit(key, { place: p })
-        }}
         onSave={() => {
           dispatch(pickedKeepAction(params.photo, edit))
           clearEdit(key)

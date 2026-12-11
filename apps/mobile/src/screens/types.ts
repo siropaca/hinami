@@ -30,7 +30,7 @@ export interface MealRowVM {
   readonly more: number
   /** The meal has a menu or signboard photo (shown as a note, not in the row). */
   readonly hasMealPhoto: boolean
-  /** Today or yesterday: 店を選ぶ is offered only while the meal is fresh in memory. */
+  /** Today or yesterday: 場所を変更 is offered only while the meal is fresh in memory. */
   readonly recent: boolean
   /** Names under the photos, when known. */
   readonly names: readonly (string | undefined)[]

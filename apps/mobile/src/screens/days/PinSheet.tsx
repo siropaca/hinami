@@ -227,7 +227,7 @@ function PinMeal({
           onPress={() => onChooseShop?.(meal.mealId)}
           style={{ alignSelf: 'flex-end' }}
         >
-          店を選ぶ
+          場所を変更
         </TextLink>
       ) : null}
     </View>

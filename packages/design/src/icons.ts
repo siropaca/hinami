@@ -242,6 +242,15 @@ export const icons = {
       ),
     ],
   },
+  download: {
+    sf: 'square.and.arrow.down',
+    elements: [
+      p('M12 3.5v11M8 10.5l4 4 4-4'),
+      p(
+        'M8.5 10H6.5A1.5 1.5 0 0 0 5 11.5v7.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7.5a1.5 1.5 0 0 0-1.5-1.5h-2',
+      ),
+    ],
+  },
   trash: {
     sf: 'trash',
     elements: [

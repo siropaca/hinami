@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { placeAtKey, withSeasonRecords } from '../../mock/days'
 import {
   nextSubject,
-  placeChoiceOf,
   selectCamera,
   selectPreview,
   shutterKeepAction,
@@ -16,7 +15,7 @@ import {
   type PreviewToastVM,
 } from '../../screens/record/PreviewScreen'
 import { useSettings } from '../settings/store'
-import { clearEdit, editOf, updateEdit, useRecordDraft } from './draft'
+import { clearEdit, editOf, useRecordDraft } from './draft'
 import { openOsSettings } from './nav'
 
 /** The draft key of the shot being checked on the preview. */
@@ -94,10 +93,6 @@ export default function CameraRoute() {
           onPlace={() =>
             router.push({ pathname: '/place', params: { target: shotKey } })
           }
-          onVisit={(id) => {
-            const p = placeChoiceOf(id)
-            if (p) updateEdit(shotKey, { place: p })
-          }}
           onSave={() => {
             // The record is made at 保存. The mock dispatches once the photo has flown into the
             // strip, so the ink stamp is pressed in view.

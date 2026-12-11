@@ -31,7 +31,6 @@ import type {
   PreviewPlaceVM,
   PreviewVM,
   SplitSheetVM,
-  VisitVM,
 } from '../screens/record/types'
 import { friends, kinds } from './data'
 import { initialShareOf } from './friends'
@@ -850,29 +849,12 @@ function previewPlace(
   // The area is passed through on a train: no shop is offered for it.
   if (where.type === 'moving') return { name: '移動中' }
   if (where.type === 'none')
-    return { name: '場所なし', none: true, action: '店を選ぶ' }
+    return { name: '場所なし', none: true, action: '場所を変更' }
   return {
     name: where.area,
-    action: '店を選ぶ',
+    action: '場所を変更',
     hint: opts.homeUnknown ? '家なら、押して「家」を選べます。' : undefined,
   }
-}
-
-/**
- * 以前記録した店 under the place line: up to two shops recorded before around the area, with a
- * photo from there. Only while the line is the area (no shop could be filled in).
- * @param state - Mock state.
- * @param area - Where the photo was taken.
- * @returns Chips.
- */
-function visitChips(state: MockState, area: string): VisitVM[] {
-  return visitedNear(state, area)
-    .slice(0, 2)
-    .map((v) => ({
-      id: `shop:${v.shop.id}`,
-      name: v.shop.name,
-      photo: v.photo,
-    }))
 }
 
 /**
@@ -904,19 +886,12 @@ export function selectPreview(
         note: 'ロックを解除すると、場所を選べます',
       }
     : previewPlace(where, choice, opts)
-  const visits =
-    !opts.locked && !choice && where.type === 'area'
-      ? visitChips(state, where.area)
-      : []
   return {
     photo: photos[subject.photo] ?? photoFallback(),
     source: 'camera',
     join: joins ? `いまの食事に足す · ${prints.length + 1}品目` : '新しい食事',
     joinThumbs: joins ? prints.slice(-3).map(thumbOf) : [],
-    // With shops recorded before near here, they stand where the home hint would (recording.md
-    // "家の添え" and "行った店").
-    place: visits.length > 0 ? { ...place, hint: undefined } : place,
-    visits,
+    place,
     locked: opts.locked,
   }
 }
@@ -1124,10 +1099,6 @@ export function selectPickedPreview(
     join: `新しい食事 · ${libraryWhen(state, lib.at)}`,
     joinThumbs: [],
     place: previewPlace(lib.where, choice, {}),
-    visits:
-      !choice && lib.where.type === 'area'
-        ? visitChips(state, lib.where.area)
-        : [],
   }
 }
 

@@ -7,7 +7,6 @@ import {
   type HostInstance,
   PanResponder,
   Pressable,
-  ScrollView,
   View,
 } from 'react-native'
 import {
@@ -18,7 +17,6 @@ import { GlassIconButton, PrimaryButton } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { MenuPanel } from '../../components/Menu'
-import { PressableScale } from '../../components/Motion'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
 import { bottomEdge } from '../../components/Screen'
@@ -51,8 +49,6 @@ export interface PreviewScreenProps {
   readonly onDownload?: () => void
   /** The place line: opens 変更. */
   readonly onPlace?: () => void
-  /** A chip of 以前記録した店: its shop goes into the place line. */
-  readonly onVisit?: (id: string) => void
   /** 保存: the record is made (once the photo has flown into the strip). */
   readonly onSave?: () => void
   readonly toast?: PreviewToastVM
@@ -164,7 +160,6 @@ function PreviewBody({
   onRetake,
   onDownload,
   onPlace,
-  onVisit,
   onSave,
   toast,
   onToastAction,
@@ -367,6 +362,7 @@ function PreviewBody({
                 items={[
                   {
                     label: 'ダウンロード',
+                    icon: 'download',
                     hint: '写真アプリに保存します。記録にはなりません',
                     onPress: () => onDownload?.(),
                   },
@@ -409,9 +405,6 @@ function PreviewBody({
           vm={vm}
           onPlace={() => {
             if (live) onPlace?.()
-          }}
-          onVisit={(id) => {
-            if (live) onVisit?.(id)
           }}
         />
         <PrimaryButton label="保存" onPress={save} />
@@ -481,20 +474,19 @@ function PreviewToast({
 }
 
 /**
- * The place under the photo (and on the right page of a spread): the small line (which meal it joins, with that meal's prints so
- * another shop is noticed before reading), the place line in the shop's ink with the gold 店を
- * 選ぶ while no shop is decided, what the value is, and 以前記録した店 to choose with one press.
- * The place line is one button, read as 新しい食事、那須、店を選ぶ.
+ * The place under the photo (and on the right page of a spread): the small line (which meal it
+ * joins, with that meal's prints so another shop is noticed before reading), the place line in the
+ * shop's ink with the gold 場所を変更 while no shop is decided, and what the value is. Shops
+ * recorded before are chosen in 変更, at the top of its list. The place line is one button, read
+ * as 新しい食事、那須、場所を変更.
  * @returns Block.
  */
 export function PreviewPlace({
   vm,
   onPlace,
-  onVisit,
 }: {
   readonly vm: PreviewVM
   readonly onPlace?: () => void
-  readonly onVisit?: (id: string) => void
 }) {
   const s = useSpace()
   const p = vm.place
@@ -532,9 +524,8 @@ export function PreviewPlace({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint={p.action ? undefined : '場所を変更します'}
-        // The line is as tall as its words, so the photo keeps its place; the touch reaches 44pt.
-        hitSlop={{ top: 9, bottom: 9 }}
         style={({ pressed }) => ({
+          minHeight: 44,
           flexDirection: 'row',
           alignItems: 'center',
           gap: s('space3'),
@@ -563,80 +554,7 @@ export function PreviewPlace({
         </Text>
       ) : null}
       {p.hint ? <Text variant="caption">{p.hint}</Text> : null}
-      {vm.visits.length > 0 ? (
-        // The heading leads the chips on their row, so the place line and 保存 stay under the
-        // photo on an iPhone.
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ marginTop: s('space2') }}
-          contentContainerStyle={{ gap: s('space2'), alignItems: 'center' }}
-        >
-          <Text
-            variant="caption2"
-            color="inkSecondary"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            以前記録した店
-          </Text>
-          {vm.visits.map((v) => (
-            <VisitChip key={v.id} visit={v} onPress={() => onVisit?.(v.id)} />
-          ))}
-        </ScrollView>
-      ) : null}
     </View>
-  )
-}
-
-/**
- * A shop recorded before, as a chip: a photo from there in a circle and the name in the shop's
- * ink. A photo tells the shop at a glance where the names look alike (名前の分からない店).
- * @returns Chip.
- */
-function VisitChip({
-  visit,
-  onPress,
-}: {
-  readonly visit: PreviewVM['visits'][number]
-  readonly onPress?: () => void
-}) {
-  const { colors } = useTheme()
-  return (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`以前記録した店、${visit.name}`}
-      hitSlop={6}
-    >
-      <View
-        style={{
-          minHeight: 32,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.inkSecondary,
-          paddingLeft: 4,
-          paddingRight: 12,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 6,
-        }}
-      >
-        {visit.photo ? (
-          <Image
-            source={photoUri(visit.photo, 24, 24)}
-            style={{ width: 24, height: 24, borderRadius: 12 }}
-            contentFit="cover"
-            accessible={false}
-          />
-        ) : (
-          <View style={{ width: 4 }} />
-        )}
-        <Text variant="nameSmall" numberOfLines={1}>
-          {visit.name}
-        </Text>
-      </View>
-    </PressableScale>
   )
 }
 
@@ -648,7 +566,6 @@ export interface PreviewPagesProps {
   readonly onRetake?: () => void
   readonly onDownload?: () => void
   readonly onPlace?: () => void
-  readonly onVisit?: (id: string) => void
   readonly onSave?: () => void
   readonly menuOpen?: boolean
 }
@@ -726,6 +643,7 @@ export function PreviewPhotoPage({
                   items={[
                     {
                       label: 'ダウンロード',
+                      icon: 'download',
                       hint: '写真アプリに保存します。記録にはなりません',
                       onPress: () => onDownload?.(),
                     },
@@ -743,16 +661,11 @@ export function PreviewPhotoPage({
 }
 
 /**
- * The right page of the preview on a spread: the small line, the place line and 以前記録した店,
- * and 保存 at the foot, under the right thumb where the shutter was.
+ * The right page of the preview on a spread: the small line and the place line, and 保存 at the
+ * foot, under the right thumb where the shutter was.
  * @returns Page.
  */
-export function PreviewAnswerPage({
-  vm,
-  onPlace,
-  onVisit,
-  onSave,
-}: PreviewPagesProps) {
+export function PreviewAnswerPage({ vm, onPlace, onSave }: PreviewPagesProps) {
   const { colors } = useTheme()
   const s = useSpace()
   const insets = useSafeAreaInsets()
@@ -769,7 +682,7 @@ export function PreviewAnswerPage({
         gap: s('space5'),
       }}
     >
-      <PreviewPlace vm={vm} onPlace={onPlace} onVisit={onVisit} />
+      <PreviewPlace vm={vm} onPlace={onPlace} />
       <PrimaryButton label="保存" onPress={onSave} />
     </View>
   )

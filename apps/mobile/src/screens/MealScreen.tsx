@@ -201,7 +201,7 @@ export function MealScreen({
             onPress={onChooseShop}
             style={{ marginTop: s('space2'), alignSelf: 'flex-end' }}
           >
-            店を選ぶ
+            場所を変更
           </TextLink>
         ) : null}
         {vm.memo ? (

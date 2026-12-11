@@ -64,22 +64,13 @@ export interface CameraVM {
   readonly discarded?: Photo
 }
 
-/** A shop recorded before around where the photo was taken (以前記録した店), under the place line. */
-export interface VisitVM {
-  /** The place row id it chooses (shop:<id>). */
-  readonly id: string
-  readonly name: string
-  /** A photo recorded there before, so the shop is known at a glance. */
-  readonly photo?: Photo
-}
-
 /** The place line of the preview. */
 export interface PreviewPlaceVM {
   /** The shop, 家, a remembered place, the area (道玄坂), or 移動中, in the shop's ink. */
   readonly name: string
   /** Nothing is known (場所なし): drawn in the pencil ink. */
   readonly none?: boolean
-  /** 店を選ぶ, in gold at the right. None once chosen, while moving, or at a remembered place. */
+  /** 場所を変更, in gold at the right. None once chosen, while moving, or at a remembered place. */
   readonly action?: string
   /** What the value is, under it: 名前の分からない店, 追加した店, 店ではない. */
   readonly note?: string
@@ -103,8 +94,6 @@ export interface PreviewVM {
   /** Prints of the meal it joins, so another shop is noticed before reading (はしご). */
   readonly joinThumbs: readonly ThumbVM[]
   readonly place: PreviewPlaceVM
-  /** 以前記録した店: up to two, when the place line is still the area. */
-  readonly visits: readonly VisitVM[]
   /** Shot from the lock screen: the place is chosen after unlocking, and there is no 「…」. */
   readonly locked?: boolean
 }
@@ -210,7 +199,7 @@ export interface PlaceNoticeVM {
 
 /**
  * 変更 (the place sheet): the search field, 家 and 店ではない always under it, then 以前記録した店
- * and 近くの店. The same contents wherever it opens (the preview, 日々's 店を選ぶ, the confirm card).
+ * and 近くの店. The same contents wherever it opens (the preview, 日々's 場所を変更, the confirm card).
  */
 export interface PlaceSheetVM {
   readonly query: string

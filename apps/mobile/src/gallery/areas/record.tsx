@@ -934,7 +934,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'camera',
     title: 'カメラ',
-    note: 'いつも暗い。撮るだけにし、写真の選択と写真なしで記録は帯の ＋ のメニューで選ぶ。3:4 のファインダーに、アルバムの写真の角のような印。上にどの食事に入るか、× は右上',
+    note: 'いつも暗い。撮るだけにし、写真の選択と写真なしで記録は帯の ＋ のメニューで選ぶ。3:4 のファインダーに、アルバムの写真の角のような印。上の真ん中にどの食事に入るか、× は左上、フラッシュは右上 (シャッターのあとのプレビューの × と同じ位置)',
     wide: (s) => <CameraSpread vm={selectCamera(s)} onClose={noop} />,
     render: (s) => <CameraScreen vm={selectCamera(s)} onClose={noop} />,
   },
@@ -1010,7 +1010,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview',
     title: 'プレビュー (新しい食事)',
-    note: 'シャッターのあと。写真はファインダーの位置のまま。左上の × で撮り直す、右上の「…」にダウンロード。下に上の行、場所の行 (地名と金の「店を選ぶ」)、以前記録した店、墨の「保存」。保存すると写真が帯へ飛ぶ',
+    note: 'シャッターのあと。写真はファインダーの位置のまま。左上の × で撮り直す、右上の「…」にダウンロード。下に上の行、場所の行 (地名と金の「場所を変更」)、墨の「保存」。以前記録した店は、場所の行を押して開く変更の中で選ぶ。保存すると写真が帯へ飛ぶ',
     variants: ['light', 'large'],
     wide: (s) => previewSpread(s, selectPreview(s)),
     render: (s) => <PreviewScreen vm={selectPreview(s)} />,
@@ -1019,7 +1019,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-shop',
     title: 'プレビュー (店を選んだあと)',
-    note: '変更か以前記録した店で選んだあと。場所の行に店名が墨で入り、金の「店を選ぶ」は > に替わる。以前記録した店は、選んだら消す',
+    note: '変更で店を選んだあと。場所の行に店名が墨で入り、金の「場所を変更」は > に替わる',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s, { choice: yuge })),
     render: (s) => <PreviewScreen vm={selectPreview(s, { choice: yuge })} />,
@@ -1038,16 +1038,10 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-home-hint',
     title: 'プレビュー (家をまだ覚えていない)',
-    note: 'はじめの 3 回まで。場所の行の下に、押すと家を選べることを添える。以前記録した店がまわりにあるときは、そちらを出す',
+    note: 'はじめの 3 回まで。場所の行の下に、押すと家を選べることを添える',
     variants: ['light'],
-    // Somewhere with no shop recorded before near it (the chips would stand in the hint's place).
     render: (s) => (
-      <PreviewScreen
-        vm={selectPreview(s, {
-          homeUnknown: true,
-          here: { type: 'area', area: '那須' },
-        })}
-      />
+      <PreviewScreen vm={selectPreview(s, { homeUnknown: true })} />
     ),
   },
   {
@@ -1064,7 +1058,7 @@ const screens: readonly GalleryEntry[] = [
     ...cameraEntry,
     id: 'preview-menu',
     title: 'プレビュー (「…」のメニュー)',
-    note: '「…」にはダウンロードだけ。写真アプリに保存し、記録にはならない',
+    note: '「…」にはダウンロードだけ。OS のメニューと同じく、右に記号を添える。写真アプリに保存し、記録にはならない',
     variants: ['light'],
     wide: (s) => previewSpread(s, selectPreview(s), true),
     render: (s) => <PreviewScreen vm={selectPreview(s)} menuOpen />,
@@ -1657,7 +1651,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'place-sheet-meal',
     area: 'record',
     title: '変更 (確認カードや日々から)',
-    note: '日々の「店を選ぶ」や確認カードからは、上まで開く。中身と題はプレビューからと同じ。選んだ店は、同じ食事の品すべてに入る',
+    note: '日々の「場所を変更」や確認カードからは、上まで開く。中身と題はプレビューからと同じ。選んだ店は、同じ食事の品すべてに入る',
     state: withRecordDemo,
     wide: (s) =>
       besideConfirm(
