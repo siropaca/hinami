@@ -339,10 +339,11 @@
         </p>
         <div class="journeys">
           <div class="journey">
-            <h3>撮って残す <small>2 タップ</small></h3>
+            <h3>撮って残す <small>3 タップ</small></h3>
             <div class="steps">
               <a href="#strip">帯のカメラのボタン</a><i>→</i><a href="#camera">カメラ</a><i>→</i
-              ><span class="step">シャッター</span><i>→</i
+              ><span class="step">シャッター</span><i>→</i><a href="#preview">プレビュー</a><i>→</i
+              ><span class="step">残す</span><i>→</i
               ><a href="#kept">元の画面の帯に「残しました」</a>
             </div>
           </div>
@@ -491,11 +492,26 @@
                       ><span class="taps">1</span>
                     </div>
                     <p>
-                      シャッターを押した時点で記録になり、元の画面に戻る。上に、どの食事に入るかを出す。左下に写真から選ぶ、右下に写真なし。
+                      シャッターを押すと、プレビューに進む。上に、どの食事に入るかを出す。左下に写真から選ぶ、右下に写真なし。
                     </p>
-                    <p class="to">→ <a href="#kept">帯「残しました」</a> (シャッター)</p>
+                    <p class="to">→ <a href="#preview">プレビュー</a> (シャッター)</p>
                   </div>
                   <div class="kids">
+                    <div class="node" id="preview">
+                      <div class="nh">
+                        <span class="kt kt-modal">重ねる</span><b>プレビュー</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>
+                        撮った写真をファインダーのまま出し、下に場所の行 (店名、家、決まっていなければ地名と「店を選ぶ」) と「残す」。左上に撮り直す、右上に写真に保存 (写真アプリに保存するだけ)。種類やメモは出さない。「残す」で記録になり、写真アプリにも保存する。残す前にアプリが閉じられても、次に開いたときに同じプレビューに戻る (2026-12-11)。
+                      </p>
+                      <p class="to">
+                        開く所: <a href="#camera">カメラ</a>のシャッター、<a href="#picker">写真の選択</a> (1 枚)<br />
+                        → <a href="#kept">帯</a> (残す) /
+                        <a href="#camera">カメラ</a> (撮り直す) /
+                        <a href="#place-sheet">場所を選ぶ</a> (場所の行)
+                      </p>
+                    </div>
                     <div class="node" id="picker">
                       <div class="nh">
                         <span class="kt kt-os">OS</span><b>写真の選択</b
@@ -505,7 +521,8 @@
                         はじめてなら写真の許可。HINAMI で記録済みの写真は外して見せる。写真の位置と日時を使う。
                       </p>
                       <p class="to">
-                        開く所: カメラ、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」
+                        開く所: カメラ、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」<br />
+                        → <a href="#preview">プレビュー</a> (1 枚) / <a href="#confirm-multi">確認 (複数枚)</a>
                       </p>
                     </div>
                     <div class="kids">
@@ -518,7 +535,7 @@
                           直したいときだけ開く。写真、一緒に写っているもの、種類、場所、シェア (友だちがいるとき)、メモ、前にも、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。
                         </p>
                         <p class="to">
-                          開く所: <a href="#meal-sheet">シートの「編集する」</a>、写真を 1 枚選んだとき、<a href="#confirm-multi">確認 (複数枚) の品</a><br />
+                          開く所: <a href="#meal-sheet">シートの「編集する」</a>、<a href="#confirm-multi">確認 (複数枚) の品</a><br />
                           → <a href="#kept">帯</a> (残す) /
                           <a href="#camera">カメラ</a> (撮り直し) /
                           <a href="#prev">これまでの記録</a>
@@ -530,7 +547,7 @@
                             <span class="kt kt-confirm">確認</span><b>× で閉じる</b>
                           </div>
                           <p>
-                            撮って残した品は、直さずに閉じる (記録は残る)。写真から選んだときは記録をやめる。メモを書いていたときだけ確かめる。
+                            直さずに閉じる (記録は残る)。確認カードは残したあとにしか開かないため。メモを書いていたときだけ確かめる。
                           </p>
                         </div>
                       </div>
@@ -577,7 +594,7 @@
                       「ここで食べた」と「買ってきたもの」に分ける。近くの候補・検索・家・店ではない。品の「…」の編集するからは、買った店を選ぶ。
                     </p>
                     <p class="to">
-                      開く所: <a href="#days">日々の「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、<a href="#item">品の「…」の編集する</a>、写真なしで残す、確認 (複数枚)
+                      開く所: <a href="#preview">プレビューの場所の行</a> (3)、<a href="#days">日々の「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、<a href="#item">品の「…」の編集する</a>、写真なしで残す、確認 (複数枚)
                     </p>
                   </div>
                   <div class="node" id="kind-sheet">

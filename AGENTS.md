@@ -13,7 +13,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 - 対応する端末は iPhone (SE から Pro Max) と iPhone Duo。画面の組みは幅で 2 つ持ち、Duo の開いた内の画面だけ広い組みにする。iPad には当面対応しない ([ADR-0005](docs/adr/0005-devices-and-layouts.md))
 - 2026-11-29 から、アプリ全体の UI/UX を作り直している ([`docs/design/README.md`](docs/design/README.md) の「アプリ全体の UI/UX の進め方」)。画面の構造を改め、タブを 日々 · 好み · 友だち · 検索 にし、記録はタブバーの上の「いまの食事」の帯から始める形にした ([`docs/ux/navigation.md`](docs/ux/navigation.md))。全画面のデザインは、モックで一通り作った
 - 6 つの視点のレビューを受け、作り手の判断を反映した ([`docs/reviews/2026-11-27-review.md`](docs/reviews/2026-11-27-review.md))
-- 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った。写真の文字を読む機能は、2026-12-10 にいったん外し、写真は種類の判定などにだけ使う ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))
+- 最先端の事例と手法を調べ、3 つの施策 (撮ったら残る、どの品も名前まで残る、記録が好みを語る) を採った。写真の文字を読む機能は、2026-12-10 にいったん外し、写真は種類の判定などにだけ使う。撮ったら残る (シャッターで記録) は、2026-12-11 に、シャッターのあとのプレビューで写真と場所を確かめ、「残す」で記録になる形に改めた ([`docs/ux/recording.md`](docs/ux/recording.md) の「プレビュー」) ([`docs/research/2026-11-28/README.md`](docs/research/2026-11-28/README.md))
 - サービスの本質の論点を詰めた: 記録の単位 (品と写真、写真なし。[`docs/ux/recording.md`](docs/ux/recording.md))、そのときの好みと比べる ([`docs/ux/compare.md`](docs/ux/compare.md))、長く使うほど返るもの ([`docs/ux/memory.md`](docs/ux/memory.md))、記録にためるもの ([`docs/data.md`](docs/data.md))。技術の確認 ([`docs/open-questions.md`](docs/open-questions.md) の「技術」) は、デザインを渡したあと、エンジニアの段で行う
 - 最初の関門 (PHASE 1): 作り手自身が 4 週間使い、このまま使い続けたいと思えること。数えずに、作り手の手応えで決める。友だちの機能まで入れ、家族とも使う。SwiftUI の iOS のアプリを TestFlight で使う ([ADR-0002](docs/adr/0002-phase1-on-testflight.md)、[ADR-0004](docs/adr/0004-native-per-platform.md))
 
