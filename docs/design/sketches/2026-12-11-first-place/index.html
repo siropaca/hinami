@@ -56,7 +56,6 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .pill { height: 36px; padding: 0 14px 0 10px; border-radius: 18px; background: rgba(22,19,15,.5); color: #F2EDE4; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; box-shadow: inset 0 0 0 .75px rgba(255,255,255,.28); }
 .pill.join { font-weight: 400; font-size: 11.5px; padding: 0 14px; }
 .pill.join b { font-family: "Hiragino Mincho ProN", serif; font-weight: 400; font-size: 12.5px; }
-.pill.done { color: #CFC6B8; }
 .cbot { position: absolute; left: 24px; right: 24px; top: 474px; display: flex; justify-content: space-between; align-items: center; }
 .side { width: 64px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; color: var(--sub); }
 .side .glass { width: 44px; height: 44px; }
@@ -85,6 +84,11 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
 .visit .vc.next { border-radius: 14px; }
 .discard { position: absolute; left: 14px; top: 372px; width: 42px; height: 56px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1.5px #F2EDE4; z-index: 3; }
 .discard img { width: 42px; height: 56px; border-radius: 0; }
+/* the … menu at top right: ダウンロード (a stand-in for the OS menu) */
+.menu { position: absolute; top: 94px; right: 12px; width: 178px; border-radius: 12px; background: rgba(44,40,35,.97); z-index: 4; overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,.45); }
+.menu .mi { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; font-size: 13px; color: #F2EDE4; }
+.glass.next { border-radius: 50%; }
+.menu .mi.next { border-radius: 12px; outline-offset: -3px; }
 .toast .ta { margin-left: 10px; color: var(--gold); font-weight: 600; }
 .pr .on { color: var(--gold); }
 .notice.row2 { display: flex; gap: 10px; align-items: baseline; }
@@ -202,9 +206,9 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
     3 回目 (撮った直後にシートが上がって店を聞く形) とそのレビューは、git の履歴と <a href="review-3.md">review-3.md</a> にあります。</p>
     <ul class="rules">
       <li>シャッターを押すと、カメラの続きにプレビューを出す。写真はファインダーと同じ位置と大きさのまま、下に場所の行と「残す」。記録になるのは「残す」を押したとき (Instagram のシェアと同じ)。最短はカメラ、シャッター、残すの 3 回</li>
-      <li>左上の「撮り直す」(写真を下に払っても同じ) でカメラに戻り、写真は捨てる。捨てた 1 枚はカメラの左下に小さく残し、次に撮るまでは戻れる。選んだ場所は引き継ぐ。プレビューに × は置かない。やめるときは、撮り直す → カメラの ×</li>
-      <li>右上の「写真に保存」は写真アプリに保存するだけで、記録にはしない (Instagram のストーリーズと同じ)。言葉に行き先を入れ、「残す」と取り違えないようにする</li>
-      <li>残すと、写真アプリにも保存する (設定「写真を端末に保存する」、はじめはオン)。OS の許可は、はじめて残すか写真に保存を押したときに聞く。記録は残すを押した時点で確定し、許可の答えを待たない。保存した写真は、残すときにもう一度は保存しない</li>
+      <li>左上の × で撮り直す (写真を下に払っても同じ)。カメラに戻り、写真は捨てる。捨てた 1 枚はカメラの左下に小さく残し、次に撮るまでは戻れる。選んだ場所は引き継ぐ。やめるときは、× → カメラの × (作り手の判断)</li>
+      <li>右上の「…」に「ダウンロード」を入れる。写真アプリに保存するだけで、記録にはしない。ふだんは残せば保存されるので、メニューの中で足りる。「残す」と並ばないので取り違えない (作り手の判断)</li>
+      <li>残すと、写真アプリにも保存する (設定「写真を端末に保存する」、はじめはオン)。OS の許可は、はじめて残すかダウンロードを押したときに聞く。記録は残すを押した時点で確定し、許可の答えを待たない。保存した写真は、残すときにもう一度は保存しない</li>
       <li>場所の行: 上の小さな行に「新しい食事」か「いまの食事に足す」と時刻。足すときは、いまの食事の写真を小さく並べる (はしごに気づくため)。下に、店が決まっていれば店名、覚えた家や職場ならその名前、決まっていなければ地名を墨で書き、右に金の「店を選ぶ」。件数は出さない。推定は行に入れない (前に選んだ店が近くに 1 軒だけのときの自動入力は今と同じ)</li>
       <li>場所の行を押すと「場所を選ぶ」のシートが、プレビューの上に 3 分の 2 ほどの高さで開く。カメラの中なので暗い面。検索、家と店ではない、「この場所で」、「買ってきたもの」、地図と名前の分からない店を、この高さで見えるように並べる。選ぶとシートが閉じて行に入り、残すまでは何度でも選び直せる。探すときと建物の中へ入るときだけ、上まで広げる</li>
       <li>家と覚えた場所 (職場) で行を押すと、「買ってきたもの」を先頭に開き、同じ建物と近くの店を出す。選ぶと、行は家のまま、下に「パン屋 こむぎ · 買ってきた」</li>
@@ -212,7 +216,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
       <li>同じ食事の 2 枚目からは、食事の場所が入っている。店が決まっている食事で別の場所を選ぶと、その品から新しい食事に分かれ、上の行が「新しい食事」に変わる (はしご)。店が決まっていない食事で店を選ぶと、食事の店になる</li>
       <li>2 回目からは、行ったことのある店が撮った位置のまわりにあれば、場所の行の下に「前に選んだ店」と、写真を添えた小さな選びを多くて 2 つ出す。押せば 1 回で店が入り、押さなければ何も入らない。オープンデータの候補は出さない (作り手の判断)</li>
       <li>残す前に離れても、写真は失わない。シャッターの時点で端末に書いておき、アプリが閉じられていたら、次に開いたときに同じプレビューに戻る。自動で記録にはしない</li>
-      <li>写真から 1 枚選んだときも、同じプレビューにする (前は確認カード)。場所は写真に残った位置から出し、上の行に撮った日時を出す。左上は「選び直す」。写真に保存は出さない</li>
+      <li>写真から 1 枚選んだときも、同じプレビューにする (前は確認カード)。場所は写真に残った位置から出し、上の行に撮った日時を出す。左上の × で写真の選択に戻る。「…」は出さない (もう写真アプリにあるため)</li>
       <li>プレビューに出さないもの: 種類、メモ、好み、シェア。今と同じく、帯 → 編集する の確認カードで直す。取り消すは、いまの食事のシートだけ。帯の印は、残してもとの画面に戻ったときに押す (今と同じ)</li>
       <li>塗りのボタンは墨にし、押せる言葉は右に寄せる。場所の名前の前にピンを置かない。数と助数詞の間は空けない。文の中の名前は「」で括る (direction.md)</li>
     </ul>
@@ -225,7 +229,7 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
       <li>シャッターのあとに、プレビューを挟む。前は、シャッターで記録になり、もとの画面に戻っていた (2026-11-28 の「撮ったら残る」)。撮った写真を確かめる時と、撮り直す時がなかったため</li>
       <li>記録になるのは「残す」を押したとき。最短は 2 回から 3 回になる。ぶれた写真や、撮るつもりのなかった写真が記録に入らなくなり、取り消す手間は減る</li>
       <li>店を聞くシートを自動で上げるのをやめ、プレビューの場所の行から開く形にした。シートの中身 (検索、家と店ではない、近い建物、店を中に持つ所、名前の分からない店、買ってきたもの) は引き継ぐ</li>
-      <li>写真アプリへの保存を、残すときにする。設定ははじめオンにする (前はオフで、最初のシャッターで許可を聞かなかった)。プレビューに保存のボタンを置く</li>
+      <li>写真アプリへの保存を、残すときにする。設定ははじめオンにする (前はオフで、最初のシャッターで許可を聞かなかった)。プレビューの右上の「…」に「ダウンロード」を置く</li>
       <li>写真から 1 枚選んだときも、確認カードではなくプレビューにする。撮っても選んでも、同じ画面で確かめて残すため</li>
     </ul>
     <h2>Instagram で確かめたこと (公式のヘルプ、iPhone 版。2026-12-11 に読んだ)</h2>
@@ -238,16 +242,22 @@ img { display: block; object-fit: cover; background: var(--surface); border-radi
     <p>撮って、確かめて、残す体験の観点のデザイナーに見てもらった。10 のうち、そのまま使えるのが 5、手を入れれば使えるのが 5、使えないものはなかった。プレビューを挟む形で、3 回目の重さ「大」のうち 2 つ (シートが帯の印を隠す、家で「あとで」を押して宿題が残る) は形から消えた。代わりに出た重さと、手を入れる所を、次のように直した。</p>
     <ul>
       <li>残していない写真を失わない: シャッターの時点で端末に書いておき、アプリが閉じられていたら同じプレビューに戻る (11 で描いた)。前はシャッターで記録だったので起きなかった記録漏れのため</li>
-      <li>「保存」を「写真に保存」にし、許可しなかったあとに押されたら設定へ案内する。記録は残すを押した時点で確定し、OS の許可の答えを待たない。OS の説明の文を「撮った写真を、写真アプリに保存します。」にした (保存から先に押すこともあるため)</li>
+      <li>「保存」を「写真に保存」にし (のちに作り手の判断で、右上の「…」の「ダウンロード」に移した)、許可しなかったあとに押されたら設定へ案内する。記録は残すを押した時点で確定し、OS の許可の答えを待たない。OS の説明の文を「撮った写真を、写真アプリに保存します。」にした (保存から先に押すこともあるため)</li>
       <li>場所を選ぶの 3 分の 2 の高さで、「この場所で」と「買ってきたもの」の両方が見えるようにした。地図と名前の分からない店は、いちばん下の 1 行にまとめた。家と覚えた場所では「買ってきたもの」を先頭に開く (4、5)。買った店を選ぶ手間が、帯から 5〜6 回だったのが 2 回になる</li>
       <li>はしご: いまの食事に足すときは、カメラの札とプレビューの上の行に、いまの食事の写真を小さく並べる。見落としたあとは、食事の詳細の「食事を分ける」で品をまとめて分ける (9)</li>
       <li>家の添え: 家をまだ覚えていない間、はじめの 3 回のプレビューに「家なら、押して「家」を選べます。」と添える (4)。金の「店を選ぶ」の言葉は変えない</li>
-      <li>撮り直す: 捨てた 1 枚をカメラの左下に残し、押し違いを救う。写真を下に払っても撮り直す。選んだ場所は引き継ぐ (1)。写真は 2 本の指で広げてぶれを確かめられる</li>
+      <li>撮り直す (のちに作り手の判断で、左上の × にした): 捨てた 1 枚をカメラの左下に残し、押し違いを救う。写真を下に払っても撮り直す。選んだ場所は引き継ぐ (1)。写真は 2 本の指で広げてぶれを確かめられる</li>
       <li>位置が粗いとき: 知らせの右に「地図で選ぶ」を置き、地図で決めたあとはまわりの一覧に戻す (8)</li>
       <li>写真から選んだ写真が、もう残した食事と同じ夜なら、「昨日の食事に足す」と出す (10)。速く動いているときの行は「移動中」にした (12)</li>
       <li>小さな直し: 節の名「ここで食べた」を「この場所で」に (飲み物にも合うように)。帯の「最後の記録」を「前の食事」に。文の中の店名を「」で括る。いまの食事の店に印を付ける。プレビューが出てから 0.3 秒は押下を受けない。種類の判定は残してから写真を送る。読み上げは写真、上の行、場所の行、残すの順で、2 本指の 2 回たたきで残す。本体のボタンの 2 押し目で残す (作れるかは技術の確認)</li>
       <li>2 回目からの訪問: 場所の行の下に、行ったことのある店を写真を添えた小さな選びで出す (13)。外した「〇〇 かもしれません」の申し出に当たるかを作り手に確かめ、出すと決まった (作り手の判断「a. 出す」)。根拠は自分で選んだ店だけで、押すまで何も入らない</li>
       <li>文書の食い違いを直した: onboarding.md の写真の許可の時、direction.md の書く欄のあるシートの段 (場所を選ぶを例外に)、Duo の見開きのカメラ</li>
+    </ul>
+    <h2>レビューのあとの作り手の判断 (2026-12-11)</h2>
+    <ul>
+      <li>2 回目からの訪問で、行ったことのある店を場所の行の下に出す (「a. 出す」。13)</li>
+      <li>「写真に保存」は、右上の「…」のメニューに入れ、名前を「ダウンロード」にする。押すと「写真アプリに保存しました」と出す (保存した先を伝えるため)。カメラの × と同じ位置に来るのが、押しても害のない「…」になり、レビューで心配した、閉じようとした指で写真を保存する押し違いもなくなった</li>
+      <li>「撮り直す」は、左上の × にする。読み上げは「撮り直す」(写真から選んだときは「選び直す」)。閉じる (×) を右上にそろえる決まりの例外になる。右上はメニューが使い、× はこの写真をやめてカメラに戻るものなので、direction.md に例外として書いた</li>
     </ul>
     <h2>見送ったこと</h2>
     <ul>
@@ -292,6 +302,7 @@ const ICON = {
   save: '<path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   flash: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  more: '<circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   photos: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
 }
@@ -339,16 +350,16 @@ function cameraPhone(o) {
 }
 
 /**
- * The preview's inner markup: the photo where the viewfinder was, 撮り直す and 保存 on top, the place line and 残す below.
- * @param {{pic: string, join?: string, joinPics?: string[], place: string, none?: boolean, action?: string, note?: string, hint?: string, back?: string,
- *   save?: boolean, saved?: boolean, toast?: string, toastAction?: string, visits?: {pic: string, name: string, next?: boolean}[], next?: string}} o
- *   - Contents; visits are the shops chosen here before; next is one of back, save, place, keep.
+ * The preview's inner markup: the photo where the viewfinder was, × (撮り直す) and … (ダウンロード) on top, the place line and 残す below.
+ * @param {{pic: string, join?: string, joinPics?: string[], place: string, none?: boolean, action?: string, note?: string, hint?: string,
+ *   save?: boolean, menu?: boolean, toast?: string, toastAction?: string, visits?: {pic: string, name: string, next?: boolean}[], next?: string}} o
+ *   - Contents; save: false hides … (photos picked from the library); menu opens it; visits are the shops chosen here before;
+ *   next is one of back, more, download, place, keep.
  * @returns {string} Markup.
  */
 function previewInner(o) {
-  const save = o.save === false ? '' : (o.saved
-    ? `<span class="pill done">${icon('check')}保存しました</span>`
-    : `<span class="pill${nx(o.next === 'save')}">${icon('save')}写真に保存</span>`)
+  const more = o.save === false ? '<span></span>' : `<span class="glass${nx(o.next === 'more')}">${icon('more')}</span>`
+  const menu = o.menu ? `<div class="menu"><div class="mi${nx(o.next === 'download')}">ダウンロード${icon('save')}</div></div>` : ''
   const toast = o.toast ? `<div class="toast">${o.toast}${o.toastAction ? `<span class="ta">${o.toastAction}</span>` : ''}</div>` : ''
   const right = o.action ? `<span class="a">${o.action}</span>` : icon('chev')
   const note = (o.note ? `<div class="note">${o.note}</div>` : '') + (o.hint ? `<div class="note hint">${o.hint}</div>` : '')
@@ -357,7 +368,7 @@ function previewInner(o) {
     : ''
   const th = o.joinPics ? `<span class="th">${o.joinPics.map((k) => `<img src="${photo(k, 16)}" alt="">`).join('')}</span>` : ''
   return `<div class="vf"><img src="${photo(o.pic, 300, 400)}" alt=""></div>
-    <div class="ctop"><span class="pill${nx(o.next === 'back')}">${icon('back')}${o.back ?? '撮り直す'}</span>${save}</div>${toast}
+    <div class="ctop"><span class="glass${nx(o.next === 'back')}">${icon('close')}</span>${more}</div>${menu}${toast}
     <div class="place"><small>${o.join ?? '新しい食事 · 今日 12:10'}${th}</small>
       <div class="l${nx(o.next === 'place')}"><span class="n${o.none ? ' none' : ''}">${o.place}</span>${right}</div>${note}${visits}</div>
     <div class="keep${nx(o.next === 'keep')}">残す</div>`
@@ -621,20 +632,21 @@ const PATTERNS = [
       ['気づくとき', 'シャッターのあと、プレビューで写真を確かめるとき。写真のすぐ下に「那須」と金の「店を選ぶ」がある'],
       ['決める手間', '店を選ぶ → 店 → 残す。シャッターから数えると、店を選ぶ人は 3 回、選ばない人は残すの 1 回'],
       ['何もしないと', '残すだけなら、「那須」のまま記録は完成。日々の行に金の「店を選ぶ」が出る (2 で描く)'],
-      ['写真に保存', '右上の「写真に保存」は、写真アプリに保存するだけで、記録にはしない。言葉に行き先を入れ、記録の「残す」と取り違えないようにする。残せば写真アプリにも保存されるので、ふだんは押さなくてよい'],
-      ['撮り直す', 'カメラに戻り、捨てた 1 枚を左下に小さく残す。次に撮るかカメラを閉じるまで、押せばプレビューに戻れる。押し違えても、確かめの文を挟まずに救える。選んだ場所は、次のプレビューに引き継ぐ。写真を下に払っても撮り直す (片手で左上に届かないとき)'],
+      ['ダウンロード', '右上の「…」の「ダウンロード」で、写真アプリに保存する。記録にはしない。残せば写真アプリにも保存されるので、ふだんは使わなくてよい。メニューの中なので、「残す」と取り違えない'],
+      ['撮り直す', '左上の ×。カメラに戻り、捨てた 1 枚を左下に小さく残す。次に撮るかカメラを閉じるまで、押せばプレビューに戻れる。押し違えても、確かめの文を挟まずに救える。選んだ場所は、次のプレビューに引き継ぐ。写真を下に払っても撮り直す (片手で左上に届かないとき)'],
       ['電波がないとき', '場所を選ぶに、近くの店は出せないと知らせ、家・店ではない・店名の検索だけを出す。店名を入れれば仮の店にし、電波が戻ったら、近くにある同じ名前の店を自動で選択する (今と同じ)'],
     ],
     cells: [
       cell('<b>1. カメラ</b>。シャッターを押す', cameraPhone({ pic: 'ramen' })),
-      cell('<b>2. プレビュー</b>。写真はファインダーのまま。下に場所の行', previewPhone({ pic: 'ramen', place: '那須', action: '店を選ぶ', next: 'place' })),
+      cell('<b>2. プレビュー</b>。左上の × で撮り直す、右上の「…」にダウンロード。下に場所の行', previewPhone({ pic: 'ramen', place: '那須', action: '店を選ぶ', next: 'place' })),
       cell('<b>3. 場所を選ぶ</b>。3 分の 2 ほどの高さで、「この場所で」と「買ってきたもの」の両方が見える', overPreview({ pic: 'ramen', place: '那須', action: '店を選ぶ' }, {
         query: '', body: here(placeRow({ ic: 'shop', name: 'らーめん つばめ', note: '12 m · ラーメン', next: true })) + bought() + moreWays(),
       })),
       cell('<b>4. 選んだあと</b>。行に店名。残す', previewPhone({ pic: 'ramen', place: 'らーめん つばめ', next: 'keep' })),
       cell('<b>5. 残したあと</b>。もとの画面に戻り、帯に印 (今と同じ)', phone(daysWithStrip({ strip: keptStrip({ pic: 'ramen', place: 'らーめん つばめ' }) }))),
-      cell('<b>写真に保存を押したとき</b>。プレビューのまま。残しても、もう一度は保存しない', previewPhone({ pic: 'ramen', place: 'らーめん つばめ', saved: true, toast: '写真アプリに保存しました' })),
-      cell('<b>撮り直したとき</b>。捨てた 1 枚を左下に。押せばプレビューに戻る', cameraPhone({ pic: 'ramen', discard: 'ramen' })),
+      cell('<b>「…」を押すと</b>。ダウンロード', previewPhone({ pic: 'ramen', place: 'らーめん つばめ', menu: true, next: 'download' })),
+      cell('<b>ダウンロードしたあと</b>。プレビューのまま。残しても、もう一度は保存しない', previewPhone({ pic: 'ramen', place: 'らーめん つばめ', toast: '写真アプリに保存しました' })),
+      cell('<b>× で撮り直したとき</b>。捨てた 1 枚を左下に。押せばプレビューに戻る', cameraPhone({ pic: 'ramen', discard: 'ramen' })),
       cell('<b>電波がないとき</b>', overPreview({ pic: 'ramen', place: '那須', action: '店を選ぶ' }, {
         query: '', notice: '電波がないため、近くの店を表示できません。店名を入れておくと、電波が戻ったときに、近くにある同じ名前の店を自動で選択します。', body: '',
       })),
@@ -714,7 +726,7 @@ const PATTERNS = [
       cell('<b>5. 選んだあと</b>。行は家のまま、買った店を添える。残す', previewPhone({ pic: 'bread', place: '家', note: 'パン屋 こむぎ · 買ってきた', next: 'keep' })),
       cell('<b>6. はじめて残すとき</b>。OS が写真への追加の許可を聞く。記録は先に確定', permissionPhone({ pic: 'bread', place: '家', note: 'パン屋 こむぎ · 買ってきた' })),
       cell('<b>7. 残したあと</b>。はじめての家ごはんのしるしは、このあとの一拍で帯に出る', phone(daysWithStrip({ strip: keptStrip({ pic: 'bread', place: '家' }) }))),
-      cell('<b>許可しなかったあとに「写真に保存」</b>。設定へ案内する', previewPhone({ pic: 'coffee', place: '家', join: '新しい食事 · 明日 8:05', time: '8:05', toast: '写真への追加が許可されていません。', toastAction: '設定を開く' })),
+      cell('<b>許可しなかったあとに「ダウンロード」</b>。設定へ案内する', previewPhone({ pic: 'coffee', place: '家', join: '新しい食事 · 明日 8:05', time: '8:05', toast: '写真への追加が許可されていません。', toastAction: '設定を開く' })),
       cell('<b>次に家で撮ったとき</b>。初めから「家」。残すだけ', previewPhone({ pic: 'coffee', place: '家', join: '新しい食事 · 明日 8:05', time: '8:05', next: 'keep' })),
     ],
   },
@@ -837,15 +849,15 @@ const PATTERNS = [
     sit: '昨日の夜、道玄坂のバーで撮った写真を、今朝、写真アプリから選んで残す。もう 1 枚は、位置の残っていない写真 (送られてきた写真など)。3 枚目は、昨夜 HINAMI で 2 杯を残した BAR 灯で、OS のカメラで撮った 3 杯目。',
     facts: [
       ['出るもの', '撮ったときと同じプレビュー。上の行に撮った日時、場所の行に写真に残った位置の地名。場所を選ぶの候補も、その位置で出す'],
-      ['違うところ', '左上は「選び直す」(写真の選択に戻る)。選び直すと、選んだ場所は捨てる (写真が替わると、撮った位置も替わるため)。「写真に保存」は出さない (もう写真アプリにあるため)'],
+      ['違うところ', '左上の × で、写真の選択に戻る (読み上げは「選び直す」)。戻ると、選んだ場所は捨てる (写真が替わると、撮った位置も替わるため)。右上の「…」は出さない (ダウンロードしかなく、もう写真アプリにあるため)'],
       ['位置がないとき', '場所の行は薄い字で「場所なし」と、金の「店を選ぶ」。場所を選ぶは、近くの候補を出せないので、検索と家・店ではないから始める'],
       ['もう残した食事と同じ夜', '同じ食事のまとめ方 (時と所) で入る先を決め、上の行に「昨日の食事に足す」と、その食事の写真を出す。場所にはその食事の店が入る。同じ夜が 2 つの食事に割れないようにする'],
       ['複数枚', '今と同じく、食事ごとにまとめた一覧で確かめる (ここでは描かない)'],
     ],
     cells: [
-      cell('<b>1 枚選んだとき</b>。撮った日時と、そのときの地名', previewPhone({ pic: 'cocktail', place: '道玄坂', action: '店を選ぶ', join: '新しい食事 · 昨日 21:00', back: '選び直す', save: false, time: '8:30', next: 'place' })),
-      cell('<b>位置の残っていない写真</b>', previewPhone({ pic: 'latte', place: '場所なし', none: true, action: '店を選ぶ', join: '新しい食事 · 12月8日 15:20', back: '選び直す', save: false, time: '8:30' })),
-      cell('<b>もう残した食事と同じ夜の写真</b>。その食事に足す', previewPhone({ pic: 'wine', place: 'BAR 灯', join: '昨日の食事に足す · 3品目', joinPics: ['cocktail', 'cocktail2'], back: '選び直す', save: false, time: '8:30', next: 'keep' })),
+      cell('<b>1 枚選んだとき</b>。撮った日時と、そのときの地名', previewPhone({ pic: 'cocktail', place: '道玄坂', action: '店を選ぶ', join: '新しい食事 · 昨日 21:00', save: false, time: '8:30', next: 'place' })),
+      cell('<b>位置の残っていない写真</b>', previewPhone({ pic: 'latte', place: '場所なし', none: true, action: '店を選ぶ', join: '新しい食事 · 12月8日 15:20', save: false, time: '8:30' })),
+      cell('<b>もう残した食事と同じ夜の写真</b>。その食事に足す', previewPhone({ pic: 'wine', place: 'BAR 灯', join: '昨日の食事に足す · 3品目', joinPics: ['cocktail', 'cocktail2'], save: false, time: '8:30', next: 'keep' })),
     ],
   },
   {
@@ -854,7 +866,7 @@ const PATTERNS = [
     facts: [
       ['シャッターの時点', '写真と位置と時刻を、端末に書いておく。記録にはまだしない (記録になるのは残すを押したとき)'],
       ['戻ったとき', 'アプリが裏に回っただけなら、プレビューのまま。閉じられていたら、次に開いたときに同じプレビューを開き直し、「まだ残していない写真です」と知らせる。上の行は撮った時刻'],
-      ['持つ間', '撮り直す (カメラの × まで) か残すを押すまで。自動で記録にはしない。Instagram もストーリーズの下書きを持ち、離れても戻れるようにしている'],
+      ['持つ間', '左上の × (撮り直す) からカメラの × まで押すか、残すを押すまで。自動で記録にはしない。Instagram もストーリーズの下書きを持ち、離れても戻れるようにしている'],
       ['前と比べて', 'シャッターで記録だった前は、この記録漏れは起きなかった。プレビューを挟んだぶん、ここで守る'],
     ],
     cells: [
