@@ -163,8 +163,9 @@ export const freshSettings: SettingsState = {
   permission: 'notAsked',
   notify: allOn,
   promo: false,
-  // Not asked at the first shutter: shots stay in HINAMI until this is turned on in settings.
-  keepPhotos: false,
+  // On from the start (onboarding.md): the OS asks to add to Photos at the first 保存 or
+  // ダウンロード, and turning it down turns this off.
+  keepPhotos: true,
   // Agreed on ようこそ with the terms (the photo is sent from the first shot).
   sendToAI: true,
   improve: true,
@@ -510,7 +511,7 @@ export function selectHomes(
 ): SettingsListVM {
   return {
     title: '覚えた家',
-    lead: '家で残した場所を覚えて、次からは自動で「家」と入力します。違う場所を覚えていたら、消してください。',
+    lead: '家で記録した場所を覚えて、次からは自動で「家」と入力します。違う場所を覚えていたら、消してください。',
     groups: [
       {
         entries: settings.homes.map((h) => {
@@ -528,7 +529,7 @@ export function selectHomes(
       },
     ],
     empty:
-      'まだ覚えた家はありません。家で残すと、その場所を覚えて、ここに並びます。',
+      'まだ覚えた家はありません。家で記録すると、その場所を覚えて、ここに並びます。',
     footnote:
       '消すと、その近くでは家にしなくなります。これまでの記録の「家」はそのまま残ります。場所は、ご自分にだけ見えています。',
   }
@@ -765,7 +766,7 @@ export function selectDeleteAccount(
       ? [
           {
             label: '端末に保存した写真',
-            note: '撮ったときに保存した写真は、写真アプリにそのまま残ります。',
+            note: '写真アプリに保存した写真は、そのまま残ります。',
           },
         ]
       : [],
@@ -817,11 +818,11 @@ export function selectWelcome(): WelcomeVM {
   return {
     page: {
       heading: 'ある日のページ',
-      note: '朝の一杯も、夜の一皿も、同じページに残ります。',
+      note: '朝の一杯も、夜の一皿も、同じページに並びます。',
       prints,
     },
     lines: [
-      '撮るだけで、口にしたものが一品ずつ残ります。',
+      '写真を撮って、口にしたものを一品ずつ記録できます。',
       '好みを付けると、自分の順位ができていきます。',
       '使うほど、好みを誰よりも知る一冊になります。',
     ],

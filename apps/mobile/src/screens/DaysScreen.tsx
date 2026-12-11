@@ -349,8 +349,8 @@ export function TopCard({
   return (
     <CardShell head="はじめに" putAway={close('ヒントを閉じる')}>
       <CardWords
-        title="撮るだけで残ります"
-        note="下の金の丸を押すと、カメラが開きます。長く押すと、写真なしで残せます。"
+        title="種類は自動入力されます"
+        note="違うときだけ編集してください。"
       />
     </CardShell>
   )

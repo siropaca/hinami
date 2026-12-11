@@ -6,8 +6,8 @@ import { CardFrame, cardOptions } from '../../screens/record/parts'
 import { toggleRemoved, useRecordDraft } from './draft'
 
 /**
- * 確認 (複数枚). The mock store cannot keep records at their photos' own times yet, so 残す only
- * closes (see the report); the strip's "N 件を残しました" is shown in the gallery.
+ * 確認 (複数枚). The mock store cannot keep records at their photos' own times yet, so 保存 only
+ * closes (see the report); the strip's "N件を保存しました" is shown in the gallery.
  */
 export default function MultiConfirmRoute() {
   const { photos } = useLocalSearchParams<{ photos: string }>()

@@ -1,8 +1,9 @@
-import { emWidth } from '@hinami/design'
+import { emWidth, type IconName } from '@hinami/design'
 import { Fragment } from 'react'
 import { Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTheme } from '../theme/theme'
 import { Glass } from './Glass'
+import { Icon } from './Icon'
 import { Text } from './Text'
 
 /** One action of a 「…」 menu. */
@@ -14,6 +15,8 @@ export interface MenuItem {
   readonly hint?: string
   /** Draw a line above it: the actions under it are of another kind (for good, not for now). */
   readonly section?: boolean
+  /** The symbol at the row's right, as the OS menu draws an item's image. */
+  readonly icon?: IconName
   readonly onPress: () => void
 }
 
@@ -22,6 +25,9 @@ const menuMaxWidth = 340
 
 /** Side padding of a menu row. */
 const rowInset = 16
+
+/** Size of an item's symbol. */
+const iconSize = 20
 
 /**
  * The glass menu a 「…」 opens (the album's pages, the card at the top of 日々). On iOS it is the
@@ -55,9 +61,11 @@ export function MenuPanel({
     ),
     title ? emWidth(title) * 13 : 0,
   )
+  // Room for the symbols at the right, when the items have them.
+  const iconRoom = items.some((i) => i.icon) ? iconSize + 16 : 0
   const width = Math.min(
     menuMaxWidth,
-    Math.ceil(longest * textScale) + rowInset * 2 + 4,
+    Math.ceil(longest * textScale) + rowInset * 2 + 4 + iconRoom,
   )
   return (
     <Glass
@@ -115,15 +123,22 @@ export function MenuPanel({
               minHeight: 44,
               paddingHorizontal: rowInset,
               paddingVertical: item.note ? s('space2') : 0,
-              justifyContent: 'center',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
               opacity: pressed ? 0.6 : 1,
             })}
           >
-            <Text variant="body">{item.label}</Text>
-            {item.note ? (
-              <Text variant="footnote" color="inkSecondary">
-                {item.note}
-              </Text>
+            <View style={{ flex: 1 }}>
+              <Text variant="body">{item.label}</Text>
+              {item.note ? (
+                <Text variant="footnote" color="inkSecondary">
+                  {item.note}
+                </Text>
+              ) : null}
+            </View>
+            {item.icon ? (
+              <Icon name={item.icon} size={iconSize} color="ink" />
             ) : null}
           </Pressable>
         </Fragment>

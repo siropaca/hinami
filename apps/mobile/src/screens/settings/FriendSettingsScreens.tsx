@@ -66,19 +66,19 @@ export function ShareDefaultScreen({
   return (
     <SettingsPage
       title="はじめの見せ方"
-      lead="新しい食事を残したときに、はじめにどちらにしておくかを選べます。食事ごとに、あとから変えられます。"
+      lead="新しい食事を記録したときに、はじめにどちらにしておくかを選べます。食事ごとに、あとから変えられます。"
       onBack={onBack}
     >
       <SettingsGroup>
         <ChoiceRow
           label="自分だけ"
-          note="残した食事は、ご自分にだけ見えます。見せたい食事だけ、友だちに見せられます。"
+          note="記録した食事は、ご自分にだけ見えます。見せたい食事だけ、友だちに見せられます。"
           selected={value === 'self'}
           onPress={() => onChange?.('self')}
         />
         <ChoiceRow
           label="友だち"
-          note="残した食事を、はじめから友だちにも見せます。"
+          note="記録した食事を、はじめから友だちにも見せます。"
           selected={value === 'friends'}
           onPress={() => onChange?.('friends')}
         />

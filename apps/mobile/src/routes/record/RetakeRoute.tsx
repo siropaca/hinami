@@ -29,10 +29,8 @@ export default function RetakeRoute() {
       <StatusBar style="light" />
       <CameraScreen
         vm={vm}
-        flyToStrip={false}
         onClose={() => router.back()}
         onSettings={openOsSettings}
-        onLibrary={() => router.back()}
         onShutter={() => router.back()}
       />
     </>

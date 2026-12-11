@@ -172,7 +172,7 @@ export function SingleKinds({ kinds }: { readonly kinds: TasteVM['singles'] }) {
         ))}
       </View>
       <Text variant="footnote" color="inkSecondary">
-        同じ種類をもう1品残すと、上の一覧に入ります。
+        同じ種類をもう1品記録すると、上の一覧に入ります。
       </Text>
     </View>
   )
@@ -272,7 +272,7 @@ export function TasteEmpty({
       <View>
         <SectionHeading title="「好き」の多い種類" />
         <Text variant="body" color="inkSecondary">
-          同じ種類を2品残すと、ここにページができます。
+          同じ種類を2品記録すると、ここにページができます。
         </Text>
       </View>
       {sample ? (

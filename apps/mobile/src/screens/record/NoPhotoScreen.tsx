@@ -131,10 +131,10 @@ function NoPhotoHeading() {
   return (
     <>
       <Text variant="title" accessibilityRole="header">
-        写真なしで残す
+        写真なしで記録
       </Text>
       <Text variant="footnote" color="inkSecondary" style={{ marginTop: s(2) }}>
-        名前か種類のどちらかで残せます。写真の代わりに、名前が並びます。
+        名前か種類のどちらかで記録できます。写真の代わりに、名前が並びます。
       </Text>
     </>
   )
@@ -175,7 +175,7 @@ function NoPhotoFields({
 }
 
 /**
- * The card's one action: 残す, with what is missing said above it until it can be kept.
+ * The card's one action: 保存, with what is missing said above it until it can be saved.
  * @returns Footer.
  */
 function KeepFooter({
@@ -187,18 +187,20 @@ function KeepFooter({
 }) {
   return (
     <CardFooter
-      label="残す"
+      label="保存"
       onPress={onKeep}
       disabled={!vm.canKeep}
       note={
-        vm.canKeep ? undefined : '名前か種類を入れると、残せるようになります'
+        vm.canKeep
+          ? undefined
+          : '名前か種類を入れると、保存できるようになります'
       }
     />
   )
 }
 
 /**
- * 写真なしで残す: for the bites that were not photographed (forgot, a dark bar, a counter, a
+ * 写真なしで記録: for the bites that were not photographed (forgot, a dark bar, a counter, a
  * dinner where a camera would be awkward). Either a name or a kind is enough. The slip that will
  * stand in for the photo is written as the name is typed; the kind is guessed from the name;
  * place and time come from now, and can be chosen again after getting home.
@@ -266,10 +268,10 @@ export function NoPhotoScreen(props: NoPhotoScreenProps) {
 const spreadSlipMax = 280
 
 /**
- * 写真なしで残す across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * 写真なしで記録 across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
  * on the left page, where the photo would be, the name set in its place as large as a print
  * (photo corners waiting before a name is typed), with the meal it joins; on the right page the
- * heading, the name field, the fields and 残す at its bottom, × at its top right. Nothing lies on
+ * heading, the name field, the fields and 保存 at its bottom, × at its top right. Nothing lies on
  * the fold.
  * @returns Spread.
  */

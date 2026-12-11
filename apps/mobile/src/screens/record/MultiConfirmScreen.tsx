@@ -92,7 +92,7 @@ function ItemRow({
         </Pressable>
         {it.removed ? (
           <Text variant="caption" color="inkSecondary">
-            この写真は残しません
+            この写真は記録しません
           </Text>
         ) : it.alsoIn.length > 0 ? (
           <Text variant="caption" color="inkSecondary">
@@ -212,7 +212,7 @@ function KeepAllFooter({
 }) {
   return (
     <CardFooter
-      label={vm.count > 0 ? `${vm.count}件を残す` : '残す写真がありません'}
+      label={vm.count > 0 ? `${vm.count}件を保存` : '保存する写真がありません'}
       onPress={onKeep}
       disabled={vm.count === 0}
     />
@@ -251,7 +251,7 @@ export interface MultiConfirmSpreadProps extends MultiConfirmScreenProps {
  * 確認 (複数枚) across a spread (iPhone Duo, open like a book): the photos grouped into meals on
  * the left page, as on an iPhone, with the ribbon at the photo open on the right page; on the
  * right page that photo's answers (種類, 場所, 見せ方, 名前 · メモ), opened beside the list instead of
- * over it, × at its top right, and 「N件を残す」 at its bottom, under the right thumb.
+ * over it, × at its top right, and 「N件を保存」 at its bottom, under the right thumb.
  * @returns Spread.
  */
 export function MultiConfirmSpread(props: MultiConfirmSpreadProps) {

@@ -6,7 +6,7 @@ import { PreviousSheet } from '../screens/PreviousSheet'
 import { NotFound } from './NotFound'
 
 /**
- * これまでの記録, opened from 前にも (食事の詳細, the confirm card, 写真なしで残す, いまの食事の
+ * これまでの記録, opened from 前にも (食事の詳細, the confirm card, 写真なしで記録, いまの食事の
  * シート), at the newest earlier record (?id=). A row closes every sheet and card over the tabs
  * and opens 食事の詳細 of that time at the item.
  */

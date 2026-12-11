@@ -1,15 +1,23 @@
-import { Stack, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
+import { placeAtKey, withSeasonRecords } from '../../mock/days'
 import { noPhotoKeepAction, selectNoPhoto } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { NoPhotoScreen } from '../../screens/record/NoPhotoScreen'
 import { CardFrame, cardOptions } from '../../screens/record/parts'
 import { clearEdit, editOf, useRecordDraft } from './draft'
 
-/** 写真なしで残す, from a long press on the camera button or the camera's 写真なし. */
+/**
+ * 写真なしで記録, from the strip's ＋ menu or ここで記録 (?place=: what is recorded goes to a meal at
+ * that place).
+ */
 export default function NoPhotoRoute() {
   const router = useRouter()
   const { state, dispatch } = useMockStore()
+  const params = useLocalSearchParams<{ place?: string }>()
+  const before = params.place
+    ? placeAtKey(withSeasonRecords(state), params.place)
+    : undefined
   const draft = useRecordDraft()
   const edit = editOf(draft, 'noPhoto')
   const [name, setName] = useState('')
@@ -41,7 +49,7 @@ export default function NoPhotoRoute() {
           }
           onKeep={() => {
             if (!vm.canKeep) return
-            dispatch(noPhotoKeepAction(name, edit))
+            dispatch(noPhotoKeepAction(state, name, edit, before))
             clearEdit('noPhoto')
             router.dismissAll()
           }}

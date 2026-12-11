@@ -13,8 +13,9 @@ import { clearEdit, editOf, updateEdit, useRecordDraft } from './draft'
 import { useConfirmActions } from './useConfirmActions'
 
 /**
- * 確認カード of a photo picked from the library. Nothing is kept until 残す; × asks before
- * dropping the photo. Opened from 確認 (複数枚) (?multi=1), 完了 only goes back to the list.
+ * 確認カード of a photo picked from the library, opened from 確認 (複数枚) (?multi=1): 完了 only
+ * goes back to the list. Without ?multi=1 (a link kept from before one photo went to the
+ * preview), nothing is recorded until 完了; × asks before dropping the photo.
  */
 export default function PickedConfirmRoute() {
   const { photo, multi } = useLocalSearchParams<{

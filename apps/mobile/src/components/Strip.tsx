@@ -1,4 +1,4 @@
-import { capsuleInset, quietMotion, stampSize } from '@hinami/design'
+import { capsuleInset, stampSize } from '@hinami/design'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Animated,
@@ -7,7 +7,6 @@ import {
   Pressable,
   View,
 } from 'react-native'
-import Svg, { Circle } from 'react-native-svg'
 import type { StripVM } from '../screens/types'
 import { useTheme } from '../theme/theme'
 import { Icon } from './Icon'
@@ -24,8 +23,8 @@ export interface StripProps {
   readonly vm: StripVM
   readonly placement?: StripPlacement
   readonly onPress?: () => void
-  readonly onCamera?: () => void
-  readonly onCameraLong?: () => void
+  /** The gold ＋: opens the menu of the ways to record. */
+  readonly onAdd?: () => void
   /** The moment a stamp touches the strip: fire the haptic here (light for ink, medium for shu). */
   readonly onStampTouch?: (weight: 'ink' | 'shu') => void
 }
@@ -33,13 +32,13 @@ export interface StripProps {
 /** The OS fixes the strip's height, so its text grows only this far (it stays one line per row). */
 const stripTextCap = 1.25
 
-/** Size of the gold camera button in the strip above the tab bar. */
-const cameraSize = 42
+/** Size of the gold ＋ in the strip above the tab bar. */
+const addSize = 42
 
-/** Gap between the prints and the words, and between the words and the camera. */
+/** Gap between the prints and the words, and between the words and the ＋. */
 const stripGap = 10
 
-/** Inset at the right of the strip, beside the camera. */
+/** Inset at the right of the strip, beside the ＋. */
 const stripRightInset = 6
 
 /** What the strip keeps when its words do not all fit beside the prints. */
@@ -155,113 +154,40 @@ function Swap({
 }
 
 /**
- * The gold camera button: tap to take a photo, long-press to keep without a photo.
+ * The gold ＋: it opens the menu of the ways to record (写真を撮る, 写真を選択, 写真なしで記録).
+ * On iOS it is a button whose primary action is the OS menu (UIMenu). No long-press: one entry,
+ * and the camera only shoots (recording.md).
  * @returns The button.
  */
-export function CameraButton({
+export function AddButton({
   onPress,
-  onLongPress,
   size = 42,
 }: {
   readonly onPress?: () => void
-  readonly onLongPress?: () => void
   readonly size?: number
 }) {
-  const { colors, reduceMotion } = useTheme()
-  const ring = useRef(new Animated.Value(0)).current
-  const ringSize = size + 10
-  const r = ringSize / 2 - 1.5
-  const length = 2 * Math.PI * r
-  // The ring is driven through state (not an animated SVG prop), which works the same on web.
-  const [filled, setFilled] = useState(0)
-  useEffect(() => {
-    const id = ring.addListener(({ value }) => setFilled(value))
-    return () => ring.removeListener(id)
-  }, [ring])
-  const ringOpacity = ring.interpolate({
-    inputRange: [0, 0.05, 1],
-    outputRange: [0, 1, 1],
-  })
+  const { colors } = useTheme()
   return (
-    <View
-      style={{
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="記録する"
+      accessibilityHint="写真を撮る、写真を選択、写真なしで記録から選べます"
+      hitSlop={8}
+      style={({ pressed }) => ({
         width: size,
         height: size,
+        borderRadius: size / 2,
+        backgroundColor: colors.gold,
         alignItems: 'center',
         justifyContent: 'center',
-      }}
+        transform: [{ scale: pressed ? 0.94 : 1 }],
+        boxShadow:
+          '0 6px 16px rgba(22, 19, 15, 0.22), inset 0 0 0 0.75px rgba(255,255,255,0.3)',
+      })}
     >
-      {reduceMotion ? null : (
-        <Animated.View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            width: ringSize,
-            height: ringSize,
-            opacity: ringOpacity,
-          }}
-        >
-          <Svg width={ringSize} height={ringSize} aria-hidden>
-            <Circle
-              cx={ringSize / 2}
-              cy={ringSize / 2}
-              r={r}
-              fill="none"
-              stroke={colors.gold}
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeDasharray={[length, length]}
-              strokeDashoffset={length * (1 - filled)}
-              transform={`rotate(-90 ${ringSize / 2} ${ringSize / 2})`}
-            />
-          </Svg>
-        </Animated.View>
-      )}
-      <Pressable
-        onPress={onPress}
-        onLongPress={onLongPress}
-        onPressIn={() => {
-          ring.setValue(0)
-          // A tap shows nothing: the ring starts only once the finger stays.
-          Animated.timing(ring, {
-            toValue: 1,
-            delay: quietMotion.longPressDelayMs,
-            duration: quietMotion.longPressMs,
-            easing: Easing.linear,
-            useNativeDriver: false,
-          }).start()
-        }}
-        onPressOut={() => {
-          Animated.timing(ring, {
-            toValue: 0,
-            duration: 160,
-            useNativeDriver: false,
-          }).start()
-        }}
-        delayLongPress={quietMotion.longPressDelayMs + quietMotion.longPressMs}
-        accessibilityRole="button"
-        accessibilityLabel="撮って残す"
-        accessibilityHint="長押しで、写真なしで残します"
-        accessibilityActions={[{ name: 'longpress', label: '写真なしで残す' }]}
-        onAccessibilityAction={(e) => {
-          if (e.nativeEvent.actionName === 'longpress') onLongPress?.()
-        }}
-        hitSlop={8}
-        style={({ pressed }) => ({
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: colors.gold,
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: [{ scale: pressed ? 0.94 : 1 }],
-          boxShadow:
-            '0 6px 16px rgba(22, 19, 15, 0.22), inset 0 0 0 0.75px rgba(255,255,255,0.3)',
-        })}
-      >
-        <Icon name="camera" size={Math.round(size * 0.52)} color="onGold" />
-      </Pressable>
-    </View>
+      <Icon name="plus" size={Math.round(size * 0.52)} color="onGold" />
+    </Pressable>
   )
 }
 
@@ -273,8 +199,7 @@ export function Strip({
   vm,
   placement = 'regular',
   onPress,
-  onCamera,
-  onCameraLong,
+  onAdd,
   onStampTouch,
 }: StripProps) {
   const inline = placement === 'inline'
@@ -283,14 +208,10 @@ export function Strip({
   const [titleWidth, onTitle] = useLaidOutWidth()
   const [whenWidth, onWhen] = useLaidOutWidth()
   const [keptWidth, onKept] = useLaidOutWidth()
-  // What is left for the prints and the words once the insets, the camera and its gap are taken.
+  // What is left for the prints and the words once the insets, the ＋ and its gap are taken.
   const room =
     rowWidth > 0
-      ? rowWidth -
-        capsuleInset.regular -
-        stripRightInset -
-        cameraSize -
-        stripGap
+      ? rowWidth - capsuleInset.regular - stripRightInset - addSize - stripGap
       : 0
   let lead: React.ReactNode = null
   let body: React.ReactNode = null
@@ -368,7 +289,7 @@ export function Strip({
     )
   } else if (vm.type === 'kept') {
     key = `kept-${vm.stampDate}-${vm.thumbs.length}-${vm.title}`
-    a11y = `残しました、${vm.title}`
+    a11y = `保存しました、${vm.title}`
     const fit = inline
       ? fullFit
       : fitStrip(room, vm.thumbs.length, true, () => keptWidth)
@@ -398,8 +319,8 @@ export function Strip({
       >
         <Text maxScale={stripTextCap} variant="name" bold>
           {vm.count && vm.count > 1
-            ? `${vm.count}件を残しました`
-            : '残しました'}
+            ? `${vm.count}件を保存しました`
+            : '保存しました'}
         </Text>
         {vm.short ? null : (
           <Text maxScale={stripTextCap} variant="footnote" color="inkSecondary">
@@ -413,7 +334,7 @@ export function Strip({
   } else if (vm.type === 'unlock') {
     key = `unlock-${vm.stamp.id}`
     a11y = `しるしを獲得しました、${vm.title}`
-    // The red stamp alone takes the place of the ink date stamp of 残しました. Pressed over it
+    // The red stamp alone takes the place of the ink date stamp of 保存しました. Pressed over it
     // (as a shrine stamp over the date in a goshuin book), the two tangled at this size and read
     // as neither.
     lead = (
@@ -473,7 +394,7 @@ export function Strip({
         color="inkSecondary"
         numberOfLines={1}
       >
-        食べたもの、飲んだものを撮って残せます
+        ＋ から、食べたもの、飲んだものを記録できます
       </Text>
     )
   }
@@ -507,11 +428,7 @@ export function Strip({
         {lead}
         <Swap k={key}>{body}</Swap>
       </Pressable>
-      <CameraButton
-        onPress={onCamera}
-        onLongPress={onCameraLong}
-        size={inline ? 34 : cameraSize}
-      />
+      <AddButton onPress={onAdd} size={inline ? 34 : addSize} />
     </View>
   )
 }

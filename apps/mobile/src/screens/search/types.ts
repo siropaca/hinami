@@ -15,7 +15,7 @@ export interface HitTextVM {
   readonly hit?: HitRange
 }
 
-/** A kind to jump to before typing (よく残す種類). Tapping it searches the kind's name. */
+/** A kind to jump to before typing (よく記録する種類). Tapping it searches the kind's name. */
 export interface KindChipVM {
   readonly kindId: string
   readonly name: string

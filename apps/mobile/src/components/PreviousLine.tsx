@@ -5,7 +5,7 @@ import { IconLabel } from './Controls'
 /**
  * 前にも: one gold sentence that the same item was kept before (which time, when, the feeling). It
  * opens これまでの記録, every earlier time in one sheet, where one time is chosen to open. The
- * confirm card, 写真なしで残す and 食事の詳細 share it.
+ * confirm card, 写真なしで記録 and 食事の詳細 share it.
  */
 export function PreviousLine({
   text,

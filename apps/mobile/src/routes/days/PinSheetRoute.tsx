@@ -4,6 +4,7 @@ import { selectPinSheet, withSeasonRecords } from '../../mock/days'
 import { useMockStore } from '../../mock/store'
 import { PinSheet } from '../../screens/days/PinSheet'
 import { NotFound } from '../NotFound'
+import { startRecord } from '../record/nav'
 
 /** その場所の食事, opened from a pin on 日々's map (?keys= the place keys). */
 export default function PinSheetRoute() {
@@ -23,13 +24,10 @@ export default function PinSheetRoute() {
               router.back()
               router.push({ pathname: '/meal/[id]', params: { id } })
             }}
-            onRecordHere={() => {
+            onRecordHere={(way) => {
               if (!vm.recordAt) return
               router.back()
-              router.push({
-                pathname: '/camera',
-                params: { place: vm.recordAt },
-              })
+              startRecord(router, way, { place: vm.recordAt })
             }}
             onChooseShop={(mealId) => {
               const first = s.meals.find((m) => m.id === mealId)?.itemIds[0]

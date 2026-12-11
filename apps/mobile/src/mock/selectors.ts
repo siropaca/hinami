@@ -418,7 +418,7 @@ export function selectPreviousSheet(
   })
   return {
     title: name,
-    note: `前に残した${records.length}回`,
+    note: `前に記録した${records.length}回`,
     records,
   }
 }
@@ -714,7 +714,9 @@ export function selectTaste(state: MockState): TasteVM {
       })
       .filter((x) => x !== undefined),
     // People who give no feelings see what they keep, not what they like.
-    shelfTitle: state.items.some((i) => i.feeling) ? undefined : 'よく残す種類',
+    shelfTitle: state.items.some((i) => i.feeling)
+      ? undefined
+      : 'よく記録する種類',
   }
 }
 

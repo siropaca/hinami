@@ -1,6 +1,6 @@
 /**
- * The record area of the mock: what the camera, the confirm card, 写真なしで残す and their
- * sheets show. Every selector is a pure function of MockState (plus the edit being made, which
+ * The record area of the mock: what the camera, the preview, the confirm card, 写真なしで記録
+ * and their sheets show. Every selector is a pure function of MockState (plus the edit being made, which
  * lives in the route layer's draft until the store can hold it).
  */
 import {
@@ -25,9 +25,13 @@ import type {
   MultiConfirmVM,
   NoPhotoVM,
   PickerVM,
+  PlaceNoticeVM,
   PlaceRowVM,
   PlaceSheetVM,
+  PreviewPlaceVM,
+  PreviewVM,
   SplitSheetVM,
+  VisitVM,
 } from '../screens/record/types'
 import { friends, kinds } from './data'
 import { initialShareOf } from './friends'
@@ -52,14 +56,15 @@ import {
 
 /* ------------------------------------------------------------------ edits */
 
-/** A place chosen in 場所を選ぶ. */
+/**
+ * A place chosen in 変更. A shop's id starts with new: when the person added it by its name, and
+ * with unknown: for 名前の分からない店 (called after the building or the area).
+ */
 export type PlaceChoice =
   | {
       readonly type: 'shop'
       readonly shopId: string
       readonly name: string
-      /** The shop it was bought at (買ってきたもの); the meal stays where it was eaten. */
-      readonly bought?: boolean
     }
   | { readonly type: 'home' }
   | { readonly type: 'notShop' }
@@ -76,20 +81,25 @@ export interface RecordEdit {
   readonly meal?: 'previous' | 'new'
 }
 
-/** Which record a sheet edits: a kept item, a photo from the library, or 写真なしで残す. */
+/**
+ * Which record a sheet edits: a saved item, a photo from the library, 写真なしで記録, or the shot
+ * on the preview (not saved yet).
+ */
 export type RecordTarget =
   | { readonly type: 'item'; readonly itemId: string }
   | { readonly type: 'picked'; readonly photoKey: string }
   | { readonly type: 'noPhoto' }
+  | { readonly type: 'shot' }
 
 /**
- * Reads a target from its route parameter form (item:<id>, picked:<photo>, noPhoto).
+ * Reads a target from its route parameter form (item:<id>, picked:<photo>, noPhoto, shot).
  * @param raw - The parameter.
  * @returns The target, or undefined when it cannot be read.
  */
 export function parseTarget(raw: string | undefined): RecordTarget | undefined {
   if (!raw) return undefined
   if (raw === 'noPhoto') return { type: 'noPhoto' }
+  if (raw === 'shot') return { type: 'shot' }
   if (raw.startsWith('item:')) return { type: 'item', itemId: raw.slice(5) }
   if (raw.startsWith('picked:'))
     return { type: 'picked', photoKey: raw.slice(7) }
@@ -99,12 +109,12 @@ export function parseTarget(raw: string | undefined): RecordTarget | undefined {
 /**
  * Writes a target as a route parameter.
  * @param t - The target.
- * @returns item:<id>, picked:<photo>, or noPhoto.
+ * @returns item:<id>, picked:<photo>, noPhoto, or shot.
  */
 export function targetKey(t: RecordTarget): string {
   if (t.type === 'item') return `item:${t.itemId}`
   if (t.type === 'picked') return `picked:${t.photoKey}`
-  return 'noPhoto'
+  return t.type
 }
 
 /* ------------------------------------------------------------------ kinds */
@@ -211,26 +221,65 @@ export function nextSubject(state: MockState) {
 export const unreadKind = ''
 
 /**
- * The keep action of the shutter: the photo, with the kind the AI judges from it and no name.
- * With 写真を AI に送る off, the record is kept with only its photo: no kind, no achievements
- * (until a kind is chosen by hand).
+ * The keep action of 保存 on the preview: the photo, with the kind the AI judges from it (sent
+ * only now, so a photo thrown away by 撮り直す is never sent) and no name. With 写真を AI に送る off,
+ * the record is saved with only its photo: no kind, no achievements (until one is chosen by hand).
+ * The place is the one chosen on the preview, else the one chosen before the camera opened
+ * (ここで記録), else the open meal's; a new meal with nothing chosen is at the area.
  * @param state - Mock state.
  * @param sendToAI - Whether photos are sent to the AI (設定).
- * @param place - The place chosen before the camera opened (ここで残す), if any.
+ * @param opts - The place chosen before the camera opened, and the one chosen on the preview.
  * @returns Action for the store.
  */
 export function shutterKeepAction(
   state: MockState,
   sendToAI: boolean,
-  place?: Place,
+  opts: { readonly place?: Place; readonly choice?: PlaceChoice } = {},
 ): MockAction {
   const s = nextSubject(state)
   return {
     type: 'keep',
     photoId: s.photo,
     kindId: sendToAI ? s.kindId : unreadKind,
-    place,
+    ...keepPlace(state, opts.choice, opts.place),
   }
+}
+
+/**
+ * Where a new record goes: into the open meal (which takes a chosen shop when its own was not
+ * decided), or a new meal at the chosen place, at the place chosen before (ここで記録), or where it
+ * was made.
+ * @param state - Mock state.
+ * @param choice - The place chosen in 変更, if any.
+ * @param before - The place chosen before recording began (ここで記録), if any.
+ * @returns The keep action's place fields.
+ */
+function keepPlace(
+  state: MockState,
+  choice?: PlaceChoice,
+  before?: Place,
+): { readonly place?: Place; readonly placeOfMeal?: Place } {
+  const open = openMealFor(state, before)
+  const where = shotWhere(state, before)
+  const chosen = choice
+    ? placeOfChoice(choice, areaOf(where) ?? mockArea)
+    : undefined
+  const joins = open !== undefined && (!choice || !splitsFrom(open, choice))
+  if (joins) return { placeOfMeal: chosen }
+  return { place: chosen ?? before ?? placeOfWhere(where) }
+}
+
+/**
+ * A meal's place as a choice in 変更 (ここで記録 starts with it chosen).
+ * @param place - The place.
+ * @returns The choice, or undefined for an area (nothing was chosen there).
+ */
+export function choiceOfPlace(place: Place): PlaceChoice | undefined {
+  if (place.type === 'shop')
+    return { type: 'shop', shopId: place.shopId, name: place.name }
+  if (place.type === 'home') return { type: 'home' }
+  if (place.type === 'notShop') return { type: 'notShop' }
+  return undefined
 }
 
 /* ------------------------------------------------------------------ places */
@@ -242,12 +291,14 @@ interface NearbyShop {
   /** 業種, in the words of the map provider. */
   readonly trade: string
   readonly meters: number
-  readonly visited?: boolean
   /** Kinds the trade fits (for ordering). */
   readonly fits: readonly string[]
 }
 
-/** Shops around the places the mock knows. */
+/**
+ * Shops around the places the mock knows. Whether one was visited is read from the records
+ * (visitsOf), so a shop becomes 以前記録した店 once a meal is saved there.
+ */
 const nearby: Readonly<Record<string, readonly NearbyShop[]>> = {
   西荻窪: [
     {
@@ -255,7 +306,6 @@ const nearby: Readonly<Record<string, readonly NearbyShop[]>> = {
       name: '喫茶 ゆげ',
       trade: '喫茶',
       meters: 5,
-      visited: true,
       fits: ['coffee', 'bread', 'cake'],
     },
     {
@@ -266,8 +316,8 @@ const nearby: Readonly<Record<string, readonly NearbyShop[]>> = {
       fits: ['udon'],
     },
     {
-      id: 'komugi',
-      name: 'ベーカリー こむぎ堂',
+      id: 'mugi',
+      name: 'ベーカリー むぎ',
       trade: 'パン',
       meters: 140,
       fits: ['bread'],
@@ -293,7 +343,6 @@ const nearby: Readonly<Record<string, readonly NearbyShop[]>> = {
       name: '鮨 はやし',
       trade: '鮨',
       meters: 25,
-      visited: true,
       fits: ['sushi', 'sake'],
     },
     {
@@ -313,67 +362,102 @@ const nearby: Readonly<Record<string, readonly NearbyShop[]>> = {
   ],
 }
 
-/** Shops near home, for 買ってきたもの. */
-const nearHome: readonly NearbyShop[] = [
-  {
-    id: 'komugi',
-    name: 'ベーカリー こむぎ堂',
-    trade: 'パン',
-    meters: 300,
-    fits: ['bread'],
-  },
-  {
-    id: 'rupo',
-    name: '洋菓子 ルポ',
-    trade: '洋菓子',
-    meters: 600,
-    visited: true,
-    fits: ['cake', 'donut'],
-  },
-  {
-    id: 'mameya',
-    name: '豆屋 ひより',
-    trade: 'コーヒー豆',
-    meters: 450,
-    fits: ['coffee'],
-  },
-]
+/** The area the mock person is in when no meal is open: near home and 喫茶 ゆげ. */
+const mockArea = '西荻窪'
 
 /**
- * Orders candidates by nearness, whether they were visited, and whether the trade fits the kind.
+ * The meals saved at a shop, newest first, and a photo from the newest (以前記録した店).
+ * @param state - Mock state.
+ * @param shopId - The shop.
+ * @returns How many meals, and the photo.
+ */
+function visitsOf(
+  state: MockState,
+  shopId: string,
+): { readonly count: number; readonly photo?: Photo } {
+  const meals = state.meals
+    .filter((m) => m.place.type === 'shop' && m.place.shopId === shopId)
+    .sort((a, b) => b.at.localeCompare(a.at))
+  const photoId = meals
+    .flatMap((m) => m.itemIds)
+    .map((id) => state.items.find((i) => i.id === id)?.photoId)
+    .find(Boolean)
+  return { count: meals.length, photo: photoId ? photos[photoId] : undefined }
+}
+
+/**
+ * Orders candidates by whether they were visited, by nearness, and by whether the trade fits the
+ * kind. Distance alone does not put the right shop first where shops stand close together.
+ * @param state - Mock state (the visits).
  * @param shops - Candidates.
  * @param kindId - The kind the AI gave.
  * @returns Shops, best first.
  */
 function rank(
+  state: MockState,
   shops: readonly NearbyShop[],
   kindId: string | undefined,
 ): NearbyShop[] {
   const score = (s: NearbyShop) =>
     s.meters -
-    (s.visited ? 40 : 0) -
+    (visitsOf(state, s.id).count > 0 ? 40 : 0) -
     (kindId && s.fits.includes(kindId) ? 120 : 0)
   return [...shops].sort((a, b) => score(a) - score(b))
 }
 
 /**
- * A row note for a nearby shop: 20 m · 焼鳥 · 行った.
+ * A row note for a nearby shop: 20 m · 焼鳥 (with the times recorded there for a visited one).
  * @param s - The shop.
+ * @param visits - Meals saved there.
  * @returns Note.
  */
-function shopNote(s: NearbyShop): string {
-  return [`${s.meters} m`, s.trade, s.visited ? '行った' : '']
+function shopNote(s: NearbyShop, visits: number): string {
+  return [visits > 0 ? `${visits}回` : '', `${s.meters} m`, s.trade]
     .filter(Boolean)
     .join(' · ')
 }
 
+/**
+ * The shops recorded before around an area, most visited first (以前記録した店).
+ * @param state - Mock state.
+ * @param area - Where the photo was taken.
+ * @returns Shops with their visits.
+ */
+function visitedNear(
+  state: MockState,
+  area: string,
+): {
+  readonly shop: NearbyShop
+  readonly count: number
+  readonly photo?: Photo
+}[] {
+  return (nearby[area] ?? [])
+    .map((shop) => ({ shop, ...visitsOf(state, shop.id) }))
+    .filter((v) => v.count > 0)
+    .sort((a, b) => b.count - a.count || a.shop.meters - b.shop.meters)
+}
+
 /** Where a record was made, for its place field and its sheet. */
-type Where =
+export type Where =
   | { readonly type: 'shop'; readonly name: string; readonly area: string }
   | { readonly type: 'area'; readonly area: string }
   | { readonly type: 'home' }
   | { readonly type: 'notShop'; readonly area: string }
+  /** On a train or in a car: no area is given to the meal, and no shops are offered. */
+  | { readonly type: 'moving' }
   | { readonly type: 'none' }
+
+/**
+ * A meal's place in the record area's terms.
+ * @param p - The place.
+ * @returns Where.
+ */
+function whereOfPlace(p: Place): Where {
+  if (p.type === 'shop') return { type: 'shop', name: p.name, area: p.area }
+  if (p.type === 'home') return { type: 'home' }
+  if (p.type === 'notShop') return { type: 'notShop', area: p.area }
+  return { type: 'area', area: p.area }
+}
 
 /**
  * Where a meal is.
@@ -382,17 +466,120 @@ type Where =
  */
 function whereOf(meal: Meal | undefined): Where {
   if (!meal) return { type: 'shop', name: '喫茶 ゆげ', area: '西荻窪' }
+  return whereOfPlace(meal.place)
+}
+
+/**
+ * The area of a place, when it has one.
+ * @param where - The place.
+ * @returns The area (道玄坂), or undefined at home, while moving, or with no location.
+ */
+function areaOf(where: Where): string | undefined {
+  return where.type === 'shop' ||
+    where.type === 'area' ||
+    where.type === 'notShop'
+    ? where.area
+    : undefined
+}
+
+/**
+ * The place a new meal gets when nothing was chosen.
+ * @param where - Where the photo was taken.
+ * @returns The place (the area while moving or with no location: the mock's store needs one).
+ */
+function placeOfWhere(where: Where): Place {
+  if (where.type === 'shop')
+    return {
+      type: 'shop',
+      shopId: nearbyIdOf(where.name) ?? where.name,
+      name: where.name,
+      area: where.area,
+    }
+  if (where.type === 'home') return { type: 'home' }
+  if (where.type === 'notShop') return { type: 'notShop', area: where.area }
+  return { type: 'area', area: areaOf(where) ?? mockArea }
+}
+
+/**
+ * The id of a nearby shop by its name.
+ * @param name - The shop's name.
+ * @returns Its id, if the mock knows it.
+ */
+function nearbyIdOf(name: string): string | undefined {
+  return Object.values(nearby)
+    .flat()
+    .find((s) => s.name === name)?.id
+}
+
+/**
+ * The place a choice in 変更 gives the meal.
+ * @param choice - What was chosen.
+ * @param area - Where the photo was taken.
+ * @returns The meal's place.
+ */
+export function placeOfChoice(choice: PlaceChoice, area: string): Place {
+  if (choice.type === 'home') return { type: 'home' }
+  if (choice.type === 'notShop') return { type: 'notShop', area }
+  return { type: 'shop', shopId: choice.shopId, name: choice.name, area }
+}
+
+/**
+ * What a chosen shop is, under its name: 追加した店, 名前の分からない店.
+ * @param shopId - The chosen shop's id.
+ * @returns Note, or undefined for a shop from the open data.
+ */
+function choiceNote(shopId: string): string | undefined {
+  if (shopId.startsWith('new:')) return '追加した店'
+  if (shopId.startsWith('unknown:')) return '名前の分からない店'
+  return undefined
+}
+
+/**
+ * Whether choosing a place takes the record out of the open meal into a new one (はしご). A meal
+ * whose shop was not decided takes the chosen shop instead, for all of its items.
+ * @param meal - The open meal.
+ * @param choice - What was chosen.
+ * @returns True when a new meal starts.
+ */
+function splitsFrom(meal: Meal, choice: PlaceChoice): boolean {
   const p = meal.place
-  if (p.type === 'shop') return { type: 'shop', name: p.name, area: p.area }
-  if (p.type === 'home') return { type: 'home' }
-  if (p.type === 'notShop') return { type: 'notShop', area: p.area }
-  return { type: 'area', area: p.area }
+  if (p.type === 'area') return false
+  if (choice.type === 'shop')
+    return !(p.type === 'shop' && p.shopId === choice.shopId)
+  return choice.type !== p.type
+}
+
+/**
+ * The meal the next record joins: the open meal, unless a place was chosen before the camera
+ * opened (ここで記録) and the open meal is somewhere else.
+ * @param state - Mock state.
+ * @param place - The place chosen before, if any.
+ * @returns The meal, or undefined for a new one.
+ */
+function openMealFor(state: MockState, place?: Place): Meal | undefined {
+  const open = currentMeal(state)
+  return open && (!place || samePlace(open.place, place)) ? open : undefined
+}
+
+/**
+ * Where the shot is: the open meal's place, the place chosen before the camera opened, or the
+ * area the mock person is in.
+ * @param state - Mock state.
+ * @param place - The place chosen before (ここで記録).
+ * @param here - Where the photo was taken when no meal is open (the gallery sets it).
+ * @returns Where.
+ */
+function shotWhere(state: MockState, place?: Place, here?: Where): Where {
+  if (place) return whereOfPlace(place)
+  const open = openMealFor(state)
+  if (open) return whereOf(open)
+  return here ?? { type: 'area', area: mockArea }
 }
 
 /** Options the gallery uses to show the moments before AI and the location answer. */
 export interface ConfirmOptions {
   /**
-   * pending: just kept, still being judged. offline: no signal yet. off: 写真を AI に送る is off
+   * pending: just saved, still being judged. offline: no signal yet. off: 写真を AI に送る is off
    * in 設定, so nothing is judged and the kind is chosen by hand.
    */
   readonly ai?: 'pending' | 'offline' | 'off'
@@ -417,12 +604,7 @@ function placeField(
   if (choice?.type === 'shop')
     return {
       value: choice.name,
-      badge: choice.bought ? '買ってきた' : undefined,
-      note: choice.bought
-        ? '食事は家のままです'
-        : choice.shopId.startsWith('new:')
-          ? '店を追加しました'
-          : '選択しました',
+      note: choiceNote(choice.shopId) ?? '選択しました',
     }
   if (choice?.type === 'home') return { value: '家', note: '選択しました' }
   if (choice?.type === 'notShop')
@@ -435,24 +617,20 @@ function placeField(
     }
   if (opts.ai === 'pending') return { value: '推定中', pending: true }
   if (opts.ai === 'offline') {
-    const area = where.type === 'shop' ? where.area : '西荻窪'
+    const area = areaOf(where) ?? mockArea
     return {
       value: area,
       pending: true,
-      note: '電波が戻ったら、店を推定します',
+      note: '電波が戻ったら、近くの店を表示します',
     }
   }
   if (where.type === 'shop')
     return { value: where.name, note: `${where.area} · 自動入力されました` }
-  if (where.type === 'home')
-    return { value: '家', note: '買ってきたものなら、買った店を選べます' }
+  if (where.type === 'home') return { value: '家' }
   if (where.type === 'notShop') return { value: '店ではない', note: where.area }
-  const count = (nearby[where.area] ?? []).length
-  return {
-    value: `${where.area} · 候補${count}件`,
-    pending: true,
-    note: '選ばなくても残ります',
-  }
+  if (where.type === 'moving') return { value: '移動中' }
+  // The area in the shop's ink, with no count and no guess: pressing the field chooses.
+  return { value: where.area }
 }
 
 /**
@@ -474,7 +652,7 @@ function kindField(
     return {
       value: '種類を選ぶ',
       placeholder: true,
-      note: '写真を AI に送らない設定です。選ばなくても残ります',
+      note: '写真を AI に送らない設定です。選ばなくてもかまいません',
     }
   if (opts.ai === 'pending')
     return { value: '判定中', pending: true, note: 'まもなく自動入力されます' }
@@ -482,7 +660,7 @@ function kindField(
     return {
       value: '電波が戻ったら判定します',
       pending: true,
-      note: '記録はもう残っています',
+      note: '記録は保存してあります',
     }
   if (aiKind)
     return {
@@ -492,7 +670,7 @@ function kindField(
   return {
     value: '種類を選ぶ',
     placeholder: true,
-    note: '選ばなくても残ります',
+    note: '選ばなくてもかまいません',
   }
 }
 
@@ -545,7 +723,7 @@ function alsoInOf(key: string | undefined, edit: RecordEdit) {
 /**
  * Which meal the next record joins.
  * @param state - Mock state.
- * @param place - The place chosen before the camera opened (ここで残す), if any.
+ * @param place - The place chosen before the camera opened (ここで記録), if any.
  * @returns いまの食事 (with its prints) or 新しい食事 (at the chosen place).
  */
 export function selectJoin(state: MockState, place?: Place): JoinVM {
@@ -615,21 +793,131 @@ export function selectCamera(
     readonly permission?: 'granted' | 'denied'
     readonly locked?: boolean
     readonly lockedKept?: boolean
-    /** The place chosen before the camera opened (ここで残す on その場所の食事). */
+    /** The place chosen before the camera opened (ここで記録 on その場所の食事). */
     readonly place?: Place
+    /** The photo thrown away by 撮り直す, shown small until the next shot. */
+    readonly discarded?: string
   } = {},
 ): CameraVM {
   const permission = opts.permission ?? 'granted'
   const subject = nextSubject(state)
   return {
     join: opts.locked
-      ? { label: 'ロック中', title: '撮るとそのまま残ります', thumbs: [] }
+      ? { label: 'ロック中', thumbs: [] }
       : selectJoin(state, opts.place),
     preview: photos[subject.photo] ?? photoFallback(),
     permission,
     locked: opts.locked,
     keptStamp: opts.lockedKept ? stampDateOf(state.now) : undefined,
     page: opts.locked ? undefined : cameraPage(state, opts.place),
+    discarded: opts.discarded ? photos[opts.discarded] : undefined,
+  }
+}
+
+/* ------------------------------------------------------------------ preview */
+
+/** What the gallery sets to show the preview's other cases. */
+export interface PreviewOptions {
+  /** Where the photo was taken when no meal is open (default: the mock's area, 西荻窪). */
+  readonly here?: Where
+  /** Home is not remembered yet: the place line adds how to choose 家. */
+  readonly homeUnknown?: boolean
+  /** Shot from the lock screen. */
+  readonly locked?: boolean
+}
+
+/**
+ * The place line of the preview.
+ * @param where - Where the photo was taken (or the open meal's place).
+ * @param choice - What was chosen in 変更, if anything.
+ * @param opts - Home not remembered yet.
+ * @returns The line.
+ */
+function previewPlace(
+  where: Where,
+  choice: PlaceChoice | undefined,
+  opts: PreviewOptions,
+): PreviewPlaceVM {
+  const area = areaOf(where)
+  if (choice?.type === 'shop')
+    return { name: choice.name, note: choiceNote(choice.shopId) }
+  if (choice?.type === 'home') return { name: '家' }
+  if (choice?.type === 'notShop')
+    return area ? { name: area, note: '店ではない' } : { name: '店ではない' }
+  if (where.type === 'shop') return { name: where.name }
+  if (where.type === 'home') return { name: '家' }
+  if (where.type === 'notShop') return { name: where.area, note: '店ではない' }
+  // The area is passed through on a train: no shop is offered for it.
+  if (where.type === 'moving') return { name: '移動中' }
+  if (where.type === 'none')
+    return { name: '場所なし', none: true, action: '店を選ぶ' }
+  return {
+    name: where.area,
+    action: '店を選ぶ',
+    hint: opts.homeUnknown ? '家なら、押して「家」を選べます。' : undefined,
+  }
+}
+
+/**
+ * 以前記録した店 under the place line: up to two shops recorded before around the area, with a
+ * photo from there. Only while the line is the area (no shop could be filled in).
+ * @param state - Mock state.
+ * @param area - Where the photo was taken.
+ * @returns Chips.
+ */
+function visitChips(state: MockState, area: string): VisitVM[] {
+  return visitedNear(state, area)
+    .slice(0, 2)
+    .map((v) => ({
+      id: `shop:${v.shop.id}`,
+      name: v.shop.name,
+      photo: v.photo,
+    }))
+}
+
+/**
+ * The preview after the shutter.
+ * @param state - Mock state.
+ * @param opts - The place chosen before the camera opened (ここで記録), the one chosen on the
+ *   preview, and the gallery's cases.
+ * @returns The preview.
+ */
+export function selectPreview(
+  state: MockState,
+  opts: PreviewOptions & {
+    readonly place?: Place
+    readonly choice?: PlaceChoice
+  } = {},
+): PreviewVM {
+  const subject = nextSubject(state)
+  const open = opts.locked ? undefined : openMealFor(state, opts.place)
+  const where = opts.locked
+    ? (opts.here ?? { type: 'area' as const, area: mockArea })
+    : shotWhere(state, opts.place, opts.here)
+  const choice = opts.choice
+  const joins = open !== undefined && !(choice && splitsFrom(open, choice))
+  const prints = open ? itemsOf(state, open) : []
+  const place = opts.locked
+    ? // Provisional (recording.md 決めていないこと): the place is chosen after unlocking.
+      {
+        name: previewPlace(where, undefined, {}).name,
+        note: 'ロックを解除すると、場所を選べます',
+      }
+    : previewPlace(where, choice, opts)
+  const visits =
+    !opts.locked && !choice && where.type === 'area'
+      ? visitChips(state, where.area)
+      : []
+  return {
+    photo: photos[subject.photo] ?? photoFallback(),
+    source: 'camera',
+    join: joins ? `いまの食事に足す · ${prints.length + 1}品目` : '新しい食事',
+    joinThumbs: joins ? prints.slice(-3).map(thumbOf) : [],
+    // With shops recorded before near here, they stand where the home hint would (recording.md
+    // "家の添え" and "行った店").
+    place: visits.length > 0 ? { ...place, hint: undefined } : place,
+    visits,
+    locked: opts.locked,
   }
 }
 
@@ -694,8 +982,8 @@ export function selectConfirm(
   const sameShop =
     !edit.place ||
     (edit.place.type === 'shop' &&
-      (edit.place.bought === true ||
-        (where.type === 'shop' && edit.place.name === where.name)))
+      where.type === 'shop' &&
+      edit.place.name === where.name)
   const t = dayOf(new Date(state.now))
   const at = new Date(meal?.at ?? state.now)
   const unread = opts.ai === 'off' && !item.kindId
@@ -815,6 +1103,35 @@ export function selectPickedConfirm(
 }
 
 /**
+ * The preview of one photo picked from the library: the small line gives when it was taken, the
+ * place line where (from the photo's location). × picks again; there is no 「…」.
+ * @param state - Mock state.
+ * @param photoKey - The photo.
+ * @param choice - The place chosen in 変更, if any.
+ * @returns The preview, or undefined for an unknown photo.
+ */
+export function selectPickedPreview(
+  state: MockState,
+  photoKey: string,
+  choice?: PlaceChoice,
+): PreviewVM | undefined {
+  const lib = library.find((l) => l.key === photoKey)
+  const photo = photos[photoKey]
+  if (!lib || !photo) return undefined
+  return {
+    photo,
+    source: 'library',
+    join: `新しい食事 · ${libraryWhen(state, lib.at)}`,
+    joinThumbs: [],
+    place: previewPlace(lib.where, choice, {}),
+    visits:
+      !choice && lib.where.type === 'area'
+        ? visitChips(state, lib.where.area)
+        : [],
+  }
+}
+
+/**
  * The words of the × confirmation, or undefined when × can close at once.
  * @param mode - The card's mode.
  * @param memoChanged - Whether a memo was written in this card.
@@ -826,9 +1143,9 @@ export function closeDialogFor(
 ): CloseDialogVM | undefined {
   if (mode === 'picked')
     return {
-      title: 'この写真を残さずに閉じますか？',
+      title: 'この写真を記録せずに閉じますか？',
       body: '閉じると、この写真は記録に入りません。あとから、もう一度選べます。',
-      discard: '残さずに閉じる',
+      discard: '記録せずに閉じる',
       keep: '続ける',
     }
   if (!memoChanged) return undefined
@@ -945,7 +1262,7 @@ export function selectPicker(
 /* ------------------------------------------------------------------ no photo */
 
 /**
- * Builds 写真なしで残す.
+ * Builds 写真なしで記録.
  * @param state - Mock state.
  * @param name - The name typed so far.
  * @param edit - Kind and place chosen in the sheets.
@@ -979,33 +1296,91 @@ export function selectNoPhoto(
 /* ------------------------------------------------------------------ sheets */
 
 /**
- * Where a target was made, and the kind the AI gave it.
+ * Where a target was made, the kind the AI gave it, and the meal it belongs to.
  * @param state - Mock state.
  * @param target - The record being edited.
- * @returns Its place and kind.
+ * @param here - Where the shot was taken when no meal is open (the gallery sets it).
+ * @returns Its place, kind and meal.
  */
 function contextOf(
   state: MockState,
   target: RecordTarget,
-): { where: Where; kindId?: string } {
+  here?: Where,
+): { where: Where; kindId?: string; meal?: Meal } {
   if (target.type === 'picked') {
     const lib = library.find((l) => l.key === target.photoKey)
     return { where: lib?.where ?? { type: 'none' }, kindId: lib?.kindId }
   }
-  if (target.type === 'noPhoto')
-    return { where: whereOf(currentMeal(state)), kindId: undefined }
+  if (target.type === 'shot') {
+    const meal = openMealFor(state)
+    return { where: shotWhere(state, undefined, here), meal }
+  }
+  if (target.type === 'noPhoto') {
+    const meal = currentMeal(state)
+    return { where: whereOf(meal), kindId: undefined, meal }
+  }
   const item = state.items.find((i) => i.id === target.itemId)
   const meal = state.meals.find((m) => m.id === item?.mealId)
-  return { where: whereOf(meal), kindId: item?.kindId }
+  return { where: whereOf(meal), kindId: item?.kindId, meal }
+}
+
+/** What the gallery sets to show 変更's other cases. */
+export interface PlaceSheetOptions {
+  /** Where the shot was taken when no meal is open. */
+  readonly here?: Where
+  /** No signal: nearby shops cannot be listed. */
+  readonly offline?: boolean
+  /** Home is not remembered yet: 家 says what choosing it does. */
+  readonly homeUnknown?: boolean
 }
 
 /**
- * Builds 場所を選ぶ.
+ * The notice at the top of 変更, if any: no location, no signal, はしご, or a meal whose shop is
+ * not decided yet (the chosen shop becomes every item's).
+ * @param target - The record being edited.
+ * @param where - Where it was made.
+ * @param meal - The meal it is in (or joins).
+ * @param itemCount - Items of that meal.
+ * @param offline - No signal.
+ * @returns Notice.
+ */
+function placeNotice(
+  target: RecordTarget,
+  where: Where,
+  meal: Meal | undefined,
+  itemCount: number,
+  offline: boolean,
+): PlaceNoticeVM | undefined {
+  if (where.type === 'none')
+    return {
+      text: 'この写真には位置情報がないため、近くの店を表示できません。店名で検索すると選べます。',
+      action: '位置情報の設定を開く',
+    }
+  if (offline)
+    return {
+      text: '電波がないため、近くの店を表示できません。店名を入れておくと、電波が戻ったときに、近くにある同じ名前の店を自動で選択します。',
+    }
+  if (where.type === 'moving')
+    return { text: '移動中のため、近くの店は表示しません。' }
+  if (!meal) return undefined
+  if (target.type === 'shot' && meal.place.type !== 'area')
+    return {
+      text: `いまの食事は「${placeTitle(meal)}」です。ほかの場所を選ぶと、この品から新しい食事になります。`,
+    }
+  if (meal.place.type === 'area' && itemCount > 1)
+    return {
+      text: `選んだ店が、${target.type === 'shot' ? 'いまの' : 'この'}食事の${itemCount}品すべての場所になります。`,
+    }
+  return undefined
+}
+
+/**
+ * Builds 変更 (the place sheet).
  * @param state - Mock state.
  * @param target - The record being edited.
  * @param edit - Its edit (the chosen place is checked).
  * @param query - What was typed in the search field.
- * @param boughtSearch - The search looks for the shop it was bought at.
+ * @param opts - The gallery's cases (where, no signal, home not remembered).
  * @returns The sheet.
  */
 export function selectPlaceSheet(
@@ -1013,142 +1388,126 @@ export function selectPlaceSheet(
   target: RecordTarget,
   edit: RecordEdit,
   query: string,
-  boughtSearch = false,
+  opts: PlaceSheetOptions = {},
 ): PlaceSheetVM {
-  const ctx = contextOf(state, target)
+  const ctx = contextOf(state, target, opts.here)
   const kindId = edit.kindId ?? ctx.kindId
   const q = query.trim()
   const match = (s: NearbyShop) =>
     !q || s.name.includes(q) || s.trade.includes(q)
   const choice = edit.place
-  const isChosen = (id: string, bought: boolean) =>
-    choice?.type === 'shop' &&
-    choice.shopId === id &&
-    (choice.bought ?? false) === bought
   const where = ctx.where
-  const noLocation = where.type === 'none'
-  const atHome = where.type === 'home'
-  const area =
-    where.type === 'shop' || where.type === 'area' || where.type === 'notShop'
-      ? where.area
-      : '西荻窪'
-  const shopRow = (s: NearbyShop, bought: boolean, tag?: string) =>
-    ({
-      id: `${bought ? 'bought' : 'shop'}:${s.id}`,
+  const meal = ctx.meal
+  const mealShop = meal?.place.type === 'shop' ? meal.place.shopId : undefined
+  // The value now: what was chosen, else the meal's place (a saved record), else nothing.
+  const isChosen = (id: string) =>
+    choice
+      ? choice.type === 'shop' && choice.shopId === id
+      : target.type !== 'shot' && id === mealShop
+  const listed =
+    !opts.offline &&
+    (where.type === 'shop' || where.type === 'area' || where.type === 'notShop')
+  const area = areaOf(where) ?? mockArea
+  const shopRow = (s: NearbyShop) => {
+    const visits = visitsOf(state, s.id).count
+    return {
+      id: `shop:${s.id}`,
       icon: 'shop',
       name: s.name,
-      note: shopNote(s),
-      tag,
-      selected: isChosen(s.id, bought),
-    }) satisfies PlaceRowVM
-  const here: PlaceRowVM[] = []
-  if (!noLocation && !atHome && !boughtSearch) {
-    const list = rank(nearby[area] ?? [], kindId).filter(match)
-    for (const s of list) {
-      const isCurrent = where.type === 'shop' && s.name === where.name
-      const row = shopRow(s, false, isCurrent ? 'いまの店' : undefined)
-      here.push({
-        ...row,
-        selected: row.selected || (!choice && isCurrent),
-      })
-    }
-    here.sort((a, b) => (b.tag ? 1 : 0) - (a.tag ? 1 : 0))
+      note: shopNote(s, visits),
+      selected: isChosen(s.id),
+    } satisfies PlaceRowVM
   }
-  if (!q && !boughtSearch) {
-    here.push({
-      id: 'home',
-      icon: 'home',
-      name: '家',
-      tag: atHome ? 'いまの場所' : undefined,
-      selected: choice?.type === 'home' || (!choice && atHome),
-    })
-    here.push({
-      id: 'notShop',
-      icon: 'pin',
-      name: '店ではない',
-      note: '公園、職場、車の中など',
-      selected:
-        choice?.type === 'notShop' || (!choice && where.type === 'notShop'),
-    })
-  }
-  const everyShop = [
-    ...new Map(
-      [...Object.values(nearby).flat(), ...nearHome].map((s) => [s.id, s]),
-    ).values(),
-  ]
-  const bought: PlaceRowVM[] =
-    boughtSearch && q
-      ? everyShop.filter(match).map((s) => shopRow(s, true))
-      : atHome
-        ? rank(nearHome, kindId)
-            .filter(match)
-            .map((s) => shopRow(s, true))
-        : []
-  const noMatch =
-    Boolean(q) && !boughtSearch && !atHome && !noLocation && here.length === 0
-  // About half of the shops are not in the open data (ADR-0006), so a searched name can always
+  const ranked = listed ? rank(state, nearby[area] ?? [], kindId) : []
+  const visitedIds = new Set(visitedNear(state, area).map((v) => v.shop.id))
+  const visited = q
+    ? []
+    : ranked.filter((s) => visitedIds.has(s.id)).map(shopRow)
+  const near: PlaceRowVM[] = ranked
+    .filter((s) => (q ? match(s) : !visitedIds.has(s.id)))
+    .map(shopRow)
+  const noMatch = Boolean(q) && near.length === 0
+  // About half of the shops are not in the open data (ADR-0006), so a typed name can always
   // become the shop: last in the list, as easy as choosing one. It stays in the person's records
-  // only. Eaten here, it sits where the photo was taken; bought elsewhere, it has no place.
-  // A shop of the same name nearby is chosen instead of added twice (the same shop would split
-  // its 同じ店に N 回, 軒数 and 前にも).
-  const sameName = (rows: readonly PlaceRowVM[]) =>
-    rows.some((r) => r.name === q)
-  if (q && !boughtSearch && !atHome && !sameName(here))
-    here.push({
+  // only. A shop of the same name nearby is chosen instead of added twice (the same shop would
+  // split its 同じ店に N 回, 軒数 and 前にも).
+  if (q && !near.some((r) => r.name === q))
+    near.push({
       id: `new:${q}`,
       icon: 'plus',
       name: q,
       note: 'この名前で店を追加します',
-      selected: isChosen(`new:${q}`, false),
+      selected: isChosen(`new:${q}`),
     })
-  if (q && boughtSearch && !sameName(bought))
-    bought.push({
-      id: `newBought:${q}`,
-      icon: 'plus',
-      name: q,
-      note: '買った店として追加します',
-      selected: isChosen(`new:${q}`, true),
-    })
+  const items = meal ? itemsOf(state, meal).length : 0
+  const value =
+    choice?.type ?? (target.type === 'shot' && !meal ? undefined : where.type)
   return {
     query,
-    here,
+    home: value === 'home',
+    notShop: value === 'notShop',
+    homeHint: opts.homeUnknown
+      ? '家を選ぶと、次からここでは家が自動入力されます。'
+      : undefined,
+    notice: placeNotice(
+      target,
+      where,
+      meal,
+      target.type === 'shot' ? items + 1 : items,
+      opts.offline ?? false,
+    ),
+    visited,
+    near,
     noMatch,
-    bought,
-    boughtSearchOnly: !atHome,
-    boughtSearch,
-    noLocation,
-    atHome,
+    unknownShop: listed,
+    overPreview: target.type === 'shot' || target.type === 'picked',
   }
 }
 
 /**
+ * The 名前の分からない店 of an area, called after it (善福寺の店).
+ * @param area - Where the photo was taken.
+ * @returns The row id that chooses it.
+ */
+export function unknownShopId(area: string): string {
+  return `unknown:${area}`
+}
+
+/**
+ * The area a target was made in (for 名前の分からない店 and a chosen place's area).
+ * @param state - Mock state.
+ * @param target - The record being edited.
+ * @returns The area.
+ */
+export function areaOfTarget(state: MockState, target: RecordTarget): string {
+  return areaOf(contextOf(state, target).where) ?? mockArea
+}
+
+/**
  * Reads a place row id back into a choice.
- * @param id - Row id (shop:<id>, bought:<id>, new:<name>, newBought:<name>, home, notShop).
+ * @param id - Row id (shop:<id>, new:<name>, unknown:<area>, home, notShop).
  * @returns The choice, or undefined.
  */
 export function placeChoiceOf(id: string): PlaceChoice | undefined {
   if (id === 'home') return { type: 'home' }
   if (id === 'notShop') return { type: 'notShop' }
   // A shop the person added by its name (not in the open data).
-  for (const [prefix, bought] of [
-    ['new:', false],
-    ['newBought:', true],
-  ] as const) {
-    if (id.startsWith(prefix)) {
-      const name = id.slice(prefix.length)
-      return { type: 'shop', shopId: `new:${name}`, name, bought }
+  if (id.startsWith('new:')) {
+    const name = id.slice('new:'.length)
+    return { type: 'shop', shopId: id, name }
+  }
+  if (id.startsWith('unknown:'))
+    return {
+      type: 'shop',
+      shopId: id,
+      name: `${id.slice('unknown:'.length)}の店`,
     }
-  }
-  const [kind, shopId] = id.split(':')
-  const all = [...Object.values(nearby).flat(), ...nearHome]
-  const s = all.find((x) => x.id === shopId)
+  const shopId = id.split(':')[1]
+  const s = Object.values(nearby)
+    .flat()
+    .find((x) => x.id === shopId)
   if (!s) return undefined
-  return {
-    type: 'shop',
-    shopId: s.id,
-    name: s.name,
-    bought: kind === 'bought',
-  }
+  return { type: 'shop', shopId: s.id, name: s.name }
 }
 
 /**
@@ -1373,9 +1732,9 @@ export function lastKeptId(state: MockState): string {
 /* ------------------------------------------------------------------ keeping */
 
 /**
- * The keep action for a photo picked from the library.
+ * The keep action of 保存 for a photo picked from the library, at the time it was taken.
  * @param photoKey - The photo.
- * @param edit - What was changed in its card.
+ * @param edit - What was changed (the place on its preview; the kind and memo in 確認 (複数枚)).
  * @returns Action for the store.
  */
 export function pickedKeepAction(
@@ -1384,26 +1743,39 @@ export function pickedKeepAction(
 ): MockAction {
   const lib = library.find((l) => l.key === photoKey)
   const name = edit.memo?.split('\n')[0]?.trim()
+  const where = lib?.where ?? { type: 'none' as const }
   return {
     type: 'keep',
+    at: lib?.at,
     photoId: photoKey,
     kindId: edit.kindId ?? lib?.kindId ?? '',
     name: name || undefined,
+    place: edit.place
+      ? placeOfChoice(edit.place, areaOf(where) ?? mockArea)
+      : placeOfWhere(where),
   }
 }
 
 /**
- * The keep action of 写真なしで残す.
+ * The keep action of 写真なしで記録.
+ * @param state - Mock state.
  * @param name - The name typed.
- * @param edit - The kind chosen, if any.
+ * @param edit - The kind and the place chosen, if any.
+ * @param before - The place chosen before (ここで記録), if any.
  * @returns Action for the store.
  */
-export function noPhotoKeepAction(name: string, edit: RecordEdit): MockAction {
+export function noPhotoKeepAction(
+  state: MockState,
+  name: string,
+  edit: RecordEdit,
+  before?: Place,
+): MockAction {
   const n = name.trim()
   return {
     type: 'keep',
     name: n || undefined,
     kindId: edit.kindId ?? kindFromName(n) ?? '',
+    ...keepPlace(state, edit.place, before),
   }
 }
 

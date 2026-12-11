@@ -478,7 +478,7 @@ function MonthGuide({
 }) {
   const s = useSpace()
   if (empty || month.recordDays > 0) return null
-  const text = 'この月に残した日は、ありません。'
+  const text = 'この月に記録した日は、ありません。'
   return (
     <Text
       variant="footnote"

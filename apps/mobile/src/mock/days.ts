@@ -531,7 +531,7 @@ function placeOf(
 }
 
 /**
- * The place a pin stands for, as a record keeps it (ここで残す on その場所の食事).
+ * The place a pin stands for, as a record keeps it (ここで記録 on その場所の食事).
  * @param state - Mock state.
  * @param key - The pin's place key (shop-yuge, home, notShop-西荻窪).
  * @returns The place, or undefined for a key no meal has.
@@ -828,7 +828,7 @@ export function selectAlbum(
     if (daysBetween(prev.day, r.day) < 150) continue
     usedNames.add(name)
     returned.push({
-      ...printOf(r, `${sinceText(prev.day, p.y)}以来、また残しています`),
+      ...printOf(r, `${sinceText(prev.day, p.y)}以来、また記録しています`),
       at: r.meal.at,
     })
   }
@@ -993,7 +993,7 @@ export function selectAlbum(
       id: 'new',
       removable: true,
       title: '新しい出会い',
-      lead: 'この季節に、はじめて残した種類です。',
+      lead: 'この季節に、はじめて記録した種類です。',
       layout: fresh.length >= 3 ? 'grid' : 'rows',
       prints: fresh.map(strip),
       words: words.new,
@@ -1045,7 +1045,7 @@ export function selectAlbum(
       id: 'places',
       removable: true,
       title: '行った土地',
-      lead: 'この季節に、記録を残した都道府県です。',
+      lead: 'この季節に、記録した都道府県です。',
       places,
       points,
       words: words.places,

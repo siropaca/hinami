@@ -56,7 +56,7 @@ export function DarkTheme({ children }: { readonly children: ReactNode }) {
 const cardRadius = 34
 
 /**
- * Stack.Screen options for a card that covers the screen (確認カード, 写真なしで残す, the picker).
+ * Stack.Screen options for a card that covers the screen (確認カード, 写真なしで記録, the picker).
  * iOS shows the OS page sheet; web shows a transparent modal so CardFrame can draw a stand-in.
  * @returns Options for <Stack.Screen options={...} />.
  */
@@ -174,7 +174,7 @@ export function CardBar({
 }
 
 /**
- * The card's one action at the bottom (完了, 残す), on paper that fades in above it so the page
+ * The card's one action at the bottom (完了, 保存), on paper that fades in above it so the page
  * can scroll under. It rides above the keyboard.
  */
 export function CardFooter({
@@ -241,7 +241,7 @@ export function GlassPill({
 
 /**
  * Which meal the next record joins, as a glass capsule: the last prints and the label.
- * Drawn on the camera (dark) and at the top of 写真なしで残す.
+ * Drawn on the camera (dark) and at the top of 写真なしで記録.
  */
 export function JoinPill({
   join,
@@ -318,7 +318,7 @@ export function FieldRow({
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${label}、${field.value}${field.badge ? `、${field.badge}` : ''}`}
+      accessibilityLabel={`${label}、${field.value}`}
       accessibilityHint={
         hint ??
         [field.note, onPress ? '押すと変えられます' : undefined]
@@ -343,32 +343,18 @@ export function FieldRow({
         {label}
       </Text>
       <View style={{ flex: stack ? undefined : 1, gap: 1 }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            alignItems: 'baseline',
-            columnGap: s('space2'),
-          }}
+        <Text
+          variant={large ? 'heading' : 'name'}
+          color={
+            field.placeholder
+              ? 'inkPlaceholder'
+              : field.pending
+                ? 'inkSecondary'
+                : 'ink'
+          }
         >
-          <Text
-            variant={large ? 'heading' : 'name'}
-            color={
-              field.placeholder
-                ? 'inkPlaceholder'
-                : field.pending
-                  ? 'inkSecondary'
-                  : 'ink'
-            }
-          >
-            {field.value}
-          </Text>
-          {field.badge ? (
-            <Text variant="caption" color="inkSecondary">
-              {field.badge}
-            </Text>
-          ) : null}
-        </View>
+          {field.value}
+        </Text>
         {field.note ? (
           <Text variant="caption" color="inkSecondary">
             {field.note}

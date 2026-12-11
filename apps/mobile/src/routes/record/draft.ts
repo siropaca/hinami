@@ -4,7 +4,7 @@ import { initialShareOf } from '../../mock/friends'
 import type { RecordEdit } from '../../mock/record'
 
 /**
- * The edits made in the confirm card, 写真なしで残す and their sheets, keyed by target
+ * The edits made in the confirm card, 写真なしで記録, the preview and their sheets, keyed by target
  * (item:<id>, picked:<photo>, noPhoto). The sheets are separate routes, so they share this
  * small store. It stands in for store actions the mock does not have yet (editing an item's
  * kind, place and memo); with those, the confirm card would write to the store directly.
@@ -107,7 +107,7 @@ export function updateEdit(key: string, patch: Partial<RecordEdit>) {
 }
 
 /**
- * Forgets the edit of one target (写真なしで残す after keeping, a picked photo after closing).
+ * Forgets the edit of one target (写真なしで記録 after saving, a picked photo after closing).
  * @param key - Target key.
  */
 export function clearEdit(key: string) {

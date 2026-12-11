@@ -7,6 +7,7 @@ import { useMockStore } from '../../mock/store'
 import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { MapCamera } from '../../screens/days/types'
+import { startRecord } from '../record/nav'
 
 /**
  * 検索の結果の地図 (?q= what was searched): only the results' places, opened from the map button
@@ -61,11 +62,7 @@ export default function SearchMapRoute() {
             }}
             onRecordHere={
               places.recordAt
-                ? () =>
-                    router.push({
-                      pathname: '/camera',
-                      params: { place: places.recordAt },
-                    })
+                ? (way) => startRecord(router, way, { place: places.recordAt })
                 : undefined
             }
           />

@@ -1,6 +1,13 @@
-import { photo as photoRatio, quietMotion, screenMargin } from '@hinami/design'
+import { quietMotion, screenMargin } from '@hinami/design'
+import type { Photo } from '@hinami/domain'
 import { Image } from 'expo-image'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   Animated,
   Easing,
@@ -20,107 +27,42 @@ import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
 import { NavBar } from '../../components/NavBar'
-import { type SideBand, useSideBand } from '../../components/PhoneFrame'
 import { photoUri } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
-import { bottomEdge, HeadingGroup, placeFinder } from '../../components/Screen'
+import { bottomEdge, HeadingGroup } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
 import { DateStamp } from '../../components/Stamp'
-import { stripPrintSize } from '../../components/StripPrints'
-import {
-  measureInWindow,
-  measureStripPrint,
-  type WindowBox,
-} from '../../components/stripAnchor'
-import { stripFrame, stripHeight } from '../../components/TabBarStandIn'
+import { measureInWindow, type WindowBox } from '../../components/stripAnchor'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
-import type { ThumbVM } from '../types'
+import {
+  cameraBarHeight,
+  cornerInset,
+  shutterRoom,
+  shutterSize,
+  useFinderBox,
+  usePageFinder,
+} from './finder'
+import { PreviewPhotoPage, PreviewPlace } from './PreviewScreen'
 import { DarkTheme, JoinPill } from './parts'
-import type { CameraVM } from './types'
+import type { CameraVM, PreviewVM } from './types'
 
 /** Props of CameraScreen. */
 export interface CameraScreenProps {
   readonly vm: CameraVM
   readonly onClose?: () => void
-  /**
-   * Called when the shot has been taken. With the strip in view, the shot first flies into the
-   * strip's first print, so the record lands where 残しました will be stamped.
-   */
+  /** Called once the shot is taken (the frame has blinked): the preview takes over. */
   readonly onShutter?: () => void
-  readonly onLibrary?: () => void
-  readonly onNoPhoto?: () => void
+  /** The photo thrown away by 撮り直す was pressed: its preview comes back. */
+  readonly onDiscarded?: () => void
   readonly onSettings?: () => void
-  /** Fly the shot into the strip (off on the lock screen, where there is no strip). */
-  readonly flyToStrip?: boolean
 }
 
-/** Height of the bar above the viewfinder. */
-const barHeight = 52
-
-/** Size of the shutter. */
-const shutterSize = 78
-
-/** Room above and below the shutter row, at the least (a short screen). */
-const shutterRoom = 20
-
-/** How far the finder's corner marks stay in from its edges. */
-const cornerInset = 14
+/** Width of the slots at each side of the shutter. */
+const sideSlot = 72
 
 /** Length of each arm of the finder's corner marks. */
 const cornerArm = 22
-
-/** Where the shot lands: the center of the strip's first print and its size. */
-interface FlightTarget {
-  readonly x: number
-  readonly y: number
-  readonly size: number
-}
-
-/**
- * Where the strip's first print sits when it cannot be measured (the gallery, or no strip in
- * view): computed from where the strip is placed (over the tab bar, or at the bottom of the page
- * when the bars are in the side band).
- * @param width - Screen width.
- * @param height - Screen height.
- * @param bottomInset - Safe area bottom.
- * @param band - The side band, if the bars are there.
- * @returns Center and size of the print.
- */
-function fallbackTarget(
-  width: number,
-  height: number,
-  bottomInset: number,
-  band?: SideBand,
-): FlightTarget {
-  const strip = stripFrame(width, bottomInset, band)
-  return {
-    x: Math.min(strip.left + 10 + stripPrintSize / 2, width / 2),
-    y: height - strip.bottom - stripHeight / 2,
-    size: stripPrintSize,
-  }
-}
-
-/**
- * Measures where the shot should land: the strip's first print as it is on the screen now,
- * relative to the camera (the strip moves when the tab bar shrinks).
- * @param camera - The camera's root view.
- * @returns The target, or undefined to use the fallback.
- */
-async function measureTarget(
-  camera: HostInstance | null,
-): Promise<FlightTarget | undefined> {
-  const [print, root] = await Promise.all([
-    measureStripPrint(),
-    measureInWindow(camera),
-  ])
-  if (!print || !root) return undefined
-  return {
-    x: print.x - root.x + print.width / 2,
-    y: print.y - root.y + print.height / 2,
-    size: print.width,
-  }
-}
 
 /**
  * The four corner marks of the viewfinder, like the paper corners that hold a print in an album.
@@ -241,50 +183,6 @@ function ZoomPill({
 }
 
 /**
- * A round glass button with a short label under it (写真から, 写真なし).
- * @returns Button.
- */
-function SideButton({
-  icon,
-  label,
-  hint,
-  onPress,
-}: {
-  readonly icon: 'photos' | 'edit'
-  readonly label: string
-  readonly hint: string
-  readonly onPress?: () => void
-}) {
-  return (
-    <View style={{ width: 72, alignItems: 'center', gap: 6 }}>
-      <PressableScale
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={hint}
-      >
-        <Glass interactive style={{ width: 52, height: 52, borderRadius: 26 }}>
-          <View
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Icon name={icon} size={22} color="ink" />
-          </View>
-        </Glass>
-      </PressableScale>
-      <Text
-        variant="caption2"
-        color="inkSecondary"
-        allowFontScaling={false}
-        importantForAccessibility="no"
-        style={{ fontSize: 11, lineHeight: 14 }}
-      >
-        {label}
-      </Text>
-    </View>
-  )
-}
-
-/**
  * The shutter: a ring and a disc in the light ink. The disc sinks while held.
  * @returns Shutter.
  */
@@ -398,7 +296,8 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
         </Text>
         <Text variant="subhead" color="inkSecondary" align="center">
           設定で HINAMI
-          にカメラを許可すると、ここで撮れます。写真から選んだり、写真なしで残したりもできます。
+          にカメラを許可すると、ここで撮れます。写真の選択と写真なしで記録は、帯の
+          ＋ からできます。
         </Text>
       </HeadingGroup>
       <View style={{ marginTop: 6, alignSelf: 'stretch' }}>
@@ -409,15 +308,54 @@ function CameraDenied({ onSettings }: { readonly onSettings?: () => void }) {
 }
 
 /**
+ * The photo thrown away by 撮り直す, small at the left of the shutter (where the OS camera keeps
+ * its last photo) until the next shot or the camera closes. Pressing it brings its preview back,
+ * so a press of × by mistake is undone without a question in between.
+ * @returns Thumbnail.
+ */
+function DiscardedShot({
+  photo,
+  onPress,
+}: {
+  readonly photo: Photo
+  readonly onPress?: () => void
+}) {
+  const { colors } = useTheme()
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="撮り直す前の写真"
+      accessibilityHint="プレビューに戻ります"
+    >
+      <View
+        style={{
+          width: 42,
+          height: 56,
+          borderRadius: 6,
+          overflow: 'hidden',
+          borderWidth: 1.5,
+          borderColor: colors.ink,
+        }}
+      >
+        <Image
+          source={photoUri(photo, 42, 56)}
+          style={{ width: '100%', height: '100%' }}
+          contentFit="cover"
+          accessible={false}
+        />
+      </View>
+    </PressableScale>
+  )
+}
+
+/**
  * HINAMI's camera. Always dark. A 3:4 viewfinder (the ratio it captures), which meal the shot
- * joins on top, and the shutter between 写真から (left) and 写真なし (right). The shutter
- * keeps the record at once (撮ったら残る): the frame flashes softly, then the shot flies to the
- * strip's real first print, trimmed on the way from 3:4 to a square print of the same size, as
- * the camera fades. It lands as the strip's first print, and the ink date stamp is pressed
- * beside it (StripPrints).
- * Production: expo-camera (CameraView, 4:3 picture size, zoom). The shutter asks for nothing:
- * saving the shot to the device's photos (expo-media-library) is off until it is turned on in
- * settings (写真を端末に保存する), and the OS asks there.
+ * joins on top, and the shutter: the camera only shoots (写真を選択 and 写真なしで記録 are chosen
+ * from the strip's ＋ before it opens). The shutter blinks the frame softly and the preview takes
+ * over with the photo where it was (PreviewScreen); 保存 there makes the record. After 撮り直す,
+ * the photo thrown away waits small at the left of the shutter.
+ * Production: expo-camera (CameraView, 4:3 picture size, zoom).
  */
 export function CameraScreen(props: CameraScreenProps) {
   return (
@@ -435,19 +373,15 @@ function CameraBody({
   vm,
   onClose,
   onShutter,
-  onLibrary,
-  onNoPhoto,
+  onDiscarded,
   onSettings,
-  flyToStrip = true,
 }: CameraScreenProps) {
   const { colors, reduceMotion } = useTheme()
   const insets = useSafeAreaInsets()
-  const frame = useSafeAreaFrame()
+  const box = useFinderBox()
   const [flash, setFlash] = useState(false)
   const [zoom, setZoom] = useState<1 | 2>(1)
   const [busy, setBusy] = useState(false)
-  const root = useRef<HostInstance>(null)
-  const shot = useRef(new Animated.Value(0)).current
   const blink = useRef(new Animated.Value(0)).current
   const zoomV = useRef(new Animated.Value(1)).current
   useEffect(() => {
@@ -458,137 +392,42 @@ function CameraBody({
       useNativeDriver: true,
     }).start()
   }, [zoom, reduceMotion, zoomV])
-
-  const band = useSideBand()
-  const W = frame.width
   const edge = bottomEdge(insets.bottom)
-  // The 3:4 finder always spans the full width. On a short screen it moves up under the bar
-  // (the bar's glass lies on the photo) rather than shrinking by height, which would leave
-  // black bars at its sides (小さな画面の決まり).
-  const vfW = W
-  const vfH = W / photoRatio.photoCapture
-  const place = placeFinder(
-    frame.height,
-    insets.top,
-    barHeight + 8,
-    vfH,
-    edge + shutterSize + shutterRoom * 2,
-  )
-  const top = place.top
-  const vfLeft = 0
-  // With the bar on the photo, the top corner marks go below it.
-  const cornerTop = place.overlaid
-    ? Math.max(cornerInset, insets.top + barHeight - top + 10)
-    : cornerInset
-  const fly = flyToStrip && !vm.locked
-  // Where the shot lands, in camera points. Set just before the flight from the strip's real
-  // position; the fallback is the strip's place above the tab bar.
-  const fallback = fallbackTarget(W, frame.height, insets.bottom, band)
-  const dx = useRef(new Animated.Value(0)).current
-  const dy = useRef(new Animated.Value(0)).current
-  const shrink = useRef(new Animated.Value(0)).current
-
-  /** Points the flight at a target (offsets from the viewfinder's center, and the end size). */
-  function aimAt(t: FlightTarget) {
-    dx.setValue(t.x - (vfLeft + vfW / 2))
-    dy.setValue(t.y - (top + vfH / 2))
-    shrink.setValue(t.size / vfW - 1)
-  }
 
   const shoot = () => {
     if (busy || vm.permission === 'denied') return
     setBusy(true)
-    const flashIn = Animated.timing(blink, {
-      toValue: 1,
-      duration: 50,
-      useNativeDriver: true,
-    })
-    const flashOut = Animated.timing(blink, {
-      toValue: 0,
-      duration: 260,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
-    })
-    const away = Animated.timing(shot, {
-      toValue: 1,
-      duration: reduceMotion ? 220 : 480,
-      easing: Easing.inOut(Easing.cubic),
-      useNativeDriver: true,
-    })
-    const done = () => {
+    Animated.sequence([
+      Animated.timing(blink, {
+        toValue: 1,
+        duration: 50,
+        useNativeDriver: true,
+      }),
+      Animated.timing(blink, {
+        toValue: 0,
+        duration: 200,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
       setBusy(false)
       onShutter?.()
-    }
-    if (!fly) {
-      Animated.sequence([flashIn, flashOut]).start(done)
-      return
-    }
-    aimAt(fallback)
-    // Measure while the frame flashes, then fly (the measurement never holds the shot back).
-    const aimed = measureTarget(root.current).then((t) => {
-      if (t) aimAt(t)
-    })
-    flashIn.start(() => {
-      flashOut.start()
-      aimed.finally(() => away.start(done))
     })
   }
 
-  const chrome = shot.interpolate({
-    inputRange: [0, 0.25],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  })
-  const backdrop = shot.interpolate({
-    inputRange: [0, 0.2, 0.8],
-    outputRange: [1, 1, 0],
-    extrapolate: 'clamp',
-  })
-  // On the way, the 3:4 frame is trimmed to a square (the print the strip holds): the frame's
-  // height shrinks while its content is scaled back, so the picture is cut, never squeezed.
-  const square = vfW / vfH
-  const cropY = shot.interpolate({
-    inputRange: [0, 0.7, 1],
-    outputRange: [1, square, square],
-  })
-  const uncropY = Animated.divide(1, cropY)
-  const flyTransform = reduceMotion
-    ? []
-    : [
-        { translateX: Animated.multiply(shot, dx) },
-        { translateY: Animated.multiply(shot, dy) },
-        { scale: Animated.add(1, Animated.multiply(shot, shrink)) },
-        { scaleY: cropY },
-      ]
-  // With Reduce Motion the shot does not travel: it fades where it was.
-  const shotOpacity = reduceMotion
-    ? shot.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
-    : 1
-
   return (
-    <View ref={root} collapsable={false} style={{ flex: 1 }}>
-      <Animated.View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundColor: colors.paper,
-          opacity: fly ? backdrop : 1,
-        }}
-      />
-
-      <Animated.View
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View
         style={{
           position: 'absolute',
           top: insets.top,
           left: 0,
           right: 0,
-          height: barHeight,
+          height: cameraBarHeight,
           paddingHorizontal: 16,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
-          opacity: chrome,
           zIndex: 5,
         }}
       >
@@ -598,7 +437,7 @@ function CameraBody({
             <Glass style={{ borderRadius: 24, minHeight: 44 }}>
               <View
                 accessible
-                accessibilityLabel="残しました。ロックを解除すると、日々で見られます"
+                accessibilityLabel="保存しました。ロックを解除すると、日々で見られます"
                 accessibilityLiveRegion="polite"
                 style={{
                   minHeight: 44,
@@ -616,7 +455,7 @@ function CameraBody({
                     style={{ fontWeight: '600' }}
                     maxFontSizeMultiplier={1.3}
                   >
-                    残しました
+                    保存しました
                   </Text>
                   <Text
                     variant="caption2"
@@ -633,31 +472,23 @@ function CameraBody({
           )}
         </View>
         <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
-      </Animated.View>
+      </View>
 
-      <Animated.View
+      <View
         style={{
           position: 'absolute',
-          top,
-          left: vfLeft,
-          width: vfW,
-          height: vfH,
+          top: box.top,
+          left: 0,
+          width: box.width,
+          height: box.height,
           overflow: 'hidden',
           backgroundColor: colors.surface,
-          opacity: fly ? shotOpacity : 1,
-          transform: fly ? flyTransform : [],
         }}
       >
         {vm.permission === 'denied' ? (
           <CameraDenied onSettings={onSettings} />
         ) : (
-          <Animated.View
-            style={{
-              position: 'absolute',
-              inset: 0,
-              transform: fly && !reduceMotion ? [{ scaleY: uncropY }] : [],
-            }}
-          >
+          <>
             <Animated.View
               style={{
                 position: 'absolute',
@@ -666,15 +497,19 @@ function CameraBody({
               }}
             >
               <Image
-                source={photoUri(vm.preview, vfW, vfH)}
-                style={{ width: vfW, height: vfH }}
+                source={photoUri(vm.preview, box.width, box.height)}
+                style={{ width: box.width, height: box.height }}
                 contentFit="cover"
                 transition={160}
                 accessible
                 accessibilityLabel="カメラのプレビュー"
               />
             </Animated.View>
-            <AlbumCorners width={vfW} height={vfH} insetTop={cornerTop} />
+            <AlbumCorners
+              width={box.width}
+              height={box.height}
+              insetTop={box.cornerTop}
+            />
             <Animated.View
               pointerEvents="none"
               style={{
@@ -687,62 +522,46 @@ function CameraBody({
                 }),
               }}
             />
-            <Animated.View
+            <View
               style={{
                 position: 'absolute',
                 left: 0,
                 right: 0,
                 bottom: 14,
                 alignItems: 'center',
-                opacity: chrome,
               }}
             >
               <ZoomPill zoom={zoom} onZoom={setZoom} />
-            </Animated.View>
-          </Animated.View>
+            </View>
+          </>
         )}
-      </Animated.View>
+      </View>
 
-      <Animated.View
+      <View
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          top: top + vfH,
+          top: box.top + box.height,
           bottom: edge,
           paddingHorizontal: 28,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          opacity: chrome,
         }}
       >
-        {vm.locked ? (
-          <View style={{ width: 72 }} />
-        ) : (
-          <SideButton
-            icon="photos"
-            label="写真から"
-            hint="端末の写真から選んで残します"
-            onPress={onLibrary}
-          />
-        )}
+        <View style={{ width: sideSlot, alignItems: 'flex-start' }}>
+          {vm.discarded ? (
+            <DiscardedShot photo={vm.discarded} onPress={onDiscarded} />
+          ) : null}
+        </View>
         <Shutter
-          label="撮って残す"
+          label="写真を撮る"
           onPress={shoot}
           disabled={vm.permission === 'denied'}
         />
-        {vm.locked ? (
-          <View style={{ width: 72 }} />
-        ) : (
-          <SideButton
-            icon="edit"
-            label="写真なし"
-            hint="名前か種類を入れて残します"
-            onPress={onNoPhoto}
-          />
-        )}
-      </Animated.View>
+        <View style={{ width: sideSlot }} />
+      </View>
     </View>
   )
 }
@@ -752,17 +571,33 @@ function CameraBody({
 /** Columns of prints on the camera's page. */
 const pageColumns = 3
 
+/** Props of CameraSpread: the camera's, and the preview's once a shot is taken. */
+export interface CameraSpreadProps extends CameraScreenProps {
+  /** The shot being checked: the left page shows it and the right page answers. */
+  readonly preview?: PreviewVM
+  readonly onRetake?: () => void
+  readonly onDownload?: () => void
+  readonly onPlace?: () => void
+  readonly onVisit?: (id: string) => void
+  /** 保存: called once the photo is pasted on the right page. The camera stays open. */
+  readonly onSave?: () => void
+  /** The preview's 「…」 menu open from the start (the gallery shows it open). */
+  readonly menuOpen?: boolean
+}
+
 /**
  * HINAMI's camera across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
  * what is shown on the left page, what answers on the right. The 3:4 viewfinder fills the left
  * page (455×607pt at most); the right page is today's meal opened as a page (the day, the place)
- * where every shot is pasted as a square print, and the shutter is at its bottom right, under the
- * right thumb when the device is held like a book. The flight that ends in the strip's first
- * print on an iPhone ends here in the page's next place, so the page is seen filling as the shots
- * are taken, and the camera stays open for the next. Nothing lies on the fold. Always dark.
+ * with the shutter at its bottom right, under the right thumb when the device is held like a
+ * book. After the shutter the left page holds the photo with × and 「…」 above it, and the
+ * shutter's place on the right page takes the small line, the place line and 保存. 保存 pastes
+ * the photo on the page as a square print (the flight that ends in the strip's first print on an
+ * iPhone ends here), and the camera is back for the next: the page is seen filling as the records
+ * are made. Nothing lies on the fold. Always dark.
  * @returns Camera spread.
  */
-export function CameraSpread(props: CameraScreenProps) {
+export function CameraSpread(props: CameraSpreadProps) {
   return (
     <DarkTheme>
       <CameraSpreadBody {...props} />
@@ -772,41 +607,35 @@ export function CameraSpread(props: CameraScreenProps) {
 
 /**
  * The camera spread drawn inside the dark theme.
- * @returns Spread with the flying shot over it.
+ * @returns Spread with the flying photo over it.
  */
 function CameraSpreadBody({
   vm,
   onClose,
   onShutter,
-  onLibrary,
-  onNoPhoto,
+  onDiscarded,
   onSettings,
-}: CameraScreenProps) {
+  preview,
+  onRetake,
+  onDownload,
+  onPlace,
+  onVisit,
+  onSave,
+  menuOpen,
+}: CameraSpreadProps) {
   const { colors, reduceMotion } = useTheme()
   const [flash, setFlash] = useState(false)
   const [zoom, setZoom] = useState<1 | 2>(1)
   const [busy, setBusy] = useState(false)
-  const [shots, setShots] = useState<readonly ThumbVM[]>([])
   const [flight, setFlight] = useState<
     { readonly from: WindowBox; readonly to: WindowBox } | undefined
   >()
   const root = useRef<HostInstance>(null)
   const finder = useRef<HostInstance>(null)
+  const photo = useRef<HostInstance>(null)
   const slot = useRef<HostInstance>(null)
   const blink = useRef(new Animated.Value(0)).current
   const travel = useRef(new Animated.Value(0)).current
-  const prints = [...(vm.page?.prints ?? []), ...shots]
-
-  /** Pastes the shot on the page and lets the camera take the next. */
-  function land() {
-    setShots((list) => [
-      ...list,
-      { itemId: `shot-${list.length + 1}`, photo: vm.preview },
-    ])
-    setFlight(undefined)
-    setBusy(false)
-    onShutter?.()
-  }
 
   const shoot = () => {
     if (busy || vm.permission === 'denied') return
@@ -819,18 +648,33 @@ function CameraSpreadBody({
       }),
       Animated.timing(blink, {
         toValue: 0,
-        duration: 260,
+        duration: 200,
         easing: Easing.out(Easing.quad),
         useNativeDriver: true,
       }),
-    ]).start()
+    ]).start(() => {
+      setBusy(false)
+      onShutter?.()
+    })
+  }
+
+  /** Pastes the photo on the page; the camera comes back for the next. */
+  function land() {
+    setFlight(undefined)
+    setBusy(false)
+    onSave?.()
+  }
+
+  const save = () => {
+    if (busy || !preview) return
+    setBusy(true)
     if (reduceMotion) {
       land()
       return
     }
     Promise.all([
       measureInWindow(root.current),
-      measureInWindow(finder.current),
+      measureInWindow(photo.current),
       measureInWindow(slot.current),
     ]).then(([r, f, t]) => {
       if (!r || !f || !t) {
@@ -863,30 +707,66 @@ function CameraSpreadBody({
     >
       <Spread
         left={
-          <FinderPage
-            vm={vm}
-            finderRef={finder}
-            zoom={zoom}
-            onZoom={setZoom}
-            flash={flash}
-            onFlash={() => setFlash((f) => !f)}
-            blink={blink}
-            onSettings={onSettings}
-          />
+          preview ? (
+            <PreviewPhotoPage
+              vm={preview}
+              photoRef={photo}
+              hidden={flight !== undefined}
+              onRetake={onRetake}
+              onDownload={onDownload}
+              menuOpen={menuOpen}
+            />
+          ) : (
+            <FinderPage
+              vm={vm}
+              finderRef={finder}
+              zoom={zoom}
+              onZoom={setZoom}
+              flash={flash}
+              onFlash={() => setFlash((f) => !f)}
+              blink={blink}
+              onSettings={onSettings}
+            />
+          )
         }
         right={
           <ShotsPage
             vm={vm}
-            prints={prints}
             slotRef={slot}
             onClose={onClose}
-            onLibrary={onLibrary}
-            onNoPhoto={onNoPhoto}
-            onShoot={shoot}
+            foot={
+              preview ? (
+                <View style={{ gap: 20 }}>
+                  <PreviewPlace
+                    vm={preview}
+                    onPlace={onPlace}
+                    onVisit={onVisit}
+                  />
+                  <PrimaryButton label="保存" onPress={save} />
+                </View>
+              ) : (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}
+                >
+                  {vm.discarded ? (
+                    <DiscardedShot photo={vm.discarded} onPress={onDiscarded} />
+                  ) : null}
+                  <View style={{ flex: 1 }} />
+                  <Shutter
+                    label="写真を撮る"
+                    onPress={shoot}
+                    disabled={vm.permission === 'denied'}
+                  />
+                </View>
+              )
+            }
           />
         }
       />
-      {flight ? (
+      {flight && preview ? (
         <Animated.View
           pointerEvents="none"
           style={{
@@ -916,7 +796,11 @@ function CameraSpreadBody({
           }}
         >
           <Image
-            source={photoUri(vm.preview, flight.from.width, flight.from.height)}
+            source={photoUri(
+              preview.photo,
+              flight.from.width,
+              flight.from.height,
+            )}
             style={{ width: '100%', height: '100%' }}
             contentFit="cover"
             accessible={false}
@@ -952,9 +836,8 @@ function FinderPage({
   readonly onSettings?: () => void
 }) {
   const { colors, reduceMotion } = useTheme()
-  const frame = useSafeAreaFrame()
-  const insets = useSafeAreaInsets()
   const zoomV = useRef(new Animated.Value(zoom)).current
+  const box = usePageFinder()
   useEffect(() => {
     Animated.timing(zoomV, {
       toValue: zoom,
@@ -963,11 +846,6 @@ function FinderPage({
       useNativeDriver: true,
     }).start()
   }, [zoom, reduceMotion, zoomV])
-  const room = frame.height - insets.top - insets.bottom
-  // The finder spans the page's width; only a page too short for it would narrow it.
-  const vfH = Math.min(frame.width / photoRatio.photoCapture, room)
-  const vfW = vfH * photoRatio.photoCapture
-  const top = insets.top + (room - vfH) / 2
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <View
@@ -975,10 +853,10 @@ function FinderPage({
         collapsable={false}
         style={{
           position: 'absolute',
-          top,
-          left: (frame.width - vfW) / 2,
-          width: vfW,
-          height: vfH,
+          top: box.top,
+          left: box.left,
+          width: box.width,
+          height: box.height,
           overflow: 'hidden',
           backgroundColor: colors.surface,
         }}
@@ -995,15 +873,15 @@ function FinderPage({
               }}
             >
               <Image
-                source={photoUri(vm.preview, vfW, vfH)}
-                style={{ width: vfW, height: vfH }}
+                source={photoUri(vm.preview, box.width, box.height)}
+                style={{ width: box.width, height: box.height }}
                 contentFit="cover"
                 transition={160}
                 accessible
                 accessibilityLabel="カメラのプレビュー"
               />
             </Animated.View>
-            <AlbumCorners width={vfW} height={vfH} />
+            <AlbumCorners width={box.width} height={box.height} />
             <Animated.View
               pointerEvents="none"
               style={{
@@ -1038,32 +916,27 @@ function FinderPage({
 }
 
 /**
- * The right page of the camera spread: the meal the shots join, opened as a page (the day, the
+ * The right page of the camera spread: the meal the records join, opened as a page (the day, the
  * place, the prints pasted so far and the place where the next one lands), × at its top right,
- * and the shutter at its bottom right with 写真から and 写真なし before it.
+ * and at its foot what the moment asks: the shutter, or the place and 保存 after a shot.
  * @returns Page.
  */
 function ShotsPage({
   vm,
-  prints,
   slotRef,
   onClose,
-  onLibrary,
-  onNoPhoto,
-  onShoot,
+  foot,
 }: {
   readonly vm: CameraVM
-  readonly prints: readonly ThumbVM[]
   readonly slotRef: RefObject<HostInstance | null>
   readonly onClose?: () => void
-  readonly onLibrary?: () => void
-  readonly onNoPhoto?: () => void
-  readonly onShoot: () => void
+  readonly foot: ReactNode
 }) {
   const { colors } = useTheme()
   const s = useSpace()
   const frame = useSafeAreaFrame()
   const insets = useSafeAreaInsets()
+  const [footHeight, setFootHeight] = useState(shutterSize + shutterRoom)
   const page = vm.page
   const edge = bottomEdge(insets.bottom)
   const width = frame.width - screenMargin * 2
@@ -1072,7 +945,7 @@ function ShotsPage({
   const title = page?.title ?? page?.label ?? vm.join.label
   const note = page?.title
     ? [page.label, page.note].filter(Boolean).join(' · ')
-    : '撮ると、ここから新しい食事になります。'
+    : '保存すると、ここから新しい食事になります。'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <NavBar onClose={onClose} />
@@ -1081,32 +954,24 @@ function ShotsPage({
         contentContainerStyle={{
           paddingTop: insets.top + s('space4'),
           paddingHorizontal: screenMargin,
-          paddingBottom: edge + shutterSize + shutterRoom * 2,
+          paddingBottom: edge + footHeight + shutterRoom,
           gap: s('space5'),
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            gap: s('space3'),
-          }}
-        >
-          <View style={{ flex: 1, gap: s('space1') }}>
-            <Text variant="caption" color="inkSecondary">
-              {page?.day}
-            </Text>
-            <Text variant="title" accessibilityRole="header" numberOfLines={2}>
-              {title}
-            </Text>
-            <Text variant="footnote" color="inkSecondary">
-              {note}
-            </Text>
-          </View>
+        <View style={{ gap: s('space1') }}>
+          <Text variant="caption" color="inkSecondary">
+            {page?.day}
+          </Text>
+          <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+            {title}
+          </Text>
+          <Text variant="footnote" color="inkSecondary">
+            {note}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
-          {prints.map((t) => (
+          {(page?.prints ?? []).map((t) => (
             <ItemThumb key={t.itemId} t={t} size={size} />
           ))}
           <View
@@ -1122,6 +987,7 @@ function ShotsPage({
         </View>
       </ScrollView>
       <View
+        onLayout={(e) => setFootHeight(Math.round(e.nativeEvent.layout.height))}
         style={{
           position: 'absolute',
           left: 0,
@@ -1129,35 +995,11 @@ function ShotsPage({
           bottom: edge,
           paddingHorizontal: screenMargin,
           paddingTop: shutterRoom,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s('space2'),
           backgroundColor: colors.paper,
           boxShadow: `0 -16px 16px ${colors.paper}`,
         }}
       >
-        {vm.locked ? null : (
-          <SideButton
-            icon="photos"
-            label="写真から"
-            hint="端末の写真から選んで残します"
-            onPress={onLibrary}
-          />
-        )}
-        {vm.locked ? null : (
-          <SideButton
-            icon="edit"
-            label="写真なし"
-            hint="名前か種類を入れて残します"
-            onPress={onNoPhoto}
-          />
-        )}
-        <View style={{ flex: 1 }} />
-        <Shutter
-          label="撮って残す"
-          onPress={onShoot}
-          disabled={vm.permission === 'denied'}
-        />
+        {foot}
       </View>
     </View>
   )

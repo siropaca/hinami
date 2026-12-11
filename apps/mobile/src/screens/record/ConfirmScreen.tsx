@@ -228,7 +228,7 @@ function ConfirmBar({
 }
 
 /**
- * 残すときの画面 (the confirm card): opened only to fix things (撮ったら残る keeps the record
+ * 確認カード (the confirm card): opened only to fix things (保存 on the preview makes the record
  * without it). It reads as a photo pasted on an album page: the print uncut, the date under it
  * like a caption, then the fields written as annotations on the ruled lines (no ⌄; the row is
  * pressed to change it), the names as thin paper tags, and 名前 · メモ whose first line, set in
@@ -249,7 +249,7 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
   const s = useSpace()
   const frame = useSafeAreaFrame()
   const width = frame.width - 40
-  const action = vm.mode === 'picked' ? '残す' : '完了'
+  const action = vm.mode === 'picked' ? '保存' : '完了'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <KeyboardAvoidingView
@@ -293,9 +293,9 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
 const photoCaptionRoom = 64
 
 /**
- * 残すときの画面 across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * 確認カード across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
  * what is shown on the left page, what is answered on the right. The left page holds the photo,
- * as large as the page allows, with its date under it; the right page holds the meal's pill and × at its top, the fields and 名前 · メモ, and 完了 (残す) at its
+ * as large as the page allows, with its date under it; the right page holds the meal's pill and × at its top, the fields and 名前 · メモ, and 完了 (保存) at its
  * bottom, under the right thumb. Nothing lies on the fold. The confirmation before closing is
  * centred on the whole screen.
  * @returns Spread.
@@ -313,7 +313,7 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
   } = props
   const { colors } = useTheme()
   const band = useSideBand()
-  const action = vm.mode === 'picked' ? '残す' : '完了'
+  const action = vm.mode === 'picked' ? '保存' : '完了'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <Spread

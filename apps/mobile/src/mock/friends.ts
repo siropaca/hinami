@@ -323,7 +323,7 @@ export interface FriendsLocal {
   /** Last time each thread was read. */
   readonly readAt: Readonly<Record<string, string>>
   /**
-   * The question after becoming friends (これから残す食事を見せますか) was asked. It is asked
+   * The question after becoming friends (これから記録する食事を、友だちにも見せますか？) was asked. It is asked
    * only once, while the default of sharing is still 自分だけ.
    */
   readonly shareAsked: boolean

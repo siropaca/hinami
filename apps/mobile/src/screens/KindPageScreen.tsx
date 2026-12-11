@@ -377,7 +377,7 @@ export function KindPageScreen(props: KindPageScreenProps) {
             <View style={{ flex: 1 }}>
               <Text variant="name">好みがまだの品</Text>
               <Text variant="caption" color="inkSecondary">
-                この 7 日に残した品です
+                この 7 日に記録した品です
               </Text>
             </View>
             <Text variant="footnote" color="gold" style={{ fontWeight: '600' }}>

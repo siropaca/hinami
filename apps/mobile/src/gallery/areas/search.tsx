@@ -192,7 +192,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search',
     area: 'search',
     title: '検索 (押した直後)',
-    note: 'タブを押すと、すぐ欄にカーソルが入り、キーボードが上がる。打つ前は、最近探した言葉と、よく残す種類',
+    note: 'タブを押すと、すぐ欄にカーソルが入り、キーボードが上がる。打つ前は、最近探した言葉と、よく記録する種類',
     wide: (s) => searchSpread(s, '', 'keyboard'),
     render: (s) => search(s, '', 'keyboard'),
   },

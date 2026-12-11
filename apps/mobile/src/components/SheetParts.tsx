@@ -100,11 +100,14 @@ export function SheetSearchField({
   onChangeText,
   placeholder,
   autoFocus,
+  onFocus,
 }: {
   readonly value: string
   readonly onChangeText?: (t: string) => void
   readonly placeholder: string
   readonly autoFocus?: boolean
+  /** The field was touched (a sheet opened at its medium height rises to the top). */
+  readonly onFocus?: () => void
 }) {
   const { colors, platform } = useTheme()
   const scale = useTextScale()
@@ -128,6 +131,7 @@ export function SheetSearchField({
         placeholder={placeholder}
         placeholderTextColor={colors.inkPlaceholder}
         autoFocus={autoFocus}
+        onFocus={onFocus}
         accessibilityLabel={placeholder}
         returnKeyType="search"
         style={{

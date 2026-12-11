@@ -97,7 +97,7 @@ export function KindSheet({ vm, onQuery, onChoose }: KindSheetProps) {
 
       {!vm.query ? (
         <>
-          <GroupLabel title="よく残す種類" />
+          <GroupLabel title="よく記録する種類" />
           {vm.frequent.length > 0 ? (
             <View
               style={{
@@ -114,7 +114,7 @@ export function KindSheet({ vm, onQuery, onChoose }: KindSheetProps) {
             </View>
           ) : (
             <Text variant="subhead" color="inkSecondary">
-              残すほど、よく残す種類がここに並びます。
+              記録するほど、よく記録する種類がここに並びます。
             </Text>
           )}
         </>

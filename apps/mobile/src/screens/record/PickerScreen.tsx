@@ -55,7 +55,7 @@ export function PickerScreen({
             写真
           </Text>
           <Text variant="caption2" color="inkSecondary">
-            {count > 0 ? `${count}枚を選択中` : '残す写真を選んでください'}
+            {count > 0 ? `${count}枚を選択中` : '記録する写真を選んでください'}
           </Text>
         </View>
         <Glass interactive style={{ borderRadius: 22, minWidth: 44 }}>
@@ -132,7 +132,7 @@ export function PickerSpread({
               style={{ marginTop: s(2) }}
             >
               {count > 0
-                ? '選んだ順に並びます。1枚なら残すときの画面、何枚もなら食事ごとにまとめて確かめます。'
+                ? '選んだ順に並びます。1枚ならプレビュー、何枚もなら食事ごとにまとめて確かめます。'
                 : '左の写真を押すと、ここに並びます。'}
             </Text>
             <View style={{ marginTop: s('space4') }}>

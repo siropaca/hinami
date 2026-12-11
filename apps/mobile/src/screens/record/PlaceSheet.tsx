@@ -1,5 +1,7 @@
-import { ScrollView, View } from 'react-native'
+import type { IconName } from '@hinami/design'
+import { Pressable, ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
+import { Icon } from '../../components/Icon'
 import { FadeIn } from '../../components/Motion'
 import { Rule } from '../../components/Screen'
 import {
@@ -8,33 +10,46 @@ import {
   SheetSearchField,
 } from '../../components/SheetParts'
 import { Text } from '../../components/Text'
-import { useSpace } from '../../theme/theme'
+import { useSpace, useTheme } from '../../theme/theme'
 import { ChoiceRow } from './parts'
-import type { PlaceSheetVM } from './types'
+import type { PlaceRowVM, PlaceSheetVM } from './types'
+
+/**
+ * Height of 変更 over the preview: about two thirds of the screen, so the top of the photo stays
+ * in view (recording.md "場所の変更").
+ */
+export const overPreviewDetent = 0.66
 
 /** Props of PlaceSheet. */
 export interface PlaceSheetProps {
   readonly vm: PlaceSheetVM
   readonly onQuery?: (q: string) => void
+  /** The search field was touched: the sheet opens to its full height. */
+  readonly onSearchFocus?: () => void
+  /** A row, 家 (`home`), 店ではない (`notShop`) or 名前の分からない店 (`unknown`). */
   readonly onChoose?: (rowId: string) => void
-  readonly onSearchBought?: () => void
-  readonly onSettings?: () => void
+  /** The way out of the notice (位置情報の設定を開く). */
+  readonly onNoticeAction?: () => void
 }
 
 /**
- * 場所を選ぶ: split into ここで食べた and 買ってきたもの, so it is plain to see that the shop
- * something was bought at goes into the same field. Candidates are ordered by nearness, by
- * having been there, and by whether the shop's trade fits the kind. Home is remembered.
+ * 変更: the place of a record. The same sheet and title wherever it is opened (the preview's
+ * place line, 店を選ぶ on 日々, the strip, a meal), so what was pressed and the title agree for a
+ * shop, home or 店ではない alike. The search field, then 家 and 店ではない always under it however
+ * many shops there are, then 以前記録した店 (only when there are any) and 近くの店. One press
+ * chooses and closes; closing without one leaves the place line as it was.
+ * Production: 地図で選ぶ when the location is rough, and the buildings of a busy street with their
+ * shops inside, come in at the top of 近くの店 (recording.md "場所の変更"); the mock does not draw
+ * them yet.
  */
 export function PlaceSheet({
   vm,
   onQuery,
+  onSearchFocus,
   onChoose,
-  onSearchBought,
-  onSettings,
+  onNoticeAction,
 }: PlaceSheetProps) {
   const s = useSpace()
-  const shops = vm.here.filter((r) => r.icon === 'shop')
   return (
     <ScrollView
       style={{ flex: 1 }}
@@ -45,30 +60,70 @@ export function PlaceSheet({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <SheetHeading title="場所を選ぶ" />
+      <SheetHeading title="変更" />
+      {vm.notice ? (
+        <View style={{ marginTop: s('space3'), gap: s('space2') }}>
+          <Text variant="subhead" color="inkSecondary">
+            {vm.notice.text}
+          </Text>
+          {vm.notice.action ? (
+            <TextLink
+              onPress={onNoticeAction}
+              style={{ alignSelf: 'flex-end' }}
+            >
+              {vm.notice.action}
+            </TextLink>
+          ) : null}
+        </View>
+      ) : null}
       <View style={{ marginTop: s('space4') }}>
         <SheetSearchField
           value={vm.query}
           onChangeText={onQuery}
-          placeholder={vm.boughtSearch ? '買った店を検索' : '店名で検索'}
-          autoFocus={vm.boughtSearch}
+          onFocus={onSearchFocus}
+          placeholder="店名で検索"
         />
       </View>
-
-      {vm.noLocation ? (
-        <View style={{ marginTop: s('space5'), gap: s('space2') }}>
-          <Text variant="subhead" color="inkSecondary">
-            この記録には位置情報がないため、近くの店は出せません。店名で検索すると選べます。
-          </Text>
-          <TextLink onPress={onSettings} style={{ alignSelf: 'flex-end' }}>
-            位置情報の設定を開く
-          </TextLink>
-        </View>
+      <View
+        style={{
+          marginTop: s('space3'),
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: s('space2'),
+        }}
+      >
+        <PlaceChip
+          icon="home"
+          label="家"
+          selected={vm.home}
+          onPress={() => onChoose?.('home')}
+        />
+        <PlaceChip
+          icon="pin"
+          label="店ではない"
+          selected={vm.notShop}
+          onPress={() => onChoose?.('notShop')}
+        />
+      </View>
+      {vm.homeHint ? (
+        <Text
+          variant="caption"
+          color="inkSecondary"
+          style={{ marginTop: s('space2') }}
+        >
+          {vm.homeHint}
+        </Text>
       ) : null}
 
-      {vm.boughtSearch ? null : (
+      {vm.visited.length > 0 ? (
         <>
-          <GroupLabel title="ここで食べた" />
+          <GroupLabel title="以前記録した店" />
+          <Rows rows={vm.visited} onChoose={onChoose} />
+        </>
+      ) : null}
+      {vm.near.length > 0 || vm.noMatch ? (
+        <>
+          <GroupLabel title={vm.query ? '検索の結果' : '近くの店'} />
           {vm.noMatch ? (
             <Text
               variant="subhead"
@@ -78,71 +133,95 @@ export function PlaceSheet({
               {`「${vm.query}」という名前の店は、近くに見つかりませんでした。この名前で店を追加できます。`}
             </Text>
           ) : null}
-          {vm.here.map((r, i) => (
-            <FadeIn key={r.id} index={i}>
-              {i > 0 ? <Rule /> : null}
-              <ChoiceRow
-                icon={r.icon}
-                name={r.name}
-                note={r.note}
-                tag={r.tag}
-                selected={r.selected}
-                onPress={() => onChoose?.(r.id)}
-              />
-            </FadeIn>
-          ))}
-          {!vm.noLocation && !vm.atHome && shops.length === 0 && !vm.query ? (
-            <Text
-              variant="caption"
-              color="inkSecondary"
-              style={{ paddingTop: s('space2') }}
-            >
-              近くに店の候補はありません。店で食べたときは、店名で検索できます。
-            </Text>
-          ) : null}
+          <Rows rows={vm.near} first={vm.visited.length} onChoose={onChoose} />
         </>
-      )}
-      <GroupLabel title="買ってきたもの" note="買った店を選べます" />
-      {vm.bought.map((r, i) => (
-        <FadeIn key={r.id} index={vm.here.length + i}>
-          {i > 0 ? <Rule /> : null}
-          <ChoiceRow
-            icon={r.icon}
-            name={r.name}
-            note={r.note}
-            selected={r.selected}
-            onPress={() => onChoose?.(r.id)}
-          />
-        </FadeIn>
-      ))}
-      {vm.boughtSearch ? (
-        vm.query ? null : (
-          <Text variant="subhead" color="inkSecondary">
-            店名を入れると、買った店を選べます。旅先やほかの町の店も探せます。
-          </Text>
-        )
-      ) : (
+      ) : null}
+      {vm.unknownShop ? (
         <>
-          {vm.bought.length > 0 ? <Rule /> : null}
+          <Rule style={{ marginTop: s('space2') }} />
           <ChoiceRow
-            icon="search"
-            name="買った店を検索"
-            note={
-              vm.boughtSearchOnly
-                ? '旅先やほかの町で買ったものも選べます'
-                : '近くにない店も選べます'
-            }
-            onPress={onSearchBought}
+            icon="shop"
+            name="名前の分からない店にする"
+            note="名前は、あとからいまの食事のシートで入れられます"
+            onPress={() => onChoose?.('unknown')}
           />
         </>
-      )}
-      <Text
-        variant="caption"
-        color="inkSecondary"
-        style={{ marginTop: s('space3') }}
-      >
-        買った店を選んでも、食事の場所は食べた所のままです。
-      </Text>
+      ) : null}
     </ScrollView>
+  )
+}
+
+/**
+ * A list of places, a hairline between each.
+ * @returns Rows.
+ */
+function Rows({
+  rows,
+  first = 0,
+  onChoose,
+}: {
+  readonly rows: readonly PlaceRowVM[]
+  /** Index of the first row among all the sheet's rows, for the order they fade in. */
+  readonly first?: number
+  readonly onChoose?: (id: string) => void
+}) {
+  return rows.map((r, i) => (
+    <FadeIn key={r.id} index={first + i}>
+      {i > 0 ? <Rule /> : null}
+      <ChoiceRow
+        icon={r.icon}
+        name={r.name}
+        note={r.note}
+        selected={r.selected}
+        onPress={() => onChoose?.(r.id)}
+      />
+    </FadeIn>
+  ))
+}
+
+/**
+ * 家 or 店ではない, as a chip under the search field: always there, however many shops are near.
+ * The one that is the value now is filled with ink.
+ * @returns Chip.
+ */
+function PlaceChip({
+  icon,
+  label,
+  selected,
+  onPress,
+}: {
+  readonly icon: IconName
+  readonly label: string
+  readonly selected: boolean
+  readonly onPress?: () => void
+}) {
+  const { colors } = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        minHeight: 40,
+        borderRadius: 20,
+        paddingHorizontal: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderWidth: 1,
+        borderColor: selected ? colors.ink : colors.rule,
+        backgroundColor: selected
+          ? colors.ink
+          : pressed
+            ? colors.surface
+            : 'transparent',
+      })}
+    >
+      <Icon name={icon} size={16} color={selected ? 'paper' : 'inkSecondary'} />
+      <Text variant="subhead" color={selected ? 'paper' : 'ink'}>
+        {label}
+      </Text>
+    </Pressable>
   )
 }

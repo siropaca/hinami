@@ -66,10 +66,6 @@ export const quietMotion = {
   /** A feeling stamp being pressed: it sinks a little, then the ink fills it. */
   stampSink: 0.92,
   stampInkMs: 180,
-  /** The camera button's long press fills a ring before keeping without a photo. */
-  longPressMs: 500,
-  /** The ring starts only after the finger has stayed this long (a tap shows nothing). */
-  longPressDelayMs: 150,
   /** A card leaving after it was answered. */
   exitMs: 220,
 } as const

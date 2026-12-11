@@ -186,7 +186,7 @@ export interface TasteVM {
     readonly name: string
     readonly thumb: ThumbVM
   }[]
-  /** The shelf's heading, which follows the chosen order (よく好きと残す種類 by default). */
+  /** The shelf's heading, which follows the chosen order (「好き」の多い種類 by default). */
   readonly shelfTitle?: string
   /** Before the very first record: sample kinds drawn faint where the list will be. */
   readonly sample?: {
@@ -374,7 +374,7 @@ export interface MealSheetVM {
 export interface PreviousSheetVM {
   /** The name kept again. */
   readonly title: string
-  /** 前に残した3回 (the order shows itself: newest first). */
+  /** 前に記録した3回 (the order shows itself: newest first). */
   readonly note: string
   /** Newest first: the first is the 前回 of the sentence. */
   readonly records: readonly PreviousRecordVM[]

@@ -16,7 +16,7 @@ import {
 } from 'react'
 import * as data from './data'
 
-/** A beat that follows 残しました: an achievement stamp, or a first kind. */
+/** A beat that follows 保存しました: an achievement stamp, or a first kind. */
 export type StripBeat =
   | { readonly type: 'unlock'; readonly achievementId: string }
   | { readonly type: 'firstKind'; readonly kindName: string }
@@ -25,7 +25,7 @@ export type StripBeat =
 export type StripPhase =
   /** Quiet: the current meal or the last record. */
   | { readonly type: 'idle' }
-  /** Just kept: 残しました with the ink date stamp. */
+  /** Just saved: 保存しました with the ink date stamp. */
   | {
       readonly type: 'kept'
       readonly mealId: string
@@ -98,6 +98,11 @@ export type MockAction =
       readonly at?: string
       /** Where, when a new meal starts (defaults to the place of the last meal). */
       readonly place?: Place
+      /**
+       * The open meal's place from now on: a shop chosen on the preview for a meal whose shop
+       * was not decided becomes the place of all its items.
+       */
+      readonly placeOfMeal?: Place
       readonly photoId?: string
       readonly name?: string
       /** Empty while the kind is not known (写真を AI に送る is off, none chosen): no achievement counts. */
@@ -227,7 +232,7 @@ export function reducer(state: MockState, action: MockAction): MockState {
       }
     case 'keep': {
       const open = currentMeal(state)
-      // Kept at a chosen place (ここで残す on その場所の食事): the open meal takes the record only
+      // Saved at a chosen place (ここで記録 on その場所の食事): the open meal takes the record only
       // when it is at that place; otherwise a new meal starts there.
       const current =
         open && (!action.place || samePlace(open.place, action.place))
@@ -247,7 +252,13 @@ export function reducer(state: MockState, action: MockAction): MockState {
       const last = [...state.meals].sort((x, y) => y.at.localeCompare(x.at))[0]
       const meals = current
         ? state.meals.map((m) =>
-            m.id === current.id ? { ...m, itemIds: [...m.itemIds, itemId] } : m,
+            m.id === current.id
+              ? {
+                  ...m,
+                  itemIds: [...m.itemIds, itemId],
+                  place: action.placeOfMeal ?? m.place,
+                }
+              : m,
           )
         : [
             ...state.meals,

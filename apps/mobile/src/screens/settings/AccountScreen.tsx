@@ -160,7 +160,7 @@ export function DeleteAccountScreen({
   return (
     <SettingsPage
       title="アカウントを削除"
-      lead="削除すると、HINAMI に残したものがすべて消えます。消したものは、元に戻せません。"
+      lead="削除すると、HINAMI にあるものがすべて消えます。消したものは、元に戻せません。"
       onBack={onBack}
       overlay={
         confirming ? (

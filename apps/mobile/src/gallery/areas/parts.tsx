@@ -139,7 +139,7 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'parts-stamps',
     area: 'parts',
-    title: 'しるし (朱の印) と、残したときの日付印',
+    title: 'しるし (朱の印) と、保存したときの日付印',
     note: '形は3つ (丸 = 種類、角 = 店、小判 = 土地と場面)。まだのしるしは罫の色の輪郭に、朱の輪で進み具合を出す。上に日付、真ん中の帯に何を数えたか、下に回数。名前はいちばん広い帯に、入るかぎり大きく組む。小さくしても入らない長い名前は、横に詰める (長体、7割まで)',
     render: () => (
       <Screen withChrome={false} topSpace={16}>

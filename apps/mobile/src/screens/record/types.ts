@@ -1,6 +1,6 @@
 /**
- * View models of the record area: the camera, the confirm card, 写真なしで残す, the sheets that
- * open from them, and the OS surfaces drawn as stand-ins.
+ * View models of the record area: the camera, the preview after the shutter, the confirm card,
+ * 写真なしで記録, the sheets that open from them, and the OS surfaces drawn as stand-ins.
  */
 import type { IconName } from '@hinami/design'
 import type { Crop, Photo } from '@hinami/domain'
@@ -9,7 +9,7 @@ import type { ThumbVM } from '../types'
 /** One field of the confirm card (種類, 場所, シェア): what is in it, and where it came from. */
 export interface FieldVM {
   readonly value: string
-  /** Where the value came from, or what tapping does (自動入力されました, 選ばなくても残ります). */
+  /** Where the value came from, or what tapping does (自動入力されました, 選択しました). */
   readonly note?: string
   /** Being decided (判定中, 推定中, 西荻窪 · 候補4件): drawn in the secondary ink. */
   readonly pending?: boolean
@@ -18,11 +18,9 @@ export interface FieldVM {
    * placeholder ink as the hints of the text fields are, so it does not read as a value.
    */
   readonly placeholder?: boolean
-  /** A short tag after the value (買ってきた). */
-  readonly badge?: string
 }
 
-/** Which meal the next record joins (top of the camera and of 写真なしで残す). */
+/** Which meal the next record joins (top of the camera and of 写真なしで記録). */
 export interface JoinVM {
   /** いまの食事, 新しい食事, ロック中, or 撮り直し. */
   readonly label: string
@@ -59,6 +57,56 @@ export interface CameraVM {
   readonly keptStamp?: string
   /** The page the shots are pasted on, beside the viewfinder on a spread. */
   readonly page?: CameraPageVM
+  /**
+   * The photo thrown away by × on the preview (撮り直す): small at the left of the shutter until
+   * the next shot or the camera closes, so a press by mistake is undone without a question.
+   */
+  readonly discarded?: Photo
+}
+
+/** A shop recorded before around where the photo was taken (以前記録した店), under the place line. */
+export interface VisitVM {
+  /** The place row id it chooses (shop:<id>). */
+  readonly id: string
+  readonly name: string
+  /** A photo recorded there before, so the shop is known at a glance. */
+  readonly photo?: Photo
+}
+
+/** The place line of the preview. */
+export interface PreviewPlaceVM {
+  /** The shop, 家, a remembered place, the area (道玄坂), or 移動中, in the shop's ink. */
+  readonly name: string
+  /** Nothing is known (場所なし): drawn in the pencil ink. */
+  readonly none?: boolean
+  /** 店を選ぶ, in gold at the right. None once chosen, while moving, or at a remembered place. */
+  readonly action?: string
+  /** What the value is, under it: 名前の分からない店, 追加した店, 店ではない. */
+  readonly note?: string
+  /** 家なら、押して「家」を選べます。 (the first three previews while home is not remembered). */
+  readonly hint?: string
+}
+
+/**
+ * The preview: after the shutter (source camera), or of one photo picked from the library. The
+ * photo stays where the viewfinder was; the place is checked and 保存 makes the record.
+ */
+export interface PreviewVM {
+  readonly photo: Photo
+  /**
+   * camera: × takes it again (撮り直す) and 「…」 offers ダウンロード. library: × picks again
+   * (選び直す) and there is no 「…」 (the photo is in the photos app already).
+   */
+  readonly source: 'camera' | 'library'
+  /** The small line: 新しい食事, いまの食事に足す · 2品目, 新しい食事 · 昨日 21:00. */
+  readonly join: string
+  /** Prints of the meal it joins, so another shop is noticed before reading (はしご). */
+  readonly joinThumbs: readonly ThumbVM[]
+  readonly place: PreviewPlaceVM
+  /** 以前記録した店: up to two, when the place line is still the area. */
+  readonly visits: readonly VisitVM[]
+  /** Shot from the lock screen: the place is chosen after unlocking, and there is no 「…」. */
+  readonly locked?: boolean
 }
 
 /** Something else in the photo that can become an item. */
@@ -67,7 +115,7 @@ export interface AlsoInVM {
   readonly added: boolean
 }
 
-/** 前にも: the last time the same item was kept. */
+/** 前にも: the last time the same item was recorded. */
 export interface PreviousVM {
   readonly itemId: string
   readonly text: string
@@ -75,7 +123,7 @@ export interface PreviousVM {
 
 /** The confirm card (確認カード). */
 export interface ConfirmVM {
-  /** kept: shot and already kept; picked: one photo from the library; inMulti: one of several. */
+  /** kept: already saved (編集する); picked: one photo from the library; inMulti: one of several. */
   readonly mode: 'kept' | 'picked' | 'inMulti'
   /** Read aloud for the photo (the name, or the kind). */
   readonly title: string
@@ -125,11 +173,11 @@ export interface MultiConfirmVM {
     readonly firstKey: string
     readonly items: readonly MultiItemVM[]
   }[]
-  /** Items that will be kept (not removed). */
+  /** Items that will be saved (not removed). */
   readonly count: number
 }
 
-/** 写真なしで残す. */
+/** 写真なしで記録. */
 export interface NoPhotoVM {
   readonly join: JoinVM
   readonly name: string
@@ -144,34 +192,45 @@ export interface NoPhotoVM {
   readonly canKeep: boolean
 }
 
-/** One row of 場所を選ぶ. */
+/** One row of 変更 (the place sheet). */
 export interface PlaceRowVM {
   readonly id: string
   readonly icon: IconName
   readonly name: string
   readonly note?: string
-  /** いまの場所, いまの店. */
-  readonly tag?: string
   readonly selected: boolean
 }
 
-/** 場所を選ぶ. */
+/** A notice at the top of 変更, with a way out at its right when there is one. */
+export interface PlaceNoticeVM {
+  readonly text: string
+  /** 位置情報の設定を開く. */
+  readonly action?: string
+}
+
+/**
+ * 変更 (the place sheet): the search field, 家 and 店ではない always under it, then 以前記録した店
+ * and 近くの店. The same contents wherever it opens (the preview, 日々's 店を選ぶ, the confirm card).
+ */
 export interface PlaceSheetVM {
   readonly query: string
-  /** ここで食べた. */
-  readonly here: readonly PlaceRowVM[]
+  /** Which of 家 and 店ではない is the value now. */
+  readonly home: boolean
+  readonly notShop: boolean
+  /** 家を選ぶと、次からここでは家が自動入力されます。 while home is not remembered. */
+  readonly homeHint?: string
+  /** No signal, はしご, moving, no location. */
+  readonly notice?: PlaceNoticeVM
+  /** 以前記録した店 around where the photo was taken (shown only when there are any). */
+  readonly visited: readonly PlaceRowVM[]
+  /** 近くの店, or what the search found (with the row that adds the typed name last). */
+  readonly near: readonly PlaceRowVM[]
   /** The searched name matches no shop near here (only the row that adds it is left). */
   readonly noMatch?: boolean
-  /** 買ってきたもの (the shop it was bought at). */
-  readonly bought: readonly PlaceRowVM[]
-  /** Away from home, bought shops are found by search only. */
-  readonly boughtSearchOnly: boolean
-  /** The search field looks for the shop it was bought at. */
-  readonly boughtSearch: boolean
-  /** Location is off: nearby shops cannot be listed. */
-  readonly noLocation: boolean
-  /** Recorded at home: no shop candidates for ここで食べた. */
-  readonly atHome: boolean
+  /** 名前の分からない店にする, under the lists (not while moving or without a location). */
+  readonly unknownShop: boolean
+  /** Shown over the preview (dark, in the camera) rather than over 日々 or the confirm card. */
+  readonly overPreview?: boolean
 }
 
 /** One kind in 種類を選ぶ. */

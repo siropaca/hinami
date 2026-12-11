@@ -30,7 +30,7 @@ function haptic(kind: 'impactLight' | 'impactMedium' | 'selection') {
 
 /**
  * How long each beat of the strip stays before the next one. The achievement comes one beat
- * after 残しました (achievementBeatMs), so it reads as the result of keeping, not a new notice.
+ * after 保存しました (achievementBeatMs), so it reads as the result of saving, not a new notice.
  */
 const beatMs = {
   kept: achievementBeatMs,
@@ -40,7 +40,7 @@ const beatMs = {
 
 /**
  * The strip connected to the mock store and the router. It runs the beats after a record is
- * kept: 残しました (ink stamp) → しるし (red stamp pressed over it) → はじめての種類 → quiet.
+ * saved: 保存しました (ink stamp) → しるし (red stamp pressed over it) → はじめての種類 → quiet.
  * Haptics fire when a stamp touches the strip, not when the beat changes.
  */
 export function StripContainer({
@@ -65,12 +65,7 @@ export function StripContainer({
       vm={vm}
       placement={placement}
       onPress={() => router.push('/sheet')}
-      onCamera={() => router.push('/camera')}
-      onCameraLong={() => {
-        // The ring has filled: confirm the long press, then open 写真なしで残す.
-        haptic('impactLight')
-        router.push('/no-photo')
-      }}
+      onAdd={() => router.push('/add')}
       onStampTouch={(w) =>
         haptic(w === 'shu' ? achievementMotion.haptic : keepMotion.haptic)
       }

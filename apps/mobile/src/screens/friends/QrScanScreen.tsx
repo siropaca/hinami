@@ -568,7 +568,7 @@ function PhaseWords({
         ) : (
           <Text variant="footnote" color="inkSecondary" align="center">
             {vm.firstFriend
-              ? `これから残す食事は、食事ごとに「友だち」を選ぶと、${f.name}さんに見えます。これまでの記録は、自分だけのままです。`
+              ? `これから記録する食事は、食事ごとに「友だち」を選ぶと、${f.name}さんに見えます。これまでの記録は、自分だけのままです。`
               : `${f.name}さんがシェアした食事が、友だちのタブに届くようになります。`}
           </Text>
         )}

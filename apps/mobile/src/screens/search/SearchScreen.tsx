@@ -275,7 +275,7 @@ function KindsPlaceholder() {
         ))}
       </View>
       <Text variant="footnote" color="inkSecondary">
-        同じ種類を2品残すと、ここに並びます。押すと、その種類の記録をまとめて探せます。
+        同じ種類を2品記録すると、ここに並びます。押すと、その種類の記録をまとめて探せます。
       </Text>
     </View>
   )
@@ -332,7 +332,7 @@ function SearchStart({
     key: 'kinds',
     node: (
       <View>
-        <SectionHeading title="よく残す種類" />
+        <SectionHeading title="よく記録する種類" />
         <KindChips kinds={vm.kinds} onKindChip={onKindChip} />
       </View>
     ),
@@ -351,7 +351,7 @@ function SearchStart({
                   <HeadingGroup>
                     <Text variant="heading">ここは、記録の索引になります</Text>
                     <Text variant="body" color="inkSecondary">
-                      残した品は、名前、店、地域、メモ、種類で、あとから引けるようになります。最初の一品を残すと、索引ができはじめます。
+                      記録した品は、名前、店、地域、メモ、種類で、あとから引けるようになります。最初の一品を記録すると、索引ができはじめます。
                     </Text>
                   </HeadingGroup>
                 </View>

@@ -262,7 +262,7 @@ const howById: ReadonlyArray<
   [
     isBreadth,
     '',
-    '別々の銘柄の数で数えます。同じ名前は、何度残しても1つと数えます。',
+    '別々の銘柄の数で数えます。同じ名前は、何度記録しても1つと数えます。',
   ],
   [
     (a) => a.id.startsWith('kind-'),
@@ -1058,9 +1058,9 @@ const sortOptions: SortSheetVM['options'] = [
   {
     key: 'records',
     label: '記録が多い順',
-    note: '残した品の多い種類から並べます',
+    note: '記録した品の多い種類から並べます',
   },
-  { key: 'recent', label: '新しい順', note: '最近残した種類から並べます' },
+  { key: 'recent', label: '新しい順', note: '最近記録した種類から並べます' },
   {
     key: 'manual',
     label: '自分で並べる',
@@ -1071,8 +1071,8 @@ const sortOptions: SortSheetVM['options'] = [
 /** The heading of the shelf for each order. */
 const shelfTitles: Readonly<Record<TasteSort, string>> = {
   liked: '「好き」の多い種類',
-  records: 'よく残す種類',
-  recent: '最近残した種類',
+  records: 'よく記録する種類',
+  recent: '最近記録した種類',
   manual: '自分で並べた順',
 }
 

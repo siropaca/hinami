@@ -254,7 +254,7 @@ export function ControlCenterStandIn() {
                     color={osWhite}
                     allowFontScaling={false}
                   >
-                    撮って残す
+                    写真を撮る
                   </Text>
                 </View>
               </View>

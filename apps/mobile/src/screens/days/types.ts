@@ -145,7 +145,7 @@ export interface PinSheetVM {
   readonly note: string
   /** Shown for home: it stays on the owner's map. */
   readonly privacy?: string
-  /** The place key ここで残す keeps a record at (one decided place only). */
+  /** The place key ここで記録 keeps a record at (one decided place only). */
   readonly recordAt?: string
   readonly meals: readonly PinMealVM[]
 }

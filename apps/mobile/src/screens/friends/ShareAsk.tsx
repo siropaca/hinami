@@ -40,8 +40,8 @@ export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
           accessibilityLiveRegion="polite"
         >
           {vm.answer === 'friends'
-            ? 'これから残す食事は、友だちにも見えます。これまでの記録は、自分だけのままです。'
-            : `これから残す食事も、自分だけのままです。見せたい食事は、食事ごとに「友だち」を選べます。`}
+            ? 'これから記録する食事は、友だちにも見えます。これまでの記録は、自分だけのままです。'
+            : `これから記録する食事も、自分だけのままです。見せたい食事は、食事ごとに「友だち」を選べます。`}
         </Text>
       </FadeIn>
     )
@@ -49,7 +49,7 @@ export function ShareAsk({ vm, onAnswer, variant = 'heading' }: ShareAskProps) {
   return (
     <View style={{ alignSelf: 'stretch', gap: s('space3') }}>
       <Text variant={variant} align="center" accessibilityRole="header">
-        これから残す食事を、友だちにも見せますか？
+        これから記録する食事を、友だちにも見せますか？
       </Text>
       <Text variant="footnote" color="inkSecondary" align="center">
         見せるのは、品の写真とメモだけです。好みや順位、場所は見せません。設定から、いつでも変えられます。

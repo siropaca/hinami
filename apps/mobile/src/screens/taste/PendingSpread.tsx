@@ -314,8 +314,8 @@ function WayOnPage({
   const body = any
     ? '好みを付けた品は、種類ごとの順位に加わりました。'
     : vm.skipped
-      ? 'あとにした品は、残してから7日のあいだ、このページから続けて付けられます。'
-      : 'この7日に残した品には、どれも好みが付いています。'
+      ? 'あとにした品は、記録してから7日のあいだ、このページから続けて付けられます。'
+      : 'この7日に記録した品には、どれも好みが付いています。'
   return (
     <Page>
       <FadeIn style={{ gap: s('space2') }}>
@@ -331,7 +331,7 @@ function WayOnPage({
         </Text>
         {any && vm.skipped ? (
           <Text variant="footnote" color="inkSecondary">
-            あとにした品は、残してから7日のあいだ、このページから続けて付けられます。
+            あとにした品は、記録してから7日のあいだ、このページから続けて付けられます。
           </Text>
         ) : null}
       </FadeIn>
