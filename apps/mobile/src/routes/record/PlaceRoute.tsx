@@ -1,12 +1,7 @@
 import { Stack, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { largeDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
-import {
-  areaOfTarget,
-  placeChoiceOf,
-  selectPlaceSheet,
-  unknownShopId,
-} from '../../mock/record'
+import { placeChoiceOf, selectPlaceSheet } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { overPreviewDetent, PlaceSheet } from '../../screens/record/PlaceSheet'
 import { DarkTheme } from '../../screens/record/parts'
@@ -37,11 +32,7 @@ export default function PlaceRoute() {
         onSearchFocus={() => setRaised(true)}
         onNoticeAction={openOsSettings}
         onChoose={(rowId) => {
-          const id =
-            rowId === 'unknown'
-              ? unknownShopId(areaOfTarget(state, t.target))
-              : rowId
-          const place = placeChoiceOf(id)
+          const place = placeChoiceOf(rowId)
           if (place) updateEdit(t.key, { place })
           router.back()
         }}

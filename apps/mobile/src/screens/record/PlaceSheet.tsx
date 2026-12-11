@@ -22,7 +22,7 @@ export interface PlaceSheetProps {
   readonly onQuery?: (q: string) => void
   /** The search field was touched: the sheet opens to its full height. */
   readonly onSearchFocus?: () => void
-  /** A row, 家 (`home`), the area (`chosenArea`) or 名前の分からない店 (`unknown`). */
+  /** A row, 家 (`home`) or the area (`chosenArea`). */
   readonly onChoose?: (rowId: string) => void
   /** The way out of the notice (位置情報の設定を開く). */
   readonly onNoticeAction?: () => void
@@ -137,17 +137,6 @@ export function PlaceSheet({
             </Text>
           ) : null}
           <Rows rows={vm.near} first={vm.visited.length} onChoose={onChoose} />
-        </>
-      ) : null}
-      {vm.unknownShop ? (
-        <>
-          <Rule style={{ marginTop: s('space2') }} />
-          <ChoiceRow
-            icon="shop"
-            name="名前の分からない店にする"
-            note="名前は、あとからいまの食事のシートで入れられます"
-            onPress={() => onChoose?.('unknown')}
-          />
         </>
       ) : null}
     </ScrollView>

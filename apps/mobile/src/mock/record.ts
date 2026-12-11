@@ -56,8 +56,8 @@ import {
 /* ------------------------------------------------------------------ edits */
 
 /**
- * A place chosen in 変更. A shop's id starts with new: when the person added it by its name, and
- * with unknown: for 名前の分からない店 (called after the building or the area).
+ * A place chosen in 場所の変更. A shop's id starts with new: when the person added it by its name
+ * (not in the open data).
  */
 export type PlaceChoice =
   | {
@@ -442,8 +442,7 @@ export type Where =
   | { readonly type: 'area'; readonly area: string }
   | { readonly type: 'home' }
   | { readonly type: 'chosenArea'; readonly area: string }
-  /** On a train or in a car: no area is given to the meal, and no shops are offered. */
-  | { readonly type: 'moving' }
+  /** No location (a screenshot, a photo someone sent, location off). */
   | { readonly type: 'none' }
 
 /**
@@ -471,7 +470,7 @@ function whereOf(meal: Meal | undefined): Where {
 /**
  * The area of a place, when it has one.
  * @param where - The place.
- * @returns The area (道玄坂), or undefined at home, while moving, or with no location.
+ * @returns The area (道玄坂), or undefined at home or with no location.
  */
 function areaOf(where: Where): string | undefined {
   return where.type === 'shop' ||
@@ -484,7 +483,7 @@ function areaOf(where: Where): string | undefined {
 /**
  * The place a new meal gets when nothing was chosen.
  * @param where - Where the photo was taken.
- * @returns The place (the area while moving or with no location: the mock's store needs one).
+ * @returns The place (the area with no location: the mock's store needs one).
  */
 function placeOfWhere(where: Where): Place {
   if (where.type === 'shop')
@@ -524,13 +523,12 @@ export function placeOfChoice(choice: PlaceChoice, area: string): Place {
 }
 
 /**
- * What a chosen shop is, under its name: 追加した店, 名前の分からない店.
+ * What a chosen shop is, under its name: 追加した店.
  * @param shopId - The chosen shop's id.
  * @returns Note, or undefined for a shop from the open data.
  */
 function choiceNote(shopId: string): string | undefined {
   if (shopId.startsWith('new:')) return '追加した店'
-  if (shopId.startsWith('unknown:')) return '名前の分からない店'
   return undefined
 }
 
@@ -628,7 +626,6 @@ function placeField(
     return { value: where.name, note: `${where.area} · 自動入力されました` }
   if (where.type === 'home') return { value: '家' }
   if (where.type === 'chosenArea') return { value: where.area }
-  if (where.type === 'moving') return { value: '移動中' }
   // The area in the shop's ink, with no count and no guess: pressing the field chooses.
   return { value: where.area }
 }
@@ -844,8 +841,6 @@ function previewPlace(
   if (where.type === 'shop') return { name: where.name }
   if (where.type === 'home') return { name: '家' }
   if (where.type === 'chosenArea') return { name: where.area }
-  // The area is passed through on a train: no shop is offered for it.
-  if (where.type === 'moving') return { name: '移動中' }
   if (where.type === 'none') return { name: '場所なし', none: true }
   return {
     name: where.area,
@@ -1337,8 +1332,6 @@ function placeNotice(
     return {
       text: '電波がないため、近くの店を表示できません。店名を入れておくと、電波が戻ったときに、近くにある同じ名前の店を自動で選択します。',
     }
-  if (where.type === 'moving')
-    return { text: '移動中のため、近くの店は表示しません。' }
   if (!meal) return undefined
   if (target.type === 'shot' && meal.place.type !== 'area')
     return {
@@ -1424,9 +1417,8 @@ export function selectPlaceSheet(
   return {
     query,
     home: value === 'home',
-    // The area as a choice of its own, beside 家: not while moving (the area is only passed
-    // through) or with no location (there is none to name).
-    area: where.type === 'moving' || where.type === 'none' ? undefined : area,
+    // The area as a choice of its own, beside 家: not with no location (there is none to name).
+    area: where.type === 'none' ? undefined : area,
     chosenArea: value === 'chosenArea',
     homeHint: opts.homeUnknown
       ? '家を選ぶと、次からここでは家が自動入力されます。'
@@ -1441,33 +1433,13 @@ export function selectPlaceSheet(
     visited,
     near,
     noMatch,
-    unknownShop: listed,
     overPreview: target.type === 'shot' || target.type === 'picked',
   }
 }
 
 /**
- * The 名前の分からない店 of an area, called after it (善福寺の店).
- * @param area - Where the photo was taken.
- * @returns The row id that chooses it.
- */
-export function unknownShopId(area: string): string {
-  return `unknown:${area}`
-}
-
-/**
- * The area a target was made in (for 名前の分からない店 and a chosen place's area).
- * @param state - Mock state.
- * @param target - The record being edited.
- * @returns The area.
- */
-export function areaOfTarget(state: MockState, target: RecordTarget): string {
-  return areaOf(contextOf(state, target).where) ?? mockArea
-}
-
-/**
  * Reads a place row id back into a choice.
- * @param id - Row id (shop:<id>, new:<name>, unknown:<area>, home, chosenArea).
+ * @param id - Row id (shop:<id>, new:<name>, home, chosenArea).
  * @returns The choice, or undefined.
  */
 export function placeChoiceOf(id: string): PlaceChoice | undefined {
@@ -1478,12 +1450,6 @@ export function placeChoiceOf(id: string): PlaceChoice | undefined {
     const name = id.slice('new:'.length)
     return { type: 'shop', shopId: id, name }
   }
-  if (id.startsWith('unknown:'))
-    return {
-      type: 'shop',
-      shopId: id,
-      name: `${id.slice('unknown:'.length)}の店`,
-    }
   const shopId = id.split(':')[1]
   const s = Object.values(nearby)
     .flat()

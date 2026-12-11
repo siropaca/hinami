@@ -1026,16 +1026,6 @@ const screens: readonly GalleryEntry[] = [
   },
   {
     ...cameraEntry,
-    id: 'preview-moving',
-    title: 'プレビュー (移動中)',
-    note: '電車や車で速く動いているとき。店の候補は出さず、場所は「移動中」。押すと場所の変更が開き、店名で検索できる',
-    variants: ['light'],
-    render: (s) => (
-      <PreviewScreen vm={selectPreview(s, { here: { type: 'moving' } })} />
-    ),
-  },
-  {
-    ...cameraEntry,
     id: 'preview-menu',
     title: 'プレビュー (「…」のメニュー)',
     note: '「…」にはダウンロードだけ。iOS 26 の OS のメニューと同じく、記号は名前の前 (左) に置く。カメラロールに保存し、記録にはならない',

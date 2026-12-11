@@ -61,11 +61,11 @@ export interface CameraVM {
 
 /** The place line of the preview. */
 export interface PreviewPlaceVM {
-  /** The shop, 家, a remembered place, the area (道玄坂), or 移動中, in the shop's ink. */
+  /** The shop, 家, or the area (道玄坂), in the shop's ink. */
   readonly name: string
   /** Nothing is known (場所なし): drawn in the pencil ink. */
   readonly none?: boolean
-  /** What the value is, under it: 名前の分からない店, 追加した店. */
+  /** What the value is, under it: 追加した店. */
   readonly note?: string
   /** 家なら、押して「家」を選べます。 (the first three previews while home is not remembered). */
   readonly hint?: string
@@ -203,13 +203,12 @@ export interface PlaceSheetVM {
   readonly chosenArea: boolean
   /**
    * The area where the photo was taken (西荻窪), as a choice beside 家: the meal keeps the area
-   * and no shop (an office over a café, a friend's home, a park). None while moving or with no
-   * location.
+   * and no shop (an office over a café, a friend's home, a park). None with no location.
    */
   readonly area?: string
   /** 家を選ぶと、次からここでは家が自動入力されます。 while home is not remembered. */
   readonly homeHint?: string
-  /** No signal, はしご, moving, no location. */
+  /** No signal, はしご, no location. */
   readonly notice?: PlaceNoticeVM
   /** 以前記録した店 around where the photo was taken (shown only when there are any). */
   readonly visited: readonly PlaceRowVM[]
@@ -217,8 +216,6 @@ export interface PlaceSheetVM {
   readonly near: readonly PlaceRowVM[]
   /** The searched name matches no shop near here (only the row that adds it is left). */
   readonly noMatch?: boolean
-  /** 名前の分からない店にする, under the lists (not while moving or without a location). */
-  readonly unknownShop: boolean
   /** Shown over the preview (dark, in the camera) rather than over 日々 or the confirm card. */
   readonly overPreview?: boolean
 }
