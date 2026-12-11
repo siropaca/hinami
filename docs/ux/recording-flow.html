@@ -9,7 +9,7 @@
   <body>
     <main>
       <h1>記録の流れ — ワイヤーフレーム</h1>
-      <p class="status">状態: 合意 (2026-11-26)。2026-11-27 に、記録の入り口を右下の ＋ に移し、保存したあとはトーストで知らせる形に直した。買ったもの (まだ口にしていないもの) は記録しないことにした。2026-11-28 に、シャッターだけで記録になる形 (撮ったら残る) にした。同じ日に、食べたあとに聞くのを好みにし (F)、買ってきたもの (G)、写真なしで残す (H)、1 枚に写っているもの (I) を足した。決まりの本文は <a href="recording.md">recording.md</a> <strong>2026-11-29 に画面の構造を改めた</strong> (タブを 日々 · 好み · 友だち · 検索 にし、＋ とトーストを「いまの食事」の帯とシートにした)。この図のタブ、＋、トーストは前の形のまま。今の構造は <a href="navigation.md">navigation.md</a> と <a href="screen-map.html">screen-map.html</a>。画面は全画面のデザインの段で描き直す。</p>
+      <p class="status">状態: 合意 (2026-11-26)。2026-11-27 に、記録の入り口を右下の ＋ に移し、保存したあとはトーストで知らせる形に直した。買ったもの (まだ口にしていないもの) は記録しないことにした。2026-11-28 に、シャッターだけで記録になる形 (撮ったら残る) にした。同じ日に、食べたあとに聞くのを好みにし (F)、買ってきたもの (G)、写真なしで残す (H)、1 枚に写っているもの (I) を足した。決まりの本文は <a href="recording.md">recording.md</a> <strong>2026-11-29 に画面の構造を改めた</strong> (タブを 日々 · 好み · 友だち · 検索 にし、＋ とトーストを「いまの食事」の帯とシートにした)。この図のタブ、＋、トーストは前の形のまま。今の構造は <a href="navigation.md">navigation.md</a> と <a href="screen-map.html">screen-map.html</a>。画面は全画面のデザインの段で描き直す。<strong>2026-12-11 に、シャッターのあとにプレビューを挟み、「保存」で記録にした</strong> (recording.md の「プレビュー」)。同じ日に、アプリの中で「残す」を使わないことにし (記録を確定するボタンは「保存」、知らせは「保存しました」、写真なしは「写真なしで記録」)、帯の ＋ を押すと「写真を撮る」「写真を選択」「写真なしで記録」から選ぶメニューが出る形にした。カメラは撮るだけにし、「写真から」「写真なし」のボタンと ＋ の長押しはなくした。撮るときの最短は 4 タップ (帯の ＋ → 写真を撮る → シャッター → 保存)。この図の言葉はそろえたが、プレビュー、＋ のメニュー、カメラは前の形のまま描いている。買ってきたもの (G) は、仕様から外したので消した。</p>
 
       <p class="lead">
         その場で撮るなら最短 2 タップ (＋ → シャッター)。シャッターを押した時点で記録になり、AI の判定と場所の推定が違うときだけ、「直す」から確認カードを開く。記録は右下の ＋ から、どの画面でも始められる。必須の入力はない。
@@ -62,20 +62,20 @@
                   <text x="298" y="154">写真から選ぶ</text>
                   <text x="470" y="16">シャッター (その場で残る)</text>
                   <text x="640" y="88">直す</text>
-                  <text x="560" y="50">残す (写真から 1 枚)</text>
+                  <text x="560" y="50">保存 (写真から 1 枚)</text>
                   <text x="820" y="104" text-anchor="end">食べたあと、</text>
                   <text x="820" y="118" text-anchor="end">次に開いたとき</text>
                   <text x="449" y="110" text-anchor="end">場所をタップ</text>
                   <text x="492" y="110">選ぶ</text>
                   <text x="356" y="234">完了</text>
-                  <text x="610" y="266">まとめて残す</text>
+                  <text x="610" y="266">まとめて保存</text>
                   <text x="449" y="204" text-anchor="end">場所をタップ</text>
                   <text x="492" y="204">選ぶ</text>
                   <text x="562" y="150">品をタップ</text>
                   <text x="562" y="164">/ 戻る</text>
                   <text x="78" y="324">長押し</text>
                   <text x="244" y="300" text-anchor="end">写真なし</text>
-                  <text x="600" y="324">残す</text>
+                  <text x="600" y="324">保存</text>
                   <text x="386" y="196">1 枚</text>
                 </g>
                 <!-- nodes -->
@@ -97,11 +97,11 @@
                   <text x="470" y="62">確認カード</text>
                   <text x="830" y="152">好み (ホーム)</text>
                   <text x="830" y="62">もとの画面</text>
-                  <text x="470" y="152">場所を選ぶ</text>
+                  <text x="470" y="152">場所の変更</text>
                   <text x="290" y="242">写真の選択</text>
                   <text x="470" y="242">確認 (複数枚)</text>
                   <text x="830" y="248">もとの画面</text>
-                  <text x="290" y="332">写真なしで残す</text>
+                  <text x="290" y="332">写真なしで記録</text>
                 </g>
               </g>
             </svg>
@@ -128,7 +128,7 @@
               <span class="fab tap" data-tap="1">＋</span>
             </div>
             <ol class="notes">
-              <li>記録を残すボタン (＋) は右下に浮かせる。タブバーには入れない</li>
+              <li>記録を始めるボタン (＋) は右下に浮かせる。タブバーには入れない</li>
               <li>どのタブからでも記録を始められる</li>
               <li>ホームには自分の最近の記録が並ぶ (<a href="navigation.md">navigation.md</a>)</li>
               <li>お知らせと設定はホームの右上</li>
@@ -148,8 +148,8 @@
             </div>
             <ol class="notes">
               <li>アプリ内のカメラ。＋ を押すとすぐ開く</li>
-              <li>左下から、端末の写真を選べる (E)。右下の「写真なし」から、写真なしで残せる (H)</li>
-              <li>撮った写真は端末の写真アプリにも残す。ほかの SNS にはそこから上げる</li>
+              <li>左下から、端末の写真を選べる (E)。右下の「写真なし」から、写真なしで記録できる (H)</li>
+              <li>撮った写真は端末の写真アプリにも保存する。ほかの SNS にはそこから上げる</li>
             </ol>
           </div>
           <div class="arrow"><span>シャッター</span><span class="line"></span></div>
@@ -162,7 +162,7 @@
               <div class="ml"><div class="ml-h"><span>11/25</span><span>家</span></div><div class="ml-th"><div class="ph"></div></div></div>
               <div class="spacer"></div>
               <div class="toast">
-                <span>残しました<br />ラーメン<br />麺屋 ひかり</span><span class="link">直す</span><span class="link">取り消す</span>
+                <span>保存しました<br />ラーメン<br />麺屋 ひかり</span><span class="link">直す</span><span class="link">取り消す</span>
                 <div class="unlock">
                   <span class="k">しるしを獲得</span><span>のれんをくぐる癖<br /><small>5 軒で記録しました</small></span>
                 </div>
@@ -174,7 +174,7 @@
             <ol class="notes">
               <li>シャッターを押した時点で記録になり、記録を始めた画面に戻る (撮ったら残る)。記録はここで終わり</li>
               <li>ロック画面などから開いたときは、ホームに戻る</li>
-              <li>トーストに「残しました」と、付いた種類と場所を出す。種類と場所は保存のあとに付く</li>
+              <li>トーストに「保存しました」と、付いた種類と場所を出す。種類と場所は保存のあとに付く</li>
               <li>違うときだけ「直す」で確認カードを開く (B〜D)</li>
               <li>獲得したしるしと、はじめての種類も同じトーストに出す。いくつも出たら 2 秒ほどで入れ替える (この例では、次に「ラーメン、お目見え」)。動きで嬉しさを出す。動きの中身はデザインで決める (<a href="achievements.md">achievements.md</a>)</li>
               <li>しるしは、ユーモアのある名前と、淡々とした条件を出す。地域は都道府県の単位</li>
@@ -188,7 +188,7 @@
       <!-- Flow B -->
       <section>
         <h2>B. 場所を直す (ビルの中の店など)</h2>
-        <p class="desc">撮って残したあと、トーストの「直す」から確認カードを開く。候補が複数あるときは店を決め打ちせず、地域名を出す。今選んでも、後でもよい。</p>
+        <p class="desc">撮って記録したあと、トーストの「直す」から確認カードを開く。候補が複数あるときは店を決め打ちせず、地域名を出す。今選んでも、後でもよい。</p>
         <p class="scroll-hint">横にスクロールできます →</p>
         <div class="row">
           <div class="screen">
@@ -210,14 +210,14 @@
           </div>
           <div class="arrow"><span>場所をタップ</span><span class="line"></span></div>
           <div class="screen">
-            <p class="cap">場所を選ぶ</p>
+            <p class="cap">場所の変更</p>
             <div class="phone">
               <div class="top"><span class="x">×</span><span class="chip meal">新しい食事 ▾</span></div>
               <div class="ph" style="height: 168px"><span>写真</span></div>
               <div class="dim"></div>
               <div class="sheet">
                 <div class="grab"></div>
-                <strong style="font-size: 12px">場所を選ぶ</strong>
+                <strong style="font-size: 12px">変更</strong>
                 <div class="search">店名で検索</div>
                 <div class="li tap ring" data-tap="2"><span>焼鳥 とり平</span><small>20 m · 焼鳥</small></div>
                 <div class="li"><span>鮨 はやし</span><small>25 m · 鮨 · 行った</small></div>
@@ -296,14 +296,14 @@
           </div>
           <div class="arrow"><span>場所をタップ</span><span class="line"></span></div>
           <div class="screen">
-            <p class="cap">場所を選ぶ</p>
+            <p class="cap">場所の変更</p>
             <div class="phone">
               <div class="top"><span class="x">×</span><span class="chip meal">同じ食事 · 3 品目 ▾</span></div>
               <div class="ph" style="height: 168px"><span>写真</span></div>
               <div class="dim"></div>
               <div class="sheet">
                 <div class="grab"></div>
-                <strong style="font-size: 12px">場所を選ぶ</strong>
+                <strong style="font-size: 12px">変更</strong>
                 <div class="search">店名で検索</div>
                 <div class="li"><span>焼鳥 とり平</span><small>いまの店</small></div>
                 <div class="li tap ring" data-tap="2"><span>バー 灯</span><small>30 m · バー</small></div>
@@ -483,7 +483,7 @@
                 </div>
               </div>
               <div class="spacer"></div>
-              <span class="btn primary block tap" data-tap="4">4 件を残す</span>
+              <span class="btn primary block tap" data-tap="4">4 件を保存</span>
             </div>
             <ol class="notes">
               <li>写真の位置と日時で、食事ごとに自動でまとめて見せる</li>
@@ -491,7 +491,7 @@
               <li>AI の判定は一覧の中で直せる。いらない品は外す</li>
             </ol>
           </div>
-          <div class="arrow"><span>まとめて残す</span><span class="line"></span></div>
+          <div class="arrow"><span>まとめて保存</span><span class="line"></span></div>
           <div class="screen">
             <p class="cap">もとの画面 (保存後)</p>
             <div class="phone">
@@ -500,7 +500,7 @@
               <div class="ml"><div class="ml-h"><span>11/25</span><span>家</span></div><div class="ml-th"><div class="ph"></div></div></div>
               <div class="ml"><div class="ml-h"><span>11/24</span><span>鮨 はやし</span></div><div class="ml-th"><div class="ph"></div><div class="ph"></div><div class="ph"></div></div></div>
               <div class="spacer"></div>
-              <div class="toast"><span>4 件を残しました</span><span class="link">取り消す</span></div>
+              <div class="toast"><span>4 件を保存しました</span><span class="link">取り消す</span></div>
               <div class="fab-gap"></div>
               <div class="tabbar"><span class="on">ホーム</span><span>記録</span><span>しるし</span><span>友だち</span></div>
               <span class="fab">＋</span>
@@ -539,7 +539,7 @@
               <li>開いたときに 1 問だけ。プッシュ通知は使わない。答えるとカードが消える</li>
               <li>聞くのは、食べてから日が浅い品 (今の案: 7 日以内) のうち、好みがまだ付いていない品を新しい順に。相手のいない品 (はじめての種類) にも聞く。前に好みを付けた品と同じ名前なら聞き直さない</li>
               <li>品は写真と「名前 → 店 → 日付」の順で示す。名前がないときは店と日付</li>
-              <li>「残しました」のトーストとは同時に出さない。触らなければ流れる。「未回答 N 件」はためない</li>
+              <li>「保存しました」のトーストとは同時に出さない。触らなければ流れる。「未回答 N 件」はためない</li>
               <li>「合わなかった」は、料理の出来を責めず、自分に合わなかったと言う言葉。家族や自分が作った料理にも付くため。言葉は今の案</li>
               <li>好みは数字にせず、友だちにも見せない</li>
             </ol>
@@ -598,101 +598,10 @@
           </div>
         </div>
       </section>
-      <!-- Flow G -->
-      <section>
-        <h2>G. 買ってきたものに、買った店を入れる</h2>
-        <p class="desc">家で食べるパンやケーキ、家でいれるコーヒーの豆、家で開けるボトルなどは、場所に買った店を選べる。別の欄は作らず、「場所」の欄にまとめる。食事は家のまま、その品だけが買った店を持つ。詳しくは <a href="recording.md">recording.md</a> の「買ってきたもの」。</p>
-        <p class="scroll-hint">横にスクロールできます →</p>
-        <div class="row">
-          <div class="screen">
-            <p class="cap">もとの画面 (家ではじめて)</p>
-            <div class="phone">
-              <div class="top"><span class="logo">HINAMI</span><span class="hint">お知らせ　設定</span></div>
-              <div class="cal-h"><strong>最近の記録</strong><span class="link">すべて</span></div>
-              <div class="ml"><div class="ml-h"><span>11/28</span><span>家</span></div><div class="ml-th"><div class="ph"></div></div></div>
-              <div class="spacer"></div>
-              <div class="toast">
-                <span>残しました<br />パン<br />家</span><span class="link tap" data-tap="1">直す</span><span class="link">取り消す</span>
-                <div class="unlock"><span class="k">ヒント</span><span>買ってきたものなら、<br />場所に買った店を<br />選べます</span></div>
-              </div>
-              <div class="fab-gap"></div>
-              <div class="tabbar"><span class="on">ホーム</span><span>記録</span><span>しるし</span><span>友だち</span></div>
-              <span class="fab">＋</span>
-            </div>
-            <ol class="notes">
-              <li>家ではじめて残したときのトーストで、1 回だけヒントを出す。家の記録は店の候補を出さずに残るので、知らせないと気づけないため</li>
-              <li>はじめて残したときのヒント (<a href="onboarding-flow.html">onboarding-flow.html</a>) と重なったら、はじめの 1 つだけを出し、こちらは次に家で残したときに出す</li>
-              <li>種類を問わず出す。パンでも、ケーキでも、コーヒーの豆でも、ワインでも同じ</li>
-            </ol>
-          </div>
-          <div class="arrow"><span>直す</span><span class="line"></span></div>
-          <div class="screen">
-            <p class="cap">確認カード (家)</p>
-            <div class="phone">
-              <div class="top"><span class="x">×</span><span class="chip meal">新しい食事 ▾</span></div>
-              <div class="ph" style="height: 168px"><span>写真</span><span class="retake">撮り直す</span></div>
-              <div class="chips"><span class="chip">パン ▾</span><span class="hint">AI が判定</span></div>
-              <div class="kv"><span class="k">場所</span><span class="chip tap" data-tap="2">家 ▾</span></div>
-              <div class="memo">メモ (任意)</div>
-              <div class="spacer"></div>
-              <span class="btn primary block">完了</span>
-            </div>
-            <ol class="notes">
-              <li>家で撮った記録は、今までどおり店の候補を出さずに家にする</li>
-              <li>買った店は、場所をタップして選ぶ。保存したあとは、記録のタブの品の画面から選ぶ (<a href="history.md">history.md</a>)</li>
-            </ol>
-          </div>
-          <div class="arrow"><span>場所をタップ</span><span class="line"></span></div>
-          <div class="screen">
-            <p class="cap">場所を選ぶ (家で撮った)</p>
-            <div class="phone">
-              <div class="top"><span class="x">×</span><span class="chip meal">新しい食事 ▾</span></div>
-              <div class="ph" style="height: 168px"><span>写真</span></div>
-              <div class="dim"></div>
-              <div class="sheet">
-                <div class="grab"></div>
-                <strong style="font-size: 12px">場所を選ぶ</strong>
-                <div class="search">店名で検索</div>
-                <div class="sh">ここで食べた</div>
-                <div class="li"><span>家</span><small>いまの場所</small></div>
-                <div class="li"><span>店ではない</span><small></small></div>
-                <div class="sh">買ってきたもの · 買った店を選べます</div>
-                <div class="li tap ring" data-tap="3"><span>こむぎ堂</span><small>300 m · パン</small></div>
-                <div class="li"><span>洋菓子 ルポ</span><small>600 m · 洋菓子 · 行った</small></div>
-              </div>
-            </div>
-            <ol class="notes">
-              <li>「ここで食べた」と「買ってきたもの」に分けて出す。買った店も場所の欄で選べることが、見てわかるようにする</li>
-              <li>買ってきたものの候補は、撮った場所の近くの店を、AI が付けた種類と店の業種が合うか、行ったことがあるか、で並べる</li>
-              <li>遠くで買ったもの (旅先で買った品など) は、検索で選ぶ</li>
-              <li>家の外で撮ったときは、「買ってきたもの」には検索だけを出す (「買った店を検索」)</li>
-            </ol>
-          </div>
-          <div class="arrow"><span>選ぶ</span><span class="line"></span></div>
-          <div class="screen">
-            <p class="cap">確認カード (買った店が入った)</p>
-            <div class="phone">
-              <div class="top"><span class="x">×</span><span class="chip meal">新しい食事 ▾</span></div>
-              <div class="ph" style="height: 168px"><span>写真</span><span class="retake">撮り直す</span></div>
-              <div class="chips"><span class="chip">パン ▾</span><span class="hint">AI が判定</span></div>
-              <div class="kv"><span class="k">場所</span><span class="chip">こむぎ堂 ▾</span><span class="hint">買ってきた</span></div>
-              <div class="memo">メモ (任意)</div>
-              <div class="spacer"></div>
-              <span class="btn primary block tap" data-tap="4">完了</span>
-            </div>
-            <ol class="notes">
-              <li>買った店だと分かるように、「買ってきた」を添える</li>
-              <li>食事は家のまま分かれない。同じ食事のほかの品 (家でいれたお茶など) は家のまま</li>
-              <li>ランキングでは、品を買った店の名前で示す。マップでは、買った店にもピンを立てる</li>
-              <li>店を数えるしるしには買った店も入れ、地域のしるしは撮った位置で数える (<a href="achievements.md">achievements.md</a>)</li>
-            </ol>
-          </div>
-        </div>
-      </section>
       <!-- Flow H -->
       <section>
-        <h2>H. 写真なしで残す</h2>
-        <p class="desc">撮り忘れたときと、撮りにくい場 (カウンターの鮨、暗いバー、会食、撮影できない店) のため。その場かその日のうちに残す。名前か種類のどちらかを入れれば残る。詳しくは <a href="recording.md">recording.md</a> の「写真なしで残す」。</p>
+        <h2>H. 写真なしで記録</h2>
+        <p class="desc">撮り忘れたときと、撮りにくい場 (カウンターの鮨、暗いバー、会食、撮影できない店) のため。その場かその日のうちに記録する。名前か種類のどちらかを入れれば記録できる。詳しくは <a href="recording.md">recording.md</a> の「写真なしで記録」。</p>
         <p class="scroll-hint">横にスクロールできます →</p>
         <div class="row">
           <div class="screen">
@@ -705,19 +614,19 @@
               <div class="spacer"></div>
               <div class="fab-gap"></div>
               <div class="tabbar"><span class="on">ホーム</span><span>記録</span><span>しるし</span><span>友だち</span></div>
-              <div class="pop tap" data-tap="1">写真なしで残す</div>
+              <div class="pop tap" data-tap="1">写真なしで記録</div>
               <span class="fab">＋</span>
             </div>
             <ol class="notes">
-              <li>＋ を長押しすると「写真なしで残す」が出る。カメラを開かずに残せる。撮りにくい場でカメラを向けると気まずいため</li>
+              <li>＋ を長押しすると「写真なしで記録」が出る。カメラを開かずに記録できる。撮りにくい場でカメラを向けると気まずいため</li>
               <li>カメラの右下の「写真なし」からも同じ画面に進む</li>
             </ol>
           </div>
-          <div class="arrow"><span>写真なしで残す</span><span class="line"></span></div>
+          <div class="arrow"><span>写真なしで記録</span><span class="line"></span></div>
           <div class="screen">
-            <p class="cap">写真なしで残す</p>
+            <p class="cap">写真なしで記録</p>
             <div class="phone">
-              <div class="top"><span class="x">×</span><span class="btn primary tap" data-tap="2">残す</span></div>
+              <div class="top"><span class="x">×</span><span class="btn primary tap" data-tap="2">保存</span></div>
               <div class="memo">獺祭 純米大吟醸 45</div>
               <div class="chips"><span class="chip">日本酒 ▾</span><span class="hint">名前から AI が推す</span></div>
               <div class="hint">前にも · 2025/3 · 大好き (3 度目)</div>
@@ -727,12 +636,12 @@
               <div class="ph" style="height: 112px"><span>キーボード</span></div>
             </div>
             <ol class="notes">
-              <li>名前か種類のどちらかを入れれば残せる。名前を入れると、AI が種類を推す。前にも記録した品なら「前にも」を出す (<a href="memory-flow.html">memory-flow.html</a>)</li>
+              <li>名前か種類のどちらかを入れれば記録できる。名前を入れると、AI が種類を推す。前にも記録した品なら「前にも」を出す (<a href="memory-flow.html">memory-flow.html</a>)</li>
               <li>場所と食事は、撮ったときと同じく今の位置と時刻から決まる。同じ食事に写真の品があれば、そこに入る</li>
-              <li>家に帰ってから残すときは、場所の欄で今日の食事の場所や検索から選び直し、時刻も今日の中で直す。食事の詳細の「品を足す」からも残せる</li>
+              <li>家に帰ってから記録するときは、場所の欄で今日の食事の場所や検索から選び直し、時刻も今日の中で直す。食事の詳細の「品を足す」からも記録できる</li>
             </ol>
           </div>
-          <div class="arrow"><span>残す</span><span class="line"></span></div>
+          <div class="arrow"><span>保存</span><span class="line"></span></div>
           <div class="screen">
             <p class="cap">もとの画面 (保存後)</p>
             <div class="phone">
@@ -741,7 +650,7 @@
               <div class="ml"><div class="ml-h"><span>11/28</span><span>鮨 はやし</span></div><div class="ml-th"><div class="ph"></div><div class="ph"><span style="font-size: 8px">日本酒</span></div></div></div>
               <div class="ml"><div class="ml-h"><span>11/26</span><span>麺屋 ひかり</span></div><div class="ml-th"><div class="ph"></div></div></div>
               <div class="spacer"></div>
-              <div class="toast"><span>残しました<br />獺祭 純米大吟醸 45<br />鮨 はやし</span><span class="link">直す</span><span class="link">取り消す</span></div>
+              <div class="toast"><span>保存しました<br />獺祭 純米大吟醸 45<br />鮨 はやし</span><span class="link">直す</span><span class="link">取り消す</span></div>
               <div class="fab-gap"></div>
               <div class="tabbar"><span class="on">ホーム</span><span>記録</span><span>しるし</span><span>友だち</span></div>
               <span class="fab">＋</span>
@@ -807,7 +716,7 @@
               <div class="ml"><div class="ml-h"><span>11/28</span><span>バー 灯</span></div><div class="ml-th"><div class="ph"></div></div></div>
               <div class="ml"><div class="ml-h"><span>11/26</span><span>麺屋 ひかり</span></div><div class="ml-th"><div class="ph"></div></div></div>
               <div class="spacer"></div>
-              <div class="toast"><span>残しました<br />食事の写真 (メニュー)</span><span class="link">品にする</span><span class="link">取り消す</span></div>
+              <div class="toast"><span>保存しました<br />食事の写真 (メニュー)</span><span class="link">品にする</span><span class="link">取り消す</span></div>
               <div class="fab-gap"></div>
               <div class="tabbar"><span class="on">ホーム</span><span>記録</span><span>しるし</span><span>友だち</span></div>
               <span class="fab">＋</span>
@@ -852,7 +761,7 @@
                 <td>決まり</td>
               </tr>
               <tr>
-                <td rowspan="8">場所</td>
+                <td rowspan="7">場所</td>
                 <td>推定に自信がある</td>
                 <td><span class="chip">麺屋 ひかり ▾</span></td>
                 <td>店名を出す。合っていれば触らない</td>
@@ -873,13 +782,7 @@
               <tr>
                 <td>家で撮った</td>
                 <td><span class="chip">家 ▾</span></td>
-                <td>店の候補を出さない。買ってきたものは、タップして買った店を選べる (G)</td>
-                <td>決まり</td>
-              </tr>
-              <tr>
-                <td>買ってきた店を選んだ</td>
-                <td><span class="chip">こむぎ堂 ▾</span><span class="hint">買ってきた</span></td>
-                <td>その品だけが買った店を持つ。食事は家のまま</td>
+                <td>店の候補を出さない</td>
                 <td>決まり</td>
               </tr>
               <tr>
@@ -948,7 +851,6 @@
         <ul class="open">
           <li>種類の一覧の中身 (<a href="kinds.md">kinds.md</a>)</li>
           <li>食事の好みの使い道 (コースやおまかせの店どうしを並べるかなど)</li>
-          <li>通販で取り寄せた品の買った店。地図にない店 (通販だけの店) は、場所の検索では選べない</li>
         </ul>
       </section>
     </main>

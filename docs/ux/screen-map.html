@@ -310,11 +310,11 @@
     <main>
       <h1>画面の全体図</h1>
       <p class="status">
-        2026-11-29 に画面の構造を改めた (タブを 日々 · 好み · 友だち · 検索 に、＋ とトーストを「いまの食事」の帯にした。<a href="navigation.md">navigation.md</a>)。docs/ux で合意した画面の流れを、1 枚の地図にした。見た目は決めていない (ワイヤーフレームと同じ扱い)。正は各 md で、食い違ったら md に合わせる。前の図は
+        2026-11-29 に画面の構造を改めた (タブを 日々 · 好み · 友だち · 検索 に、＋ とトーストを「いまの食事」の帯にした。<a href="navigation.md">navigation.md</a>)。2026-12-11 に、帯のカメラのボタンを ＋ にし (押すと、写真を撮る、写真を選択、写真なしで記録から選ぶ)、アプリの中で「残す」を使わないことにした (記録を確定するボタンは「保存」)。同じ日に、買ってきたもの (買った店) を仕様から外した。docs/ux で合意した画面の流れを、1 枚の地図にした。見た目は決めていない (ワイヤーフレームと同じ扱い)。正は各 md で、食い違ったら md に合わせる。前の図は
         <a href="../design/proposals/2026-11-29-structure/screen-map-before.html">../design/proposals/2026-11-29-structure/screen-map-before.html</a>。
       </p>
       <p class="lead">
-        入口は、4 つのタブ (日々 · 好み · 友だち と、右端の検索) と、タブバーのすぐ上の「いまの食事」の帯。記録の流れはどの画面の上にも重なって開き、残したら元の画面に戻って、帯の中身が「残しました」に替わる。
+        入口は、4 つのタブ (日々 · 好み · 友だち と、右端の検索) と、タブバーのすぐ上の「いまの食事」の帯。記録の流れはどの画面の上にも重なって開き、保存したら元の画面に戻って、帯の中身が「保存しました」に替わる。
       </p>
       <ul class="legend">
         <li><span class="kt kt-tab">タブ</span> タブの画面</li>
@@ -339,23 +339,25 @@
         </p>
         <div class="journeys">
           <div class="journey">
-            <h3>撮って残す <small>3 タップ</small></h3>
+            <h3>撮って記録する <small>4 タップ</small></h3>
             <div class="steps">
-              <a href="#strip">帯のカメラのボタン</a><i>→</i><a href="#camera">カメラ</a><i>→</i
+              <a href="#strip">帯の ＋</a><i>→</i><span class="step">写真を撮る</span><i>→</i
+              ><a href="#camera">カメラ</a><i>→</i
               ><span class="step">シャッター</span><i>→</i><a href="#preview">プレビュー</a><i>→</i
-              ><span class="step">残す</span><i>→</i
-              ><a href="#kept">元の画面の帯に「残しました」</a>
+              ><span class="step">保存</span><i>→</i
+              ><a href="#kept">元の画面の帯に「保存しました」</a>
             </div>
           </div>
           <div class="journey">
-            <h3>写真なしで残す <small>1 タップ (長押し)</small></h3>
+            <h3>写真なしで記録する <small>2 タップ</small></h3>
             <div class="steps">
-              <a href="#strip">カメラのボタンを長押し</a><i>→</i
-              ><a href="#no-photo">写真なしで残す</a><i>→</i
+              <a href="#strip">帯の ＋</a><i>→</i
+              ><a href="#no-photo">写真なしで記録</a><i>→</i
               ><span class="step">名前か種類</span><i>→</i
-              ><a href="#kept">帯に「残しました」</a>
+              ><span class="step">保存</span><i>→</i
+              ><a href="#kept">帯に「保存しました」</a>
             </div>
-            <p class="sub">数は、写真なしで残す画面が開くまで。カメラの右下の「写真なし」からも開く。</p>
+            <p class="sub">数は、写真なしで記録する画面が開くまで。食事の詳細といまの食事のシートの「品を足す」からも開く。</p>
           </div>
           <div class="journey">
             <h3>食べたあとに好みを付ける <small>1 タップ</small></h3>
@@ -369,7 +371,7 @@
             </p>
           </div>
           <div class="journey">
-            <h3>いま残した品を編集する <small>2 タップ</small></h3>
+            <h3>いま記録した品を編集する <small>2 タップ</small></h3>
             <div class="steps">
               <a href="#strip">帯</a><i>→</i><a href="#meal-sheet">いまの食事のシート</a><i>→</i
               ><span class="step">編集する</span><i>→</i><a href="#confirm">確認カード</a>
@@ -380,7 +382,7 @@
             <div class="steps">
               <a href="#days">日々の食事</a><i>→</i
               ><a href="#meal">食事の詳細</a><i>→</i
-              ><a href="#place-sheet">場所を選ぶ</a><i>→</i
+              ><a href="#place-sheet">場所の変更</a><i>→</i
               ><span class="step">店</span>
             </div>
             <p class="sub">店が決まらなかった食事なら、日々の行の「店を選ぶ」から 1 タップで開く。</p>
@@ -436,7 +438,7 @@
             <div class="band">
               <div class="band-head">
                 <h3>どの画面にも</h3>
-                <p>タブバーのすぐ上の「いまの食事」の帯。記録の流れは、いまの画面の上に重なって開き、残したら元の画面に戻って帯で知らせる</p>
+                <p>タブバーのすぐ上の「いまの食事」の帯。記録の流れは、いまの画面の上に重なって開き、保存したら元の画面に戻って帯で知らせる</p>
               </div>
               <div class="band-body">
                 <div>
@@ -446,11 +448,12 @@
                       ><span class="taps">どの画面にも</span>
                     </div>
                     <p>
-                      タブバーのすぐ上 (iOS 26 の BottomAccessory)。タブバーが出ている画面ならいつも出る。「いまの食事」(次に撮ると同じ食事に入るとき) か「最後の記録」と書き、店名、時刻、品のサムネを出す。右に金のカメラのボタン。下へスクロールすると 1 行に縮み、カメラのボタンは残る。カメラやシートのように全面に開く画面では出さない。
+                      タブバーのすぐ上 (iOS 26 の BottomAccessory)。タブバーが出ている画面ならいつも出る。「いまの食事」(次に撮ると同じ食事に入るとき) か「最後の記録」と書き、店名、時刻、品のサムネを出す。右に金の ＋。押すとメニューが出て、「写真を撮る」「写真を選択」「写真なしで記録」から選ぶ (2026-12-11。前はカメラのボタンで、押すとカメラが開き、長押しで写真なし)。下へスクロールすると 1 行に縮み、＋ は残る。カメラやシートのように全面に開く画面では出さない。
                     </p>
                     <p class="to">
-                      → <a href="#camera">カメラ</a> (カメラのボタン) /
-                      <a href="#no-photo">写真なしで残す</a> (長押し) /
+                      → <a href="#camera">カメラ</a> (＋ の「写真を撮る」) /
+                      <a href="#picker">写真の選択</a> (＋ の「写真を選択」) /
+                      <a href="#no-photo">写真なしで記録</a> (＋ の「写真なしで記録」) /
                       <a href="#meal-sheet">いまの食事のシート</a> (帯を押す)
                       <span class="flag">帯は iOS 26、検索のタブは 26.1 から。対応する OS は技術の確認で</span>
                     </p>
@@ -462,22 +465,22 @@
                         ><span class="taps">1</span>
                       </div>
                       <p>
-                        帯を押すと開く。店名と時刻、品のサムネ、自動で入った種類と店、前にも、獲得したしるし。「編集する」「品を足す」。「この記録を取り消す」はここだけに置く。食事の写真を残したときは、その写真に「品にする」と「取り消す」。
+                        帯を押すと開く。店名と時刻、品のサムネ、自動で入った種類と店、前にも、獲得したしるし。「編集する」「品を足す」。「この記録を取り消す」はここだけに置く。食事の写真を記録したときは、その写真に「品にする」と「取り消す」。
                       </p>
                       <p class="to">
                         → <a href="#confirm">確認カード</a> (編集する) /
                         <a href="#prev">これまでの記録</a> (前にも) /
-                        <a href="#no-photo">写真なしで残す</a>・<a href="#picker">写真の選択</a> (品を足す)
+                        <a href="#no-photo">写真なしで記録</a>・<a href="#picker">写真の選択</a> (品を足す)
                       </p>
                     </div>
                   </div>
                   <div class="node" id="kept">
                     <div class="nh">
-                      <span class="kt kt-band">帯</span><b>残しました</b
-                      ><span class="taps">残したあと</span>
+                      <span class="kt kt-band">帯</span><b>保存しました</b
+                      ><span class="taps">保存したあと</span>
                     </div>
                     <p>
-                      撮っても写真から選んでも、記録を始めた画面に戻り、帯の中身が「残しました」に替わる。墨の日付印が押され、軽く 1 回振動する。画面は移らない。獲得したしるしがあれば、次の一拍で朱の印に替わる (いくつもなら 1 つずつ)。はじめての種類も、同じ一拍で 1 行。1 つの食事の 2 回目からは知らせを短くする。食事の写真のときは「食事の写真」のラベル。写真からまとめて残したときは「N 件を残しました」。
+                      撮っても写真から選んでも、記録を始めた画面に戻り、帯の中身が「保存しました」に替わる。墨の日付印が押され、軽く 1 回振動する。画面は移らない。獲得したしるしがあれば、次の一拍で朱の印に替わる (いくつもなら 1 つずつ)。はじめての種類も、同じ一拍で 1 行。1 つの食事の 2 回目からは知らせを短くする。食事の写真のときは「食事の写真」のラベル。写真からまとめて記録したときは「N 件を保存しました」。
                     </p>
                     <p class="to">
                       → <a href="#meal-sheet">いまの食事のシート</a> (帯を押す)
@@ -486,125 +489,129 @@
                 </div>
 
                 <div>
+                  <p class="group-label">帯の ＋ のメニュー (写真を撮る · 写真を選択 · 写真なしで記録) から開くもの</p>
                   <div class="node root" id="camera">
                     <div class="nh">
                       <span class="kt kt-modal">重ねる</span><b>カメラ</b
-                      ><span class="taps">1</span>
+                      ><span class="taps">2</span>
                     </div>
                     <p>
-                      シャッターを押すと、プレビューに進む。上に、どの食事に入るかを出す。左下に写真から選ぶ、右下に写真なし。
+                      撮るだけの画面。シャッターを押すと、プレビューに進む。上に、どの食事に入るかを出す。写真から選ぶ、写真なしのボタンは置かない (2026-12-11。どちらも帯の ＋ のメニューから)。
                     </p>
-                    <p class="to">→ <a href="#preview">プレビュー</a> (シャッター)</p>
+                    <p class="to">
+                      開く所: <a href="#strip">帯の ＋</a>の「写真を撮る」<br />
+                      → <a href="#preview">プレビュー</a> (シャッター)
+                    </p>
                   </div>
                   <div class="kids">
                     <div class="node" id="preview">
                       <div class="nh">
                         <span class="kt kt-modal">重ねる</span><b>プレビュー</b
-                        ><span class="taps">2</span>
+                        ><span class="taps">3</span>
                       </div>
                       <p>
-                        撮った写真をファインダーのまま出し、下に場所の行 (店名、家、決まっていなければ地名と「店を選ぶ」) と「残す」。左上の × で撮り直す、右上の「…」にダウンロード (写真アプリに保存するだけ)。種類やメモは出さない。「残す」で記録になり、写真アプリにも保存する。残す前にアプリが閉じられても、次に開いたときに同じプレビューに戻る (2026-12-11)。
+                        撮った写真をファインダーのまま出し、下に場所の行 (店名、家、決まっていなければ地名と「店を選ぶ」) と「保存」。場所の行の上の小さな行は「新しい食事」か「いまの食事に足す · 2品目」で、時刻は出さない (写真から選んだときだけ、撮った日時)。行ったことのある店が近くにあれば、行の下に「以前記録した店」を小さく出す。左上の × で撮り直す、右上の「…」にダウンロード (写真アプリに保存するだけ)。種類やメモは出さない。「保存」で記録になり、写真アプリにも保存する。保存する前にアプリが閉じられても、次に開いたときに同じプレビューに戻る (2026-12-11)。
                       </p>
                       <p class="to">
                         開く所: <a href="#camera">カメラ</a>のシャッター、<a href="#picker">写真の選択</a> (1 枚)<br />
-                        → <a href="#kept">帯</a> (残す) /
+                        → <a href="#kept">帯</a> (保存) /
                         <a href="#camera">カメラ</a> (×、撮り直す) /
-                        <a href="#place-sheet">場所を選ぶ</a> (場所の行)
+                        <a href="#place-sheet">場所の変更</a> (場所の行)
                       </p>
                     </div>
-                    <div class="node" id="picker">
+                  </div>
+                  <div class="node root" id="picker">
+                    <div class="nh">
+                      <span class="kt kt-os">OS</span><b>写真の選択</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>
+                      はじめてなら写真の許可。HINAMI で記録済みの写真は外して見せる。写真の位置と日時を使う。
+                    </p>
+                    <p class="to">
+                      開く所: <a href="#strip">帯の ＋</a>の「写真を選択」、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」<br />
+                      → <a href="#preview">プレビュー</a> (1 枚) / <a href="#confirm-multi">確認 (複数枚)</a>
+                    </p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="confirm">
                       <div class="nh">
-                        <span class="kt kt-os">OS</span><b>写真の選択</b
-                        ><span class="taps">2</span>
+                        <span class="kt kt-modal">重ねる</span><b>確認カード</b
+                        ><span class="taps">2 (帯から)</span>
                       </div>
                       <p>
-                        はじめてなら写真の許可。HINAMI で記録済みの写真は外して見せる。写真の位置と日時を使う。
+                        直したいときだけ開く。写真、一緒に写っているもの、種類、場所、シェア (友だちがいるとき)、メモ、前にも、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。
                       </p>
                       <p class="to">
-                        開く所: カメラ、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」<br />
-                        → <a href="#preview">プレビュー</a> (1 枚) / <a href="#confirm-multi">確認 (複数枚)</a>
-                      </p>
-                    </div>
-                    <div class="kids">
-                      <div class="node" id="confirm">
-                        <div class="nh">
-                          <span class="kt kt-modal">重ねる</span><b>確認カード</b
-                          ><span class="taps">2 (帯から)</span>
-                        </div>
-                        <p>
-                          直したいときだけ開く。写真、一緒に写っているもの、種類、場所、シェア (友だちがいるとき)、メモ、前にも、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。
-                        </p>
-                        <p class="to">
-                          開く所: <a href="#meal-sheet">シートの「編集する」</a>、<a href="#confirm-multi">確認 (複数枚) の品</a><br />
-                          → <a href="#kept">帯</a> (残す) /
-                          <a href="#camera">カメラ</a> (撮り直し) /
-                          <a href="#prev">これまでの記録</a>
-                        </p>
-                      </div>
-                      <div class="kids">
-                        <div class="node" id="confirm-close">
-                          <div class="nh">
-                            <span class="kt kt-confirm">確認</span><b>× で閉じる</b>
-                          </div>
-                          <p>
-                            直さずに閉じる (記録は残る)。確認カードは残したあとにしか開かないため。メモを書いていたときだけ確かめる。
-                          </p>
-                        </div>
-                      </div>
-                      <div class="node" id="confirm-multi">
-                        <div class="nh">
-                          <span class="kt kt-modal">重ねる</span><b>確認 (複数枚)</b
-                          ><span class="taps">5</span>
-                        </div>
-                        <p>写真を何枚も選んで「完了」。食事ごとにまとめた一覧で、品ごとに外して、まとめて残す。</p>
-                        <p class="to">
-                          → <a href="#confirm">確認カード</a> (品をタップ) /
-                          <a href="#place-sheet">場所を選ぶ</a> /
-                          <a href="#kept">帯</a> (まとめて残す)
-                        </p>
-                      </div>
-                    </div>
-                    <div class="node" id="no-photo">
-                      <div class="nh">
-                        <span class="kt kt-modal">重ねる</span><b>写真なしで残す</b
-                        ><span class="taps">1 (長押し)</span>
-                      </div>
-                      <p>
-                        名前か種類のどちらかを入れる。場所と時刻は今のもの。家に帰ってからは選び直せる。前にも。
-                      </p>
-                      <p class="to">
-                        開く所: カメラのボタンの長押し、カメラの「写真なし」、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」<br />
-                        → <a href="#kept">帯</a> (残す) /
-                        <a href="#kind-sheet">種類を選ぶ</a> /
-                        <a href="#place-sheet">場所を選ぶ</a> /
+                        開く所: <a href="#meal-sheet">シートの「編集する」</a>、<a href="#confirm-multi">確認 (複数枚) の品</a><br />
+                        → <a href="#kept">帯</a> (保存) /
+                        <a href="#camera">カメラ</a> (撮り直し) /
                         <a href="#prev">これまでの記録</a>
                       </p>
                     </div>
+                    <div class="kids">
+                      <div class="node" id="confirm-close">
+                        <div class="nh">
+                          <span class="kt kt-confirm">確認</span><b>× で閉じる</b>
+                        </div>
+                        <p>
+                          直さずに閉じる (記録は残る)。確認カードは保存したあとにしか開かないため。メモを書いていたときだけ確かめる。
+                        </p>
+                      </div>
+                    </div>
+                    <div class="node" id="confirm-multi">
+                      <div class="nh">
+                        <span class="kt kt-modal">重ねる</span><b>確認 (複数枚)</b
+                        ><span class="taps">5</span>
+                      </div>
+                      <p>写真を何枚も選んで「完了」。食事ごとにまとめた一覧で、品ごとに外して、まとめて保存する。</p>
+                      <p class="to">
+                        → <a href="#confirm">確認カード</a> (品をタップ) /
+                        <a href="#place-sheet">場所の変更</a> /
+                        <a href="#kept">帯</a> (まとめて保存)
+                      </p>
+                    </div>
+                  </div>
+                  <div class="node root" id="no-photo">
+                    <div class="nh">
+                      <span class="kt kt-modal">重ねる</span><b>写真なしで記録</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>
+                      名前か種類のどちらかを入れる。場所と時刻は今のもの。家に帰ってからは選び直せる。前にも。
+                    </p>
+                    <p class="to">
+                      開く所: <a href="#strip">帯の ＋</a>の「写真なしで記録」、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」<br />
+                      → <a href="#kept">帯</a> (保存) /
+                      <a href="#kind-sheet">種類を選ぶ</a> /
+                      <a href="#place-sheet">場所の変更</a> /
+                      <a href="#prev">これまでの記録</a>
+                    </p>
                   </div>
                 </div>
 
                 <div>
-                  <p class="group-label">確認カード・品の「…」の編集する・写真なしで残すから開くもの</p>
+                  <p class="group-label">確認カード・品の「…」の編集する・写真なしで記録から開くもの</p>
                   <div class="node" id="place-sheet">
                     <div class="nh">
-                      <span class="kt kt-sheet">シート</span><b>場所を選ぶ</b
+                      <span class="kt kt-sheet">シート</span><b>場所の変更</b
                       ><span class="taps">1 〜</span>
                     </div>
                     <p>
-                      「ここで食べた」と「買ってきたもの」に分ける。近くの候補・検索・家・店ではない。品の「…」の編集するからは、買った店を選ぶ。
+                      題は「変更」(2026-12-11。前は「場所を選ぶ」)。検索、家、店ではないと、「以前記録した店」(撮った位置のまわりの、前に記録した店) と「近くの店」(それ以外の近くの店と建物) の 2 つの節。
                     </p>
                     <p class="to">
-                      開く所: <a href="#preview">プレビューの場所の行</a> (3)、<a href="#days">日々の「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、<a href="#item">品の「…」の編集する</a>、写真なしで残す、確認 (複数枚)
+                      開く所: <a href="#preview">プレビューの場所の行</a> (4)、<a href="#days">日々の「店を選ぶ」</a> (1)、<a href="#meal">食事の詳細</a> (2)、確認カード、写真なしで記録、確認 (複数枚)
                     </p>
                   </div>
                   <div class="node" id="kind-sheet">
                     <div class="nh">
                       <span class="kt kt-sheet">シート</span><b>種類を選ぶ</b
-                      ><span class="taps">2 〜</span>
+                      ><span class="taps">3 〜</span>
                     </div>
                     <p>運営が持つ 3 段の一覧から探して選ぶ。一覧になければ「その他」。</p>
                     <p class="to">
-                      開く所: 写真なしで残す (2)、確認カード (3)、<a href="#item">品の「…」の編集する</a> (4)
+                      開く所: 写真なしで記録 (3)、確認カード (3)、<a href="#item">品の「…」の編集する</a> (4)
                     </p>
                   </div>
                   <div class="node" id="split-sheet">
@@ -664,11 +671,11 @@
                         ><span class="taps">開いた画面</span>
                       </div>
                       <p>
-                        右上に見方の切り替え (日 · 暦 · 地図) と設定の歯車。いちばん上にカードを 1 枚 (あるときだけ)。日ごとの見出し (今日・昨日・11月25日) の下に食事を新しい順に並べ、期間で区切らず過去へ続く。食事の行は店名と時刻、品のサムネを 3 枚まで (多いときは「ほか N 品」)。写真のない品は札、メニューの写真は店名に「お品書き」と添える。店が決まらなかった食事には地域名と「店を選ぶ」。友だちは出さない。0 件なら帯のカメラのボタンへ案内。電波が戻って判定が済んだしるしの獲得は、次に開いたときに出す (形は未定)。
+                        右上に見方の切り替え (日 · 暦 · 地図) と設定の歯車。いちばん上にカードを 1 枚 (あるときだけ)。日ごとの見出し (今日・昨日・11月25日) の下に食事を新しい順に並べ、期間で区切らず過去へ続く。食事の行は店名と時刻、品のサムネを 3 枚まで (多いときは「ほか N 品」)。写真のない品は札、メニューの写真は店名に「お品書き」と添える。店が決まらなかった食事には地域名と「店を選ぶ」。友だちは出さない。0 件なら帯の ＋ へ案内。電波が戻って判定が済んだしるしの獲得は、次に開いたときに出す (形は未定)。
                       </p>
                       <p class="to">
                         → <a href="#meal">食事の詳細</a> /
-                        <a href="#place-sheet">場所を選ぶ</a> (店を選ぶ) /
+                        <a href="#place-sheet">場所の変更</a> (店を選ぶ) /
                         <a href="#calendar">暦</a>・<a href="#map">地図</a> (見方) /
                         <a href="#settings">設定</a> (歯車)
                       </p>
@@ -764,7 +771,7 @@
                           ><span class="taps">1</span>
                         </div>
                         <p>
-                          現在地を中心に開く (位置が使えなければ、すべてのピンが入る範囲)。ピンの数字はその場所の回数。買ってきた品は、買った店にも立てる。
+                          現在地を中心に開く (位置が使えなければ、すべてのピンが入る範囲)。ピンの数字はその場所の回数。
                         </p>
                       </div>
                       <div class="kids">
@@ -773,8 +780,8 @@
                             <span class="kt kt-sheet">シート</span><b>その場所の食事</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>その場所で食べた日の一覧 (日の見方と同じ形)。題の下の「ここで残す」で、その場所の食事を残す。</p>
-                          <p class="to">→ <a href="#meal">食事の詳細</a> · <a href="#camera">カメラ</a> (ここで残す)</p>
+                          <p>その場所で食べた日の一覧 (日の見方と同じ形)。題の下の「ここで記録」で、その場所の食事を記録する。押すと帯の ＋ と同じメニューが出る。</p>
+                          <p class="to">→ <a href="#meal">食事の詳細</a> · <a href="#camera">カメラ</a>・<a href="#picker">写真の選択</a>・<a href="#no-photo">写真なしで記録</a> (ここで記録)</p>
                         </div>
                       </div>
                     </div>
@@ -836,8 +843,8 @@
                           日時、場所、シェア (友だちがいるとき)、届いた反応 (届いたとき)、食事の好み、食事のメモ、食事の写真、品 (撮った順)、品を足す、思い出に出さない、食事を消す。順位としるしは出さない。
                         </p>
                         <p class="to">
-                          → <a href="#place-sheet">場所を選ぶ</a> /
-                          <a href="#no-photo">写真なしで残す</a>・<a href="#picker">写真の選択</a> (品を足す) /
+                          → <a href="#place-sheet">場所の変更</a> /
+                          <a href="#no-photo">写真なしで記録</a>・<a href="#picker">写真の選択</a> (品を足す) /
                           <a href="#thread">スレッド</a> (反応から)
                         </p>
                       </div>
@@ -862,11 +869,10 @@
                             ><span class="taps">2</span>
                           </div>
                           <p>
-                            品の名前の右の「…」から。編集する (確認カードと同じ形。写真 (写真のない品は写真を足す)、一緒に写っているもの、種類、買った店、メモ)、前の品にまとめる、1 品にまとめる、好みに入れない、品を消す。品だけを見るページは置かない (2026-12-04)。
+                            品の名前の右の「…」から。編集する (確認カードと同じ形。写真 (写真のない品は写真を足す)、一緒に写っているもの、種類、メモ)、前の品にまとめる、1 品にまとめる、好みに入れない、品を消す。品だけを見るページは置かない (2026-12-04)。
                           </p>
                           <p class="to">
                             → <a href="#kind-sheet">種類を選ぶ</a> /
-                            <a href="#place-sheet">場所を選ぶ</a> (買った店) /
                             <a href="#split-sheet">食事の分け直し</a>
                           </p>
                         </div>
@@ -876,9 +882,9 @@
                               <span class="kt kt-sheet">シート</span><b>これまでの記録</b
                               ><span class="taps">2 〜</span>
                             </div>
-                            <p>「4回目です。前回は11月25日で「大好き」でした。」を押すと開く。題に名前、前に残したときを新しい順に並べ、写真、日、時刻と店、そのときのメモと好みの印を出す。行を押すと、そのときの食事の詳細を、その品の位置で開く。</p>
+                            <p>「4回目です。前回は11月25日で「大好き」でした。」を押すと開く。題に名前、前に記録したときを新しい順に並べ、写真、日、時刻と店、そのときのメモと好みの印を出す。行を押すと、そのときの食事の詳細を、その品の位置で開く。</p>
                             <p class="to">
-                              開く所: <a href="#meal-sheet">シート</a> (2)、<a href="#meal">食事の詳細</a> (2)、<a href="#confirm">確認カード</a>、<a href="#no-photo">写真なしで残す</a> → 行から <a href="#meal">食事の詳細</a> (3 〜)
+                              開く所: <a href="#meal-sheet">シート</a> (2)、<a href="#meal">食事の詳細</a> (2)、<a href="#confirm">確認カード</a>、<a href="#no-photo">写真なしで記録</a> → 行から <a href="#meal">食事の詳細</a> (3 〜)
                             </p>
                           </div>
                           <div class="node" id="item-delete">
@@ -907,7 +913,7 @@
                     ><span class="taps">1</span>
                   </div>
                   <p>
-                    いちばん上にしるしのカード (最近獲得したしるしと名前)。その下に種類のページを、「好き」を付けた数の多い順に並べる。自分で並べ替えられる。表紙は、その種類のいまの自分のいちばん。好みが付いた品のない種類は、残した数の順で後ろに。並べ替えで下げたページと、数の少ないページは「ほかの種類」にまとめる。ページができるのは、その種類の品を 2 つ以上残したとき。空の表紙は並べない。
+                    いちばん上にしるしのカード (最近獲得したしるしと名前)。その下に種類のページを、「好き」を付けた数の多い順に並べる。自分で並べ替えられる。表紙は、その種類のいまの自分のいちばん。好みが付いた品のない種類は、記録した数の順で後ろに。並べ替えで下げたページと、数の少ないページは「ほかの種類」にまとめる。ページができるのは、その種類の品を 2 つ以上記録したとき。空の表紙は並べない。
                   </p>
                   <p class="to">
                     → <a href="#achievements">しるしの一覧</a> (しるしのカード) /
@@ -1142,7 +1148,7 @@
                     ><span class="taps">1</span>
                   </div>
                   <p>
-                    押すとすぐ打てる。探す先は品のメモ、食事のメモ、店名、地域名、種類名。ひらがな・カタカナ・全角半角・長音の違いはそろえる。打つ前は、最近探した言葉と、よく残す種類を出す。端末の中で動く (電波がなく判定がまだの記録は、種類では見つからない)。
+                    押すとすぐ打てる。探す先は品のメモ、食事のメモ、店名、地域名、種類名。ひらがな・カタカナ・全角半角・長音の違いはそろえる。打つ前は、最近探した言葉と、よく記録する種類を出す。端末の中で動く (電波がなく判定がまだの記録は、種類では見つからない)。
                   </p>
                   <p class="to">
                     → <a href="#search-results">検索の結果</a> (打つ)
@@ -1187,12 +1193,12 @@
           <div class="arr"></div>
           <div class="node" id="days-empty">
             <div class="nh"><span class="kt kt-tab">タブ</span><b>日々 (0 件)</b></div>
-            <p>帯のカメラのボタンへ案内する。罫だけのアルバムと、まだ押していない日付印で見せる。</p>
+            <p>帯の ＋ へ案内する。罫だけのアルバムと、まだ押していない日付印で見せる。</p>
           </div>
-          <div class="arr">はじめての<br />カメラのボタン</div>
+          <div class="arr">はじめての<br />「写真を撮る」</div>
           <div class="node">
             <div class="nh"><span class="kt kt-os">OS</span><b>カメラと位置情報の許可</b></div>
-            <p>断られても、写真から選ぶ・場所は検索で、記録はできる。</p>
+            <p>断られても、写真を選択・場所は検索で、記録はできる。</p>
           </div>
           <div class="arr">はじめての<br />シャッター</div>
           <div class="node">
@@ -1202,14 +1208,14 @@
           <div class="arr"></div>
           <div class="node" id="hint">
             <div class="nh"><span class="kt kt-card">カード</span><b>はじめてのヒント</b></div>
-            <p>はじめて残したあと、日々のいちばん上のカードで 1 回、「種類と場所は自動入力されます。違うときだけ編集してください」。家ではじめてのときも 1 回。帯は 1 行で状態を見せる所なので、説明は入れない。</p>
+            <p>はじめて記録したあと、日々のいちばん上のカードで 1 回、「種類と場所は自動入力されます。違うときだけ編集してください」。帯は 1 行で状態を見せる所なので、説明は入れない。</p>
           </div>
         </div>
         <h3 class="sub-h">ほかに、使う場面で一度だけ聞くもの</h3>
         <div class="grid-nodes">
           <div class="node">
             <div class="nh"><span class="kt kt-os">OS</span><b>写真の許可</b></div>
-            <p>はじめて「写真から選ぶ」を押したとき。</p>
+            <p>はじめて「写真を選択」を押したとき。</p>
           </div>
           <div class="node">
             <div class="nh"><b>名前を決める</b></div>
@@ -1225,7 +1231,7 @@
           <div class="node plan">
             <div class="nh"><b>はじめの数週の好み</b></div>
             <p>
-              品を 2 つ以上残した種類からページになり、空の表紙は並べない。ページがまだ少ないときの見せ方は、PHASE 1 の手応えで見る (navigation.md)。
+              品を 2 つ以上記録した種類からページになり、空の表紙は並べない。ページがまだ少ないときの見せ方は、PHASE 1 の手応えで見る (navigation.md)。
             </p>
           </div>
           <div class="node plan">
