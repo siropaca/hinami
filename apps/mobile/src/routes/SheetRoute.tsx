@@ -4,6 +4,7 @@ import { selectMealSheet } from '../mock/selectors'
 import { useMockStore } from '../mock/store'
 import { MealSheet } from '../screens/MealSheet'
 import { NotFound } from './NotFound'
+import { startRecord } from './record/nav'
 
 /** いまの食事のシート, opened from the strip. */
 export default function SheetRoute() {
@@ -39,9 +40,11 @@ export default function SheetRoute() {
                   params: { id: vm.mealId },
                 })
             }}
-            onAddItem={() => {
+            // いまの食事 shoots at once (the camera joins it); 前の食事's way adds to that meal.
+            onAddItem={(way) => {
               router.back()
-              router.push('/camera')
+              if (vm)
+                startRecord(router, way, vm.current ? {} : { meal: vm.mealId })
             }}
             onUndo={() => {
               dispatch({ type: 'undoLast' })

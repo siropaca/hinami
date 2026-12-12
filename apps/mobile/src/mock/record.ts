@@ -1304,6 +1304,43 @@ export const noRegrouping: Regrouping = {
 /** The draft key of the one item of 写真なしで記録. */
 export const noPhotoKey = 'noPhoto'
 
+/**
+ * Where the record form starts: at a place chosen before (ここで記録), or in a recorded meal it
+ * adds to (品を足す on that meal). Neither: the photos fall into meals by when and where they were
+ * taken, and 写真なしで記録 goes to the open meal.
+ */
+export interface FormStart {
+  readonly place?: Place
+  /** Everything recorded goes into this meal, at its time and place. */
+  readonly meal?: Meal
+}
+
+/**
+ * The capsule of a recorded meal the form adds to: いまの食事 while it is open, else the day with
+ * 足す (昨日の食事に足す).
+ * @param state - Mock state.
+ * @param meal - The recorded meal.
+ * @returns The capsule.
+ */
+function recordedJoin(state: MockState, meal: Meal): JoinVM {
+  if (meal.id === currentMeal(state)?.id) return { label: 'いまの食事' }
+  const day = dayHeading(dayOf(new Date(meal.at)), dayOf(new Date(state.now)))
+  return { label: `${day}の食事に足す` }
+}
+
+/**
+ * The place of a recorded meal at the head of the form: it is the meal's, so it is only read
+ * (it is changed on the meal, 編集する). A shop says its area under it, as 食事の詳細 does.
+ * @param meal - The recorded meal.
+ * @returns The place.
+ */
+function recordedPlace(meal: Meal): FieldVM {
+  return {
+    value: placeTitle(meal),
+    note: meal.place.type === 'shop' ? meal.place.area : undefined,
+  }
+}
+
 /** One item of a meal on the record form: a photo and the photos folded into it. */
 interface FormItem {
   readonly photo: LibraryPhoto
@@ -1401,11 +1438,13 @@ function joinRootOf(
  * cut a meal in two, join it to the one before, and join a photo to any other item (its photo then
  * stands under that item's, and the meals are made of the items' own photos). A meal
  * goes into a recorded meal when one of its photos is already in it, or when the recorded meal is
- * at the same place within the span of one meal.
+ * at the same place within the span of one meal. Added to a recorded meal (品を足す), every photo
+ * goes into that meal, whenever and wherever it was taken: the person chose the meal.
  * @param state - Mock state.
  * @param keys - The photos picked.
  * @param edits - The edits (a meal's place is chosen on its first photo).
  * @param regroup - What the person regrouped.
+ * @param into - The recorded meal everything goes into, if any.
  * @returns Meals, oldest first, each with its items in the order they were taken.
  */
 function formMealsOf(
@@ -1413,6 +1452,7 @@ function formMealsOf(
   keys: readonly string[],
   edits: Readonly<Record<string, RecordEdit>>,
   regroup: Regrouping,
+  into?: Meal,
 ): FormMeal[] {
   const picked = library
     .filter((l) => keys.includes(l.key))
@@ -1426,8 +1466,8 @@ function formMealsOf(
     if (root && !keptOf.get(l.key)) joinedTo.set(l.key, root)
   }
   const heads = picked.filter((l) => !joinedTo.has(l.key))
-  const groups: LibraryPhoto[][] = []
-  for (const l of heads) {
+  const groups: LibraryPhoto[][] = into && heads.length > 0 ? [heads] : []
+  for (const l of into ? [] : heads) {
     const group = groups[groups.length - 1]
     const last = group?.[group.length - 1]
     const near =
@@ -1447,6 +1487,7 @@ function formMealsOf(
       more: picked.filter((p) => joinedTo.get(p.key) === l.key),
       keptIn: keptOf.get(l.key),
     }))
+    if (into) return [{ first, items, where: whereOf(into), recorded: into }]
     const choice = edits[`picked:${first.key}`]?.place
     const where = choice ? whereOfChoice(choice, first.where) : first.where
     const at = new Date(first.at).getTime()
@@ -1473,14 +1514,13 @@ function formMealsOf(
  */
 function formJoin(state: MockState, meal: FormMeal, saving: boolean): JoinVM {
   const t = dayOf(new Date(state.now))
-  const day = dayHeading(dayOf(new Date(meal.first.at)), t)
   const recorded = meal.recorded
   if (recorded) {
     // The place is on the line under the capsule, and the capsule says which meal in words only.
-    if (!saving) return { label: `${day}の食事` }
-    if (recorded.id === currentMeal(state)?.id) return { label: 'いまの食事' }
-    return { label: `${day}の食事に足す` }
+    if (saving) return recordedJoin(state, recorded)
+    return { label: `${dayHeading(dayOf(new Date(recorded.at)), t)}の食事` }
   }
+  const day = dayHeading(dayOf(new Date(meal.first.at)), t)
   return { label: day === '今日' ? '新しい食事' : `${day}の新しい食事` }
 }
 
@@ -1488,7 +1528,8 @@ function formJoin(state: MockState, meal: FormMeal, saving: boolean): JoinVM {
  * One item of the record form with a photo.
  * @param state - Mock state.
  * @param item - The item.
- * @param index - Its place in its meal.
+ * @param cuttable - A new meal can start from it (not the first of its meal, nor in a meal the
+ *   form adds to).
  * @param open - The photos of the items on the page that can take it (to be saved), in any meal.
  * @param edits - The edits (the name typed, the kind chosen).
  * @param regroup - What the person regrouped.
@@ -1497,7 +1538,7 @@ function formJoin(state: MockState, meal: FormMeal, saving: boolean): JoinVM {
 function formItem(
   state: MockState,
   item: FormItem,
-  index: number,
+  cuttable: boolean,
   open: ReadonlySet<string>,
   edits: Readonly<Record<string, RecordEdit>>,
   regroup: Regrouping,
@@ -1511,7 +1552,7 @@ function formItem(
   const others = [...open].filter((k) => k !== l.key)
   if (!item.keptIn) {
     if (others.length > 0) actions.push('join')
-    if (index > 0) actions.push('cut')
+    if (cuttable) actions.push('cut')
     if (item.more.length > 0) actions.push('unfold')
     // 外す (not saving this photo) is in the menu too, last: it is undone from the row it leaves.
     actions.push('remove')
@@ -1568,7 +1609,7 @@ function saving(i: RecordItemVM): boolean {
  * @param keys - The photos picked, none for 写真なしで記録.
  * @param edits - The edits by draft key (picked:<photo>, noPhoto).
  * @param regroup - What the person regrouped on the page.
- * @param before - The place chosen before (ここで記録), if any.
+ * @param start - The place chosen before (ここで記録) or the meal added to (品を足す), if any.
  * @returns The form, or undefined when none of the photos is known.
  */
 export function selectRecordForm(
@@ -1576,11 +1617,11 @@ export function selectRecordForm(
   keys: readonly string[],
   edits: Readonly<Record<string, RecordEdit>> = {},
   regroup: Regrouping = noRegrouping,
-  before?: Place,
+  start: FormStart = {},
 ): RecordFormVM | undefined {
   if (keys.length === 0)
-    return noPhotoForm(state, edits[noPhotoKey] ?? {}, before)
-  const formMeals = formMealsOf(state, keys, edits, regroup)
+    return noPhotoForm(state, edits[noPhotoKey] ?? {}, start)
+  const formMeals = formMealsOf(state, keys, edits, regroup, start.meal)
   if (formMeals.length === 0) return undefined
   // A meal of photos already recorded is that recorded meal: nothing is joined to it or from it.
   const keptOnlyAt = formMeals.map((m) => m.items.every((i) => i.keptIn))
@@ -1594,7 +1635,7 @@ export function selectRecordForm(
   const meals: RecordMealVM[] = formMeals
     .map((meal, mi) => {
       const items = meal.items.map((item, i) =>
-        formItem(state, item, i, open, edits, regroup),
+        formItem(state, item, i > 0 && !start.meal, open, edits, regroup),
       )
       const anySaving = items.some(saving)
       const keptOnly = items.every((i) => i.keptIn !== undefined)
@@ -1603,9 +1644,9 @@ export function selectRecordForm(
         id: meal.first.key,
         join: formJoin(state, meal, anySaving),
         place: meal.recorded
-          ? { value: placeTitle(meal.recorded) }
+          ? recordedPlace(meal.recorded)
           : placeField(meal.first.where, edit.place),
-        placeLocked: keptOnly,
+        placeLocked: keptOnly || Boolean(start.meal),
         items,
         canJoinEarlier: mi > 0 && !keptOnly && !keptOnlyAt[mi - 1],
       }
@@ -1793,6 +1834,7 @@ export function selectMealEditForm(
  * @param edits - The edits on the page.
  * @param regroup - What was regrouped on the page.
  * @param itemKey - The item being joined to another.
+ * @param start - Where the form started (the meal it adds to keeps every item in one meal).
  * @returns The sheet, or undefined when the item is not on the page.
  */
 export function selectJoinSheet(
@@ -1801,8 +1843,9 @@ export function selectJoinSheet(
   edits: Readonly<Record<string, RecordEdit>>,
   regroup: Regrouping,
   itemKey: string,
+  start: FormStart = {},
 ): JoinSheetVM | undefined {
-  const form = selectRecordForm(state, keys, edits, regroup)
+  const form = selectRecordForm(state, keys, edits, regroup, start)
   const item = form?.meals
     .flatMap((m) => m.items)
     .find((i) => i.key === itemKey)
@@ -1869,27 +1912,30 @@ export function selectItemJoinSheet(
  * a kind is needed to save.
  * @param state - Mock state.
  * @param edit - The name typed, and the kind and place chosen.
- * @param before - The place chosen before (ここで記録), if any.
+ * @param start - The place chosen before (ここで記録) or the meal added to (品を足す), if any.
  * @returns The form.
  */
 function noPhotoForm(
   state: MockState,
   edit: RecordEdit,
-  before?: Place,
+  start: FormStart,
 ): RecordFormVM {
+  const into = start.meal
   const name = edit.name ?? ''
   const guessed = kindFromName(name)
   const kindId = edit.kindId ?? guessed
   const kind = kindField(guessed, edit.kindId, {}, 'name')
   const canKeep = name.trim().length > 0 || kindId !== undefined
-  const where = before ? whereOfPlace(before) : whereOf(currentMeal(state))
+  const where = start.place
+    ? whereOfPlace(start.place)
+    : whereOf(currentMeal(state))
   const item: RecordItemVM = {
     key: noPhotoKey,
     more: [],
     name,
     ask: !name.trim(),
     kind: name.trim() || edit.kindId ? kind : { ...kind, note: undefined },
-    previous: previousOf(state, name, state.now),
+    previous: previousOf(state, name, into?.at ?? state.now),
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
     example: nameExample(kindId),
@@ -1900,9 +1946,9 @@ function noPhotoForm(
     meals: [
       {
         id: noPhotoKey,
-        join: selectJoin(state, before),
-        place: placeField(where, edit.place),
-        placeLocked: false,
+        join: into ? recordedJoin(state, into) : selectJoin(state, start.place),
+        place: into ? recordedPlace(into) : placeField(where, edit.place),
+        placeLocked: Boolean(into),
         items: [item],
         canJoinEarlier: false,
       },
@@ -2406,7 +2452,7 @@ export function lastKeptId(state: MockState): string {
  * @param keys - The photos picked, none for 写真なしで記録.
  * @param edits - The edits by draft key.
  * @param regroup - What the person regrouped on the page.
- * @param before - The place chosen before (ここで記録), if any.
+ * @param start - The place chosen before (ここで記録) or the meal added to (品を足す), if any.
  * @returns Actions for the store, in order.
  */
 export function recordFormKeepActions(
@@ -2414,7 +2460,7 @@ export function recordFormKeepActions(
   keys: readonly string[],
   edits: Readonly<Record<string, RecordEdit>>,
   regroup: Regrouping = noRegrouping,
-  before?: Place,
+  start: FormStart = {},
 ): MockAction[] {
   if (keys.length === 0) {
     const edit = edits[noPhotoKey] ?? {}
@@ -2424,32 +2470,36 @@ export function recordFormKeepActions(
         type: 'keep',
         name: n || undefined,
         kindId: edit.kindId ?? kindFromName(n) ?? '',
-        ...keepPlace(state, edit.place, before),
+        ...(start.meal
+          ? { mealId: start.meal.id, at: start.meal.at }
+          : keepPlace(state, edit.place, start.place)),
       },
     ]
   }
-  return formMealsOf(state, keys, edits, regroup).flatMap((meal) => {
-    const choice = edits[`picked:${meal.first.key}`]?.place
-    const place = choice
-      ? placeOfChoice(choice, areaOf(meal.first.where) ?? mockArea)
-      : placeOfWhere(meal.first.where)
-    const mealId = meal.recorded?.id ?? `m-pick-${meal.first.key}`
-    return meal.items
-      .filter((i) => !i.keptIn && !regroup.removed.includes(i.photo.key))
-      .map((i): MockAction => {
-        const edit = edits[`picked:${i.photo.key}`] ?? {}
-        const n = (edit.name ?? '').trim()
-        return {
-          type: 'keep',
-          at: i.photo.at,
-          mealId,
-          place,
-          photoId: i.photo.key,
-          kindId: edit.kindId ?? i.photo.kindId ?? kindFromName(n) ?? '',
-          name: n || undefined,
-        }
-      })
-  })
+  return formMealsOf(state, keys, edits, regroup, start.meal).flatMap(
+    (meal) => {
+      const choice = edits[`picked:${meal.first.key}`]?.place
+      const place = choice
+        ? placeOfChoice(choice, areaOf(meal.first.where) ?? mockArea)
+        : placeOfWhere(meal.first.where)
+      const mealId = meal.recorded?.id ?? `m-pick-${meal.first.key}`
+      return meal.items
+        .filter((i) => !i.keptIn && !regroup.removed.includes(i.photo.key))
+        .map((i): MockAction => {
+          const edit = edits[`picked:${i.photo.key}`] ?? {}
+          const n = (edit.name ?? '').trim()
+          return {
+            type: 'keep',
+            at: i.photo.at,
+            mealId,
+            place,
+            photoId: i.photo.key,
+            kindId: edit.kindId ?? i.photo.kindId ?? kindFromName(n) ?? '',
+            name: n || undefined,
+          }
+        })
+    },
+  )
 }
 
 /**

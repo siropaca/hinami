@@ -1222,6 +1222,7 @@ export function selectMealSheet(state: MockState): MealSheetVM | undefined {
     mealId: meal.id,
     label: `${isCurrent ? 'いまの食事' : '前の食事'} · ${shortDay(dayOf(new Date(meal.at)), t)} ${clockTime(new Date(meal.at))}`,
     title: placeTitle(meal),
+    current: isCurrent,
     count: its.length,
     // Newest first: the one just kept is the one most likely to be fixed (recording.md).
     thumbs: [...its].reverse().map(thumbOf),

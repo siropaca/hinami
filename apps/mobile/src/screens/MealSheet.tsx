@@ -1,13 +1,16 @@
 import { printGap } from '@hinami/design'
+import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { PrimaryButton, SecondaryButton } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
+import { MenuPanel } from '../components/Menu'
 import { PressableScale } from '../components/Motion'
 import { BottomBar, Rule } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
+import { addMenuItems, type RecordWay } from './record/AddMenu'
 import type { MealSheetVM } from './types'
 
 /** Width of the column on the left of the sheet's rows: a stamp fills it, a mark sits in its middle. */
@@ -65,7 +68,10 @@ function SheetRow({
 export interface MealSheetProps {
   readonly vm: MealSheetVM
   readonly onEdit?: () => void
-  readonly onAddItem?: () => void
+  /** 品を足す: the camera on いまの食事; on 前の食事, the way chosen from its menu. */
+  readonly onAddItem?: (way: RecordWay) => void
+  /** The gallery opens 品を足す's menu from the start. */
+  readonly addMenuOpen?: boolean
   readonly onPrevious?: (itemId: string) => void
   readonly onOpenMeal?: (mealId: string) => void
   readonly onUndo?: () => void
@@ -81,6 +87,7 @@ export function MealSheet({
   vm,
   onEdit,
   onAddItem,
+  addMenuOpen,
   onPrevious,
   onOpenMeal,
   onUndo,
@@ -89,9 +96,40 @@ export function MealSheet({
   const { colors } = useTheme()
   const s = useSpace()
   const stacked = useTextScale() >= 1.3
+  const [adding, setAdding] = useState(addMenuOpen ?? false)
+  // いまの食事 is recorded where it is eaten, so 品を足す shoots at once. 前の食事 is over: the camera
+  // would record now, so its menu offers a photo from the camera roll or none, into that meal.
   const add = {
     key: 'add',
-    node: <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />,
+    node: vm.current ? (
+      <PrimaryButton
+        label="品を足す"
+        icon="camera"
+        onPress={() => onAddItem?.('shoot')}
+      />
+    ) : (
+      <View>
+        <PrimaryButton
+          label="品を足す"
+          icon="plus"
+          a11yHint="写真を選択か、写真なしで記録を選べます。記録したものは、この食事に入ります"
+          onPress={() => setAdding((a) => !a)}
+        />
+        {adding ? (
+          <MenuPanel
+            items={addMenuItems(
+              {
+                onPick: () => onAddItem?.('pick'),
+                onNoPhoto: () => onAddItem?.('noPhoto'),
+              },
+              true,
+            )}
+            onDone={() => setAdding(false)}
+            style={{ bottom: '100%', right: 0, marginBottom: 6 }}
+          />
+        ) : null}
+      </View>
+    ),
   }
   const edit = {
     key: 'edit',

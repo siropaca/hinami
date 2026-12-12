@@ -24,21 +24,32 @@ export interface AddMenuActions {
 /**
  * The ways to record, as the strip's ＋ and ここで記録 offer them: 写真を撮る, 写真を選択,
  * 写真なしで記録. The camera only shoots, so choosing a photo and recording without one are
- * chosen here, before it opens (recording.md). On iOS it is the OS menu (UIMenu), which keeps the
+ * chosen here, before it opens (recording.md). 品を足す on a meal that is over offers the last
+ * two only: the camera records now, not then. On iOS it is the OS menu (UIMenu), which keeps the
  * first item nearest the button: opening upward from the strip, 写真を撮る comes last.
- * @param actions - What each item opens.
+ * @param actions - What each item opens; a way left out is not offered.
  * @param upward - The menu opens above its button (the strip), so the order is reversed.
  * @returns Menu items.
  */
 export function addMenuItems(
-  actions: AddMenuActions,
+  actions: Partial<AddMenuActions>,
   upward: boolean,
 ): MenuItem[] {
-  const items: MenuItem[] = [
-    { label: '写真を撮る', icon: 'camera', onPress: actions.onShoot },
-    { label: '写真を選択', icon: 'photos', onPress: actions.onPick },
-    { label: '写真なしで記録', icon: 'edit', onPress: actions.onNoPhoto },
-  ]
+  const items: MenuItem[] = []
+  if (actions.onShoot)
+    items.push({
+      label: '写真を撮る',
+      icon: 'camera',
+      onPress: actions.onShoot,
+    })
+  if (actions.onPick)
+    items.push({ label: '写真を選択', icon: 'photos', onPress: actions.onPick })
+  if (actions.onNoPhoto)
+    items.push({
+      label: '写真なしで記録',
+      icon: 'edit',
+      onPress: actions.onNoPhoto,
+    })
   return upward ? items.reverse() : items
 }
 

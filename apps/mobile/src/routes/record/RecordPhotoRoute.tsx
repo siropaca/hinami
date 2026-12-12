@@ -5,7 +5,7 @@ import { CardFrame, cardOptions } from '../../screens/record/parts'
 import { RecordPhotoScreen } from '../../screens/record/RecordPhotoScreen'
 import { NotFound } from '../NotFound'
 import { updateEdit, useRecordDraft } from './draft'
-import { formKeyOf, photosOfParams } from './RecordFormRoute'
+import { formKeyOf, formStartOf, photosOfParams } from './RecordFormRoute'
 
 /**
  * A photo of the record form, large (?photos= the form's photos, ?open= the one pressed), to name
@@ -14,13 +14,19 @@ import { formKeyOf, photosOfParams } from './RecordFormRoute'
 export default function RecordPhotoRoute() {
   const router = useRouter()
   const { state } = useMockStore()
-  const params = useLocalSearchParams<{ photos?: string; open?: string }>()
+  const params = useLocalSearchParams<{
+    photos?: string
+    open?: string
+    place?: string
+    meal?: string
+  }>()
   const draft = useRecordDraft()
   const vm = selectRecordForm(
     state,
     photosOfParams(params),
     draft.edits,
     draft.regroup,
+    formStartOf(state, params),
   )
   if (!vm || !params.open) return <NotFound />
   return (

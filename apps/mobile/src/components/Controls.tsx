@@ -338,6 +338,7 @@ function ButtonLabel({
 export function PrimaryButton({
   label,
   a11yLabel,
+  a11yHint,
   icon,
   onPress,
   disabled,
@@ -345,6 +346,8 @@ export function PrimaryButton({
   readonly label: string
   /** Read aloud in place of the label, when it says more than the label shows. */
   readonly a11yLabel?: string
+  /** Read aloud after the label: what pressing it opens, when the label does not say. */
+  readonly a11yHint?: string
   /** The mark of what it does (camera for 品を足す), before the words. */
   readonly icon?: IconName
   readonly onPress?: () => void
@@ -358,6 +361,7 @@ export function PrimaryButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
+      accessibilityHint={a11yHint}
       accessibilityState={{ disabled }}
       style={({ pressed }) => ({
         minHeight: 52,

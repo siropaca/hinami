@@ -1,10 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { fitDetent, SheetFrame, sheetOptions } from '../components/Sheet'
 import { selectMeal } from '../mock/selectors'
-import { useMockStore } from '../mock/store'
+import { currentMeal, useMockStore } from '../mock/store'
 import { MealActionsSheet } from '../screens/MealActionsSheet'
 import { NotFound } from './NotFound'
 import { mealShareOf, setMealShare, useRecordDraft } from './record/draft'
+import { startRecord } from './record/nav'
 
 /** The 「…」 sheet of a meal, connected to the mock store. */
 export default function MealActionsRoute() {
@@ -35,9 +36,11 @@ export default function MealActionsRoute() {
             onShareChange={(next) =>
               setMealShare({ itemIds: vm.items.map((it) => it.id) }, next)
             }
-            onAddItem={() => {
+            // The camera records now, so it is offered on いまの食事 only (it joins the open meal).
+            canShoot={currentMeal(state)?.id === vm.id}
+            onAddItem={(way) => {
               router.back()
-              router.push('/camera')
+              startRecord(router, way, way === 'shoot' ? {} : { meal: vm.id })
             }}
             // The mock keeps items with one photo each: choosing only closes the sheet.
             onMergeAll={vm.items.length > 1 ? () => router.back() : undefined}

@@ -5,7 +5,7 @@ import { useMockStore } from '../../mock/store'
 import { JoinSheet } from '../../screens/record/JoinSheet'
 import { NotFound } from '../NotFound'
 import { joinItem, useRecordDraft } from './draft'
-import { photosOfParams } from './RecordFormRoute'
+import { formStartOf, photosOfParams } from './RecordFormRoute'
 
 /**
  * 品を選ぶ over the record form (?photos= the form's photos, ?item= the item to join to another):
@@ -18,6 +18,8 @@ export default function JoinRoute() {
     photos?: string
     photo?: string
     item?: string
+    place?: string
+    meal?: string
   }>()
   const draft = useRecordDraft()
   const vm = params.item
@@ -27,6 +29,7 @@ export default function JoinRoute() {
         draft.edits,
         draft.regroup,
         params.item,
+        formStartOf(state, params),
       )
     : undefined
   if (!vm || !params.item) return <NotFound />

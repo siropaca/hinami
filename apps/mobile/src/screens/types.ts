@@ -373,6 +373,11 @@ export interface MealSheetVM {
   }[]
   /** 取り消す is offered only while this meal is the current meal. */
   readonly canUndo: boolean
+  /**
+   * This meal is いまの食事: 品を足す opens the camera. Otherwise it is 前の食事, and 品を足す
+   * offers 写真を選択 and 写真なしで記録, which add to this meal at its time and place.
+   */
+  readonly current: boolean
 }
 
 /** これまでの記録: the earlier records of one name, opened from 前にも. */

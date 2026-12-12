@@ -35,6 +35,10 @@ import {
 import { DaysScreen } from '../../screens/DaysScreen'
 import { ItemActionsSheet } from '../../screens/ItemActionsSheet'
 import { KindPageScreen } from '../../screens/KindPageScreen'
+import {
+  MealActionsSheet,
+  type MealActionsView,
+} from '../../screens/MealActionsSheet'
 import { MealScreen } from '../../screens/MealScreen'
 import { PhotoViewer } from '../../screens/PhotoViewer'
 import { PreviousSheet } from '../../screens/PreviousSheet'
@@ -77,6 +81,50 @@ function SheetOver({
       </View>
     </View>
   )
+}
+
+/**
+ * The 「…」 of a meal over its 食事の詳細, at one of its views.
+ * @param id - Entry id.
+ * @param title - Entry title.
+ * @param note - Entry note.
+ * @param view - The view the sheet opens at.
+ * @returns Gallery entry.
+ */
+function mealActionsEntry(
+  id: string,
+  title: string,
+  note: string,
+  view: MealActionsView,
+): GalleryEntry {
+  const sheet = (s: MockState) => (
+    <MealActionsSheet
+      title={selectMeal(s, 'm-1128-kuraya')?.title ?? '食事'}
+      share="friends"
+      initialView={view}
+      onMergeAll={noop}
+    />
+  )
+  return {
+    id,
+    area: 'taste',
+    title,
+    note,
+    wideTab: 'days',
+    variants: ['light', 'dark', 'large'],
+    wide: (s) => overMealSpread(s, sheet(s)),
+    render: (s) => {
+      const vm = selectMeal(s, 'm-1128-kuraya')
+      return (
+        <View style={{ flex: 1 }}>
+          {vm ? <MealScreen vm={vm} /> : null}
+          <View style={StyleSheet.absoluteFill}>
+            <SheetFrame detent={fitDetent}>{sheet(s)}</SheetFrame>
+          </View>
+        </View>
+      )
+    },
+  }
 }
 
 /**
@@ -351,6 +399,18 @@ export const entries: readonly GalleryEntry[] = [
       )
     },
   },
+  mealActionsEntry(
+    'meal-actions',
+    '食事の「…」',
+    '食事の詳細の右上の「…」から。編集する、見せる人 (右にいまの見せ方)、品を足す、品をすべて1品にまとめる (2 品以上の食事)、食事を分ける、この食事を消す (確かめてから)。シートは中身に合わせた高さで開き、すべての行を見せる',
+    'list',
+  ),
+  mealActionsEntry(
+    'meal-actions-add',
+    '食事の「…」 · 品を足す',
+    '「品を足す」を押すと、同じシートの中で記録の仕方を選ぶ。終わった食事なので、カメラは出さず、写真を選択と写真なしで記録だけを出す (いまの食事なら写真を撮るも出す)。選ぶと、この食事に足す記録の入力が開き、時刻と場所はこの食事のものになる',
+    'add',
+  ),
   // ----- しるしの一覧 and its sheets -----
   {
     id: 'achievements',

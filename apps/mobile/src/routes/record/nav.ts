@@ -14,17 +14,26 @@ const wayPaths = {
  * Opens a way to record: the camera, the photo picker, or the record form (写真なしで記録).
  * @param router - The router.
  * @param way - Which one.
- * @param opts - The place key chosen before (ここで記録), and whether this replaces the screen
- *   (the ＋ menu, which closes as it opens one).
+ * @param opts - The place key chosen before (ここで記録) or the recorded meal to add to (品を足す),
+ *   and whether this replaces the screen (the ＋ menu, which closes as it opens one).
  */
 export function startRecord(
   router: ReturnType<typeof useRouter>,
   way: RecordWay,
-  opts: { readonly place?: string; readonly replace?: boolean } = {},
+  opts: {
+    readonly place?: string
+    readonly meal?: string
+    readonly replace?: boolean
+  } = {},
 ) {
-  const href = opts.place
-    ? { pathname: wayPaths[way], params: { place: opts.place } }
-    : wayPaths[way]
+  const params = {
+    ...(opts.place ? { place: opts.place } : {}),
+    ...(opts.meal ? { meal: opts.meal } : {}),
+  }
+  const href =
+    Object.keys(params).length > 0
+      ? { pathname: wayPaths[way], params }
+      : wayPaths[way]
   if (opts.replace) router.replace(href)
   else router.push(href)
 }

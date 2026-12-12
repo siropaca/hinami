@@ -314,7 +314,7 @@ const fixPhotos = [
  * The record form in the gallery, on a phone and on the book.
  * @param s - Mock state.
  * @param keys - Photos picked (none for 写真なしで記録).
- * @param opts - Names and kinds written, regrouping, a 「…」 open.
+ * @param opts - Names and kinds written, regrouping, a 「…」 open, the recorded meal added to.
  * @returns The phone's and the book's renderings.
  */
 function formEntry(
@@ -323,10 +323,15 @@ function formEntry(
     readonly edits?: Readonly<Record<string, RecordEdit>>
     readonly regroup?: Regrouping
     readonly menu?: string
+    /** 品を足す on this recorded meal. */
+    readonly meal?: string
   } = {},
 ): Pick<GalleryEntry, 'render' | 'wide'> {
   return formEntryOf(
-    (s) => selectRecordForm(s, keys, opts.edits, opts.regroup ?? noRegrouping),
+    (s) =>
+      selectRecordForm(s, keys, opts.edits, opts.regroup ?? noRegrouping, {
+        meal: s.meals.find((m) => m.id === opts.meal),
+      }),
     opts.menu,
   )
 }
@@ -967,7 +972,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'meal-sheet-older',
     area: 'record',
     title: 'いまの食事のシート (前の食事)',
-    note: '時間が経ち、帯が「前の食事」に替わったあと。取り消すは出さず、食事の詳細から確かめて消す',
+    note: '時間が経ち、帯が「前の食事」に替わったあと。取り消すは出さず、食事の詳細から確かめて消す。「品を足す」はカメラを開かず、写真を選択と写真なしで記録を出す (次の見本)',
     wide: (s) => {
       const vm = selectMealSheet(s)
       return (
@@ -993,6 +998,28 @@ const screens: readonly GalleryEntry[] = [
               onEdit={noop}
               onAddItem={noop}
               onOpenMeal={noop}
+            />
+          ) : null}
+        </OverSheet>
+      )
+    },
+  },
+  {
+    id: 'meal-sheet-older-add',
+    area: 'record',
+    title: 'いまの食事のシート (前の食事の品を足す)',
+    note: '前の食事は終わっているので、「品を足す」はカメラを開かず、帯の ＋ と同じ形のメニューで写真を選択と写真なしで記録を出す。選ぶと、この食事に足す記録の入力が開く。いまの食事の「品を足す」は、今と同じくカメラを開く',
+    render: (s) => {
+      const vm = selectMealSheet(s)
+      return (
+        <OverSheet state={s} detent={0.62}>
+          {vm ? (
+            <MealSheet
+              vm={vm}
+              onEdit={noop}
+              onAddItem={noop}
+              onOpenMeal={noop}
+              addMenuOpen
             />
           ) : null}
         </OverSheet>
@@ -1593,6 +1620,22 @@ const screens: readonly GalleryEntry[] = [
     note: '食事の詳細の右上の「…」と、いまの食事のシートの「編集する」で開く。記録の入力と同じ頁に、この食事の品をすべて並べる。上の真ん中にどの食事か (昨日の食事)、その下に店の名前と「場所を変更」。品の「…」で、保存したあとでもまとめ直せる。写真のない品は名前で並ぶ。下は「完了」(確認カードと同じ)。品を 1 つだけ直すときは、品の写真から確認カード',
     variants: ['light', 'dark', 'large'],
     ...formEntryOf((s) => selectMealEditForm(s, 'm-1128-kuraya')),
+  },
+  {
+    id: 'form-add-meal',
+    area: 'record',
+    title: '品を足す (写真なしで記録)',
+    note: '食事の詳細の右上の「…」の「品を足す」で写真なしで記録を選ぶと開く。上の真ん中は「昨日の食事に足す」、その下はその食事の店で、「場所を変更」は出さない (場所は食事の「編集する」で変える)。時刻もその食事のもの。保存すると、その食事の詳細に戻る',
+    variants: ['light', 'dark', 'large'],
+    ...formEntry([], { meal: 'm-1128-kuraya' }),
+  },
+  {
+    id: 'form-add-meal-photos',
+    area: 'record',
+    title: '品を足す (写真を選択)',
+    note: '写真を選択で選んだ写真は、何枚でも、撮った日時や場所に関係なく、すべてその食事に入る。食事ごとに分けず、「ここから新しい食事にする」も出さない。品の「…」の「ほかの品とまとめる」と「外す」は、ほかの記録の入力と同じ',
+    variants: ['light', 'dark'],
+    ...formEntry(['pickCurry', 'pickYogurt'], { meal: 'm-1128-kuraya' }),
   },
   {
     id: 'form-item-menu',
