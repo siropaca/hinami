@@ -1,0 +1,49 @@
+{
+  "stage": 0,
+  "title": "",
+  "goal": "",
+  "phase": "scope",
+  "note": "",
+  "artifact": "",
+  "scope": {
+    "status": "doing",
+    "ok": "",
+    "do": [],
+    "dont": [],
+    "swaps": [],
+    "recommend": "",
+    "asks": [],
+    "requests": []
+  },
+  "mock": {
+    "status": "todo",
+    "ok": "",
+    "base": "",
+    "url": "",
+    "commit": "",
+    "groups": [],
+    "asks": []
+  },
+  "tech": {
+    "status": "todo",
+    "ok": "",
+    "asks": []
+  },
+  "impl": {
+    "status": "todo",
+    "ok": "",
+    "commit": "",
+    "build": "",
+    "notes": {},
+    "asks": []
+  },
+  "device": {
+    "status": "todo",
+    "ok": "",
+    "build": "",
+    "installed": "",
+    "checks": [],
+    "issues": [],
+    "asks": []
+  }
+}

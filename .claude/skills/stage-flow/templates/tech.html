@@ -1,0 +1,36 @@
+<!--
+  カルテの「技術」のタブの中身。エンジニアが tech.md の要点を、平易に書く。
+  - 最初の <p class="lead"> に結論を 1〜2 文で書く
+  - 要点ごとに <section> を 1 つ。見出し (h2) で要点を言い切る (「写真は、まず端末に置いてから送る」)
+  - 図は inline SVG を <figure> に入れ、<figcaption> に図が言っていることを 1 文で書く
+    スマホで読むので、幅 360 の viewBox で描き、流れは上から下へ並べる。文字は 14〜16 で、1 つの箱に 3〜8 字
+    線と文字は currentColor。目立たせる 1 か所だけ class="accent" (朱になる)。<svg> に role="img" と aria-label
+    矢印に意味があるときは、矢印の横に短い言葉を書く (「電波があるとき」)。marker の id は図ごとに変える (arrow-1, arrow-2)
+  - 専門の言葉は、使うならその場で言い換えを添える
+  - 決めてほしいことは stage.json の tech.asks に書き、ここには書かない
+  - このコメントは書き出すときに消える
+-->
+<p class="lead">結論を 1〜2 文で書く。</p>
+
+<section>
+  <h2>要点を言い切る見出し</h2>
+  <figure>
+    <svg viewBox="0 0 360 230" role="img" aria-label="図が言っていること">
+      <defs>
+        <marker id="arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+        </marker>
+      </defs>
+      <rect x="90" y="10" width="180" height="50" rx="10" fill="none" stroke="currentColor" />
+      <text x="180" y="41" text-anchor="middle" font-size="15" fill="currentColor">撮る</text>
+      <line x1="180" y1="60" x2="180" y2="88" stroke="currentColor" marker-end="url(#arrow-1)" />
+      <rect class="accent" x="90" y="90" width="180" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2" />
+      <text class="accent" x="180" y="121" text-anchor="middle" font-size="15" fill="currentColor">目立たせる所</text>
+      <line x1="180" y1="140" x2="180" y2="168" stroke="currentColor" marker-end="url(#arrow-1)" />
+      <rect x="90" y="170" width="180" height="50" rx="10" fill="none" stroke="currentColor" />
+      <text x="180" y="201" text-anchor="middle" font-size="15" fill="currentColor">行き先</text>
+    </svg>
+    <figcaption>図が言っていることを 1 文で書く。</figcaption>
+  </figure>
+  <p>要点の説明を 2〜4 文で書く。</p>
+</section>

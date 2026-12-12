@@ -48,3 +48,18 @@ tasks:
     desc: 型を検査する
     cmds:
       - pnpm -r typecheck
+
+  stage:shoot:
+    desc: 段のパターンのスクショを、仕様のモックから撮る (例 task stage:shoot -- 1)
+    cmds:
+      - node .claude/skills/stage-flow/scripts/shoot.mjs {{.CLI_ARGS}}
+
+  stage:build:
+    desc: 段のカルテを書き出す (例 task stage:build -- 1)
+    cmds:
+      - node .claude/skills/stage-flow/scripts/build.mjs {{.CLI_ARGS}}
+
+  stage:close:
+    desc: 段を閉じる (記録へ移し、スクショを縮め、カルテを書き出し直す)
+    cmds:
+      - node .claude/skills/stage-flow/scripts/close.mjs {{.CLI_ARGS}}

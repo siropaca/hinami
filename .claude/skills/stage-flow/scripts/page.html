@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#F3EEE6,#16130F);--surface:light-dark(#EAE4D9,#221E19);--ink:light-dark(#16130F,#F2EDE4);
+--ink2:light-dark(#6B645B,#A39B8F);--rule:light-dark(#D6CEC0,#3A342C);--shu:light-dark(#A23F2E,#D6694F);
+--on-shu:light-dark(#F3EEE6,#16130F);--gold:light-dark(#8F7832,#B8995F);
+--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+--sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+html{scroll-padding-top:64px}
+h1,h2,h3{font-family:var(--mincho);font-weight:600;line-height:1.25;margin:0}
+p{margin:0}
+.top{background:var(--surface);border-bottom:1px solid var(--rule);padding:28px 0 22px}
+.top .num{font-family:var(--mincho);color:var(--shu);font-size:15px;margin-bottom:6px}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top .goal{margin-top:10px;font-size:17px;max-width:46em}
+.top .now{margin-top:14px;font-size:14px;color:var(--ink2)}
+.top .now b{color:var(--ink);font-weight:600}
+.note{margin-top:12px;font-size:13px;color:var(--shu)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 8px}
+.tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:0 6px;
+color:var(--ink2);text-decoration:none;font-size:15px;border-bottom:2px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--shu);font-weight:600}
+.tab:focus-visible{outline:2px solid var(--shu);outline-offset:-2px}
+.dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--rule);flex:none}
+.dot.doing{border-color:var(--ink2)}.dot.review{border-color:var(--shu)}.dot.ok{background:var(--shu);border-color:var(--shu)}
+main{padding:26px 18px 80px}
+section.panel[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}
+.head h2{font-size:26px}
+.lede{color:var(--ink2);font-size:14px;margin-bottom:22px}
+.pill{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--rule);color:var(--ink2)}
+.pill.review{border-color:var(--shu);color:var(--shu)}
+.stamp{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--shu);
+color:var(--shu);font:700 13px/1 var(--mincho);transform:rotate(-8deg)}
+.date{font-size:13px;color:var(--ink2)}
+h3{font-size:19px;margin:30px 0 12px}
+ul.plain{margin:0;padding-left:1.2em}ul.plain li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px}
+.dont li span{color:var(--ink2);font-size:14px;margin-left:.4em}
+.swaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.swap{background:var(--surface);border-radius:10px;padding:14px 16px}
+.swap h4{margin:0 0 6px;font:600 17px/1.3 var(--mincho)}
+.swap p{font-size:14px;margin-top:4px}.swap .k{color:var(--ink2);margin-right:.4em}
+.rec{margin-top:16px;padding-left:14px;border-left:3px solid var(--shu)}
+.asks{margin-top:34px;background:var(--surface);border-radius:12px;padding:6px 18px 18px}
+.asks h3{margin-top:14px}
+.asks ol{margin:0;padding-left:1.3em}.ask{margin:12px 0}
+.q{font-weight:600}
+.opts{list-style:none;margin:6px 0 0;padding:0}.opt{margin:3px 0;font-size:15px}
+.opt.pick{font-weight:600}.badge{font-size:12px;color:var(--on-shu);background:var(--shu);border-radius:4px;padding:1px 6px;margin-left:8px}
+.ans{margin-top:6px;color:var(--shu);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:99px;padding:6px 12px;min-height:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px}
+.grid.pairs{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+figure.shot{margin:0}
+button.img{all:unset;display:block;cursor:zoom-in;width:100%}
+button.img:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+.frame{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden;aspect-ratio:393/852}
+.frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.frame.missing{display:grid;place-items:center;color:var(--ink2);font-size:13px}
+.frame.missing img{display:none}.frame.missing::after{content:"まだ撮っていません"}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair small{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+figcaption{font-size:14px;line-height:1.5;margin-top:8px}
+.tag{display:inline-block;font-size:12px;color:var(--shu);border:1px solid var(--shu);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.diff{display:block;color:var(--shu);font-size:13px;margin-top:3px}
+.tech{max-width:760px}
+.tech h2{font-size:22px;margin:34px 0 10px}
+.tech p{margin:8px 0}.tech ul{padding-left:1.2em}
+.tech .lead{font-family:var(--mincho);font-size:21px;line-height:1.55;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tech figure{margin:16px 0;padding:16px;background:var(--surface);border-radius:12px;color:var(--ink)}
+.tech svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto}
+.tech figcaption{color:var(--ink2);font-size:14px;margin-top:10px}
+.tech .accent{color:var(--shu)}
+.checks{list-style:none;padding:0;margin:0}
+.check{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.mark{flex:none;width:2.4em;font-size:13px;color:var(--ink2)}.mark.ok{color:var(--shu);font-weight:600}.mark.ng{color:var(--shu)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--ink2);margin-bottom:8px}
+.empty{color:var(--ink2);font-size:15px;padding:24px 0}
+#lb{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);display:grid;grid-template-rows:1fr auto;padding:14px}
+#lb[hidden]{display:none}
+#lb .pics{display:flex;gap:10px;justify-content:center;align-items:center;min-height:0}
+#lb .pics div{height:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+#lb .pics small{font-size:12px;color:var(--ink2);margin-bottom:4px}
+#lb img{max-height:100%;max-width:100%;min-height:0;border-radius:14px;border:1px solid var(--rule);background:var(--surface);object-fit:contain}
+#lb .bar{display:flex;align-items:center;gap:10px;padding-top:10px;max-width:720px;margin:0 auto;width:100%}
+#lb .cap{flex:1;font-size:15px}
+#lb button{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.tab{transition:color .15s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<p class="num" id="num"></p>
+<h1 id="title">{{TITLE}}</h1>
+<p class="goal" id="goal"></p>
+<p class="now" id="now"></p>
+<p class="note" id="note" hidden></p>
+</div></header>
+<nav class="tabs" aria-label="工程"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<main class="wrap" id="main">
+<section class="panel" id="p-scope" role="tabpanel"></section>
+<section class="panel" id="p-mock" role="tabpanel"></section>
+<section class="panel" id="p-tech" role="tabpanel"></section>
+<section class="panel" id="p-impl" role="tabpanel"></section>
+<section class="panel" id="p-device" role="tabpanel"></section>
+</main>
+<template id="tech-html">{{TECH_HTML}}</template>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="スクショを大きく見る">
+<div class="pics"></div>
+<div class="bar"><button type="button" data-lb="prev" aria-label="前へ">‹</button><p class="cap"></p><button type="button" data-lb="next" aria-label="次へ">›</button><button type="button" data-lb="close">閉じる</button></div>
+</div>
+<script id="stage" type="application/json">{}</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('stage').textContent)
+const NAME = D.pageName ?? ''
+const PHASES = [
+  ['scope', '範囲', 'この段でやることと、やらないこと'],
+  ['mock', 'モック', '仕様のモックで決めた、この段の全パターン'],
+  ['tech', '技術', 'どう作るかの要点'],
+  ['impl', '実装', 'iOS に作った画面を、モックと並べたもの'],
+  ['device', '実機', '作り手の iPhone に入れて試したこと'],
+]
+const STATUS = { todo: 'まだ', doing: '作っています', review: '確認待ち', ok: 'OK' }
+
+/** Escapes a value for use inside HTML. */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+}
+
+/** Returns the phase data, or an empty one. */
+function ph(key) {
+  return D[key] ?? { status: 'todo' }
+}
+
+/** Renders the status of a phase: a red stamp when OK, otherwise a pill. */
+function status(p) {
+  const s = p.status ?? 'todo'
+  if (s === 'ok') return `<span class="stamp" aria-label="OK">OK</span><span class="date">${esc(p.ok)}</span>`
+  return `<span class="pill ${esc(s)}">${esc(STATUS[s] ?? s)}</span>`
+}
+
+/** Renders the questions for the maker, with the recommended option marked. */
+function asks(list) {
+  if (!list?.length) return ''
+  const items = list.map((a) => {
+    const opts = (a.options ?? []).map((o) => {
+      const pick = a.pick && o.key === a.pick
+      return `<li class="opt${pick ? ' pick' : ''}">${esc(o.key)}. ${esc(o.text)}${pick ? '<span class="badge">推し</span>' : ''}</li>`
+    }).join('')
+    return `<li class="ask"><p class="q">${esc(a.q)}</p>${opts ? `<ul class="opts">${opts}</ul>` : ''}${a.answer ? `<p class="ans">答え: ${esc(a.answer)}</p>` : ''}</li>`
+  }).join('')
+  return `<section class="asks"><h3>決めてほしいこと</h3><ol>${items}</ol></section>`
+}
+
+/** Renders the heading block shared by every panel. */
+function head(key, p) {
+  const [, label, lede] = PHASES.find((x) => x[0] === key)
+  return `<div class="head"><h2>${label}</h2>${status(p)}</div><p class="lede">${lede}</p>`
+}
+
+/** Returns every shot of the mock in order. */
+function shots() {
+  return (ph('mock').groups ?? []).flatMap((g) => g.shots ?? [])
+}
+
+/** Renders the tags of a shot. */
+function tags(s) {
+  return (s.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')
+}
+
+/** Renders the jump links and grouped cards for the mock or the implementation. */
+function gallery(kind) {
+  const groups = ph('mock').groups ?? []
+  if (!groups.length || (ph(kind).status ?? 'todo') === 'todo') return '<p class="empty">まだありません。</p>'
+  const notes = ph('impl').notes ?? {}
+  const chips = groups.length > 1
+    ? `<nav class="chips">${groups.map((g, i) => `<a class="chip" href="#${kind}-g${i}">${esc(g.title)} ${(g.shots ?? []).length}</a>`).join('')}</nav>`
+    : ''
+  const body = groups.map((g, i) => {
+    const cards = (g.shots ?? []).map((s) => {
+      const mock = `<div class="frame"><img loading="lazy" src="shots/mock/${esc(s.id)}.jpg" alt="${esc(s.caption)}"></div>`
+      if (kind === 'mock') {
+        return `<figure class="shot"><button class="img" type="button" data-open="${esc(s.id)}">${mock}</button><figcaption>${esc(s.caption)}${tags(s)}</figcaption></figure>`
+      }
+      const impl = `<div class="frame"><img loading="lazy" src="shots/impl/${esc(s.id)}.jpg" alt="${esc(s.caption)} (実装)"></div>`
+      const diff = notes[s.id] ? `<span class="diff">${esc(notes[s.id])}</span>` : ''
+      return `<figure class="shot"><button class="img" type="button" data-open="${esc(s.id)}"><div class="pair"><div><small>モック</small>${mock}</div><div><small>実装</small>${impl}</div></div></button><figcaption>${esc(s.caption)}${tags(s)}${diff}</figcaption></figure>`
+    }).join('')
+    return `<h3 id="${kind}-g${i}">${esc(g.title)}</h3><div class="grid${kind === 'impl' ? ' pairs' : ''}">${cards}</div>`
+  }).join('')
+  return chips + body
+}
+
+/** Renders the scope panel. */
+function scope() {
+  const p = ph('scope')
+  const doList = (p.do ?? []).map((t) => `<li>${esc(t)}</li>`).join('')
+  const dontList = (p.dont ?? []).map((d) => `<li>${esc(d.text)}${d.stage ? `<span>→ ${esc(d.stage)}</span>` : ''}</li>`).join('')
+  const swaps = (p.swaps ?? []).map((s) => `<article class="swap"><h4>${esc(s.stage)}</h4>${s.ready ? `<p><span class="k">始められるか</span>${esc(s.ready)}</p>` : ''}${s.good ? `<p><span class="k">良い所</span>${esc(s.good)}</p>` : ''}${s.bad ? `<p><span class="k">気になる所</span>${esc(s.bad)}</p>` : ''}</article>`).join('')
+  return head('scope', p)
+    + `<div class="cols"><div><h3>やること</h3><ul class="plain">${doList}</ul></div><div class="dont"><h3>やらないこと</h3><ul class="plain">${dontList}</ul></div></div>`
+    + `<h3>差し替えの候補</h3>${swaps ? `<div class="swaps">${swaps}</div>` : '<p class="empty">差し替えの候補はありません。</p>'}`
+    + (p.recommend ? `<p class="rec">${esc(p.recommend)}</p>` : '')
+    + asks(p.asks)
+    + (p.requests?.length ? `<section class="asks"><h3>お願いすること</h3><ul class="plain">${p.requests.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : '')
+}
+
+/** Renders the mock panel. */
+function mock() {
+  const p = ph('mock')
+  const meta = [p.commit ? `撮ったコミット ${esc(p.commit)}` : '', p.url ? `<a href="${esc(p.url)}">モックを開く</a>` : ''].filter(Boolean).join('</span><span>')
+  return head('mock', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('mock') + asks(p.asks)
+}
+
+/** Renders the technical panel from the authored fragment. */
+function tech() {
+  const p = ph('tech')
+  const html = document.getElementById('tech-html').innerHTML.trim()
+  return head('tech', p) + (html ? `<div class="tech">${html}</div>` : '<p class="empty">まだありません。</p>') + asks(p.asks)
+}
+
+/** Renders the implementation panel. */
+function impl() {
+  const p = ph('impl')
+  const meta = [p.commit ? `撮ったコミット ${esc(p.commit)}` : '', p.build ? `版 ${esc(p.build)}` : ''].filter(Boolean).join('</span><span>')
+  return head('impl', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('impl') + asks(p.asks)
+}
+
+/** Renders the on-device panel. */
+function device() {
+  const p = ph('device')
+  const marks = { ok: ['ok', '済'], ng: ['ng', '✕'] }
+  const checks = (p.checks ?? []).map((c) => {
+    const [cls, txt] = marks[c.result] ?? ['', '―']
+    return `<li class="check"><span class="mark ${cls}">${txt}</span><span>${esc(c.text)}${c.note ? `<span class="diff">${esc(c.note)}</span>` : ''}</span></li>`
+  }).join('')
+  const issues = (p.issues ?? []).map((i) => `<li>${esc(i.text)}${i.next ? `<span class="diff">→ ${esc(i.next)}</span>` : ''}</li>`).join('')
+  const meta = [p.build ? `版 ${esc(p.build)}` : '', p.installed ? `入れた日 ${esc(p.installed)}` : ''].filter(Boolean).join('</span><span>')
+  return head('device', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '')
+    + (checks ? `<h3>確かめること</h3><ul class="checks">${checks}</ul>` : '<p class="empty">まだありません。</p>')
+    + (issues ? `<h3>見つかったこと</h3><ul class="plain">${issues}</ul>` : '')
+    + asks(p.asks)
+}
+
+const render = { scope, mock, tech, impl, device }
+document.title = `段 ${D.stage} ${D.title}`
+document.getElementById('num').textContent = `段 ${D.stage}　${NAME}`
+document.getElementById('title').textContent = D.title ?? ''
+document.getElementById('goal').textContent = D.goal ?? ''
+if (D.note) { const n = document.getElementById('note'); n.textContent = D.note; n.hidden = false }
+const current = PHASES.find((x) => x[0] === D.phase)
+document.getElementById('now').innerHTML = D.phase === 'done'
+  ? '<b>この段は終わりました</b>'
+  : current ? `いま: <b>${current[1]}</b>・${esc(STATUS[ph(D.phase).status] ?? '')}` : ''
+document.getElementById('tabs').innerHTML = PHASES.map(([k, label]) =>
+  `<a class="tab" href="#${k}" role="tab" id="t-${k}" aria-controls="p-${k}"><span class="dot ${esc(ph(k).status ?? 'todo')}"></span>${label}</a>`).join('')
+for (const [k] of PHASES) document.getElementById(`p-${k}`).innerHTML = render[k]()
+
+for (const img of document.querySelectorAll('.frame img')) {
+  const miss = () => img.parentElement.classList.add('missing')
+  img.addEventListener('error', miss)
+  if (img.complete && img.naturalWidth === 0) miss()
+}
+
+/** Shows the panel named in the hash, or the current phase. */
+function show() {
+  const h = location.hash.slice(1)
+  const key = PHASES.some((x) => x[0] === h) ? h : (current ? D.phase : 'scope')
+  for (const [k] of PHASES) {
+    document.getElementById(`p-${k}`).hidden = k !== key
+    document.getElementById(`t-${k}`).setAttribute('aria-selected', String(k === key))
+  }
+}
+window.addEventListener('hashchange', show)
+show()
+
+const lb = document.getElementById('lb')
+let list = []
+let at = 0
+let kind = 'mock'
+
+/** Draws the shot at the current position in the viewer. */
+function draw() {
+  const s = list[at]
+  const one = (dir, label) => `<div>${label ? `<small>${label}</small>` : ''}<img src="shots/${dir}/${esc(s.id)}.jpg" alt="${esc(s.caption)}"></div>`
+  lb.querySelector('.pics').innerHTML = kind === 'impl' ? one('mock', 'モック') + one('impl', '実装') : one('mock', '')
+  lb.querySelector('.cap').textContent = `${at + 1}/${list.length}　${s.caption}`
+}
+
+/** Moves the viewer by the given step. */
+function step(n) {
+  at = (at + n + list.length) % list.length
+  draw()
+}
+
+document.getElementById('main').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-open]')
+  if (!b) return
+  kind = b.closest('#p-impl') ? 'impl' : 'mock'
+  list = shots()
+  at = Math.max(0, list.findIndex((s) => s.id === b.dataset.open))
+  draw()
+  lb.hidden = false
+  lb.querySelector('[data-lb=close]').focus()
+})
+lb.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-lb]')?.dataset.lb
+  if (a === 'prev') step(-1)
+  else if (a === 'next') step(1)
+  else if (a === 'close' || e.target === lb) lb.hidden = true
+})
+document.addEventListener('keydown', (e) => {
+  if (lb.hidden) return
+  if (e.key === 'Escape') lb.hidden = true
+  if (e.key === 'ArrowLeft') step(-1)
+  if (e.key === 'ArrowRight') step(1)
+})
+})()
+</script>
+</body>
+</html>

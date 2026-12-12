@@ -11,6 +11,7 @@
       "!docs/records/decks/early",
       "!docs/design/sketches",
       "!docs/records/sketches",
+      "!.claude/skills/**/SKILL.md",
       "!**/*.d.ts",
       "!apps/mobile/.expo",
       "!apps/mobile/expo-env.d.ts"
