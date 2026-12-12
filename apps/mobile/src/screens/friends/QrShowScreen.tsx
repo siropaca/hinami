@@ -50,8 +50,12 @@ function clock(sec: number): string {
   return `${m}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`
 }
 
-/** The page's title, at its head and in the row once it has scrolled away. */
-const pageTitleText = 'QR コードを見せる'
+/**
+ * The page's title, at its head and in the row once it has scrolled away: what the page is for,
+ * not the means. The friend list's section and the friends tab's button say the same (2026-12-12,
+ * the maker: 「コードを見せるはセンスがない。友達を追加とかがいいと思う」).
+ */
+const pageTitleText = '友だちを追加'
 
 /**
  * QR コードを見せる: the code to be read in person. Showing it is the request; the friend who
