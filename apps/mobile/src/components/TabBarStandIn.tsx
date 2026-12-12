@@ -10,42 +10,32 @@ import { Glass } from './Glass'
 import { Icon } from './Icon'
 import { useAnimatedTo } from './Motion'
 import { type SideBand, type Span, useSideBand } from './PhoneFrame'
-import { Text } from './Text'
 import { CountBadge } from './Unread'
 import { compactMaxWidth } from './widePage'
 
 /** The four tabs. */
 export type TabKey = 'days' | 'taste' | 'friends' | 'search'
 
+/**
+ * The four tabs, 検索 among them. The bar shows the symbols only; the names are what is read out
+ * (2026-12-12, the maker: タブバーからラベルをなくす / 検索ボタンもタブバーに含める).
+ */
 const tabs: ReadonlyArray<{
-  key: Exclude<TabKey, 'search'>
+  key: TabKey
   label: string
   icon: IconName
 }> = [
   { key: 'days', label: '日々', icon: 'days' },
   { key: 'taste', label: '好み', icon: 'taste' },
   { key: 'friends', label: '友だち', icon: 'friends' },
+  { key: 'search', label: '検索', icon: 'search' },
 ]
 
-/** A tab that holds pages (all but 検索). */
-export type PageTabKey = Exclude<TabKey, 'search'>
-
 /**
- * How a tab is drawn in the tab bar: its name and symbol (the search tab's folded tab button
- * shows the tab it returns to so).
- * @param key - The tab.
- * @returns Its name and symbol.
+ * Height of the tab bar capsule: with the names gone it is as tall as いまの食事の帯 above it, so
+ * the two capsules stack as a pair, and each tab is still 46pt to press.
  */
-export function tabLook(key: PageTabKey): {
-  readonly label: string
-  readonly icon: IconName
-} {
-  const t = tabs.find((x) => x.key === key)
-  return t ? { label: t.label, icon: t.icon } : { label: '日々', icon: 'days' }
-}
-
-/** Height of the tab bar capsule. */
-export const tabBarHeight = 62
+export const tabBarHeight = 54
 
 /** Props of TabBarStandIn. */
 export interface TabBarStandInProps {
@@ -55,8 +45,8 @@ export interface TabBarStandInProps {
 }
 
 /**
- * A stand-in for the iOS 26 tab bar on web and in the gallery: a glass capsule with three tabs
- * and the separate round search tab on the right. On iOS the real tab bar is drawn by the OS.
+ * A stand-in for the iOS 26 tab bar on web and in the gallery: one glass capsule with the four
+ * tabs as symbols, 検索 the last of them. On iOS the real tab bar is drawn by the OS.
  */
 export function TabBarStandIn({
   active,
@@ -73,104 +63,72 @@ export function TabBarStandIn({
   const position = useAnimatedTo(Math.max(index, 0))
   const tabWidth = Math.max(0, (barWidth - 8) / tabs.length)
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      <Glass
-        accessibilityRole="tablist"
-        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-        style={{
-          flex: 1,
-          height: tabBarHeight,
-          borderRadius: tabBarHeight / 2,
-          flexDirection: 'row',
-          padding: 4,
-        }}
-      >
-        {index >= 0 && tabWidth > 0 ? (
-          <Animated.View
-            pointerEvents="none"
+    <Glass
+      accessibilityRole="tablist"
+      onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
+      style={{
+        flex: 1,
+        height: tabBarHeight,
+        borderRadius: tabBarHeight / 2,
+        flexDirection: 'row',
+        padding: 4,
+      }}
+    >
+      {index >= 0 && tabWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 4,
+            bottom: 4,
+            left: Animated.add(Animated.multiply(position, tabWidth), 4),
+            width: tabWidth,
+            borderRadius: (tabBarHeight - 8) / 2,
+            backgroundColor: pill,
+          }}
+        />
+      ) : null}
+      {tabs.map((t) => {
+        const on = active === t.key
+        return (
+          <Pressable
+            key={t.key}
+            onPress={() => onSelect?.(t.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={
+              friendsBadge > 0 && t.key === 'friends'
+                ? `${t.label}、新しいお知らせ ${friendsBadge}`
+                : t.label
+            }
+            accessibilityState={{ selected: on }}
             style={{
-              position: 'absolute',
-              top: 4,
-              bottom: 4,
-              left: Animated.add(Animated.multiply(position, tabWidth), 4),
-              width: tabWidth,
+              flex: 1,
               borderRadius: (tabBarHeight - 8) / 2,
-              backgroundColor: pill,
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
-          />
-        ) : null}
-        {tabs.map((t) => {
-          const on = active === t.key
-          return (
-            <Pressable
-              key={t.key}
-              onPress={() => onSelect?.(t.key)}
-              accessibilityRole="tab"
-              accessibilityLabel={
-                friendsBadge > 0 && t.key === 'friends'
-                  ? `${t.label}、新しいお知らせ ${friendsBadge}`
-                  : t.label
-              }
-              accessibilityState={{ selected: on }}
-              style={{
-                flex: 1,
-                borderRadius: (tabBarHeight - 8) / 2,
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 1,
-              }}
-            >
-              <Icon
-                name={t.icon}
-                size={24}
-                color={on ? 'gold' : 'inkSecondary'}
+          >
+            <Icon
+              name={t.icon}
+              size={24}
+              color={on ? 'gold' : 'inkSecondary'}
+            />
+            {t.key === 'friends' && friendsBadge > 0 ? (
+              <CountBadge
+                count={friendsBadge}
+                size="small"
+                style={{
+                  position: 'absolute',
+                  top: 6,
+                  left: '50%',
+                  marginLeft: 7,
+                }}
               />
-              <Text
-                variant="caption2"
-                color={on ? 'gold' : 'inkSecondary'}
-                style={{ fontSize: 10.5, lineHeight: 13, fontWeight: '500' }}
-                allowFontScaling={false}
-              >
-                {t.label}
-              </Text>
-              {t.key === 'friends' && friendsBadge > 0 ? (
-                <CountBadge
-                  count={friendsBadge}
-                  size="small"
-                  style={{
-                    position: 'absolute',
-                    top: 5,
-                    left: '50%',
-                    marginLeft: 7,
-                  }}
-                />
-              ) : null}
-            </Pressable>
-          )
-        })}
-      </Glass>
-      <Glass
-        style={{
-          width: tabBarHeight,
-          height: tabBarHeight,
-          borderRadius: tabBarHeight / 2,
-        }}
-      >
-        <Pressable
-          onPress={() => onSelect?.('search')}
-          accessibilityRole="tab"
-          accessibilityLabel="検索"
-          accessibilityState={{ selected: active === 'search' }}
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Icon
-            name="search"
-            size={24}
-            color={active === 'search' ? 'gold' : 'inkSecondary'}
-          />
-        </Pressable>
-      </Glass>
-    </View>
+            ) : null}
+          </Pressable>
+        )
+      })}
+    </Glass>
   )
 }
 
@@ -318,10 +276,6 @@ export function SideTabBarStandIn({
     appearance === 'light'
       ? 'rgba(22, 19, 15, 0.06)'
       : 'rgba(255, 255, 255, 0.08)'
-  const all: ReadonlyArray<{ key: TabKey; label: string; icon: IconName }> = [
-    ...tabs,
-    { key: 'search', label: '検索', icon: 'search' },
-  ]
   return (
     <Glass
       accessibilityRole="tablist"
@@ -331,7 +285,7 @@ export function SideTabBarStandIn({
         padding: 3,
       }}
     >
-      {all.map((t) => {
+      {tabs.map((t) => {
         const on = active === t.key
         return (
           <Pressable
@@ -375,10 +329,8 @@ export function SideTabBarStandIn({
 export interface BottomChromeProps {
   /** The strip's content, drawn in its glass capsule. Leave out to draw no strip. */
   readonly strip?: ReactNode
-  /** The tab bar. Leave out to draw none (the search screen draws its own row). */
+  /** The tab bar. Leave out to keep its place empty. */
   readonly tabs?: TabBarStandInProps
-  /** What takes the tab bar's slot at the bottom of the page instead (the search field). */
-  readonly slot?: ReactNode
   /** Drawn just above the strip (a field that rides on the strip). */
   readonly children?: ReactNode
 }
@@ -390,12 +342,7 @@ export interface BottomChromeProps {
  * content area in the middle. Stand-in for web and the gallery.
  * @returns Chrome overlay.
  */
-export function BottomChrome({
-  strip,
-  tabs,
-  slot,
-  children,
-}: BottomChromeProps) {
+export function BottomChrome({ strip, tabs, children }: BottomChromeProps) {
   const insets = useSafeAreaInsets()
   const frame = useSafeAreaFrame()
   const band = useSideBand()
@@ -460,14 +407,13 @@ export function BottomChrome({
       {capsule ? (
         <View style={{ marginBottom: stripGap }}>{capsule}</View>
       ) : null}
-      {slot ??
-        (tabs ? (
-          <View style={{ height: tabBarHeight }}>
-            <TabBarStandIn {...tabs} />
-          </View>
-        ) : (
-          <View style={{ height: tabBarHeight }} />
-        ))}
+      {tabs ? (
+        <View style={{ height: tabBarHeight }}>
+          <TabBarStandIn {...tabs} />
+        </View>
+      ) : (
+        <View style={{ height: tabBarHeight }} />
+      )}
     </View>
   )
 }

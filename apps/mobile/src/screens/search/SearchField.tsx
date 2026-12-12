@@ -1,5 +1,4 @@
-import { type IconName, screenMargin } from '@hinami/design'
-import type { ReactNode } from 'react'
+import { screenMargin } from '@hinami/design'
 import { Pressable, TextInput, View } from 'react-native'
 import {
   useSafeAreaFrame,
@@ -10,26 +9,18 @@ import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { navBarHeight } from '../../components/NavBar'
 import { type SideBand, useSideBand } from '../../components/PhoneFrame'
-import {
-  BottomChrome,
-  chromeBottomSpace,
-  stripFrame,
-  stripGap,
-  stripHeight,
-  tabBarHeight,
-} from '../../components/TabBarStandIn'
+import { chromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { compactMaxWidth } from '../../components/widePage'
 import { fontOf, useTheme } from '../../theme/theme'
 
 /*
- * Stand-ins for the iOS 26 search tab on web and in the gallery. On iOS the OS draws all of
- * this (UISearchTab + the stack's search bar, see routes/search/SearchRoute.tsx):
- * - selecting the tab morphs the tab bar: the other tabs fold into one round button on the
- *   left and the bar becomes the search field;
- * - the field is activated at once, so it rises above the keyboard with a round close button;
- * - いまの食事の帯 stays above the bar while the keyboard is down.
- * These values are not design tokens; the real glass and keyboard belong to the OS.
+ * The search field of 検索 and the stand-in for the keyboard. 検索 is a tab like the others: the
+ * field is at the top of its page, under the large title, as a navigation stack's search field
+ * is (2026-12-12, the maker: 検索ページのテキストボックスはページの上部に持っていく). Before, it
+ * was the iOS 26 search tab, whose field took the tab bar's place at the bottom with the other
+ * tabs folded into a round button on its left. The keyboard is the OS's; these values are not
+ * design tokens.
  */
 
 /** Height of the search field capsule. */
@@ -47,17 +38,13 @@ export const searchPlaceholder = '記録を探す'
 /** The OS fixes the field's height, so its text grows only this far. */
 const fieldTextCap = 1.25
 
-/** Where the stand-in field is drawn. `native` draws nothing (iOS draws its own). */
-export type SearchFieldMode = 'native' | 'tabBar' | 'keyboard' | 'aboveStrip'
-
 /**
- * Where the OS puts the search field (measured on the iPhone Duo simulator, iOS 27.2). bottom:
- * an iPhone, in the tab bar's place. title: the Duo closed (the bars in the side band), at the
- * top of the page just under the large title, across the page. toolbar: the Duo open, at the top
- * right of the content area beside the large title (on the book, above the right page), while
- * the tab bar and the strip stay where they are.
+ * Where the search field goes. title: at the top of the page just under the large title, across
+ * the page (an iPhone, and the iPhone Duo closed). toolbar: on a content area wider than any
+ * iPhone (the Duo open), at its top right beside the large title (on the book, above the right
+ * page), as the OS puts a search field there (measured on the Duo simulator, iOS 27.2).
  */
-export type SearchFieldPlace = 'bottom' | 'title' | 'toolbar'
+export type SearchFieldPlace = 'title' | 'toolbar'
 
 /** Width of the field at the top right of a wide content area (measured, iOS 27.2). */
 export const toolbarFieldWidth = 240
@@ -69,29 +56,24 @@ export const toolbarFieldWidth = 240
 export function useSearchFieldPlace(): SearchFieldPlace {
   const band = useSideBand()
   const frame = useSafeAreaFrame()
-  if (band) return band.content.width > compactMaxWidth ? 'toolbar' : 'title'
-  return frame.width > compactMaxWidth ? 'toolbar' : 'bottom'
+  const width = band ? band.content.width : frame.width
+  return width > compactMaxWidth ? 'toolbar' : 'title'
 }
 
 /**
- * Space the content must leave at the bottom for the field (and the chrome around it).
- * @param mode - Where the field is.
+ * Space the content must leave at the bottom: for the keyboard while typing, else for the strip
+ * and the tab bar.
+ * @param keyboard - The keyboard is up.
  * @param bottomInset - Safe area bottom.
  * @param band - The side band, if the bars are there (iPhone Duo).
- * @param place - Where the field goes; away from the bottom it takes no room there.
  * @returns Points to pad.
  */
 export function fieldBottomSpace(
-  mode: SearchFieldMode,
+  keyboard: boolean,
   bottomInset: number,
   band?: SideBand,
-  place: SearchFieldPlace = 'bottom',
 ): number {
-  const chrome = chromeBottomSpace(bottomInset, band)
-  if (mode === 'keyboard')
-    return keyboardHeight + (place === 'bottom' ? fieldHeight : 0) + 24
-  if (mode === 'aboveStrip') return chrome + fieldHeight + stripGap
-  return chrome
+  return keyboard ? keyboardHeight + 24 : chromeBottomSpace(bottomInset, band)
 }
 
 /** Props of SearchField. */
@@ -241,127 +223,58 @@ export function SearchField({
   )
 }
 
-/** The tab the folded tab button returns to. */
-export interface BackTab {
-  readonly icon: IconName
-  readonly label: string
-}
-
-/** Props of SearchBar. */
-export interface SearchBarProps extends SearchFieldProps {
-  readonly mode: Exclude<SearchFieldMode, 'native'>
-  /** Shown in the folded tab button (the tab that was open before). */
-  readonly backTab?: BackTab
-  readonly onLeave?: () => void
+/** Props of TitleField. */
+export interface TitleFieldProps extends SearchFieldProps {
+  /** Close (x) beside the active field: empties it and lowers the keyboard. */
   readonly onCancel?: () => void
-  /** Conversion candidates above the keyboard (keyboard mode). */
-  readonly candidates?: readonly string[]
-  /** いまの食事の帯, drawn above the bar (tabBar mode in the gallery). */
-  readonly strip?: ReactNode
 }
 
 /**
- * The search field placed as iOS 26 places it: in the tab bar's slot with the folded tabs on
- * the left (tabBar), above the keyboard with a close button (keyboard), or, on the web app where
- * the tab bar stand-in stays, just above the strip (aboveStrip).
+ * The field under the large title, across the page. While the keyboard is up (focused), a round
+ * close button stands at its right, as the OS draws it beside an active search field.
  */
-export function SearchBar({
-  mode,
-  backTab = { icon: 'days', label: '日々' },
-  onLeave,
-  onCancel,
-  candidates,
-  strip,
-  ...field
-}: SearchBarProps) {
-  const insets = useSafeAreaInsets()
-  const band = useSideBand()
-  const place = useSearchFieldPlace()
-  if (mode !== 'aboveStrip' && place !== 'bottom') {
-    // iPhone Duo: the field is at the top (under the title, drawn by the screen, or at the top
-    // right of the content area), and the tab bar keeps its place with search selected.
-    return (
-      <>
-        {place === 'toolbar' ? (
-          <ToolbarField {...field} focused={mode === 'keyboard'} />
-        ) : null}
-        {mode === 'keyboard' ? (
-          <KeyboardAcross candidates={candidates} />
-        ) : (
-          <BottomChrome
-            strip={strip ?? undefined}
-            tabs={{ active: 'search', onSelect: () => onLeave?.() }}
-          />
-        )}
-      </>
-    )
-  }
-  if (mode === 'keyboard') {
-    return (
-      <View
-        pointerEvents="box-none"
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            marginHorizontal: 16,
-            marginBottom: 10,
-          }}
-        >
-          <SearchField {...field} focused />
-          <GlassIconButton
-            icon="close"
-            label="検索をやめる"
-            onPress={onCancel}
-            size={fieldHeight}
-          />
-        </View>
-        <KeyboardStandIn candidates={candidates} />
-      </View>
-    )
-  }
-  if (mode === 'aboveStrip') {
-    const frame = stripFrame(band?.pageWidth ?? 0, insets.bottom, band)
-    return (
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          left: 16,
-          right: 16,
-          bottom: frame.bottom + stripHeight + stripGap,
-          flexDirection: 'row',
-        }}
-      >
-        <SearchField {...field} />
-      </View>
-    )
-  }
+export function TitleField({ onCancel, ...field }: TitleFieldProps) {
   return (
-    <BottomChrome
-      strip={strip ?? undefined}
-      slot={
-        <View
-          style={{
-            height: tabBarHeight,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <GlassIconButton
-            icon={backTab.icon}
-            label={`${backTab.label}に戻る`}
-            onPress={onLeave}
-            size={fieldHeight}
-          />
-          <SearchField {...field} />
-        </View>
-      }
-    />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <SearchField {...field} />
+      {field.focused ? (
+        <GlassIconButton
+          icon="close"
+          label="検索をやめる"
+          onPress={onCancel}
+          size={fieldHeight}
+        />
+      ) : null}
+    </View>
+  )
+}
+
+/** Props of SearchOverlay. */
+export interface SearchOverlayProps extends SearchFieldProps {
+  /** Draw the keyboard stand-in (the gallery shows the moment of typing). */
+  readonly keyboard?: boolean
+  /** Conversion candidates above the keyboard. */
+  readonly candidates?: readonly string[]
+}
+
+/**
+ * What 検索 draws over its page: on a content area wider than any iPhone, the field at the top
+ * right (under the title it is drawn by the page itself), and the keyboard stand-in while typing.
+ * The strip and the tab bar are the tab layout's, with 検索 selected.
+ */
+export function SearchOverlay({
+  keyboard,
+  candidates,
+  ...field
+}: SearchOverlayProps) {
+  const place = useSearchFieldPlace()
+  return (
+    <>
+      {place === 'toolbar' ? (
+        <ToolbarField {...field} focused={keyboard} />
+      ) : null}
+      {keyboard ? <KeyboardAcross candidates={candidates} /> : null}
+    </>
   )
 }
 
@@ -393,7 +306,7 @@ function ToolbarField(props: SearchFieldProps) {
 }
 
 /**
- * The keyboard across the bottom of the content area, when the field is at the top.
+ * The keyboard across the bottom of the content area, over the strip and the tab bar.
  * @returns The keyboard.
  */
 function KeyboardAcross({

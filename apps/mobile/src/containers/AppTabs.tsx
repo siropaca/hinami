@@ -26,9 +26,10 @@ function Accessory() {
 }
 
 /**
- * The OS tab bar (iOS 26 Liquid Glass): 日々 · 好み · 友だち, and 検索 as the separate search tab.
- * いまの食事の帯 sits above it as the bottom accessory and shrinks into it when scrolling down.
- * Both are hidden inside a conversation (useBarsHidden).
+ * The OS tab bar (iOS 26 Liquid Glass): 日々 · 好み · 友だち · 検索, as symbols only; the hidden
+ * names are what VoiceOver reads. 検索 is a tab like the others (not the separate search tab), its
+ * field at the top of its page. いまの食事の帯 sits above the bar as the bottom accessory and
+ * shrinks into it when scrolling down. Both are hidden inside a conversation (useBarsHidden).
  */
 export default function AppTabs() {
   const { colors } = useTheme()
@@ -46,21 +47,22 @@ export default function AppTabs() {
       </NativeTabs.BottomAccessory>
       <NativeTabs.Trigger name="(days)">
         <NativeTabs.Trigger.Icon sf={icons.days.sf as SF} />
-        <NativeTabs.Trigger.Label>日々</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label hidden>日々</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(taste)">
         <NativeTabs.Trigger.Icon sf={icons.taste.sf as SF} />
-        <NativeTabs.Trigger.Label>好み</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label hidden>好み</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(friends)">
         <NativeTabs.Trigger.Icon sf={icons.friends.sf as SF} />
-        <NativeTabs.Trigger.Label>友だち</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label hidden>友だち</NativeTabs.Trigger.Label>
         {unseen > 0 ? (
           <NativeTabs.Trigger.Badge>{String(unseen)}</NativeTabs.Trigger.Badge>
         ) : null}
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(search)" role="search">
-        <NativeTabs.Trigger.Label>検索</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="(search)">
+        <NativeTabs.Trigger.Icon sf={icons.search.sf as SF} />
+        <NativeTabs.Trigger.Label hidden>検索</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   )

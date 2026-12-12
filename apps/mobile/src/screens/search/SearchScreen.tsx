@@ -33,11 +33,9 @@ import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import type { MealFocus } from '../types'
 import { qty } from './format'
 import {
-  type BackTab,
   fieldBottomSpace,
-  SearchBar,
-  SearchField,
-  type SearchFieldMode,
+  SearchOverlay,
+  TitleField,
   toolbarFieldWidth,
   useSearchFieldPlace,
 } from './SearchField'
@@ -423,7 +421,7 @@ export function SearchRestPage({
     <Screen
       bar
       contentStyle={{
-        paddingBottom: fieldBottomSpace('tabBar', insets.bottom, band),
+        paddingBottom: fieldBottomSpace(false, insets.bottom, band),
       }}
     >
       {vm.type === 'start' ? (
@@ -867,24 +865,19 @@ function noBack(): void {}
 export interface SearchScreenProps extends StartHandlers, ResultHandlers {
   readonly vm: SearchPageVM
   readonly query: string
-  /** Where the stand-in field is drawn; `native` when iOS draws the search field itself. */
-  readonly field: SearchFieldMode
+  /** The keyboard is up, the cursor in the field (the gallery draws a stand-in keyboard). */
+  readonly keyboard?: boolean
   readonly onQuery?: (q: string) => void
   readonly onSubmit?: () => void
   readonly onFocus?: () => void
   /** Close (x) next to the active field. */
   readonly onCancel?: () => void
-  /** The folded tab button on the left of the field. */
-  readonly onLeave?: () => void
   /** 戻る at the top left of the results: back to the start page, the field emptied. */
   readonly onBack?: () => void
-  readonly backTab?: BackTab
   readonly onMap?: () => void
   /** Conversion candidates on the keyboard stand-in. */
   readonly candidates?: readonly string[]
-  /** いまの食事の帯 stand-in above the bar (gallery). */
-  readonly strip?: ReactNode
-  /** Put the cursor in the stand-in field when the screen opens (web). */
+  /** Put the cursor in the field when the screen opens. */
   readonly autoFocus?: boolean
   /**
    * Draw only this part of the start page or of the page when nothing matched (a spread's left
@@ -894,12 +887,14 @@ export interface SearchScreenProps extends StartHandlers, ResultHandlers {
 }
 
 /**
- * 検索: the iOS 26 search tab. Pressing the tab puts the cursor in the field at once. Before
- * typing it offers recent words and the kinds recorded most; while typing, the results settle in
- * section by section: kind pages, names, then shops and areas by month.
+ * 検索: a tab like the others, its field at the top of the page under the large title. Pressing
+ * the tab puts the cursor in the field at once. Before typing it offers recent words and the
+ * kinds recorded most; while typing, the results settle in section by section: kind pages,
+ * names, then shops and areas by month.
  */
 export function SearchScreen(props: SearchScreenProps) {
-  const { vm, field } = props
+  const { vm } = props
+  const keyboard = props.keyboard ?? false
   const s = useSpace()
   const insets = useSafeAreaInsets()
   const band = useSideBand()
@@ -914,7 +909,7 @@ export function SearchScreen(props: SearchScreenProps) {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentStyle={{
-          paddingBottom: fieldBottomSpace(field, insets.bottom, band, place),
+          paddingBottom: fieldBottomSpace(keyboard, insets.bottom, band),
         }}
         // The wordmark heads the start page as it heads the other tabs, and 検索 starts on the
         // line of their titles. Once something is typed the page is the results, one step in
@@ -946,15 +941,15 @@ export function SearchScreen(props: SearchScreenProps) {
         <Text variant="titleLarge" accessibilityRole="header">
           検索
         </Text>
-        {place === 'title' && field !== 'native' ? (
-          // iPhone Duo, closed: the OS puts the field just under the large title.
-          <View style={{ flexDirection: 'row', marginTop: s('space3') }}>
-            <SearchField
+        {place === 'title' ? (
+          <View style={{ marginTop: s('space3') }}>
+            <TitleField
               query={props.query}
-              focused={field === 'keyboard'}
+              focused={keyboard}
               onChangeText={props.onQuery}
               onSubmit={props.onSubmit}
               onFocus={props.onFocus}
+              onCancel={props.onCancel}
               autoFocus={props.autoFocus}
             />
           </View>
@@ -990,21 +985,15 @@ export function SearchScreen(props: SearchScreenProps) {
           />
         ) : null}
       </Screen>
-      {field === 'native' ? null : (
-        <SearchBar
-          mode={field}
-          query={props.query}
-          onChangeText={props.onQuery}
-          onSubmit={props.onSubmit}
-          onFocus={props.onFocus}
-          onCancel={props.onCancel}
-          onLeave={props.onLeave}
-          backTab={props.backTab}
-          candidates={props.candidates}
-          strip={props.strip}
-          autoFocus={props.autoFocus}
-        />
-      )}
+      <SearchOverlay
+        keyboard={keyboard}
+        query={props.query}
+        onChangeText={props.onQuery}
+        onSubmit={props.onSubmit}
+        onFocus={props.onFocus}
+        autoFocus={props.autoFocus}
+        candidates={props.candidates}
+      />
     </View>
   )
 }

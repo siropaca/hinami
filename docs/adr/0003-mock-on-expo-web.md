@@ -24,7 +24,7 @@
 - 記号は、iOS では SF Symbols を使い (トークンの決まり)、web と Android では同じ形の SVG を代わりに描く。SVG の元は `packages/design` に置く
 - 画面は「データを受け取って描くだけ」の部品にする。モックのデータはアプリの中の仮の店 (`src/mock/`) から渡す。本番では、同じ画面に本物のデータを渡す
 - 同じ画面の部品から、全画面を明暗、大きな文字、空の画面まで並べて見る一覧 (`/gallery`) を作る
-- OS の層 (タブバー、いまの食事の帯、検索のタブ) は、iOS では expo-router の NativeTabs (BottomAccessory、role="search") を使い、web では headless のタブ (`expo-router/ui`) で見た目の近い代わりを描く
+- OS の層 (タブバー、いまの食事の帯、検索のタブ) は、iOS では expo-router の NativeTabs (BottomAccessory、role="search") を使い、web では headless のタブ (`expo-router/ui`) で見た目の近い代わりを描く (2026-12-12 に、検索を検索の役のタブからふつうのタブに改め、role="search" は使わなくなった。欄は iOS でも web でも、ページが描く)
 
 ## 結果
 
