@@ -157,6 +157,73 @@ export function kindLabel(id: string | undefined): string {
   return kindName(id)
 }
 
+/**
+ * Names given as examples under the name field, by kind: what a name is like for that plate, in
+ * names any shop may use (no product or brand). A kind not listed falls back to its top kind.
+ */
+const nameExamples: Readonly<Record<string, string>> = {
+  coffee: '本日のブレンド、カフェラテ',
+  tea: 'ほうじ茶、アールグレイ',
+  ramen: '醤油ラーメン、味噌ラーメン',
+  udon: 'きつねうどん、釜玉うどん',
+  pasta: 'カルボナーラ、ボロネーゼ',
+  instant: '醤油味のカップ麺、焼きそば',
+  curry: 'チキンカレー、カツカレー',
+  donburi: '親子丼、海鮮丼',
+  onigiri: '鮭、梅',
+  bento: '幕の内弁当、のり弁',
+  bread: 'クロワッサン、食パン',
+  cake: 'いちごのショートケーキ、チーズケーキ',
+  wagashi: '草餅、どら焼き',
+  donut: 'オールドファッション、チョコのドーナツ',
+  pancake: 'バターと蜂蜜のパンケーキ',
+  sushi: '中トロ、玉子',
+  sashimi: '本日のお造り、鯛',
+  fish: '鯵の塩焼き、ぶりの照り焼き',
+  yakitori: 'ねぎま、つくね',
+  meat: '豚の生姜焼き、牛ハラミ',
+  egg: 'だし巻き、目玉焼き',
+  soup: '豚汁、あさりの味噌汁',
+  gyoza: '焼き餃子、水餃子',
+  pizza: 'マルゲリータ、きのこのピザ',
+  french: '鴨のコンフィ、本日の魚料理',
+  sake: '純米吟醸、ひやおろし',
+  wine: 'ハウスワインの赤、スパークリング',
+  whisky: 'シングルモルト、ハイボール',
+  cocktail: 'ジントニック、モヒート',
+  beer: '生ビール、黒ビール',
+}
+
+/** Examples by top kind, for その他の麺 and the like. */
+const groupExamples: Readonly<Record<string, string>> = {
+  ご飯: '親子丼、焼き鮭定食',
+  麺: '醤油ラーメン、ざるそば',
+  'パン・菓子': 'クロワッサン、季節のタルト',
+  肉: '豚の生姜焼き、牛ハラミ',
+  魚: '鯵の塩焼き、本日のお造り',
+  卵: 'だし巻き、目玉焼き',
+  汁: '豚汁、あさりの味噌汁',
+  中華: '麻婆豆腐、焼き餃子',
+  粉もの: '豚玉、たこ焼き',
+  洋食: 'オムライス、ハンバーグ',
+  飲み物: '本日のブレンド、ほうじ茶ラテ',
+  酒: '純米吟醸、ハウスワインの赤',
+}
+
+/**
+ * The examples under the name field for an item.
+ * @param kindId - The item's kind (judged from the photo, or chosen), if any.
+ * @returns 「例: 」 and names; the general ones when the kind is not known.
+ */
+export function nameExample(kindId: string | undefined): string {
+  const group = kindGroup(kindId)
+  const names =
+    (kindId && nameExamples[kindId]) ??
+    (group && groupExamples[group]) ??
+    'だし巻き、本日のブレンド、純米吟醸'
+  return `例: ${names}`
+}
+
 /** Words in a name that let the mock guess its kind, as AI would from the name. */
 const nameHints: ReadonlyArray<readonly [RegExp, string]> = [
   [/ブレンド|コーヒー|珈琲|ラテ|マンデリン|エスプレッソ/, 'coffee'],
@@ -1442,6 +1509,7 @@ function formItem(
     previous: previousOf(state, name, l.at),
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
+    example: nameExample(kindId),
     removed: regroup.removed.includes(l.key),
     keptIn: item.keptIn?.id,
     similar:
@@ -1560,6 +1628,7 @@ function noPhotoForm(
     previous: previousOf(state, name, state.now),
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
+    example: nameExample(kindId),
     removed: false,
     similar: false,
     actions: [],

@@ -67,7 +67,6 @@ function PhotoPage({
       <NameField
         item={item}
         width={inner}
-        asking={!item.name.trim()}
         last={last}
         inputRef={inputRef}
         onName={onName}

@@ -320,9 +320,6 @@ function QuietRow({
 /** What an item's block needs from the page. */
 interface ItemProps extends RecordFormScreenProps {
   readonly item: RecordItemVM
-  /** The field being written, if any. */
-  readonly focused?: string
-  readonly setFocused: (key: string | undefined) => void
   /** The next name to write after this one (次へ), if any. */
   readonly next?: string
   readonly inputs: Map<string, TextInputInstance>
@@ -340,8 +337,6 @@ interface ItemProps extends RecordFormScreenProps {
 function ItemBlock(props: ItemProps) {
   const {
     item,
-    focused,
-    setFocused,
     next,
     inputs,
     openMenu,
@@ -368,7 +363,6 @@ function ItemBlock(props: ItemProps) {
       />
     )
   const menuOpen = openMenu === item.key
-  const asking = focused ? focused === item.key : item.ask
   const trailing = (
     <View
       style={{ flexDirection: 'row', alignItems: 'center', gap: s('space4') }}
@@ -420,7 +414,6 @@ function ItemBlock(props: ItemProps) {
           <NameField
             item={item}
             width={fieldWidth}
-            asking={asking}
             last={next === undefined}
             trailing={trailing}
             autoFocus={autoFocus}
@@ -429,8 +422,6 @@ function ItemBlock(props: ItemProps) {
               else inputs.delete(item.key)
             }}
             onName={(name) => onName?.(item.key, name)}
-            onFocus={() => setFocused(item.key)}
-            onBlur={() => setFocused(undefined)}
             onNext={() => {
               if (next) inputs.get(next)?.focus()
             }}
@@ -546,7 +537,6 @@ interface PageProps extends RecordFormScreenProps {
 function FormPage(props: PageProps) {
   const { vm, index, onPickAgain, onPlace, onSelect, onToggle, onKept } = props
   const s = useSpace()
-  const [focused, setFocused] = useState<string | undefined>()
   const [openMenu, setMenu] = useState<string | undefined>(props.menu)
   const [pinned, setPinned] = useState(0)
   const tops = useRef<number[]>([])
@@ -630,16 +620,25 @@ function FormPage(props: PageProps) {
                   locked={meal.placeLocked}
                   onPress={() => onPlace?.(meal.id)}
                 />
-                {meal.items.map((item) => (
+                {/* Every row written or chosen sits on its own rule: the place here, the name on its
+                    ink line, the kind on the rule under it. Items are parted by room, not by a rule
+                    of their own, which would double the kind's. */}
+                <Rule
+                  style={{ marginTop: index ? s('space3') : s('space5') }}
+                />
+                {meal.items.map((item, ii) => (
                   <View
                     key={item.key}
-                    style={{ zIndex: openMenu === item.key ? 20 : undefined }}
+                    style={{
+                      zIndex: openMenu === item.key ? 20 : undefined,
+                      marginTop:
+                        index || ii === 0
+                          ? index
+                            ? s('space3')
+                            : s('space5')
+                          : s('space8'),
+                    }}
                   >
-                    <Rule
-                      style={{
-                        marginVertical: index ? s('space3') : s('space5'),
-                      }}
-                    />
                     {index ? (
                       <IndexRow
                         item={item}
@@ -651,8 +650,6 @@ function FormPage(props: PageProps) {
                       <ItemBlock
                         {...props}
                         item={item}
-                        focused={focused}
-                        setFocused={setFocused}
                         next={nextOf(item.key)}
                         inputs={inputs}
                         openMenu={openMenu}
@@ -663,6 +660,11 @@ function FormPage(props: PageProps) {
                         }}
                       />
                     )}
+                    {/* A row without fields (the spread's index, a photo not saved) sits on a rule
+                        of its own. */}
+                    {index || !saving(item) ? (
+                      <Rule style={{ marginTop: s('space3') }} />
+                    ) : null}
                   </View>
                 ))}
               </FadeIn>
@@ -779,7 +781,6 @@ export function RecordFormSpread(props: RecordFormSpreadProps) {
                 <NameField
                   item={open}
                   width={width}
-                  asking={!open.name.trim()}
                   last
                   autoFocus={autoFocus}
                   onName={(name) => onName?.(open.key, name)}

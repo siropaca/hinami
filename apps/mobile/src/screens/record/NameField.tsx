@@ -1,21 +1,21 @@
 import { emWidth } from '@hinami/design'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { TextInput, type TextInputInstance, View } from 'react-native'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'
 import type { RecordItemVM } from './types'
 
 /**
- * The name field: a mincho line ruled in ink, as tall as its lines. The question and the examples
- * stand only on the field being written (the next one to write when none is): the others carry
- * only their label, so a page of many photos does not read as a column of blanks. 外す and the
- * item's 「…」 sit at the right of the label's line.
+ * The name field: a mincho line ruled in ink, as tall as its lines. Every field without a name
+ * shows the question and examples, so no field is a bare line; the examples follow the item's kind
+ * (カレー → チキンカレー、カツカレー), so a page of many photos does not repeat one line, and each
+ * says what a name is like for that plate. They stay while it is written and
+ * go once it has a name. 外す and the item's 「…」 sit at the right of the label's line.
  * @returns Field.
  */
 export function NameField({
   item,
   width,
-  asking,
   last,
   inputRef,
   trailing,
@@ -28,8 +28,6 @@ export function NameField({
   readonly item: RecordItemVM
   /** Width of the field, to size it to its lines. */
   readonly width: number
-  /** Shows the question and the examples. */
-  readonly asking: boolean
   /** No name after it: the return key says 完了. */
   readonly last: boolean
   readonly inputRef?: (input: TextInputInstance | null) => void
@@ -43,6 +41,7 @@ export function NameField({
   const { colors, platform } = useTheme()
   const s = useSpace()
   const scale = useTextScale()
+  const [focused, setFocused] = useState(false)
   const nameSize = 20 * scale
   const nameLines = Math.min(
     4,
@@ -67,10 +66,16 @@ export function NameField({
         ref={inputRef}
         value={item.name}
         onChangeText={onName}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        onFocus={() => {
+          setFocused(true)
+          onFocus?.()
+        }}
+        onBlur={() => {
+          setFocused(false)
+          onBlur?.()
+        }}
         autoFocus={autoFocus}
-        placeholder={asking ? '何を口にしましたか？' : undefined}
+        placeholder="何を口にしましたか？"
         placeholderTextColor={colors.inkPlaceholder}
         accessibilityLabel="名前"
         accessibilityHint={
@@ -94,9 +99,9 @@ export function NameField({
           overflow: 'hidden',
         }}
       />
-      {asking ? (
+      {focused || !item.name.trim() ? (
         <Text variant="caption" color="inkSecondary">
-          例: だし巻き、本日のブレンド、純米吟醸
+          {item.example}
         </Text>
       ) : null}
     </View>

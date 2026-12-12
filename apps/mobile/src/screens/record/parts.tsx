@@ -14,7 +14,11 @@ import {
   SafeAreaInsetsContext,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
-import { GlassIconButton, PrimaryButton } from '../../components/Controls'
+import {
+  GlassIconButton,
+  PrimaryButton,
+  TextLink,
+} from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
@@ -302,8 +306,8 @@ export function JoinPill({
  * The place of a meal being recorded (the preview, the head of a meal on the record form): the
  * shop, 家 or the area in the shop's ink, the gold 場所を変更 at the right always (a shop found by
  * itself can be wrong, so the way to change it stays in sight), and under it what the value is.
- * The line is one button, read as 喫茶 ゆげ、場所を変更, and opens 場所の変更. Locked (the lock
- * screen, photos already recorded), it is only read.
+ * Only 場所を変更 is pressed: it is a text button, and a text button is pressed on its words, not
+ * on the row around it. Locked (the lock screen, photos already recorded), it is only read.
  * @returns Place line.
  */
 export function PlaceLine({
@@ -324,18 +328,7 @@ export function PlaceLine({
   const s = useSpace()
   const under = (notes ?? []).filter(Boolean)
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={locked}
-      accessibilityRole={locked ? undefined : 'button'}
-      accessibilityLabel={locked ? name : `${name}、場所を変更`}
-      style={({ pressed }) => ({
-        minHeight: 44,
-        justifyContent: 'center',
-        gap: 2,
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
+    <View style={{ minHeight: 44, justifyContent: 'center', gap: 2 }}>
       <View
         style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
       >
@@ -348,9 +341,9 @@ export function PlaceLine({
           {name}
         </Text>
         {locked ? null : (
-          <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
+          <TextLink variant="subhead" onPress={onPress}>
             場所を変更
-          </Text>
+          </TextLink>
         )}
       </View>
       {under.map((t) => (
@@ -358,7 +351,7 @@ export function PlaceLine({
           {t}
         </Text>
       ))}
-    </Pressable>
+    </View>
   )
 }
 

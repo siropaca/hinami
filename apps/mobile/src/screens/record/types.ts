@@ -160,6 +160,8 @@ export interface RecordItemVM {
   readonly slipName: string
   /** The chosen kind's top kind (Kind.group): its mark stands faintly behind the name. */
   readonly kindGroup?: string
+  /** Names like the one asked for, by the kind (カレー → チキンカレー、カツカレー), shown under the field. */
+  readonly example: string
   /** Taken out (外す): not saved; 戻す puts it back. */
   readonly removed: boolean
   /** Already recorded (the OS picker cannot leave it out): the meal it is in. Never saved again. */
