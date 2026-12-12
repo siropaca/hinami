@@ -50,7 +50,6 @@ import {
   placeName,
   placeTitle,
   previousOf,
-  stampDateOf,
   thumbOf,
 } from './selectors'
 import {
@@ -857,15 +856,13 @@ function cameraPage(state: MockState, place?: Place): CameraPageVM {
 /**
  * Builds the camera.
  * @param state - Mock state.
- * @param opts - Permission, the lock screen, or the place chosen before it opened.
+ * @param opts - Permission, or the place chosen before it opened.
  * @returns The camera.
  */
 export function selectCamera(
   state: MockState,
   opts: {
     readonly permission?: 'granted' | 'denied'
-    readonly locked?: boolean
-    readonly lockedKept?: boolean
     /** The place chosen before the camera opened (ここで記録 on その場所の食事). */
     readonly place?: Place
   } = {},
@@ -873,12 +870,10 @@ export function selectCamera(
   const permission = opts.permission ?? 'granted'
   const subject = nextSubject(state)
   return {
-    join: opts.locked ? { label: 'ロック中' } : selectJoin(state, opts.place),
+    join: selectJoin(state, opts.place),
     preview: photos[subject.photo] ?? photoFallback(),
     permission,
-    locked: opts.locked,
-    keptStamp: opts.lockedKept ? stampDateOf(state.now) : undefined,
-    page: opts.locked ? undefined : cameraPage(state, opts.place),
+    page: cameraPage(state, opts.place),
   }
 }
 
@@ -890,8 +885,6 @@ export interface PreviewOptions {
   readonly here?: Where
   /** Home is not remembered yet: the place line adds how to choose 家. */
   readonly homeUnknown?: boolean
-  /** Shot from the lock screen. */
-  readonly locked?: boolean
 }
 
 /**
@@ -937,29 +930,17 @@ export function selectPreview(
   } = {},
 ): PreviewVM {
   const subject = nextSubject(state)
-  const open = opts.locked ? undefined : openMealFor(state, opts.place)
-  const where = opts.locked
-    ? (opts.here ?? { type: 'area' as const, area: mockArea })
-    : shotWhere(state, opts.place, opts.here)
+  const open = openMealFor(state, opts.place)
+  const where = shotWhere(state, opts.place, opts.here)
   const choice = opts.choice
   const joins = open !== undefined && !(choice && splitsFrom(open, choice))
   const prints = open ? itemsOf(state, open) : []
-  const place = opts.locked
-    ? // Provisional (recording.md 決めていないこと): the place is chosen after unlocking.
-      {
-        name: previewPlace(where, undefined, {}).name,
-        note: 'ロックを解除すると、場所を選べます',
-      }
-    : previewPlace(where, choice, opts)
   return {
     photo: photos[subject.photo] ?? photoFallback(),
-    join: opts.locked
-      ? { label: 'ロック中' }
-      : joins
-        ? { label: 'いまの食事に足す', title: `${prints.length + 1}品目` }
-        : { label: '新しい食事' },
-    place,
-    locked: opts.locked,
+    join: joins
+      ? { label: 'いまの食事に足す', title: `${prints.length + 1}品目` }
+      : { label: '新しい食事' },
+    place: previewPlace(where, choice, opts),
   }
 }
 
@@ -1038,7 +1019,8 @@ function timeField(at: Date, edit: RecordEdit, hasPhoto: boolean): FieldVM {
 }
 
 /**
- * Builds the confirm card of a kept item.
+ * Builds the confirm card of a kept item. No 前にも, as on 編集する of a meal: the card edits a saved
+ * item (2026-12-12, the maker: 食事の編集では「4回目です…」を出さない).
  * @param state - Mock state.
  * @param itemId - The item.
  * @param edit - What was changed so far.
@@ -1083,12 +1065,6 @@ export function selectConfirm(
       opts,
     ),
     memo,
-    previous: previousOf(
-      state,
-      memo.split('\n')[0],
-      meal?.at ?? state.now,
-      item.id,
-    ),
   }
 }
 
@@ -1707,9 +1683,8 @@ export function memoWithName(
 }
 
 /**
- * One item of a recorded meal on the record form (編集する of the meal).
- * @param state - Mock state.
- * @param meal - Its meal.
+ * One item of a recorded meal on the record form (編集する of the meal). No 前にも: a page that
+ * edits a saved record does not look back; the meal's 食事の詳細 has it (2026-12-12, the maker).
  * @param item - The item.
  * @param more - The items joined to it (ほかの品とまとめる), drawn under its photo.
  * @param actions - What its 「…」 offers.
@@ -1717,8 +1692,6 @@ export function memoWithName(
  * @returns The item.
  */
 function mealEditItem(
-  state: MockState,
-  meal: Meal,
   item: Item,
   more: readonly Item[],
   actions: readonly RecordItemAction[],
@@ -1738,7 +1711,6 @@ function mealEditItem(
     name,
     ask: false,
     kind: kindField(item.kindId || undefined, edit.kindId),
-    previous: previousOf(state, name, meal.at, item.id),
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
     example: nameExample(kindId),
@@ -1810,7 +1782,7 @@ export function selectMealEditForm(
           if (tops.length > 1) actions.push('join')
           if (index > 0) actions.push('cut')
           if (more.length > 0) actions.push('unfold')
-          return mealEditItem(state, meal, item, more, actions, edits)
+          return mealEditItem(item, more, actions, edits)
         }),
         canJoinEarlier: gi > 0,
       }

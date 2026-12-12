@@ -14,14 +14,7 @@ export function useConfirmActions(
   setMemo: (m: string) => void,
 ): Pick<
   ConfirmScreenProps,
-  | 'onMeal'
-  | 'onKind'
-  | 'onPlace'
-  | 'onTime'
-  | 'onShare'
-  | 'onAlsoIn'
-  | 'onMemo'
-  | 'onPrevious'
+  'onMeal' | 'onKind' | 'onPlace' | 'onTime' | 'onShare' | 'onAlsoIn' | 'onMemo'
 > {
   const router = useRouter()
   const draft = useRecordDraft()
@@ -37,8 +30,5 @@ export function useConfirmActions(
     onAlsoIn: (name) =>
       updateEdit(key, { added: [...(edit.added ?? []), name] }),
     onMemo: setMemo,
-    // これまでの記録 opens over the card; the card stays under it until a time is opened.
-    onPrevious: (itemId) =>
-      router.push({ pathname: '/previous/[id]', params: { id: itemId } }),
   }
 }

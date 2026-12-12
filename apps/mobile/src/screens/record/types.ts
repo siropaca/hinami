@@ -23,7 +23,7 @@ export interface FieldVM {
 
 /** Which meal the next record joins (top of the camera and of the record form). */
 export interface JoinVM {
-  /** いまの食事, 新しい食事, ロック中, or 撮り直し. */
+  /** いまの食事, 新しい食事, or 撮り直し. */
   readonly label: string
   readonly title?: string
 }
@@ -51,10 +51,6 @@ export interface CameraVM {
   /** Stand-in for the live preview. */
   readonly preview: Photo
   readonly permission: 'granted' | 'denied'
-  /** Opened from the lock screen (no screen to return to). */
-  readonly locked?: boolean
-  /** Locked camera after a shot: the date stamp (26.11.29). */
-  readonly keptStamp?: string
   /** The page the shots are pasted on, beside the viewfinder on a spread. */
   readonly page?: CameraPageVM
 }
@@ -81,12 +77,10 @@ export interface PreviewVM {
   /**
    * Which meal it joins, in the same capsule as the camera's, between × and 「…」: 新しい食事,
    * いまの食事に足す · 2品目 with that meal's prints (so another shop is noticed before reading,
-   * はしご), ロック中.
+   * はしご).
    */
   readonly join: JoinVM
   readonly place: PreviewPlaceVM
-  /** Shot from the lock screen: the place is chosen after unlocking, and there is no 「…」. */
-  readonly locked?: boolean
 }
 
 /** Something else in the photo that can become an item. */
@@ -121,7 +115,6 @@ export interface ConfirmVM {
   /** Only when there are friends. */
   readonly share?: FieldVM
   readonly memo: string
-  readonly previous?: PreviousVM
 }
 
 /** The confirmation shown when × would throw something away. */
@@ -154,6 +147,7 @@ export interface RecordItemVM {
    */
   readonly ask: boolean
   readonly kind: FieldVM
+  /** 前にも: only on an item being recorded, not on 編集する of a saved meal. */
   readonly previous?: PreviousVM
   /** What the slip shows when there is no photo: the name, else the kind. */
   readonly slipName: string

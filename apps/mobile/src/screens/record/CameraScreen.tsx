@@ -28,7 +28,6 @@ import { photoUri } from '../../components/Photo'
 import { PhotoCorners } from '../../components/PhotoCorners'
 import { bottomEdge, HeadingGroup } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
-import { DateStamp } from '../../components/Stamp'
 import { measureInWindow, type WindowBox } from '../../components/stripAnchor'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
@@ -324,43 +323,7 @@ function CameraBody({ vm, onClose, onShutter, onSettings }: CameraScreenProps) {
       >
         <GlassIconButton icon="close" label="閉じる" onPress={onClose} />
         <View style={{ flex: 1, alignItems: 'center' }}>
-          {vm.keptStamp ? (
-            <Glass style={{ borderRadius: 24, minHeight: 44 }}>
-              <View
-                accessible
-                accessibilityLabel="保存しました。ロックを解除すると、日々で見られます"
-                accessibilityLiveRegion="polite"
-                style={{
-                  minHeight: 44,
-                  paddingLeft: 6,
-                  paddingRight: 14,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <DateStamp size={34} date={vm.keptStamp} />
-                <View>
-                  <Text
-                    variant="footnote"
-                    style={{ fontWeight: '600' }}
-                    maxFontSizeMultiplier={1.3}
-                  >
-                    保存しました
-                  </Text>
-                  <Text
-                    variant="caption2"
-                    color="inkSecondary"
-                    maxFontSizeMultiplier={1.3}
-                  >
-                    開くと日々で見られます
-                  </Text>
-                </View>
-              </View>
-            </Glass>
-          ) : (
-            <JoinPill join={vm.join} icon={vm.locked ? 'lock' : undefined} />
-          )}
+          <JoinPill join={vm.join} />
         </View>
         <FlashButton on={flash} onToggle={() => setFlash((f) => !f)} />
       </View>

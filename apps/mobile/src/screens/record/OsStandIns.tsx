@@ -13,17 +13,15 @@ import Svg, {
   Stop,
 } from 'react-native-svg'
 import { Glass } from '../../components/Glass'
-import { Icon } from '../../components/Icon'
 import { SymbolMark } from '../../components/Logo'
-import { bottomEdge } from '../../components/Screen'
 import { Text } from '../../components/Text'
 import { DarkTheme } from './parts'
 
 /*
- * Stand-ins for surfaces the OS draws: the lock screen with HINAMI's control, Control Center,
- * and notifications. Their look belongs to iOS; only what HINAMI puts in them is designed here.
- * Production: a Locked Camera Capture extension and a ControlWidget (iOS 18+), an App Intent for
- * the Action button, and expo-notifications for the pushes.
+ * Stand-ins for surfaces the OS draws: notifications on the lock screen. Their look belongs to
+ * iOS; only what HINAMI puts in them is designed here. The entry from the lock screen, Control
+ * Center and the Action button (a control that opens HINAMI's camera) was taken out of the spec
+ * until after the release (2026-12-12, the maker).
  */
 
 /** White of the OS lock screen text. */
@@ -107,203 +105,6 @@ function LockBase({ children }: { readonly children?: ReactNode }) {
       </View>
       {children}
     </View>
-  )
-}
-
-/**
- * A round control at the bottom of the lock screen.
- * @returns Control.
- */
-function LockControl({
-  children,
-  label,
-}: {
-  readonly children: ReactNode
-  readonly label: string
-}) {
-  return (
-    <Glass
-      accessible
-      accessibilityLabel={label}
-      style={{
-        width: 52,
-        height: 52,
-        borderRadius: 26,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {children}
-    </Glass>
-  )
-}
-
-/**
- * The lock screen with HINAMI's control in place of the flashlight: one press opens HINAMI's
- * camera without unlocking, and the shot is kept at once.
- */
-export function LockScreenStandIn() {
-  const insets = useSafeAreaInsets()
-  return (
-    <DarkTheme>
-      <LockBase>
-        <View
-          style={{
-            position: 'absolute',
-            left: 44,
-            right: 44,
-            bottom: bottomEdge(insets.bottom) + 18,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-          }}
-        >
-          <View style={{ alignItems: 'center', gap: 8 }}>
-            <Glass
-              style={{
-                borderRadius: 14,
-                paddingHorizontal: 10,
-                paddingVertical: 5,
-              }}
-            >
-              <Text variant="caption2" allowFontScaling={false}>
-                HINAMI で撮る
-              </Text>
-            </Glass>
-            <LockControl label="HINAMI で撮る">
-              <SymbolMark size={30} color={brandGold.base} />
-            </LockControl>
-          </View>
-          <LockControl label="カメラ">
-            <Icon name="camera" size={22} color={osWhite} />
-          </LockControl>
-        </View>
-      </LockBase>
-    </DarkTheme>
-  )
-}
-
-/** One generic Control Center tile, drawn as a quiet shape. */
-function Tile({
-  w = 1,
-  h = 1,
-  children,
-}: {
-  readonly w?: number
-  readonly h?: number
-  readonly children?: ReactNode
-}) {
-  const unit = 72
-  const gap = 14
-  return (
-    <Glass
-      style={{
-        width: unit * w + gap * (w - 1),
-        height: unit * h + gap * (h - 1),
-        borderRadius: w === 1 && h === 1 ? unit / 2 : 26,
-        padding: 14,
-        justifyContent: 'space-between',
-      }}
-    >
-      {children}
-    </Glass>
-  )
-}
-
-/**
- * Control Center with HINAMI's control, and the Action button set to it. Either opens HINAMI's
- * camera directly (コントロール → シャッター で終わる).
- */
-export function ControlCenterStandIn() {
-  const insets = useSafeAreaInsets()
-  return (
-    <DarkTheme>
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
-        <LockBase />
-        <View
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.55)',
-            paddingTop: insets.top + 40,
-            alignItems: 'center',
-            gap: 14,
-          }}
-        >
-          <View style={{ flexDirection: 'row', gap: 14 }}>
-            <Tile w={2} h={2} />
-            <Tile w={2} h={2} />
-          </View>
-          <View style={{ flexDirection: 'row', gap: 14 }}>
-            <Tile w={2}>
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
-              >
-                <SymbolMark size={34} color={brandGold.base} />
-                <View>
-                  <Text
-                    variant="footnote"
-                    color={osWhite}
-                    allowFontScaling={false}
-                    style={{ fontWeight: '600' }}
-                  >
-                    HINAMI
-                  </Text>
-                  <Text
-                    variant="caption2"
-                    color={osWhite}
-                    allowFontScaling={false}
-                  >
-                    写真を撮る
-                  </Text>
-                </View>
-              </View>
-            </Tile>
-            <Tile />
-            <Tile />
-          </View>
-          <View style={{ flexDirection: 'row', gap: 14 }}>
-            <Tile />
-            <Tile />
-            <Tile w={2} />
-          </View>
-          <Glass
-            style={{
-              marginTop: 28,
-              borderRadius: 22,
-              paddingHorizontal: 18,
-              paddingVertical: 14,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              width: 330,
-            }}
-          >
-            <View
-              style={{
-                width: 10,
-                height: 36,
-                borderRadius: 5,
-                backgroundColor: brandGold.base,
-              }}
-            />
-            <View style={{ flex: 1 }}>
-              <Text variant="caption2" color={osWhite} allowFontScaling={false}>
-                アクションボタン
-              </Text>
-              <Text
-                variant="footnote"
-                color={osWhite}
-                allowFontScaling={false}
-                style={{ fontWeight: '600' }}
-              >
-                HINAMI で撮る
-              </Text>
-            </View>
-          </Glass>
-        </View>
-      </View>
-    </DarkTheme>
   )
 }
 

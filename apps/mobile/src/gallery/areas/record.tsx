@@ -62,11 +62,7 @@ import {
 } from '../../screens/record/ConfirmScreen'
 import { JoinSheet } from '../../screens/record/JoinSheet'
 import { KindSheet } from '../../screens/record/KindSheet'
-import {
-  ControlCenterStandIn,
-  LockScreenStandIn,
-  NotificationsStandIn,
-} from '../../screens/record/OsStandIns'
+import { NotificationsStandIn } from '../../screens/record/OsStandIns'
 import { PickerScreen, PickerSpread } from '../../screens/record/PickerScreen'
 import { overPreviewDetent, PlaceSheet } from '../../screens/record/PlaceSheet'
 import {
@@ -931,7 +927,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'meal-sheet',
     area: 'record',
     title: 'いまの食事のシート (保存した直後)',
-    note: '帯を押すと開く。編集する (確認カード)、前にも、獲得したしるし、品を足す。取り消すは、いまの食事の間だけここに出す',
+    note: '帯を押すと開く。編集する (この食事の品がすべて並ぶ記録の入力)、前にも、獲得したしるし、品を足す。取り消すは、いまの食事の間だけここに出す',
     state: unlocked,
     wide: (s) => {
       const vm = selectMealSheet(s)
@@ -1218,14 +1214,6 @@ const screens: readonly GalleryEntry[] = [
       />
     ),
   },
-  {
-    ...cameraEntry,
-    id: 'preview-locked',
-    title: 'プレビュー (ロック中)',
-    note: 'ロック画面から撮ったとき。場所は選べず、ロックを解除すると選べると添える。「…」も出さない',
-    variants: ['light'],
-    render: (s) => <PreviewScreen vm={selectPreview(s, { locked: true })} />,
-  },
 
   /* ---- picker and confirm ---- */
   {
@@ -1333,8 +1321,8 @@ const screens: readonly GalleryEntry[] = [
   {
     id: 'confirm-second',
     area: 'record',
-    title: '確認カード (同じ食事 · 2品目、前にも)',
-    note: '前の品の店が最初から入る。打った名前 (ブレンド) を前にも記録していれば、時期と好みと何度目か',
+    title: '確認カード (同じ食事 · 2品目)',
+    note: '前の品の店が最初から入る。保存した品を編集する頁なので、前にも記録した名前 (ブレンド) でも「4回目です…」の前にもは出さない。前にもは食事の詳細と、いまの食事のシートに出る',
     variants: ['light', 'dark'],
     state: second,
     wide: (s) => {
@@ -1349,7 +1337,6 @@ const screens: readonly GalleryEntry[] = [
           onPlace={noop}
           onTime={noop}
           onShare={noop}
-          onPrevious={noop}
         />
       ) : null
     },
@@ -1366,7 +1353,6 @@ const screens: readonly GalleryEntry[] = [
             onPlace={noop}
             onTime={noop}
             onShare={noop}
-            onPrevious={noop}
           />
         </OverCard>
       ) : null
@@ -1617,7 +1603,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'meal-edit',
     area: 'record',
     title: '食事を編集する',
-    note: '食事の詳細の右上の「…」と、いまの食事のシートの「編集する」で開く。記録の入力と同じ頁に、この食事の品をすべて並べる。上の真ん中にどの食事か (昨日の食事)、その下に店の名前と「場所を変更」。品の「…」で、保存したあとでもまとめ直せる。写真のない品は名前で並ぶ。下は「完了」(確認カードと同じ)。品を 1 つだけ直すときは、品の写真から確認カード',
+    note: '食事の詳細の右上の「…」と、いまの食事のシートの「編集する」で開く。記録の入力と同じ頁に、この食事の品をすべて並べる。上の真ん中にどの食事か (昨日の食事)、その下に店の名前と「場所を変更」。品の「…」で、保存したあとでもまとめ直せる。写真のない品は名前で並ぶ。編集する頁なので、前にもは出さない (2026-12-12)。下は「完了」(確認カードと同じ)。品を 1 つだけ直すときは、品の写真から確認カード',
     variants: ['light', 'dark', 'large'],
     ...formEntryOf((s) => selectMealEditForm(s, 'm-1128-kuraya')),
   },
@@ -2046,35 +2032,6 @@ const screens: readonly GalleryEntry[] = [
   },
 
   /* ---- OS ---- */
-  {
-    ...cameraEntry,
-    id: 'lock',
-    title: 'ロック画面のコントロール',
-    note: '懐中電灯の位置に HINAMI のコントロール。ロックを解かずに HINAMI のカメラが開き、コントロール → シャッター → 保存で終わる',
-    variants: ['light'],
-    render: () => <LockScreenStandIn />,
-  },
-  {
-    ...cameraEntry,
-    id: 'lock-camera',
-    title: 'ロック中のカメラ (保存したあと)',
-    note: '戻る画面がないので、カメラのまま上に墨の印で知らせる。ロックを解いて開くと日々に戻り、帯で知らせる',
-    variants: ['light', 'large'],
-    render: (s) => (
-      <CameraScreen
-        vm={selectCamera(s, { locked: true, lockedKept: true })}
-        onClose={noop}
-      />
-    ),
-  },
-  {
-    ...cameraEntry,
-    id: 'lock-control',
-    title: 'コントロールセンター・アクションボタン',
-    note: 'コントロールセンターに置ける HINAMI のコントロールと、アクションボタンの割り当て。どれも HINAMI のカメラを直接開く',
-    variants: ['light'],
-    render: () => <ControlCenterStandIn />,
-  },
   {
     ...cameraEntry,
     id: 'push',

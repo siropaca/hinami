@@ -871,35 +871,6 @@ export function selectKindPage(
     })
   }
   const stamps = achievementStamps(state).filter((s) => s.kindId === kindId)
-  const nexts: Record<
-    string,
-    { tag: string; title: string; reason: string }[]
-  > = {
-    coffee: [
-      {
-        tag: '近い方向',
-        title: 'グアテマラの中煎り',
-        reason: '「大好き」のマンデリンと同じく、苦みとコクのある豆です',
-      },
-      {
-        tag: 'いつもと違う',
-        title: 'ケニアの浅煎り',
-        reason: '「好き」のエチオピアより、果実味の強い方向です',
-      },
-    ],
-    ramen: [
-      {
-        tag: '近い方向',
-        title: '煮干しの醤油',
-        reason: '「大好き」の中華そばと同じ、澄んだ醤油の一杯です',
-      },
-      {
-        tag: 'いつもと違う',
-        title: '鶏白湯',
-        reason: 'まだ記録のない、とろみのある方向です',
-      },
-    ],
-  }
   return {
     kindId,
     name: kind?.name ?? '',
@@ -919,7 +890,6 @@ export function selectKindPage(
         : undefined,
     subKinds: kind?.subKinds ?? [],
     pending,
-    next: nexts[kindId] ?? [],
     ranking,
     stamps,
     records: [...folded.values()],

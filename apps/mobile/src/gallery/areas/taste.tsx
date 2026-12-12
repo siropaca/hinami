@@ -236,22 +236,16 @@ export const entries: readonly GalleryEntry[] = [
     id: 'kind-page',
     area: 'taste',
     title: '種類のページ (コーヒー)',
-    note: '表紙 · 細かい種類 · 好みがまだの品 · 次に試す · 自分の順位 · この種類のしるし (印だけ) · すべての記録',
+    note: '表紙 · 細かい種類 · 好みがまだの品 · 自分の順位 · この種類のしるし (印だけ) · すべての記録',
     tab: 'taste',
     wide: (s) =>
       tasteSpread(s, {
         kindId: 'coffee',
-        page: (
-          <KindPageScreen
-            vm={selectKindPage(s, 'coffee')}
-            showLater
-            onMore={noop}
-          />
-        ),
+        page: <KindPageScreen vm={selectKindPage(s, 'coffee')} onMore={noop} />,
       }),
     render: (s) => {
       const vm = selectKindPage(s, 'coffee')
-      return <KindPageScreen vm={vm} showLater />
+      return <KindPageScreen vm={vm} />
     },
   },
   {
@@ -270,7 +264,6 @@ export const entries: readonly GalleryEntry[] = [
               ...vm,
               cover: undefined,
               pending: [],
-              next: [],
             }}
             onMore={noop}
           />
@@ -285,7 +278,6 @@ export const entries: readonly GalleryEntry[] = [
             ...vm,
             cover: undefined,
             pending: [],
-            next: [],
           }}
         />
       )
@@ -712,7 +704,6 @@ export const entries: readonly GalleryEntry[] = [
               ...vm,
               cover: undefined,
               pending: [],
-              next: [],
             }}
             onMore={noop}
           />
@@ -728,7 +719,6 @@ export const entries: readonly GalleryEntry[] = [
             ...vm,
             cover: undefined,
             pending: [],
-            next: [],
           }}
         />
       )

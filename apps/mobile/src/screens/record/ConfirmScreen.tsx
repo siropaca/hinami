@@ -14,7 +14,6 @@ import { TextLink } from '../../components/Controls'
 import { FadeIn } from '../../components/Motion'
 import { useSideBand } from '../../components/PhoneFrame'
 import { OriginalPhoto } from '../../components/Photo'
-import { PreviousLine } from '../../components/PreviousLine'
 import { Slip } from '../../components/Slip'
 import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
@@ -51,7 +50,6 @@ export interface ConfirmScreenProps {
   readonly onTime?: () => void
   readonly onShare?: () => void
   readonly onMemo?: (text: string) => void
-  readonly onPrevious?: (itemId: string) => void
 }
 
 /**
@@ -159,7 +157,6 @@ export function ConfirmAnswers({
   onTime,
   onShare,
   onMemo,
-  onPrevious,
 }: ConfirmScreenProps) {
   const s = useSpace()
   return (
@@ -174,15 +171,6 @@ export function ConfirmAnswers({
           <FieldRow label="見せ方" field={vm.share} onPress={onShare} />
         ) : null}
       </Fields>
-
-      {vm.previous ? (
-        <View style={{ marginTop: s('space2') }}>
-          <PreviousLine
-            text={vm.previous.text}
-            onPress={() => vm.previous && onPrevious?.(vm.previous.itemId)}
-          />
-        </View>
-      ) : null}
 
       {vm.alsoIn.length > 0 ? (
         <View style={{ marginTop: s('space6'), gap: s('space2') }}>

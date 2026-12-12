@@ -21,6 +21,11 @@ export interface MenuItem {
    * a uniform treatment across the items of a group).
    */
   readonly icon?: IconName
+  /**
+   * It takes something away (外す, このページを外す): label and symbol in shu, as UIMenu draws a
+   * destructive item in red (docs/design/direction.md, 破壊的な操作).
+   */
+  readonly destructive?: boolean
   readonly onPress: () => void
 }
 
@@ -145,12 +150,18 @@ export function MenuPanel({
                 }}
               >
                 {item.icon ? (
-                  <Icon name={item.icon} size={iconSize} color="ink" />
+                  <Icon
+                    name={item.icon}
+                    size={iconSize}
+                    color={item.destructive ? 'shu' : 'ink'}
+                  />
                 ) : null}
               </View>
             ) : null}
             <View style={{ flex: 1 }}>
-              <Text variant="body">{item.label}</Text>
+              <Text variant="body" color={item.destructive ? 'shu' : 'ink'}>
+                {item.label}
+              </Text>
               {item.note ? (
                 <Text variant="footnote" color="inkSecondary">
                   {item.note}

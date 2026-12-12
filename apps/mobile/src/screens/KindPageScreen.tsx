@@ -228,13 +228,11 @@ export interface KindPageScreenProps {
   readonly onPending?: () => void
   readonly onCompare?: () => void
   readonly onStamp?: (id: string) => void
-  /** Show the PHASE 2 section (次に試す). Its place is decided; PHASE 1 does not build it. */
-  readonly showLater?: boolean
 }
 
 /**
  * 種類のページ: one book of the user's taste for a kind. From the top: the cover (いまのいちばん),
- * fine kinds, items still waiting for a feeling, what to try next, the ranking,
+ * fine kinds, items still waiting for a feeling, the ranking,
  * this kind's stamps (the seals alone; names and dates are read aloud), and every record (same names folded together).
  */
 export function KindPageScreen(props: KindPageScreenProps) {
@@ -384,41 +382,6 @@ export function KindPageScreen(props: KindPageScreenProps) {
               続けて付ける
             </Text>
           </Pressable>
-        ) : null}
-
-        {props.showLater && vm.next.length > 0 ? (
-          <View style={{ marginTop: s('space8') }}>
-            <SectionHeading title="次に試す" note="記録からの方向" />
-            <View style={{ gap: s('space4') }}>
-              {vm.next.map((n) => (
-                <View
-                  key={n.title}
-                  style={{ flexDirection: 'row', gap: s('space3') }}
-                >
-                  <View
-                    style={{
-                      borderWidth: 1,
-                      borderColor: colors.rule,
-                      borderRadius: 3,
-                      paddingHorizontal: 6,
-                      paddingVertical: 2,
-                      alignSelf: 'flex-start',
-                    }}
-                  >
-                    <Text variant="caption2" color="inkSecondary">
-                      {n.tag}
-                    </Text>
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text variant="name">{n.title}</Text>
-                    <Text variant="caption" color="inkSecondary">
-                      {n.reason}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
         ) : null}
 
         {waiting ? records : null}

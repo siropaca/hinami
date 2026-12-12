@@ -120,6 +120,8 @@ function actionItem(action: RecordItemAction): Omit<MenuItem, 'onPress'> {
     label: '外す',
     icon: 'exclude',
     hint: 'この写真は記録しません',
+    // The photo is not saved: destructive, in shu.
+    destructive: true,
   }
 }
 

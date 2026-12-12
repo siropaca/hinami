@@ -256,12 +256,6 @@ export interface KindPageVM {
     readonly note: string
     readonly thumb: ThumbVM
   }[]
-  /** 次に試す: a near direction and a different one. */
-  readonly next: readonly {
-    readonly tag: string
-    readonly title: string
-    readonly reason: string
-  }[]
   readonly ranking: readonly RankTierVM[]
   /** Pressed stamps, with their stage in words for VoiceOver (10回目), as the stamp's own is short. */
   readonly stamps: readonly (StampVM & {

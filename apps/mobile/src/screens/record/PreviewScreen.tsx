@@ -185,7 +185,7 @@ function PreviewBody({
   const shrink = useRef(new Animated.Value(0)).current
   const edge = bottomEdge(insets.bottom)
   const live = ready && !saving
-  const fly = flyToStrip && !vm.locked
+  const fly = flyToStrip
   const fallback = fallbackTarget(
     frame.width,
     frame.height,
@@ -285,7 +285,6 @@ function PreviewBody({
     fly && reduceMotion
       ? shot.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
       : 1
-  const more = !vm.locked
 
   return (
     <View ref={root} collapsable={false} style={{ flex: 1 }} onMagicTap={save}>
@@ -348,36 +347,31 @@ function PreviewBody({
         <GlassIconButton icon="close" label="撮り直す" onPress={retake} />
         {/* Which meal it joins, where the camera says it (the same capsule). */}
         <View style={{ flex: 1, alignItems: 'center' }}>
-          <JoinPill join={vm.join} icon={vm.locked ? 'lock' : undefined} />
+          <JoinPill join={vm.join} />
         </View>
-        {more ? (
-          <View>
-            <GlassIconButton
-              icon="more"
-              label="その他"
-              onPress={() => {
-                if (live) setMenu((m) => !m)
-              }}
+        <View>
+          <GlassIconButton
+            icon="more"
+            label="その他"
+            onPress={() => {
+              if (live) setMenu((m) => !m)
+            }}
+          />
+          {menu ? (
+            <MenuPanel
+              items={[
+                {
+                  label: 'ダウンロード',
+                  icon: 'download',
+                  hint: 'カメラロールに保存します。記録にはなりません',
+                  onPress: () => onDownload?.(),
+                },
+              ]}
+              onDone={() => setMenu(false)}
+              style={{ top: 44 + 8, right: 0 }}
             />
-            {menu ? (
-              <MenuPanel
-                items={[
-                  {
-                    label: 'ダウンロード',
-                    icon: 'download',
-                    hint: 'カメラロールに保存します。記録にはなりません',
-                    onPress: () => onDownload?.(),
-                  },
-                ]}
-                onDone={() => setMenu(false)}
-                style={{ top: 44 + 8, right: 0 }}
-              />
-            ) : null}
-          </View>
-        ) : (
-          // Keeps the capsule in the middle when there is no 「…」 (ロック中).
-          <View style={{ width: 44 }} />
-        )}
+          ) : null}
+        </View>
       </Animated.View>
 
       {toast ? (
@@ -501,7 +495,6 @@ export function PreviewPlace({
       name={p.name}
       dim={p.none}
       notes={[p.note, p.hint].filter((t): t is string => Boolean(t))}
-      locked={vm.locked}
       onPress={onPlace}
     />
   )
@@ -542,7 +535,6 @@ export function PreviewPhotoPage({
   const [menu, setMenu] = useState(menuOpen ?? false)
   const frame = useSafeAreaFrame()
   const insets = useSafeAreaInsets()
-  const more = !vm.locked
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <View
@@ -575,29 +567,27 @@ export function PreviewPhotoPage({
           }}
         >
           <GlassIconButton icon="close" label="撮り直す" onPress={onRetake} />
-          {more ? (
-            <View>
-              <GlassIconButton
-                icon="more"
-                label="その他"
-                onPress={() => setMenu((m) => !m)}
+          <View>
+            <GlassIconButton
+              icon="more"
+              label="その他"
+              onPress={() => setMenu((m) => !m)}
+            />
+            {menu ? (
+              <MenuPanel
+                items={[
+                  {
+                    label: 'ダウンロード',
+                    icon: 'download',
+                    hint: 'カメラロールに保存します。記録にはなりません',
+                    onPress: () => onDownload?.(),
+                  },
+                ]}
+                onDone={() => setMenu(false)}
+                style={{ top: 44 + 8, right: 0 }}
               />
-              {menu ? (
-                <MenuPanel
-                  items={[
-                    {
-                      label: 'ダウンロード',
-                      icon: 'download',
-                      hint: 'カメラロールに保存します。記録にはなりません',
-                      onPress: () => onDownload?.(),
-                    },
-                  ]}
-                  onDone={() => setMenu(false)}
-                  style={{ top: 44 + 8, right: 0 }}
-                />
-              ) : null}
-            </View>
-          ) : null}
+            ) : null}
+          </View>
         </View>
       </View>
     </View>

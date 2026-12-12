@@ -90,7 +90,6 @@ export const sampleKindPage: KindPageVM = {
   },
   subKinds: [],
   pending: [],
-  next: [],
   ranking: [
     {
       feeling: 'love',

@@ -18,7 +18,6 @@ export default function KindRoute() {
       vm={selectKindPageView(state, id, sub)}
       sub={sub}
       onSub={setSub}
-      showLater
       onBack={() => router.back()}
       onItem={(itemId) =>
         router.push({ pathname: '/item/[id]', params: { id: itemId } })

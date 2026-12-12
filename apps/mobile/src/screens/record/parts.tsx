@@ -353,7 +353,7 @@ export function JoinPill({
  * shop, 家 or the area in the shop's ink, the gold 場所を変更 at the right always (a shop found by
  * itself can be wrong, so the way to change it stays in sight), and under it what the value is.
  * Only 場所を変更 is pressed: it is a text button, and a text button is pressed on its words, not
- * on the row around it. Locked (the lock screen, photos already recorded), it is only read.
+ * on the row around it. Locked (photos already recorded, a meal added to), it is only read.
  * @returns Place line.
  */
 export function PlaceLine({

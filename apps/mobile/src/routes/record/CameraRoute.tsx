@@ -30,8 +30,7 @@ const toastMs = 2400
  * record and returns to the screen the record was started from. Sending photos to the AI was
  * agreed on ようこそ, so even the first is judged at once; with 写真を AI に送る off in 設定, the
  * record is saved with its kind left to be chosen by hand.
- * ?denied=1 shows the camera without permission, ?locked=1 the camera opened from the lock
- * screen, ?place= the camera opened from ここで記録 on その場所の食事 (what is recorded goes to a
+ * ?denied=1 shows the camera without permission, ?place= the camera opened from ここで記録 on その場所の食事 (what is recorded goes to a
  * meal at that place).
  */
 export default function CameraRoute() {
@@ -41,11 +40,8 @@ export default function CameraRoute() {
   const draft = useRecordDraft()
   const params = useLocalSearchParams<{
     denied?: string
-    locked?: string
     place?: string
   }>()
-  const locked = params.locked === '1'
-  const [lockedKept, setLockedKept] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [toast, setToast] = useState<PreviewToastVM | undefined>()
   // The place chosen on the preview is forgotten when the camera closes.
@@ -73,13 +69,13 @@ export default function CameraRoute() {
   )
 
   if (previewing) {
-    const vm = selectPreview(state, { place, choice, locked })
+    const vm = selectPreview(state, { place, choice })
     return (
       <>
         {screenOptions}
         <PreviewScreen
           vm={vm}
-          flyToStrip={!locked}
+          flyToStrip
           toast={toast}
           onRetake={() => {
             // The photo is thrown away; the place chosen stays for the next shot.
@@ -97,11 +93,6 @@ export default function CameraRoute() {
               shutterKeepAction(state, settings.sendToAI, { place, choice }),
             )
             clearEdit(shotKey)
-            if (locked) {
-              setLockedKept(true)
-              setPreviewing(false)
-              return
-            }
             router.back()
           }}
         />
@@ -111,8 +102,6 @@ export default function CameraRoute() {
 
   const vm = selectCamera(state, {
     permission: params.denied === '1' ? 'denied' : 'granted',
-    locked,
-    lockedKept,
     place,
   })
   return (
@@ -121,10 +110,7 @@ export default function CameraRoute() {
       <CameraScreen
         vm={vm}
         onClose={() => router.back()}
-        onShutter={() => {
-          setLockedKept(false)
-          setPreviewing(true)
-        }}
+        onShutter={() => setPreviewing(true)}
         onSettings={openOsSettings}
       />
     </>

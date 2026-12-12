@@ -64,6 +64,8 @@ export function hidePageItem(
   return {
     label: title ? `「${title}」のページを外す` : 'このページを外す',
     hint: 'あとがきのページから戻せます',
+    // The page leaves the album: destructive, in shu, though あとがき can put it back.
+    destructive: true,
     onPress,
   }
 }

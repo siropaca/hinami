@@ -32,7 +32,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 | 画面の構成 (タブ、いまの食事の帯、好み)               | [`docs/ux/navigation.md`](docs/ux/navigation.md)                  |
 | お知らせと設定                                        | [`docs/ux/settings.md`](docs/ux/settings.md)                      |
 | 日々と検索                                            | [`docs/ux/history.md`](docs/ux/history.md)                        |
-| 記録が好みを語る (好みの分析と次に試すもの)           | [`docs/ux/taste.md`](docs/ux/taste.md)                            |
+| 記録が好みを語る (好みの分析)                         | [`docs/ux/taste.md`](docs/ux/taste.md)                            |
 | 長く使うほど返るもの (前にも、アルバム、毎年の楽しみ) | [`docs/ux/memory.md`](docs/ux/memory.md)                          |
 | 記録にためるもの (データの原則と同意)                 | [`docs/data.md`](docs/data.md)                                    |
 | つながる (SNS)                                        | [`docs/ux/connect.md`](docs/ux/connect.md)                        |
