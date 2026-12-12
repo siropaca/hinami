@@ -25,6 +25,7 @@ import {
   type Regrouping,
   selectCamera,
   selectConfirm,
+  selectJoinSheet,
   selectKindSheet,
   selectPicker,
   selectPlaceSheet,
@@ -52,6 +53,7 @@ import {
   ConfirmScreen,
   ConfirmSpread,
 } from '../../screens/record/ConfirmScreen'
+import { JoinSheet } from '../../screens/record/JoinSheet'
 import { KindSheet } from '../../screens/record/KindSheet'
 import {
   ControlCenterStandIn,
@@ -259,15 +261,21 @@ function besideConfirm(vm: ConfirmVM | undefined, sheet: ReactNode): ReactNode {
  * left page, and the sheet is laid on the right page over the item's fields.
  * @param s - Mock state.
  * @param sheet - The sheet's content, without its own ×.
- * @param photoKey - The photo picked, if any (写真なしで記録 without it).
+ * @param photoKeys - The photos picked: one, several, or none (写真なしで記録).
  * @returns Spread.
  */
 function besideForm(
   s: MockState,
   sheet: ReactNode,
-  photoKey?: string,
+  photoKeys?: string | readonly string[],
 ): ReactNode {
-  const vm = selectRecordForm(s, photoKey ? [photoKey] : [])
+  const keys =
+    photoKeys === undefined
+      ? []
+      : typeof photoKeys === 'string'
+        ? [photoKeys]
+        : photoKeys
+  const vm = selectRecordForm(s, keys)
   return sheetBeside(vm ? <RecordFormLeftPage vm={vm} /> : null, sheet)
 }
 
@@ -1538,7 +1546,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'form-fix',
     area: 'record',
     title: '写真を選択 (記録済みの写真、よく似た写真、外した写真)',
-    note: '記録済みの写真は OS の写真の選択で外せないので選ばれてしまう。小さく引き、「この写真はもう記録しています」と出して保存に入れない (記録を見るで、その食事の詳細へ)。同じ皿を 2 回撮った写真には「よく似た写真です」と「前の品にまとめる」を添える。外した写真は小さく引き、「戻す」で戻せる',
+    note: '記録済みの写真は OS の写真の選択で外せないので選ばれてしまう。小さく引き、「この写真はもう記録しています」と出して保存に入れない (記録を見るで、その食事の詳細へ)。同じ皿を 2 回撮った写真には、似ている写真を小さく添えて「この写真とよく似ています」と「まとめる」を出す (撮った順や、隣かどうかに関係なく、その写真の品とまとめる)。外した写真は小さく引き、「戻す」で戻せる',
     variants: ['light', 'dark'],
     ...formEntry(fixPhotos, {
       regroup: { ...noRegrouping, removed: ['pickWine'] },
@@ -1548,20 +1556,41 @@ const screens: readonly GalleryEntry[] = [
     id: 'form-item-menu',
     area: 'record',
     title: '写真を選択 (品の「…」と、まとめた写真)',
-    note: '品の「…」に「前の品にまとめる」(瓶とグラス、同じ皿) と「ここから新しい食事にする」(続けて撮った別の食事が 1 つにまとまったとき)。まとめた写真は、品の写真の下に重ねて見せ、その品の「…」の「写真を別々の品にする」で戻せる',
+    note: '品の「…」に「ほかの品とまとめる」(瓶とグラス、同じ皿。品を選ぶシートが開く) と「ここから新しい食事にする」(続けて撮った別の食事が 1 つにまとまったとき)。まとめた写真は、品の写真の下に重ねて見せ、その品の「…」の「写真を別々の品にする」で戻せる',
     variants: ['light'],
     ...formEntry(fixPhotos, {
-      regroup: { ...noRegrouping, folded: ['pickCake2'] },
+      regroup: { ...noRegrouping, joins: { pickCake2: 'pickCake' } },
       menu: 'pickLatte',
     }),
   },
   {
     id: 'form-meal-menu',
     area: 'record',
-    title: '写真を選択 (食事の「…」)',
-    note: '下に前の食事がある食事は、札の横の「…」に「前の食事とまとめる」(1 回の食事が、場所や時刻のずれで 2 つに分かれたとき)。食事の詳細と同じ言葉',
+    title: '写真を選択 (食事の札のメニュー)',
+    note: '下に前の食事がある食事は、札そのものに ▾ を添え、押すと札の下に「前の食事とまとめる」が開く (1 回の食事が、場所や時刻のずれで 2 つに分かれたとき)。札の横に別の「…」のボタンは置かない。札のメニューは、その食事のものなので。食事の詳細と同じ言葉',
     variants: ['light'],
     ...formEntry(manyPhotos, { menu: 'meal:pickCurry' }),
+  },
+  {
+    id: 'form-join',
+    area: 'record',
+    title: '写真を選択 (品を選ぶ)',
+    note: '品の「…」の「ほかの品とまとめる」から。頁の品を、食事ごとに写真と名前で並べ、まとめる相手を選ぶ。撮った順に関係なく、どの品とでもまとめられる (ボトル、料理、グラスの順に撮っても、グラスをボトルにまとめられる)。名前がまだの品は種類で出す。外した品と記録済みの写真は出さない',
+    variants: ['light', 'dark', 'large'],
+    wide: (s) => {
+      const vm = selectJoinSheet(s, manyPhotos, {}, noRegrouping, 'pickMartini')
+      return vm
+        ? besideForm(s, <JoinSheet vm={vm} onChoose={noop} />, manyPhotos)
+        : null
+    },
+    render: (s) => {
+      const vm = selectJoinSheet(s, manyPhotos, {}, noRegrouping, 'pickMartini')
+      return vm ? (
+        <OverSheet state={s} detent={0.62}>
+          <JoinSheet vm={vm} onChoose={noop} />
+        </OverSheet>
+      ) : null
+    },
   },
   {
     id: 'form-photo',

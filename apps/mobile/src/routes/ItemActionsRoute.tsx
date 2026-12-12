@@ -12,7 +12,7 @@ export default function ItemActionsRoute() {
   const { state, dispatch } = useMockStore()
   const item = state.items.find((i) => i.id === id)
   const meal = item ? state.meals.find((m) => m.id === item.mealId) : undefined
-  const at = meal && item ? meal.itemIds.indexOf(item.id) : -1
+  const several = (meal?.itemIds.length ?? 0) > 1
   return (
     <>
       <Stack.Screen options={sheetOptions([0.5, 1])} />
@@ -27,11 +27,17 @@ export default function ItemActionsRoute() {
                 params: { id: item.id },
               })
             }}
-            // Only an item after the first can be folded into the one before it.
-            onMerge={at > 0 ? () => router.back() : undefined}
-            onMergeAll={
-              (meal?.itemIds.length ?? 0) > 1 ? () => router.back() : undefined
+            // Any other item of the meal can take it, in whatever order they were taken.
+            onMerge={
+              several
+                ? () =>
+                    router.replace({
+                      pathname: '/item-join/[id]',
+                      params: { id: item.id },
+                    })
+                : undefined
             }
+            onMergeAll={several ? () => router.back() : undefined}
             onExclude={() => router.back()}
             onDelete={() => {
               dispatch({ type: 'deleteItem', itemId: item.id })

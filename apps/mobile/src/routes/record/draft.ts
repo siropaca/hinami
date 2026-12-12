@@ -139,7 +139,7 @@ export function clearRecordForm(photoKeys: readonly string[]) {
     edits,
     regroup: {
       removed: off(r.removed),
-      folded: off(r.folded),
+      joins: withoutJoins(r.joins, photoKeys),
       cuts: off(r.cuts),
       joined: off(r.joined),
     },
@@ -176,21 +176,36 @@ export function toggleRemoved(photoKey: string) {
 }
 
 /**
- * Folds a photo into the item before it (前の品にまとめる).
- * @param photoKey - The photo.
+ * Joins made from some photos taken off.
+ * @param joins - The joins, by photo.
+ * @param photoKeys - The photos whose joins go.
+ * @returns The joins left.
  */
-export function foldIntoPrevious(photoKey: string) {
-  regroup({ folded: withKey(draft.regroup.folded, photoKey, true) })
+function withoutJoins(
+  joins: Readonly<Record<string, string>>,
+  photoKeys: readonly string[],
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    Object.entries(joins).filter(([k]) => !photoKeys.includes(k)),
+  )
 }
 
 /**
- * Makes the photos folded into an item items of their own again (写真を別々の品にする).
- * @param photoKeys - The photos folded into it.
+ * Joins an item to another on the page (ほかの品とまとめる): its photo, and the photos under it,
+ * stand under the other item's photo.
+ * @param photoKey - The item's photo.
+ * @param toKey - The photo of the item it joins.
+ */
+export function joinItem(photoKey: string, toKey: string) {
+  regroup({ joins: { ...draft.regroup.joins, [photoKey]: toKey } })
+}
+
+/**
+ * Makes the photos joined to an item items of their own again (写真を別々の品にする).
+ * @param photoKeys - The photos under it.
  */
 export function unfold(photoKeys: readonly string[]) {
-  regroup({
-    folded: draft.regroup.folded.filter((k) => !photoKeys.includes(k)),
-  })
+  regroup({ joins: withoutJoins(draft.regroup.joins, photoKeys) })
 }
 
 /**
@@ -205,7 +220,6 @@ export function cutMealAt(photoKey: string) {
       ? { joined: withKey(r.joined, photoKey, false) }
       : {
           cuts: withKey(r.cuts, photoKey, true),
-          folded: withKey(r.folded, photoKey, false),
         },
   )
 }

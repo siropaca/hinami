@@ -14,8 +14,8 @@ import { NotFound } from '../NotFound'
 import {
   clearRecordForm,
   cutMealAt,
-  foldIntoPrevious,
   joinEarlierMeal,
+  joinItem,
   toggleRemoved,
   unfold,
   updateEdit,
@@ -117,7 +117,11 @@ export default function RecordFormRoute() {
           }
           onToggle={toggleRemoved}
           onAction={(k, action) => {
-            if (action === 'fold') foldIntoPrevious(k)
+            if (action === 'join')
+              router.push({
+                pathname: '/record-join',
+                params: { photos: joined, item: k },
+              })
             else if (action === 'cut') cutMealAt(k)
             else {
               const item = vm.meals
@@ -126,6 +130,7 @@ export default function RecordFormRoute() {
               unfold(item?.more.map((m) => m.key) ?? [])
             }
           }}
+          onJoinTo={joinItem}
           onJoinEarlier={joinEarlierMeal}
           // As a row of これまでの記録 does: the form closes (what was written stays in the
           // draft) and 食事の詳細 opens.

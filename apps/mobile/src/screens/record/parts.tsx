@@ -253,49 +253,78 @@ export function GlassPill({
 
 /**
  * Which meal the next record joins, as a glass capsule: the last prints and the label.
- * Drawn on the camera (dark) and at the top of 写真なしで記録.
+ * Drawn on the camera (dark), the preview and the record form. With onPress it is the meal's menu
+ * itself, with ▾ as the confirm card's meal capsule has (the record form: 前の食事とまとめる), not a
+ * 「…」 beside it: the menu is of that meal, and a button beside it would read as a second thing.
  */
 export function JoinPill({
   join,
   icon,
+  onPress,
+  a11yHint,
 }: {
   readonly join: JoinVM
   readonly icon?: IconName
+  readonly onPress?: () => void
+  readonly a11yHint?: string
 }) {
   const text = join.title ? `${join.label} · ${join.title}` : join.label
-  return (
-    <Glass style={{ borderRadius: 22, minHeight: 40, maxWidth: '100%' }}>
-      <View
-        accessible
-        accessibilityLabel={text}
-        style={{
-          minHeight: 40,
-          paddingLeft: join.thumbs.length > 0 ? 6 : 14,
-          paddingRight: 14,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-        }}
+  const content = (
+    <>
+      {join.thumbs.length > 0 ? (
+        <View style={{ flexDirection: 'row', gap: 2 }}>
+          {join.thumbs.map((t) => (
+            <ItemThumb key={t.itemId} t={t} size={26} />
+          ))}
+        </View>
+      ) : null}
+      {icon ? <Icon name={icon} size={14} color="ink" /> : null}
+      <Text
+        variant="footnote"
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.4}
+        style={{ flexShrink: 1 }}
       >
-        {join.thumbs.length > 0 ? (
-          <View style={{ flexDirection: 'row', gap: 2 }}>
-            {join.thumbs.map((t) => (
-              <ItemThumb key={t.itemId} t={t} size={26} />
-            ))}
-          </View>
-        ) : null}
-        {icon ? <Icon name={icon} size={14} color="ink" /> : null}
-        <Text variant="footnote" numberOfLines={1} maxFontSizeMultiplier={1.4}>
-          <Text variant="footnote" style={{ fontWeight: '600' }}>
-            {join.label}
-          </Text>
-          {join.title ? (
-            <Text variant="footnote" color="inkSecondary">
-              {`  ${join.title}`}
-            </Text>
-          ) : null}
+        <Text variant="footnote" style={{ fontWeight: '600' }}>
+          {join.label}
         </Text>
-      </View>
+        {join.title ? (
+          <Text variant="footnote" color="inkSecondary">
+            {`  ${join.title}`}
+          </Text>
+        ) : null}
+      </Text>
+      {onPress ? <Icon name="down" size={11} color="inkSecondary" /> : null}
+    </>
+  )
+  const row = {
+    minHeight: 40,
+    paddingLeft: join.thumbs.length > 0 ? 6 : 14,
+    paddingRight: 14,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+  }
+  return (
+    <Glass
+      interactive={onPress !== undefined}
+      style={{ borderRadius: 22, minHeight: 40, maxWidth: '100%' }}
+    >
+      {onPress ? (
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={text}
+          accessibilityHint={a11yHint}
+          style={row}
+        >
+          {content}
+        </Pressable>
+      ) : (
+        <View accessible accessibilityLabel={text} style={row}>
+          {content}
+        </View>
+      )}
     </Glass>
   )
 }

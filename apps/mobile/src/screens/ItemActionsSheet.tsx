@@ -10,7 +10,7 @@ export interface ItemActionsSheetProps {
   /** The item's name (or its kind). */
   readonly title: string
   readonly onEdit?: () => void
-  /** 前の品にまとめる: only when an earlier item in the same meal can take it. */
+  /** ほかの品とまとめる (opens 品を選ぶ): only when the meal has another item. */
   readonly onMerge?: () => void
   /** 1 品にまとめる (a course kept as one item): only when the meal has two items or more. */
   readonly onMergeAll?: () => void
@@ -67,7 +67,7 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
           <Rule />
           <ListRow
             icon="merge"
-            label="前の品にまとめる"
+            label="ほかの品とまとめる"
             onPress={props.onMerge}
           />
         </>

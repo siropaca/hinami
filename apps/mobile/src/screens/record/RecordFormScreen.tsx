@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
-import { GlassIconButton, TextLink } from '../../components/Controls'
+import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { type MenuItem, MenuPanel } from '../../components/Menu'
 import { FadeIn, PressableScale } from '../../components/Motion'
@@ -56,8 +56,10 @@ export interface RecordFormScreenProps {
   readonly onPhoto?: (key: string) => void
   /** 外す / 戻す. */
   readonly onToggle?: (key: string) => void
-  /** An action of an item's 「…」. */
+  /** An action of an item's 「…」 (ほかの品とまとめる opens 品を選ぶ). */
   readonly onAction?: (key: string, action: RecordItemAction) => void
+  /** まとめる on 「よく似た写真です」: joins the item to the one its photo is much like. */
+  readonly onJoinTo?: (key: string, toKey: string) => void
   /** 前の食事とまとめる of a meal. */
   readonly onJoinEarlier?: (mealId: string) => void
   /** 記録を見る on a photo already recorded: the meal it is in. */
@@ -96,9 +98,9 @@ function saving(i: RecordItemVM): boolean {
  * @returns Its label, symbol and what it does.
  */
 function actionItem(action: RecordItemAction): Omit<MenuItem, 'onPress'> {
-  if (action === 'fold')
+  if (action === 'join')
     return {
-      label: '前の品にまとめる',
+      label: 'ほかの品とまとめる',
       icon: 'merge',
       hint: '同じ品の写真を、1品にまとめます',
     }
@@ -116,56 +118,44 @@ function actionItem(action: RecordItemAction): Omit<MenuItem, 'onPress'> {
 }
 
 /**
- * A 「…」 that opens its glass menu under it: on a meal (前の食事とまとめる) and on an item (前の品に
- * まとめる, ここから新しい食事にする). On iOS it is the OS menu (UIMenu).
- * @returns The button and, open, its menu.
+ * An item's 「…」, at the right of its name's label line, opening its glass menu under it (ほかの品
+ * とまとめる, ここから新しい食事にする, 写真を別々の品にする).
+ * @returns Menu button.
  */
 function MoreMenu({
   label,
   items,
   open,
   onToggle,
-  glass,
 }: {
   /** Read aloud: whose menu it is. */
   readonly label: string
   readonly items: readonly MenuItem[]
   readonly open: boolean
   readonly onToggle: () => void
-  /** The round glass button (beside a capsule); else the plain mark (in a row). */
-  readonly glass?: boolean
 }) {
   return (
     <View>
-      {glass ? (
-        <GlassIconButton
-          icon="more"
-          label={label}
-          size={40}
-          onPress={onToggle}
-        />
-      ) : (
-        <Pressable
-          onPress={onToggle}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          hitSlop={10}
-          style={({ pressed }) => ({
-            width: 32,
-            height: 28,
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            opacity: pressed ? 0.5 : 1,
-          })}
-        >
-          <Icon name="more" size={20} color="inkSecondary" />
-        </Pressable>
-      )}
+      <Pressable
+        onPress={onToggle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        hitSlop={10}
+        style={({ pressed }) => ({
+          width: 32,
+          height: 28,
+          alignItems: 'flex-end',
+          justifyContent: 'center',
+          opacity: pressed ? 0.5 : 1,
+        })}
+      >
+        <Icon name="more" size={20} color="inkSecondary" />
+      </Pressable>
       {open ? (
         <MenuPanel
           items={items}
           onDone={onToggle}
-          style={{ top: glass ? 48 : 34, right: 0 }}
+          style={{ top: 34, right: 0 }}
         />
       ) : null}
     </View>
@@ -173,8 +163,9 @@ function MoreMenu({
 }
 
 /**
- * Which meal, as the capsule the camera and the preview use, with the meal's 「…」 beside it when
- * it can be joined to the meal before. The topmost meal's capsule stands in the top bar.
+ * Which meal, as the capsule the camera and the preview use. When the meal can be joined to the
+ * meal before, the capsule is its menu (▾, 前の食事とまとめる), opening under it. The topmost
+ * meal's capsule stands in the top bar.
  * @returns Capsule.
  */
 function MealCapsule({
@@ -189,23 +180,14 @@ function MealCapsule({
   readonly onJoinEarlier?: (mealId: string) => void
 }) {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        maxWidth: '100%',
-      }}
-    >
-      <View style={{ flexShrink: 1 }}>
-        <JoinPill join={meal.join} />
-      </View>
-      {meal.canJoinEarlier ? (
-        <MoreMenu
-          glass
-          label="食事の操作"
-          open={menuOpen}
-          onToggle={onMenu}
+    <View style={{ maxWidth: '100%' }}>
+      <JoinPill
+        join={meal.join}
+        onPress={meal.canJoinEarlier ? onMenu : undefined}
+        a11yHint={meal.canJoinEarlier ? '食事の操作を開きます' : undefined}
+      />
+      {menuOpen && meal.canJoinEarlier ? (
+        <MenuPanel
           items={[
             {
               label: '前の食事とまとめる',
@@ -214,6 +196,8 @@ function MealCapsule({
               onPress: () => onJoinEarlier?.(meal.id),
             },
           ]}
+          onDone={onMenu}
+          style={{ top: 48, left: 0 }}
         />
       ) : null}
     </View>
@@ -317,6 +301,37 @@ function QuietRow({
   )
 }
 
+/**
+ * Said over an item whose photo is much like another on the page (the same plate shot twice),
+ * wherever that one is: its photo, small, so it is seen which one, and まとめる to join them.
+ * @returns Line.
+ */
+function SimilarLine({
+  photo,
+  onJoin,
+}: {
+  readonly photo: Photo
+  readonly onJoin?: () => void
+}) {
+  const s = useSpace()
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: s('space3'),
+        marginBottom: s('space3'),
+      }}
+    >
+      <Thumb photo={photo} size={28} />
+      <Text variant="caption" color="inkSecondary" style={{ flex: 1 }}>
+        この写真とよく似ています
+      </Text>
+      <TextLink onPress={onJoin}>まとめる</TextLink>
+    </View>
+  )
+}
+
 /** What an item's block needs from the page. */
 interface ItemProps extends RecordFormScreenProps {
   readonly item: RecordItemVM
@@ -330,8 +345,8 @@ interface ItemProps extends RecordFormScreenProps {
 /**
  * One item of the page, laid out as the record form always was: the photo (or the name in its
  * place) on the left, the name on the right, the kind under them, and 前にも when the name was
- * recorded before. 外す and the item's 「…」 stand at the right end. A photo much like the one
- * before says so, with 前の品にまとめる beside it.
+ * recorded before. 外す and the item's 「…」 stand at the right end. A photo much like another
+ * one on the page says so, with that photo small and まとめる beside it.
  * @returns Item.
  */
 function ItemBlock(props: ItemProps) {
@@ -347,6 +362,7 @@ function ItemBlock(props: ItemProps) {
     onPhoto,
     onToggle,
     onAction,
+    onJoinTo,
     onKept,
     autoFocus,
   } = props
@@ -386,21 +402,10 @@ function ItemBlock(props: ItemProps) {
   return (
     <View>
       {item.similar ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: s('space4'),
-            marginBottom: s('space3'),
-          }}
-        >
-          <Text variant="caption" color="inkSecondary" style={{ flex: 1 }}>
-            よく似た写真です
-          </Text>
-          <TextLink onPress={() => onAction?.(item.key, 'fold')}>
-            前の品にまとめる
-          </TextLink>
-        </View>
+        <SimilarLine
+          photo={item.similar.photo}
+          onJoin={() => item.similar && onJoinTo?.(item.key, item.similar.key)}
+        />
       ) : null}
       <View
         style={{

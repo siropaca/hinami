@@ -134,11 +134,11 @@ export interface CloseDialogVM {
 }
 
 /**
- * What the 「…」 of an item on the record form offers: 前の品にまとめる (the same plate taken twice,
+ * What the 「…」 of an item on the record form offers: ほかの品とまとめる (the same plate taken twice,
  * a bottle and its glass), ここから新しい食事にする, and, with photos folded into it, 写真を別々の品
  * にする.
  */
-export type RecordItemAction = 'fold' | 'cut' | 'unfold'
+export type RecordItemAction = 'join' | 'cut' | 'unfold'
 
 /** One item on the record form: the photo (or the name in its place), the name, the kind. */
 export interface RecordItemVM {
@@ -146,7 +146,7 @@ export interface RecordItemVM {
   readonly key: string
   /** The photo picked. Without it (写真なしで記録) the name is set in the photo's place. */
   readonly photo?: Photo
-  /** Photos folded into the item (前の品にまとめる), drawn under its photo like a stack of prints. */
+  /** Photos joined to the item (ほかの品とまとめる), drawn under its photo like a stack of prints. */
   readonly more: readonly { readonly key: string; readonly photo: Photo }[]
   readonly name: string
   /**
@@ -166,8 +166,8 @@ export interface RecordItemVM {
   readonly removed: boolean
   /** Already recorded (the OS picker cannot leave it out): the meal it is in. Never saved again. */
   readonly keptIn?: string
-  /** Looks like the photo before it (よく似た写真です): 前の品にまとめる is offered beside it. */
-  readonly similar: boolean
+  /** A photo on the page much like this one (the same plate shot twice), to join it to. */
+  readonly similar?: { readonly key: string; readonly photo: Photo }
   readonly actions: readonly RecordItemAction[]
 }
 
@@ -309,4 +309,24 @@ export interface PickerVM {
     }[]
   }[]
   readonly selectedCount: number
+}
+
+/** 品を選ぶ (ほかの品とまとめる): the items on the record form a photo can join, by meal. */
+export interface JoinSheetVM {
+  /** The photo being joined (the first, when photos are already under it); none for a slip. */
+  readonly photo?: Photo
+  readonly meals: readonly {
+    readonly id: string
+    /** Which meal and where (新しい食事 · カレー食堂 ハル). */
+    readonly label: string
+    readonly items: readonly {
+      readonly key: string
+      readonly photo?: Photo
+      /** A recorded item without a photo: its slip, as 日々 shows it. */
+      readonly slip?: ThumbVM
+      /** The name typed, else the kind. */
+      readonly name: string
+      readonly note: string
+    }[]
+  }[]
 }

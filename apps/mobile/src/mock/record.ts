@@ -23,6 +23,7 @@ import type {
   CloseDialogVM,
   ConfirmVM,
   FieldVM,
+  JoinSheetVM,
   JoinVM,
   KindRowVM,
   KindSheetVM,
@@ -173,7 +174,7 @@ const nameExamples: Readonly<Record<string, string>> = {
   onigiri: '鮭、梅',
   bento: '幕の内弁当、のり弁',
   bread: 'クロワッサン、食パン',
-  cake: 'いちごのショートケーキ、チーズケーキ',
+  cake: 'ショートケーキ、チーズケーキ',
   wagashi: '草餅、どら焼き',
   donut: 'オールドファッション、チョコのドーナツ',
   pancake: 'バターと蜂蜜のパンケーキ',
@@ -1289,8 +1290,11 @@ export function selectPicker(
 export interface Regrouping {
   /** Photos taken out (外す): not saved; 戻す puts them back. */
   readonly removed: readonly string[]
-  /** Photos folded into the item before them (前の品にまとめる): the same plate, a bottle and its glass. */
-  readonly folded: readonly string[]
+  /**
+   * Photos joined to another item (ほかの品とまとめる), by the photo of the item they join: the
+   * same plate shot twice, a bottle and its glass. Taken in any order, anywhere on the page.
+   */
+  readonly joins: Readonly<Record<string, string>>
   /** Photos a new meal starts at (ここから新しい食事にする). */
   readonly cuts: readonly string[]
   /** Meals joined to the meal before them (前の食事とまとめる), by their first photo. */
@@ -1300,7 +1304,7 @@ export interface Regrouping {
 /** Nothing regrouped. */
 export const noRegrouping: Regrouping = {
   removed: [],
-  folded: [],
+  joins: {},
   cuts: [],
   joined: [],
 }
@@ -1374,9 +1378,36 @@ function keptMealOf(state: MockState, key: string): Meal | undefined {
 }
 
 /**
+ * The item a photo was joined to (ほかの品とまとめる), following joins made one on another (a photo
+ * joined to a photo that was joined on). A join to a photo that cannot take it (not on the page,
+ * already recorded) ends there, and a loop leaves the photo an item of its own.
+ * @param key - The photo.
+ * @param joins - The joins, by photo.
+ * @param open - Whether a photo can take others.
+ * @returns The photo of the item it ends in, or undefined when it is an item of its own.
+ */
+function joinRootOf(
+  key: string,
+  joins: Readonly<Record<string, string>>,
+  open: (key: string) => boolean,
+): string | undefined {
+  let at = key
+  const seen = new Set([key])
+  for (;;) {
+    const next = joins[at]
+    if (!next || !open(next)) break
+    if (seen.has(next)) return undefined
+    seen.add(next)
+    at = next
+  }
+  return at === key ? undefined : at
+}
+
+/**
  * Puts the picked photos into meals, as 日々 groups records: a photo joins the meal of the photo
  * taken before it when it was taken at the same place within the span of one meal. The person can
- * cut a meal in two, join it to the one before, and fold a photo into the item before it. A meal
+ * cut a meal in two, join it to the one before, and join a photo to any other item (its photo then
+ * stands under that item's, and the meals are made of the items' own photos). A meal
  * goes into a recorded meal when one of its photos is already in it, or when the recorded meal is
  * at the same place within the span of one meal.
  * @param state - Mock state.
@@ -1394,8 +1425,17 @@ function formMealsOf(
   const picked = library
     .filter((l) => keys.includes(l.key))
     .sort((a, b) => a.at.localeCompare(b.at))
-  const groups: LibraryPhoto[][] = []
+  const keptOf = new Map(picked.map((l) => [l.key, keptMealOf(state, l.key)]))
+  const joinedTo = new Map<string, string>()
   for (const l of picked) {
+    const root = joinRootOf(l.key, regroup.joins, (k) =>
+      Boolean(keys.includes(k) && !keptOf.get(k)),
+    )
+    if (root && !keptOf.get(l.key)) joinedTo.set(l.key, root)
+  }
+  const heads = picked.filter((l) => !joinedTo.has(l.key))
+  const groups: LibraryPhoto[][] = []
+  for (const l of heads) {
     const group = groups[groups.length - 1]
     const last = group?.[group.length - 1]
     const near =
@@ -1410,14 +1450,11 @@ function formMealsOf(
   return groups.flatMap((list) => {
     const first = list[0]
     if (!first) return []
-    const items: FormItem[] = []
-    for (const l of list) {
-      const keptIn = keptMealOf(state, l.key)
-      const before = items[items.length - 1]
-      if (before && !before.keptIn && !keptIn && regroup.folded.includes(l.key))
-        before.more.push(l)
-      else items.push({ photo: l, more: [], keptIn })
-    }
+    const items: FormItem[] = list.map((l) => ({
+      photo: l,
+      more: picked.filter((p) => joinedTo.get(p.key) === l.key),
+      keptIn: keptOf.get(l.key),
+    }))
     const choice = edits[`picked:${first.key}`]?.place
     const where = choice ? whereOfChoice(choice, first.where) : first.where
     const at = new Date(first.at).getTime()
@@ -1467,7 +1504,7 @@ function formJoin(state: MockState, meal: FormMeal, saving: boolean): JoinVM {
  * @param state - Mock state.
  * @param item - The item.
  * @param index - Its place in its meal.
- * @param before - The item before it in its meal.
+ * @param open - The photos of the items on the page that can take it (to be saved), in any meal.
  * @param edits - The edits (the name typed, the kind chosen).
  * @param regroup - What the person regrouped.
  * @returns The item, with ask left off (the form sets it).
@@ -1476,7 +1513,7 @@ function formItem(
   state: MockState,
   item: FormItem,
   index: number,
-  before: FormItem | undefined,
+  open: ReadonlySet<string>,
   edits: Readonly<Record<string, RecordEdit>>,
   regroup: Regrouping,
 ): RecordItemVM {
@@ -1486,11 +1523,17 @@ function formItem(
   const guessed = name.trim() ? kindFromName(name) : undefined
   const kindId = edit.kindId ?? l.kindId ?? guessed
   const actions: RecordItemAction[] = []
+  const others = [...open].filter((k) => k !== l.key)
   if (!item.keptIn) {
-    if (before && !before.keptIn) actions.push('fold')
+    if (others.length > 0) actions.push('join')
     if (index > 0) actions.push('cut')
     if (item.more.length > 0) actions.push('unfold')
   }
+  // A photo much like another on the page (the same plate shot twice) says so wherever that one is.
+  const like =
+    !item.keptIn && l.similarTo && others.includes(l.similarTo)
+      ? l.similarTo
+      : undefined
   return {
     key: l.key,
     photo: photos[l.key] ?? photoFallback(),
@@ -1512,11 +1555,9 @@ function formItem(
     example: nameExample(kindId),
     removed: regroup.removed.includes(l.key),
     keptIn: item.keptIn?.id,
-    similar:
-      !item.keptIn &&
-      before !== undefined &&
-      !before.keptIn &&
-      l.similarTo === before.photo.key,
+    similar: like
+      ? { key: like, photo: photos[like] ?? photoFallback() }
+      : undefined,
     actions,
   }
 }
@@ -1556,10 +1597,17 @@ export function selectRecordForm(
   if (formMeals.length === 0) return undefined
   // A meal of photos already recorded is that recorded meal: nothing is joined to it or from it.
   const keptOnlyAt = formMeals.map((m) => m.items.every((i) => i.keptIn))
+  const open = new Set(
+    formMeals.flatMap((m) =>
+      m.items
+        .filter((i) => !i.keptIn && !regroup.removed.includes(i.photo.key))
+        .map((i) => i.photo.key),
+    ),
+  )
   const meals: RecordMealVM[] = formMeals
     .map((meal, mi) => {
       const items = meal.items.map((item, i) =>
-        formItem(state, item, i, meal.items[i - 1], edits, regroup),
+        formItem(state, item, i, open, edits, regroup),
       )
       const anySaving = items.some(saving)
       const keptOnly = items.every((i) => i.keptIn !== undefined)
@@ -1600,6 +1648,85 @@ export function selectRecordForm(
 }
 
 /**
+ * 品を選ぶ, opened from an item's 「…」 (ほかの品とまとめる): the other items on the page it can
+ * join, by meal, newest first, as the page shows them. Items taken out or already recorded are
+ * not offered.
+ * @param state - Mock state.
+ * @param keys - The photos on the page.
+ * @param edits - The edits on the page.
+ * @param regroup - What was regrouped on the page.
+ * @param itemKey - The item being joined to another.
+ * @returns The sheet, or undefined when the item is not on the page.
+ */
+export function selectJoinSheet(
+  state: MockState,
+  keys: readonly string[],
+  edits: Readonly<Record<string, RecordEdit>>,
+  regroup: Regrouping,
+  itemKey: string,
+): JoinSheetVM | undefined {
+  const form = selectRecordForm(state, keys, edits, regroup)
+  const item = form?.meals
+    .flatMap((m) => m.items)
+    .find((i) => i.key === itemKey)
+  if (!form || !item?.photo) return undefined
+  const kindOf = (i: RecordItemVM) => (i.kind.placeholder ? '' : i.kind.value)
+  return {
+    photo: item.photo,
+    meals: form.meals
+      .map((m) => ({
+        id: m.id,
+        label: [m.join.label, m.place.placeholder ? '' : m.place.value]
+          .filter(Boolean)
+          .join(' · '),
+        items: m.items
+          .filter((i) => i.key !== itemKey && saving(i))
+          .map((i) => ({
+            key: i.key,
+            photo: i.photo,
+            name: i.name.trim() || kindOf(i) || '名前なし',
+            note: i.name.trim() ? kindOf(i) : '名前はまだ入れていません',
+          })),
+      }))
+      .filter((m) => m.items.length > 0),
+  }
+}
+
+/**
+ * 品を選ぶ from 食事の詳細 (an item's 「…」, ほかの品とまとめる): the other items of its meal, each
+ * with its photo, in whatever order they were taken.
+ * @param state - Mock state.
+ * @param itemId - The item being joined to another.
+ * @returns The sheet, or undefined when the item is not known.
+ */
+export function selectItemJoinSheet(
+  state: MockState,
+  itemId: string,
+): JoinSheetVM | undefined {
+  const item = state.items.find((i) => i.id === itemId)
+  const meal = item && state.meals.find((m) => m.id === item.mealId)
+  if (!item || !meal) return undefined
+  return {
+    photo: item.photoId ? photos[item.photoId] : undefined,
+    meals: [
+      {
+        id: meal.id,
+        label: placeTitle(meal),
+        items: itemsOf(state, meal)
+          .filter((i) => i.id !== itemId)
+          .map((i) => ({
+            key: i.id,
+            photo: i.photoId ? photos[i.photoId] : undefined,
+            slip: i.photoId ? undefined : thumbOf(i),
+            name: i.name ?? kindLabel(i.kindId),
+            note: i.name ? kindLabel(i.kindId) : '',
+          })),
+      },
+    ],
+  }
+}
+
+/**
  * The record form of 写真なしで記録: one item, whose name is set in the photo's place. The kind is
  * guessed from the name, the place comes from now (the time is now and is not shown), and a name or
  * a kind is needed to save.
@@ -1630,7 +1757,6 @@ function noPhotoForm(
     kindGroup: kindGroup(kindId),
     example: nameExample(kindId),
     removed: false,
-    similar: false,
     actions: [],
   }
   return {
