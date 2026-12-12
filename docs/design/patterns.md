@@ -1,6 +1,6 @@
 # 操作と部品の決まり
 
-> **状態: 決めた**。正はモック (`/gallery` と `apps/mobile/src/components/`)。経緯は末尾。
+> **状態: 決めた**。v0.1 はプロトタイプ (`/gallery` と `apps/mobile/src/components/`)。経緯は末尾。
 
 画面をまたいで同じにする、操作の型と部品の決まりを書く。どの画面をページ、覆う画面、シートのどれで開くかと戻り方は [`../ux/navigation.md`](../ux/navigation.md)。考え方は [`direction.md`](direction.md)、値は [`tokens.md`](tokens.md)、端末ごとの組みは [`layouts.md`](layouts.md)。画面ごとの言葉は、その画面の文書に書く。
 

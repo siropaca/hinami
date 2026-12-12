@@ -1,6 +1,6 @@
 # 0002. PHASE 1 は Expo のアプリを TestFlight で使う
 
-- 状態: 一部を置き換え。PHASE 1 で TestFlight に載せるのは、SwiftUI の iOS のアプリにした ([ADR-0004](0004-native-per-platform.md) で置き換え)。TestFlight で使うことは続ける
+- 状態: 一部を置き換え。PHASE 1 で TestFlight に載せるのは、SwiftUI の iOS のアプリにした ([ADR-0004](0004-native-per-platform.md) で置き換え)。TestFlight で使うことは続ける。TestFlight には段ごとに配り、作り手は段 1 からふだんの記録に使い、PHASE 1 の 4 週間は公開の最初の版の機能がそろってから取る ([ADR-0007](0007-spec-mock-and-staged-delivery.md))
 - 日付: 2026-11-27
 
 ## 背景

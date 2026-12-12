@@ -2,7 +2,7 @@
 
 > **状態: 決めた**。値の正は [`packages/design`](../../packages/design/src/) で、ここの表はその写し。値を変えるときは、コードとこの文書を同じ変更で直す。経緯は末尾。
 
-世界観と色・書体の考え方は [`direction.md`](direction.md)、操作と部品の決まりは [`patterns.md`](patterns.md)、ロゴは [`logo/README.md`](logo/README.md)。ここでは、それを実装で使う名前と値に落とす。値は今の案で、実機で見て詰める ([`README.md`](README.md) の「実装に渡すまで」)。
+世界観と色・書体の考え方は [`direction.md`](direction.md)、操作と部品の決まりは [`patterns.md`](patterns.md)、ロゴは [`logo/README.md`](logo/README.md)。ここでは、それを実装で使う名前と値に落とす。値は今の案で、実機で見て詰める ([`README.md`](README.md) の「実機で一緒に見るもの」)。
 
 ## 方針
 

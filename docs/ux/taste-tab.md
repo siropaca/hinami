@@ -1,6 +1,6 @@
 # 好みのタブと種類のページ (UX)
 
-> **状態: 合意**。画面の正はモック (gallery の `?area=taste`。記録が少ないときの見本も同じ area にある)。経緯は末尾。
+> **状態: 合意**。v0.1 の画面はプロトタイプ (gallery の `?area=taste`。記録が少ないときの見本も同じ area にある)。経緯は末尾。
 
 好みのタブは、種類ごとのページを並べる所。種類のページは、その種類について自分の好みを 1 つにまとめたページで、売りの中心 (自分の順位と好み) に 2 タップで届く ([`navigation.md`](navigation.md))。順位の決まり (並び、順位の数え方、比べ方) は [`compare.md`](compare.md)、しるしの中身は [`achievements.md`](achievements.md)、好みの分析は [`taste.md`](taste.md)、種類の一覧は [`kinds.md`](kinds.md)。
 

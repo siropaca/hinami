@@ -1,6 +1,6 @@
 # apps/mobile
 
-HINAMI のアプリ (Expo)。同じコードを web で動かし、全画面のデザインと動くモックにする ([ADR-0003](../../docs/adr/0003-mock-on-expo-web.md))。
+HINAMI のデザインのプロトタイプ (v0.1)。Expo のアプリを web で動かし、全画面のデザインと動くモックにする ([ADR-0003](../../docs/adr/0003-mock-on-expo-web.md))。画面の正ではなく、案を試す場。画面に出すもの、流れ、言葉の正は、段ごとに作る仕様のモック ([ADR-0007](../../docs/adr/0007-spec-mock-and-staged-delivery.md)、[`docs/schedule.md`](../../docs/schedule.md))。
 
 ## 動かす
 

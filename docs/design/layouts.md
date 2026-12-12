@@ -1,6 +1,6 @@
 # 端末ごとの組み
 
-> **状態: 決めた**。対応する端末と組みの数は [ADR-0005](../adr/0005-devices-and-layouts.md)。正はモック (`/gallery` の `?device=`)。経緯は末尾。
+> **状態: 決めた**。対応する端末と組みの数は [ADR-0005](../adr/0005-devices-and-layouts.md)。v0.1 はプロトタイプ (`/gallery` の `?device=`)。経緯は末尾。
 
 組みは幅で 2 つ持つ。iPhone (SE から Pro Max) と Duo の閉じた外の画面は狭い組み、Duo の開いた内の画面だけ広い組みにする。ここには、狭い組みを小さな画面で崩さない決まりと、広い組みの形を書く。考え方は [`direction.md`](direction.md)、部品の決まりは [`patterns.md`](patterns.md)。
 

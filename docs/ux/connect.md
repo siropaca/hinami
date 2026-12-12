@@ -1,6 +1,6 @@
 # つながる (UX)
 
-> **状態: 合意**。画面の正はモック (gallery の `?area=friends`。プッシュ通知の見本は `?area=record`)。経緯は末尾。
+> **状態: 合意**。v0.1 の画面はプロトタイプ (gallery の `?area=friends`。プッシュ通知の見本は `?area=record`)。経緯は末尾。
 
 ## 目的
 

@@ -1,6 +1,6 @@
 # デザインの方向性
 
-> **状態: 合意**。見た目の正はモック (`/gallery`)。経緯は末尾。
+> **状態: 合意**。v0.1 の見た目はプロトタイプ (`/gallery`)。経緯は末尾。
 
 ここには、志向、原則、見た目の考え方と理由を書く。値は [`tokens.md`](tokens.md)、操作と部品の決まりは [`patterns.md`](patterns.md)、端末ごとの組みは [`layouts.md`](layouts.md)、ロゴは [`logo/`](logo/README.md)、入口は [`README.md`](README.md)。画面ごとの言葉は、その画面の文書 ([`../ux/`](../ux/)) に書く。
 
@@ -218,7 +218,7 @@
 
 ## 決めていないこと
 
-- 足りない画面と状態、素材、実機でしか決まらないもの (ヒラギノ明朝の太さ、印のかすれ、ふだんの写真での見え方など) は [`README.md`](README.md) の「実装に渡すまで」
+- 足りない画面と状態、素材、実機でしか決まらないもの (ヒラギノ明朝の太さ、印のかすれ、ふだんの写真での見え方など) は [`README.md`](README.md) の「実機で一緒に見るもの」と [`../schedule.md`](../schedule.md)
 - 文書をまたぐ判断待ちは [`../open-questions.md`](../open-questions.md)、ロゴの受け取られ方は [`logo/README.md`](logo/README.md) の「決めていないこと」
 
 ## 経緯

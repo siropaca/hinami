@@ -1,6 +1,6 @@
 # 記録の流れ (UX)
 
-> **状態: 合意**。画面の正はモック (gallery の `?area=record`)。経緯は末尾。
+> **状態: 合意**。v0.1 の画面はプロトタイプ (gallery の `?area=record`)。経緯は末尾。
 
 記録を始めてから、保存し、保存したあとに編集するまでを決める。場所 (店・家・地域名と、場所の変更) は [`place.md`](place.md)、帯の置き場とタブは [`navigation.md`](navigation.md)、食事の詳細は [`days.md`](days.md) にある。
 
