@@ -53,6 +53,25 @@ const list: ReadonlyArray<
   ['laksa', '1617093727343-374698b1b08d', 4, 3],
   ['steak', '1600891964092-4316c288032e', 4, 3],
   ['ramen5', '1591814468924-caf88d1232e1', 3, 4],
+  // The camera roll the picker shows: photos not kept in HINAMI, so none of them is a record's.
+  ['pickToast', '1525351484163-7529414344d8', 3, 4],
+  ['pickCoffee', '1662038271111-5b1c0b4157e8', 3, 4],
+  ['pickCurry', '1784955725783-76d170a05619', 4, 3],
+  ['pickLaksa', '1768703321790-e09a80a46f2c', 3, 4],
+  ['pickGyoza', '1738681336104-608b4e7dc3b0', 4, 3],
+  ['pickCocktail', '1762883469122-c15463bbce28', 3, 4],
+  ['pickMartini', '1597075687490-8f673c6c17f6', 3, 4],
+  ['pickRamen', '1612927601601-6638404737ce', 3, 4],
+  ['pickYogurt', '1501959915551-4e8d30928317', 3, 4],
+  ['pickCake', '1793386849134-63c127c37639', 3, 4],
+  ['pickCake2', '1778394858271-4e5ab6dda381', 1, 1],
+  ['pickLatte', '1760163178873-7644a924519e', 3, 4],
+  ['pickSteak', '1713742000867-404a4a32dd72', 4, 3],
+  ['pickWine', '1709240450554-42021efed4fc', 3, 4],
+  ['pickSashimi', '1743653258526-84f0245660c5', 4, 3],
+  ['pickKeema', '1792731885088-a12c39a50130', 3, 4],
+  ['pickSushi', '1648146298904-d58a8c79e0a7', 4, 3],
+  ['pickToast2', '1533089860892-a7c6f0a88666', 4, 3],
 ]
 
 /** Every placeholder photo by key. */

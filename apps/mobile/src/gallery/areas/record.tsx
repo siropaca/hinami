@@ -1094,11 +1094,11 @@ const screens: readonly GalleryEntry[] = [
     id: 'picker',
     area: 'record',
     title: '写真の選択 (OS)',
-    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。HINAMI で記録した写真は外して見せる。1枚ならプレビュー、何枚もなら確認 (複数枚)',
+    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。HINAMI で記録した写真は外して見せる。1枚なら記録の入力、何枚もなら確認 (複数枚)',
     variants: ['light', 'dark'],
     wide: (s) => (
       <PickerSpread
-        vm={selectPicker(s, ['curry2', 'laksa'])}
+        vm={selectPicker(s, ['pickCurry', 'pickLaksa'])}
         onClose={noop}
         onDone={noop}
       />
@@ -1106,7 +1106,7 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverCard state={s}>
         <PickerScreen
-          vm={selectPicker(s, ['curry2', 'laksa'])}
+          vm={selectPicker(s, ['pickCurry', 'pickLaksa'])}
           onClose={noop}
           onDone={noop}
         />
@@ -1355,11 +1355,11 @@ const screens: readonly GalleryEntry[] = [
     area: 'record',
     fresh: true,
     title: '確認カード (分からないことが多いとき)',
-    note: '写真を何枚も選んだ一覧から開いた、位置のない写真で、種類も判定できなかった品。友だちもまだいない。空欄にせず、選べることと、選ばなくても記録できることを書く',
+    note: '写真を何枚も選んだ一覧から開いた、位置のない写真で、種類も判定できなかった品。友だちもまだいない。場所は「場所なし」と出し、写真に位置情報がないことを添える。種類は「種類を選ぶ」だけを出し、選ばなくてよいとは書かない',
     variants: ['light', 'dark'],
     state: freshStart,
     wide: (s) => {
-      const vm = selectPickedConfirm(s, 'steak', {}, true, {
+      const vm = selectPickedConfirm(s, 'pickYogurt', {}, true, {
         noFriends: true,
       })
       return vm ? (
@@ -1375,7 +1375,7 @@ const screens: readonly GalleryEntry[] = [
       ) : null
     },
     render: (s) => {
-      const vm = selectPickedConfirm(s, 'steak', {}, true, {
+      const vm = selectPickedConfirm(s, 'pickYogurt', {}, true, {
         noFriends: true,
       })
       return vm ? (
@@ -1448,12 +1448,12 @@ const screens: readonly GalleryEntry[] = [
       <MultiConfirmSpread
         vm={selectMultiConfirm(
           s,
-          ['curry2', 'laksa', 'cocktail', 'fruit', 'steak'],
+          ['pickCurry', 'pickLaksa', 'pickCocktail', 'pickYogurt', 'pickSteak'],
           {},
-          ['steak'],
+          ['pickSteak'],
         )}
-        openKey="curry2"
-        open={selectPickedConfirm(s, 'curry2', {}, true)}
+        openKey="pickCurry"
+        open={selectPickedConfirm(s, 'pickCurry', {}, true)}
         onClose={noop}
         onKeep={noop}
         onItem={noop}
@@ -1469,9 +1469,15 @@ const screens: readonly GalleryEntry[] = [
         <MultiConfirmScreen
           vm={selectMultiConfirm(
             s,
-            ['curry2', 'laksa', 'cocktail', 'fruit', 'steak'],
+            [
+              'pickCurry',
+              'pickLaksa',
+              'pickCocktail',
+              'pickYogurt',
+              'pickSteak',
+            ],
             {},
-            ['steak'],
+            ['pickSteak'],
           )}
           onClose={noop}
           onKeep={noop}
@@ -1533,7 +1539,7 @@ const screens: readonly GalleryEntry[] = [
     note: '写真を 1 枚選ぶと、写真なしで記録と同じ画面に入る。題と説明の文は置かず、選んだ写真から始まる。写真の下の「選び直す」で写真の選択に戻る。種類は写真から、場所は写真の位置から入る。時刻の欄は置かず、写真を撮った日時で記録する。写真だけで保存できるので、キーボードは開かない。上の真ん中は「新しい食事」',
     variants: ['light', 'dark', 'large'],
     wide: (s) => {
-      const vm = selectPickedForm(s, 'curry2', '')
+      const vm = selectPickedForm(s, 'pickCurry', '')
       return vm ? (
         <RecordFormSpread
           vm={vm}
@@ -1546,7 +1552,7 @@ const screens: readonly GalleryEntry[] = [
       ) : null
     },
     render: (s) => {
-      const vm = selectPickedForm(s, 'curry2', '')
+      const vm = selectPickedForm(s, 'pickCurry', '')
       return vm ? (
         <OverCard state={s}>
           <RecordFormScreen
@@ -1565,10 +1571,10 @@ const screens: readonly GalleryEntry[] = [
     id: 'form-picked-no-location',
     area: 'record',
     title: '写真を選択 (位置も種類もない写真)',
-    note: '受け取った写真やスクリーンショットなど。場所は検索で選べると添え、種類は選ばなくてもよい。名前を入れなくても保存できる',
+    note: '受け取った写真やスクリーンショットなど。場所は「場所なし」と出し、写真に位置情報がないことを添える (押すと店名で検索できる)。種類は「種類を選ぶ」だけを出す。名前を入れなくても保存できる',
     variants: ['light'],
     wide: (s) => {
-      const vm = selectPickedForm(s, 'steak', '')
+      const vm = selectPickedForm(s, 'pickYogurt', '')
       return vm ? (
         <RecordFormSpread
           vm={vm}
@@ -1581,7 +1587,7 @@ const screens: readonly GalleryEntry[] = [
       ) : null
     },
     render: (s) => {
-      const vm = selectPickedForm(s, 'steak', '')
+      const vm = selectPickedForm(s, 'pickYogurt', '')
       return vm ? (
         <OverCard state={s}>
           <RecordFormScreen
@@ -1812,7 +1818,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'place-sheet-no-location',
     area: 'record',
     title: '場所の変更 (位置情報がない)',
-    note: '受け取った写真、スクリーンショット、位置情報がオフのとき。検索だけにし、OS の設定へ案内する。写真を選択で入る画面からは、上まで開く',
+    note: '受け取った写真、スクリーンショット、位置情報がオフのときに撮った写真。検索だけにする。写真を選択した写真は、設定を変えても位置が付かないので、OS の設定へは案内しない。写真を選択で入る画面からは、上まで開く',
     variants: ['light'],
     wide: (s) =>
       besideForm(
@@ -1820,20 +1826,20 @@ const screens: readonly GalleryEntry[] = [
         <PlaceSheet
           vm={selectPlaceSheet(
             s,
-            { type: 'picked', photoKey: 'steak' },
+            { type: 'picked', photoKey: 'pickSteak' },
             {},
             '',
           )}
           onChoose={noop}
         />,
-        'steak',
+        'pickSteak',
       ),
     render: (s) => (
       <OverSheet state={s} detent={largeDetent}>
         <PlaceSheet
           vm={selectPlaceSheet(
             s,
-            { type: 'picked', photoKey: 'steak' },
+            { type: 'picked', photoKey: 'pickSteak' },
             {},
             '',
           )}

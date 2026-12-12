@@ -193,6 +193,7 @@ const alsoInPhoto: Readonly<Record<string, readonly string[]>> = {
   homeBreakfast: ['ご飯', '味噌汁'],
   pasta: ['ワイン'],
   curry2: ['ラッシー'],
+  pickCake: ['コーヒー'],
 }
 
 /**
@@ -613,11 +614,12 @@ function placeField(
   if (choice?.type === 'home') return { value: '家', note: '選択しました' }
   if (choice?.type === 'chosenArea')
     return { value: areaOf(where) ?? mockArea, note: '選択しました' }
+  // Says why nothing came in, as the preview says 場所なし: pressing the field searches by name.
   if (opts.noLocation || where.type === 'none')
     return {
-      value: '店を検索',
+      value: '場所なし',
       placeholder: true,
-      note: '位置情報がないので、検索で選べます',
+      note: 'この写真には位置情報がありません',
     }
   if (opts.ai === 'pending') return { value: '推定中', pending: true }
   if (opts.ai === 'offline') {
@@ -655,7 +657,7 @@ function kindField(
     return {
       value: '種類を選ぶ',
       placeholder: true,
-      note: '写真を AI に送らない設定です。選ばなくてもかまいません',
+      note: '写真を AI に送らない設定のため、自動入力されません',
     }
   if (opts.ai === 'pending')
     return { value: '判定中', pending: true, note: 'まもなく自動入力されます' }
@@ -670,11 +672,8 @@ function kindField(
       value: kindLabel(aiKind),
       note: from === 'name' ? '名前から推定しました' : '自動入力されました',
     }
-  return {
-    value: '種類を選ぶ',
-    placeholder: true,
-    note: '選ばなくてもかまいません',
-  }
+  // Empty: only the placeholder. A note says how a value came in, not that a field may be left.
+  return { value: '種類を選ぶ', placeholder: true }
 }
 
 /* ------------------------------------------------------------------ helpers */
@@ -1037,35 +1036,109 @@ interface LibraryPhoto {
   readonly kindId?: string
 }
 
-/** The device library the picker shows (HINAMI's own records are left out). */
+const atHome: Where = { type: 'home' }
+const noLocation: Where = { type: 'none' }
+const curryShop: Where = {
+  type: 'shop',
+  name: 'カレー食堂 ハル',
+  area: '西荻窪',
+}
+const cafeShop: Where = {
+  type: 'shop',
+  name: 'カフェ こもれび',
+  area: '吉祥寺',
+}
+const dogenzaka: Where = { type: 'area', area: '道玄坂' }
+
+/**
+ * The device library the picker shows (HINAMI's own records are left out). A week of a camera roll:
+ * shops found from where it was taken, areas with no shop, home, photos with no location (sent by
+ * someone) and one whose kind cannot be judged.
+ */
 const library: readonly LibraryPhoto[] = [
+  { key: 'pickToast', at: '2026-11-29T07:48', where: atHome, kindId: 'bread' },
   {
-    key: 'curry2',
+    key: 'pickCoffee',
+    at: '2026-11-29T07:50',
+    where: atHome,
+    kindId: 'coffee',
+  },
+  {
+    key: 'pickCurry',
     at: '2026-11-29T12:40',
-    where: { type: 'shop', name: 'カレー食堂 ハル', area: '西荻窪' },
+    where: curryShop,
     kindId: 'curry',
   },
   {
-    key: 'laksa',
+    key: 'pickLaksa',
     at: '2026-11-29T12:46',
-    where: { type: 'shop', name: 'カレー食堂 ハル', area: '西荻窪' },
+    where: curryShop,
     kindId: `${otherKindPrefix}麺`,
   },
+  // Sent by someone: no location, and a bowl the AI cannot name.
+  { key: 'pickYogurt', at: '2026-11-28T08:20', where: noLocation },
   {
-    key: 'cocktail',
+    key: 'pickRamen',
+    at: '2026-11-28T12:20',
+    where: { type: 'area', area: '神保町' },
+    kindId: 'ramen',
+  },
+  {
+    key: 'pickGyoza',
+    at: '2026-11-28T19:30',
+    where: { type: 'shop', name: '餃子 たつみ', area: '渋谷' },
+    kindId: 'gyoza',
+  },
+  {
+    key: 'pickCocktail',
     at: '2026-11-28T22:10',
-    where: { type: 'area', area: '道玄坂' },
+    where: dogenzaka,
     kindId: 'cocktail',
   },
   {
-    key: 'fruit',
-    at: '2026-11-28T08:20',
-    where: { type: 'home' },
+    key: 'pickMartini',
+    at: '2026-11-28T22:45',
+    where: dogenzaka,
+    kindId: 'cocktail',
+  },
+  { key: 'pickCake', at: '2026-11-27T15:30', where: cafeShop, kindId: 'cake' },
+  { key: 'pickCake2', at: '2026-11-27T15:31', where: cafeShop, kindId: 'cake' },
+  {
+    key: 'pickLatte',
+    at: '2026-11-27T15:33',
+    where: cafeShop,
+    kindId: 'coffee',
   },
   {
-    key: 'steak',
+    key: 'pickSteak',
     at: '2026-11-26T20:05',
-    where: { type: 'none' },
+    where: noLocation,
+    kindId: 'meat',
+  },
+  {
+    key: 'pickWine',
+    at: '2026-11-26T20:12',
+    where: noLocation,
+    kindId: 'wine',
+  },
+  {
+    key: 'pickSashimi',
+    at: '2026-11-25T19:10',
+    where: { type: 'shop', name: '魚と酒 しお', area: '中目黒' },
+    kindId: 'sashimi',
+  },
+  {
+    key: 'pickKeema',
+    at: '2026-11-24T12:15',
+    where: { type: 'area', area: '渋谷' },
+    kindId: 'curry',
+  },
+  { key: 'pickToast2', at: '2026-11-23T08:10', where: atHome, kindId: 'bread' },
+  {
+    key: 'pickSushi',
+    at: '2026-11-23T12:30',
+    where: { type: 'shop', name: '鮨 なぎさ', area: '銀座' },
+    kindId: 'sushi',
   },
 ]
 
@@ -1373,10 +1446,11 @@ function placeNotice(
   itemCount: number,
   offline: boolean,
 ): PlaceNoticeVM | undefined {
+  // The settings only help a shot still to be taken: a photo from the library stays without one.
   if (where.type === 'none')
     return {
       text: 'この写真には位置情報がないため、近くの店を表示できません。店名で検索すると選べます。',
-      action: '位置情報の設定を開く',
+      action: target.type === 'picked' ? undefined : '位置情報の設定を開く',
     }
   if (offline)
     return {
