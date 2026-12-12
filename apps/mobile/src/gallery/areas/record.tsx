@@ -40,6 +40,7 @@ import {
 import {
   selectDays,
   selectFriends,
+  selectMeal,
   selectMealSheet,
   selectStrip,
 } from '../../mock/selectors'
@@ -80,6 +81,7 @@ import type {
   PlaceSheetVM,
   PreviewVM,
 } from '../../screens/record/types'
+import { ShareChoices } from '../../screens/ShareChoices'
 import type { StripVM } from '../../screens/types'
 import { ThemeProvider, useSpace, useTheme } from '../../theme/theme'
 import type { GalleryEntry } from '../types'
@@ -351,6 +353,17 @@ function formEntry(
       ) : null
     },
   }
+}
+
+/**
+ * 見せる人 of the last kept item's meal, as the confirm card's 見せ方 opens it.
+ * @returns Sheet.
+ */
+function ShareSheetSpecimen({ s }: { readonly s: MockState }) {
+  const itemId = lastKeptId(s)
+  const meal = s.meals.find((m) => m.itemIds.includes(itemId))
+  const title = (meal && selectMeal(s, meal.id)?.title) ?? '食事'
+  return <ShareChoices title={title} share="self" onChoose={noop} />
 }
 
 /**
@@ -1937,6 +1950,25 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverSheet state={s} detent={0.52}>
         <TimeSheetSpecimen s={s} />
+      </OverSheet>
+    ),
+  },
+
+  {
+    id: 'share-sheet',
+    area: 'record',
+    title: '見せる人 (確認カードの見せ方から)',
+    note: '確認カードの見せ方の欄から。押すたびに切り替えず、食事の「…」の見せる人と同じシートで、友だちに何が見えるかを読んでから選ぶ。選ぶと閉じ、欄が替わる',
+    variants: ['light', 'dark', 'large'],
+    state: kept,
+    wide: (s) =>
+      besideConfirm(
+        selectConfirm(s, lastKeptId(s)),
+        <ShareSheetSpecimen s={s} />,
+      ),
+    render: (s) => (
+      <OverSheet state={s} detent={0.5}>
+        <ShareSheetSpecimen s={s} />
       </OverSheet>
     ),
   },

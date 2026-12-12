@@ -94,7 +94,9 @@ function ConfirmPhoto({
       {vm.when || retake ? (
         <View
           style={{
-            marginTop: s('space2'),
+            // The same space as under an item's photo on 食事の詳細 (2026-12-12, the maker: the
+            // date and 撮り直す sat too close to the photo).
+            marginTop: s('space3'),
             flexDirection: 'row',
             flexWrap: 'wrap',
             alignItems: 'baseline',
@@ -193,9 +195,6 @@ export function ConfirmAnswers({
       <View style={{ marginTop: s('space6'), gap: s('space2') }}>
         <PartLabel title="名前 · メモ" />
         <NameMemoField value={vm.memo} onChangeText={onMemo} />
-        <Text variant="caption" color="inkSecondary">
-          1行目が、この品の名前になります。
-        </Text>
       </View>
     </>
   )
@@ -291,10 +290,10 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
 }
 
 /**
- * Room under the photo on the left page of the spread: the date with 撮り直す beside it, and the
- * page's bottom margin.
+ * Room under the photo on the left page of the spread: the space over the caption (space3), the
+ * date with 撮り直す beside it, and the page's bottom margin.
  */
-const photoCaptionRoom = 64
+const photoCaptionRoom = 68
 
 /**
  * 確認カード across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):

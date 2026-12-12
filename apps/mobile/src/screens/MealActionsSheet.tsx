@@ -4,16 +4,7 @@ import { ButtonStack, DestructiveButton, ListRow } from '../components/Controls'
 import { BottomBar, HeadingGroup, Rule } from '../components/Screen'
 import { Text } from '../components/Text'
 import { useSpace } from '../theme/theme'
-import { ChoiceRow } from './settings/parts'
-
-/** Who sees a meal: only oneself, or friends too. */
-export type MealShare = 'self' | 'friends'
-
-/** How each answer of 見せる人 is said, in its row and in the choice. */
-const shareLabel: Readonly<Record<MealShare, string>> = {
-  self: '自分だけ',
-  friends: '友だち',
-}
+import { type MealShare, ShareChoices, shareLabel } from './ShareChoices'
 
 /** Props of MealActionsSheet. */
 export interface MealActionsSheetProps {
@@ -39,34 +30,15 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
   const s = useSpace()
   const [view, setView] = useState<'list' | 'share' | 'confirm'>('list')
   if (view === 'share') {
-    const choose = (share: MealShare) => {
-      props.onShareChange?.(share)
-      setView('list')
-    }
     return (
-      <ScrollView
-        contentContainerStyle={{ padding: s('space5'), gap: s('space2') }}
-      >
-        <Text variant="caption" color="inkSecondary" numberOfLines={1}>
-          {props.title}
-        </Text>
-        <Text variant="heading">見せる人</Text>
-        <View style={{ height: s('space2') }} />
-        <Rule />
-        <ChoiceRow
-          label={shareLabel.self}
-          note="この食事は、ご自分にだけ見えます。"
-          selected={props.share === 'self'}
-          onPress={() => choose('self')}
-        />
-        <Rule />
-        <ChoiceRow
-          label={shareLabel.friends}
-          note="品の写真とメモを、友だちにも見せます。好みと場所は見せません。"
-          selected={props.share === 'friends'}
-          onPress={() => choose('friends')}
-        />
-      </ScrollView>
+      <ShareChoices
+        title={props.title}
+        share={props.share}
+        onChoose={(share) => {
+          props.onShareChange?.(share)
+          setView('list')
+        }}
+      />
     )
   }
   if (view === 'confirm') {
