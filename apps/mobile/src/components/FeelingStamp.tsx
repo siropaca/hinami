@@ -1,8 +1,14 @@
-import { feelingStamp, quietMotion, withAlpha } from '@hinami/design'
+import {
+  emWidth,
+  feelingStamp,
+  quietMotion,
+  textStyles,
+  withAlpha,
+} from '@hinami/design'
 import { type Feeling, feelingLabel, feelingOrder } from '@hinami/domain'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
-import { useSpace, useTheme } from '../theme/theme'
+import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import { Text } from './Text'
 import { useControlMaxWidth } from './widePage'
 
@@ -145,32 +151,80 @@ export interface FeelingRowProps {
 }
 
 /**
- * The four feeling stamps, justified across the row: each stamp keeps its word's width and the
- * rest of the row is shared equally, so the row always spans the full width. They wrap at
- * large text sizes and each line is justified the same way.
+ * How many stamps stand in a line: all four when their words fit, else two by two, else one by
+ * one. Never three and one: a lone last stamp spans the line and outshines the others.
+ * @param width - Width of the row.
+ * @param stamp - Width a stamp needs for its word.
+ * @param gap - Gap between stamps.
+ * @returns 4, 2 or 1.
+ */
+function feelingColumns(
+  width: number,
+  stamp: (f: Feeling) => number,
+  gap: number,
+): 4 | 2 | 1 {
+  const all = feelingOrder.reduce((sum, f) => sum + stamp(f), 0)
+  if (all + gap * (feelingOrder.length - 1) <= width) return 4
+  const widest = Math.max(...feelingOrder.map(stamp))
+  return widest * 2 + gap <= width ? 2 : 1
+}
+
+/**
+ * The four feeling stamps across the row. When the four words fit, each stamp keeps its word's
+ * width and the rest of the row is shared equally, so the row spans the full width. When they do
+ * not, they stand two by two in equal cells (one by one at the largest text sizes), so no stamp
+ * is left alone on a line and outshines the others.
  */
 export function FeelingRow({ value, onChange }: FeelingRowProps) {
   const s = useSpace()
+  const scale = Math.min(
+    useTextScale(),
+    textStyles.nameSmall.maxScale ?? Number.POSITIVE_INFINITY,
+  )
   // On a page wider than any iPhone the four stop at a width, so each keeps a stamp's shape.
   const maxWidth = useControlMaxWidth()
+  const [width, setWidth] = useState<number>()
+  const gap = s(feelingStamp.gap)
+  // The frames add nothing to the padding: a stamp is its word and the padding either side.
+  const stampWidth = (f: Feeling) =>
+    emWidth(feelingLabel[f]) * textStyles.nameSmall.size * scale +
+    s(feelingStamp.paddingHorizontal) * 2
+  const columns =
+    width === undefined ? 2 : feelingColumns(width, stampWidth, gap)
+  const stamp = (f: Feeling) => (
+    <FeelingStamp
+      key={f}
+      feeling={f}
+      pressed={value === f}
+      onPress={onChange ? () => onChange(f) : undefined}
+      grow
+    />
+  )
+  const lines =
+    columns === 4
+      ? [feelingOrder]
+      : columns === 2
+        ? [feelingOrder.slice(0, 2), feelingOrder.slice(2)]
+        : feelingOrder.map((f) => [f])
   return (
     <View
       accessibilityRole="radiogroup"
-      style={{
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: s(feelingStamp.gap),
-        maxWidth,
-      }}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ gap, maxWidth }}
     >
-      {feelingOrder.map((f) => (
-        <FeelingStamp
-          key={f}
-          feeling={f}
-          pressed={value === f}
-          onPress={onChange ? () => onChange(f) : undefined}
-          grow
-        />
+      {lines.map((line) => (
+        <View key={line.join()} style={{ flexDirection: 'row', gap }}>
+          {line.map((f) =>
+            columns === 4 ? (
+              stamp(f)
+            ) : (
+              // Equal cells: two by two, the longer word does not make its stamp the larger one.
+              <View key={f} style={{ flex: 1 }}>
+                {stamp(f)}
+              </View>
+            ),
+          )}
+        </View>
       ))}
     </View>
   )

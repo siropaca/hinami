@@ -55,6 +55,8 @@ export function NameField({
           alignItems: 'center',
           gap: s('space4'),
           minHeight: 28,
+          // The 「…」 menu opens down from this line, over the field and the examples under it.
+          zIndex: 1,
         }}
       >
         <Text variant="footnote" color="inkSecondary" style={{ flex: 1 }}>

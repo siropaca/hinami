@@ -412,6 +412,8 @@ function ItemBlock(props: ItemProps) {
           flexDirection: stack ? 'column' : 'row',
           alignItems: 'flex-start',
           gap: s('space4'),
+          // The item's menu opens from here down over the kind's field.
+          zIndex: menuOpen ? 1 : undefined,
         }}
       >
         <Slot item={item} onPhoto={() => onPhoto?.(item.key)} />
