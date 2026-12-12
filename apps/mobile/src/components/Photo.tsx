@@ -4,6 +4,7 @@ import { Image } from 'expo-image'
 import { PixelRatio, View } from 'react-native'
 import { useTheme } from '../theme/theme'
 import { useSamplePrintStyle } from './Sample'
+import { ZoomMark } from './ZoomMark'
 
 /**
  * Builds the image URL for a photo at a pixel size. Mock photos are stored as
@@ -27,13 +28,31 @@ export interface ThumbProps {
   readonly photo: PhotoData
   readonly size: number
   readonly crop?: Crop
+  /** Opens large when pressed: the zoom mark at its bottom right (ZoomMark). */
+  readonly zoomable?: boolean
 }
 
 /**
  * A square thumbnail. Items that share a photo show their own part (crop); otherwise the
  * photo is centered on its subject. The photo itself is never altered.
  */
-export function Thumb({ photo, size, crop }: ThumbProps) {
+export function Thumb({ photo, size, crop, zoomable }: ThumbProps) {
+  if (zoomable) {
+    return (
+      <View style={{ width: size, height: size }}>
+        <ThumbImage photo={photo} size={size} crop={crop} />
+        <ZoomMark small={size < smallPrint} />
+      </View>
+    )
+  }
+  return <ThumbImage photo={photo} size={size} crop={crop} />
+}
+
+/** Prints narrower than this carry the small zoom mark. */
+const smallPrint = 160
+
+/** The square image of Thumb, without its mark. */
+function ThumbImage({ photo, size, crop }: Omit<ThumbProps, 'zoomable'>) {
   const { colors } = useTheme()
   const ratio = photo.width / photo.height
   const base = { width: size, height: size, borderRadius: radius.radiusPhoto }
@@ -76,10 +95,17 @@ export interface OriginalPhotoProps {
   readonly width: number
   /** Tallest allowed height; longer photos shrink to fit instead of being cut. */
   readonly maxHeight: number
+  /** Opens large when pressed: the zoom mark at the photo's own bottom right (ZoomMark). */
+  readonly zoomable?: boolean
 }
 
 /** A photo in the ratio it was taken, never cut. Very long photos shrink to fit. */
-export function OriginalPhoto({ photo, width, maxHeight }: OriginalPhotoProps) {
+export function OriginalPhoto({
+  photo,
+  width,
+  maxHeight,
+  zoomable,
+}: OriginalPhotoProps) {
   const { colors } = useTheme()
   const sample = useSamplePrintStyle()
   const ratio = photo.width / photo.height
@@ -91,18 +117,22 @@ export function OriginalPhoto({ photo, width, maxHeight }: OriginalPhotoProps) {
   }
   return (
     <View style={[{ width, alignItems: 'center' }, sample]}>
-      <Image
-        source={photoUri(photo, w, h)}
-        style={{
-          width: w,
-          height: h,
-          borderRadius: radius.radiusPhoto,
-          backgroundColor: colors.surface,
-        }}
-        contentFit="cover"
-        transition={120}
-        accessibilityIgnoresInvertColors
-      />
+      {/* The photo's own box, so the mark sits on the photo even when a long one is narrower. */}
+      <View style={{ width: w, height: h }}>
+        <Image
+          source={photoUri(photo, w, h)}
+          style={{
+            width: w,
+            height: h,
+            borderRadius: radius.radiusPhoto,
+            backgroundColor: colors.surface,
+          }}
+          contentFit="cover"
+          transition={120}
+          accessibilityIgnoresInvertColors
+        />
+        {zoomable ? <ZoomMark small={w < smallPrint} /> : null}
+      </View>
     </View>
   )
 }

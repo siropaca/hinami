@@ -1,5 +1,11 @@
 import { screenMargin } from '@hinami/design'
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native'
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -36,6 +42,8 @@ export interface ConfirmScreenProps {
   readonly onDiscard?: () => void
   readonly onKeepEditing?: () => void
   readonly onRetake?: () => void
+  /** The photo pressed: it opens large, as on 食事の詳細. */
+  readonly onPhoto?: () => void
   readonly onAlsoIn?: (name: string) => void
   readonly onMeal?: () => void
   readonly onKind?: () => void
@@ -60,7 +68,8 @@ function PartLabel({ title }: { readonly title: string }) {
 
 /**
  * The photo as pasted on the page: the print uncut (or the slip for an item without a photo),
- * and under it, like a caption, the photo's date with 撮り直す beside it.
+ * and under it, like a caption, the photo's date with 撮り直す beside it. Pressing the photo opens
+ * it large, as on 食事の詳細, with the zoom mark at its bottom right to say so.
  * @returns Photo with its caption.
  */
 function ConfirmPhoto({
@@ -68,11 +77,13 @@ function ConfirmPhoto({
   width,
   maxHeight,
   onRetake,
+  onPhoto,
 }: {
   readonly vm: ConfirmVM
   readonly width: number
   readonly maxHeight: number
   readonly onRetake?: () => void
+  readonly onPhoto?: () => void
 }) {
   const s = useSpace()
   const retake = vm.photo !== undefined
@@ -80,7 +91,19 @@ function ConfirmPhoto({
     <View>
       <FadeIn once={`confirm-photo-${vm.title}`}>
         {vm.photo ? (
-          <OriginalPhoto photo={vm.photo} width={width} maxHeight={maxHeight} />
+          <Pressable
+            onPress={onPhoto}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={`${vm.title}の写真`}
+            accessibilityHint="写真を大きく表示します"
+          >
+            <OriginalPhoto
+              photo={vm.photo}
+              width={width}
+              maxHeight={maxHeight}
+              zoomable
+            />
+          </Pressable>
         ) : (
           <View style={{ alignItems: 'center' }}>
             <Slip
@@ -247,6 +270,7 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
     onDiscard,
     onKeepEditing,
     onRetake,
+    onPhoto,
     onMeal,
   } = props
   const { colors } = useTheme()
@@ -275,6 +299,7 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
             width={width}
             maxHeight={Math.min(frame.height * 0.36, width)}
             onRetake={onRetake}
+            onPhoto={onPhoto}
           />
           <View style={{ marginTop: s('space4') }}>
             <ConfirmAnswers {...props} />
@@ -312,6 +337,7 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
     onDiscard,
     onKeepEditing,
     onRetake,
+    onPhoto,
     onMeal,
   } = props
   const { colors } = useTheme()
@@ -319,7 +345,9 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <Spread
-        left={<ConfirmPhotoPage vm={vm} onRetake={onRetake} />}
+        left={
+          <ConfirmPhotoPage vm={vm} onRetake={onRetake} onPhoto={onPhoto} />
+        }
         right={
           <AnswerPage
             bar={<ConfirmBar vm={vm} onMeal={onMeal} closable={false} />}
@@ -359,9 +387,11 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
 export function ConfirmPhotoPage({
   vm,
   onRetake,
+  onPhoto,
 }: {
   readonly vm: ConfirmVM
   readonly onRetake?: () => void
+  readonly onPhoto?: () => void
 }) {
   const s = useSpace()
   const frame = useSafeAreaFrame()
@@ -379,6 +409,7 @@ export function ConfirmPhotoPage({
         width={width}
         maxHeight={maxHeight}
         onRetake={onRetake}
+        onPhoto={onPhoto}
       />
     </PhotoPage>
   )

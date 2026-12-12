@@ -248,7 +248,7 @@ function Slot({
               <Thumb photo={p} size={slotSize} />
             </View>
           ))}
-        <Thumb photo={item.photo} size={slotSize} />
+        <Thumb photo={item.photo} size={slotSize} zoomable />
       </PressableScale>
     )
   }

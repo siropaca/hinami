@@ -55,6 +55,13 @@ export default function ConfirmRoute() {
             router.back()
           }}
           onRetake={() => router.push({ pathname: '/retake', params: { id } })}
+          onPhoto={() => {
+            if (vm.photo)
+              router.push({
+                pathname: '/photo/[id]',
+                params: { id: vm.photo.id },
+              })
+          }}
         />
       </CardFrame>
     </>

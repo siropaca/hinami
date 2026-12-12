@@ -207,6 +207,7 @@ export function MealScreen({
                       photo={it.photo}
                       width={width}
                       maxHeight={screen * 1.25}
+                      zoomable
                     />
                   </Pressable>
                 ) : (
@@ -281,7 +282,7 @@ export function MealScreen({
                     accessibilityLabel="食事の写真"
                     accessibilityHint="写真を大きく表示します"
                   >
-                    <Thumb photo={p} size={76} />
+                    <Thumb photo={p} size={76} zoomable />
                   </Pressable>
                 ))}
               </View>

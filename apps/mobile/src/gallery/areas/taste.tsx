@@ -304,7 +304,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'photo-viewer',
     area: 'taste',
     title: '写真を大きく見る',
-    note: '食事の詳細で写真を押したとき (品の写真も、お品書きのような食事の写真も)。黒地に写真だけ。右上の × か、下へ引くと閉じる',
+    note: '食事の詳細や確認カードで写真を押したとき (品の写真も、お品書きのような食事の写真も)。押せる写真の右下には拡大の印がある。黒地に写真だけ。右上の × か、下へ引くと閉じる',
     variants: ['light'],
     lightStatus: true,
     wide: () => {

@@ -102,6 +102,18 @@ export const icons = {
     sf: 'magnifyingglass',
     elements: [c(10.5, 10.5, 6, 1.8), p('m15 15 5 5', 1.8)],
   },
+  /**
+   * A photo that opens large when pressed, at its bottom right: the lens of 検索 with a plus, so it
+   * is not read as searching (drawn by Codex, 2026-12-12).
+   */
+  zoom: {
+    sf: 'plus.magnifyingglass',
+    elements: [
+      c(10.5, 10.5, 6, 1.8),
+      p('m15 15 5 5', 1.8),
+      p('M8 10.5h5M10.5 8v5', 1.8),
+    ],
+  },
   /** View: 日 (the day list). */
   viewDays: {
     sf: 'rectangle.grid.1x2',
