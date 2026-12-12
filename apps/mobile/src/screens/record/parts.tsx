@@ -17,6 +17,7 @@ import {
 import {
   GlassIconButton,
   PrimaryButton,
+  SecondaryButton,
   TextLink,
 } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
@@ -186,6 +187,7 @@ export function CardFooter({
   onPress,
   disabled,
   note,
+  secondary,
 }: {
   readonly label: string
   /** Read aloud in place of the label (12品を保存: the count is heard, not shown). */
@@ -193,7 +195,22 @@ export function CardFooter({
   readonly onPress?: () => void
   readonly disabled?: boolean
   readonly note?: string
+  /** A quiet button at the main button's left, as wide as its words (再選択). */
+  readonly secondary?: {
+    readonly label: string
+    readonly a11yHint?: string
+    readonly onPress?: () => void
+  }
 }) {
+  const s = useSpace()
+  const primary = (
+    <PrimaryButton
+      label={label}
+      a11yLabel={a11yLabel}
+      onPress={onPress}
+      disabled={disabled}
+    />
+  )
   return (
     <BottomBar>
       {note ? (
@@ -201,12 +218,18 @@ export function CardFooter({
           {note}
         </Text>
       ) : null}
-      <PrimaryButton
-        label={label}
-        a11yLabel={a11yLabel}
-        onPress={onPress}
-        disabled={disabled}
-      />
+      {secondary ? (
+        <View style={{ flexDirection: 'row', gap: s('space3') }}>
+          <SecondaryButton
+            label={secondary.label}
+            a11yHint={secondary.a11yHint}
+            onPress={secondary.onPress}
+          />
+          <View style={{ flex: 1 }}>{primary}</View>
+        </View>
+      ) : (
+        primary
+      )}
     </BottomBar>
   )
 }

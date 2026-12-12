@@ -137,7 +137,7 @@ export interface CloseDialogVM {
  * a bottle and its glass), ここから新しい食事にする, and, with photos folded into it, 写真を別々の品
  * にする.
  */
-export type RecordItemAction = 'join' | 'cut' | 'unfold'
+export type RecordItemAction = 'join' | 'cut' | 'unfold' | 'remove'
 
 /** One item on the record form: the photo (or the name in its place), the name, the kind. */
 export interface RecordItemVM {
@@ -193,7 +193,7 @@ export interface RecordMealVM {
  */
 export interface RecordFormVM {
   readonly meals: readonly RecordMealVM[]
-  /** Photos were picked: 写真を選び直す stands at the page's end. */
+  /** Photos were picked: 再選択 stands at the left of 保存. */
   readonly picked: boolean
   /** Items that will be saved (read aloud with 保存: 12品を保存). */
   readonly count: number

@@ -64,7 +64,7 @@ export interface RecordFormScreenProps {
   readonly onJoinEarlier?: (mealId: string) => void
   /** 記録を見る on a photo already recorded: the meal it is in. */
   readonly onKept?: (mealId: string) => void
-  /** 写真を選び直す at the page's end: the picker, with the photos on the page still chosen. */
+  /** 再選択 at the left of 保存: the picker, with the photos on the page still chosen. */
   readonly onPickAgain?: () => void
   readonly onKeep?: () => void
   readonly onClose?: () => void
@@ -110,16 +110,23 @@ function actionItem(action: RecordItemAction): Omit<MenuItem, 'onPress'> {
       icon: 'split',
       hint: 'この品から下を、別の食事にします',
     }
+  if (action === 'unfold')
+    return {
+      label: '写真を別々の品にする',
+      icon: 'photos',
+      hint: 'まとめた写真を、1枚ずつの品に戻します',
+    }
   return {
-    label: '写真を別々の品にする',
-    icon: 'photos',
-    hint: 'まとめた写真を、1枚ずつの品に戻します',
+    label: '外す',
+    icon: 'exclude',
+    hint: 'この写真は記録しません',
   }
 }
 
 /**
  * An item's 「…」, at the right of its name's label line, opening its glass menu under it (ほかの品
- * とまとめる, ここから新しい食事にする, 写真を別々の品にする).
+ * とまとめる, ここから新しい食事にする, 写真を別々の品にする, 外す). 外す is in it rather than a word
+ * of its own beside it (2026-12-12, the maker: 外すは3点メニューのなかにいれる).
  * @returns Menu button.
  */
 function MoreMenu({
@@ -345,7 +352,7 @@ interface ItemProps extends RecordFormScreenProps {
 /**
  * One item of the page, laid out as the record form always was: the photo (or the name in its
  * place) on the left, the name on the right, the kind under them, and 前にも when the name was
- * recorded before. 外す and the item's 「…」 stand at the right end. A photo much like another
+ * recorded before. The item's 「…」 (外す in it, last) stands at the right end. A photo much like another
  * one on the page says so, with that photo small and まとめる beside it.
  * @returns Item.
  */
@@ -379,26 +386,18 @@ function ItemBlock(props: ItemProps) {
       />
     )
   const menuOpen = openMenu === item.key
-  const trailing = (
-    <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: s('space4') }}
-    >
-      {item.photo ? (
-        <TextLink onPress={() => onToggle?.(item.key)}>外す</TextLink>
-      ) : null}
-      {item.actions.length > 0 ? (
-        <MoreMenu
-          label="品の操作"
-          open={menuOpen}
-          onToggle={() => setMenu(menuOpen ? undefined : item.key)}
-          items={item.actions.map((a) => ({
-            ...actionItem(a),
-            onPress: () => onAction?.(item.key, a),
-          }))}
-        />
-      ) : null}
-    </View>
-  )
+  const trailing =
+    item.actions.length > 0 ? (
+      <MoreMenu
+        label="品の操作"
+        open={menuOpen}
+        onToggle={() => setMenu(menuOpen ? undefined : item.key)}
+        items={item.actions.map((a) => ({
+          ...actionItem(a),
+          onPress: () => onAction?.(item.key, a),
+        }))}
+      />
+    ) : null
   return (
     <View>
       {item.similar ? (
@@ -459,7 +458,7 @@ function ItemBlock(props: ItemProps) {
 
 /**
  * A row of the left page of the spread: the photo or the name in its place, the name and the
- * kind as text, 外す at the right. Pressed, it opens on the right page, where it is written.
+ * kind as text. Pressed, it opens on the right page, where it is written and its 「…」 is.
  * @returns Row.
  */
 function IndexRow({
@@ -522,7 +521,6 @@ function IndexRow({
           </Text>
         </View>
       </Pressable>
-      {item.photo ? <TextLink onPress={onToggle}>外す</TextLink> : null}
       <SelectionRibbon selected={selected} />
     </View>
   )
@@ -537,12 +535,11 @@ interface PageProps extends RecordFormScreenProps {
 
 /**
  * The page: the top bar with the topmost meal's capsule and ×, and under it the meals, newest
- * first, each with its capsule, its place and its items; 写真を選び直す at the end. The capsule in
- * the top bar becomes the capsule of the meal scrolled under it, as a list's section header stays.
+ * first, each with its capsule, its place and its items. The capsule in the top bar becomes the capsule of the meal scrolled under it, as a list's section header stays.
  * @returns Page.
  */
 function FormPage(props: PageProps) {
-  const { vm, index, onPickAgain, onPlace, onSelect, onToggle, onKept } = props
+  const { vm, index, onPlace, onSelect, onToggle, onKept } = props
   const s = useSpace()
   const [openMenu, setMenu] = useState<string | undefined>(props.menu)
   const [pinned, setPinned] = useState(0)
@@ -675,29 +672,26 @@ function FormPage(props: PageProps) {
             </View>
           )
         })}
-        {vm.picked ? (
-          <View style={{ alignItems: 'flex-end', marginTop: s('space8') }}>
-            <TextLink onPress={onPickAgain} style={{ minHeight: 28 }}>
-              写真を選び直す
-            </TextLink>
-          </View>
-        ) : null}
       </ScrollView>
     </>
   )
 }
 
 /**
- * The page's one action: 保存, read with how many items it keeps (12品を保存), and what is missing
- * said above it until it can be saved.
+ * The page's foot: 保存, read with how many items it keeps (12品を保存), and what is missing said
+ * above it until it can be saved. Photos picked have 再選択 at its left, back to the picker with
+ * the photos on the page still chosen (2026-12-12, the maker: 写真を選び直すは保存の左において、
+ * 再選択にして; before, a gold word at the page's end, found only by scrolling to it).
  * @returns Footer.
  */
 function KeepFooter({
   vm,
   onKeep,
+  onPickAgain,
 }: {
   readonly vm: RecordFormVM
   readonly onKeep?: () => void
+  readonly onPickAgain?: () => void
 }) {
   return (
     <CardFooter
@@ -706,6 +700,15 @@ function KeepFooter({
       onPress={onKeep}
       disabled={!vm.canKeep}
       note={vm.keepNote}
+      secondary={
+        vm.picked
+          ? {
+              label: '再選択',
+              a11yHint: '写真の選択に戻ります',
+              onPress: onPickAgain,
+            }
+          : undefined
+      }
     />
   )
 }
@@ -721,7 +724,7 @@ function KeepFooter({
  * photo's place.
  */
 export function RecordFormScreen(props: RecordFormScreenProps) {
-  const { vm, onKeep } = props
+  const { vm, onKeep, onPickAgain } = props
   const { colors } = useTheme()
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -730,7 +733,7 @@ export function RecordFormScreen(props: RecordFormScreenProps) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <FormPage {...props} />
-        <KeepFooter vm={vm} onKeep={onKeep} />
+        <KeepFooter vm={vm} onKeep={onKeep} onPickAgain={onPickAgain} />
       </KeyboardAvoidingView>
     </View>
   )
@@ -750,13 +753,24 @@ export interface RecordFormSpreadProps extends RecordFormScreenProps {
  * @returns Spread.
  */
 export function RecordFormSpread(props: RecordFormSpreadProps) {
-  const { vm, onKeep, onClose, onName, onKind, onPrevious, autoFocus } = props
+  const {
+    vm,
+    onKeep,
+    onPickAgain,
+    onClose,
+    onName,
+    onKind,
+    onPrevious,
+    onAction,
+    autoFocus,
+  } = props
   const { colors } = useTheme()
   const s = useSpace()
   const frame = useSafeAreaFrame()
   const items = vm.meals.flatMap((m) => m.items)
   const first = items.find((i) => i.ask) ?? items.find(saving)
   const [chosen, setChosen] = useState(props.selectedKey)
+  const [menuOpen, setMenuOpen] = useState(false)
   const open = items.find((i) => i.key === chosen && saving(i)) ?? first
   const width = frame.width - screenMargin * 2
   return (
@@ -771,7 +785,9 @@ export function RecordFormSpread(props: RecordFormSpreadProps) {
         right={
           <AnswerPage
             onClose={onClose}
-            footer={<KeepFooter vm={vm} onKeep={onKeep} />}
+            footer={
+              <KeepFooter vm={vm} onKeep={onKeep} onPickAgain={onPickAgain} />
+            }
           >
             {open ? (
               <View key={open.key} style={{ gap: s('space5') }}>
@@ -782,13 +798,31 @@ export function RecordFormSpread(props: RecordFormSpreadProps) {
                     maxHeight={frame.height * 0.4}
                   />
                 ) : null}
-                <NameField
-                  item={open}
-                  width={width}
-                  last
-                  autoFocus={autoFocus}
-                  onName={(name) => onName?.(open.key, name)}
-                />
+                <View style={{ zIndex: menuOpen ? 1 : undefined }}>
+                  <NameField
+                    item={open}
+                    width={width}
+                    last
+                    autoFocus={autoFocus}
+                    onName={(name) => onName?.(open.key, name)}
+                    trailing={
+                      open.actions.length > 0 ? (
+                        <MoreMenu
+                          label="品の操作"
+                          open={menuOpen}
+                          onToggle={() => setMenuOpen(!menuOpen)}
+                          items={open.actions.map((a) => ({
+                            ...actionItem(a),
+                            onPress: () => {
+                              setMenuOpen(false)
+                              onAction?.(open.key, a)
+                            },
+                          }))}
+                        />
+                      ) : null
+                    }
+                  />
+                </View>
                 <View>
                   <Fields>
                     <FieldRow

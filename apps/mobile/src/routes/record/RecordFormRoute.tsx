@@ -123,6 +123,7 @@ export default function RecordFormRoute() {
                 params: { photos: joined, item: k },
               })
             else if (action === 'cut') cutMealAt(k)
+            else if (action === 'remove') toggleRemoved(k)
             else {
               const item = vm.meals
                 .flatMap((m) => m.items)

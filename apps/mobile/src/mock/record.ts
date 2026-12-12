@@ -1513,6 +1513,8 @@ function formItem(
     if (others.length > 0) actions.push('join')
     if (index > 0) actions.push('cut')
     if (item.more.length > 0) actions.push('unfold')
+    // 外す (not saving this photo) is in the menu too, last: it is undone from the row it leaves.
+    actions.push('remove')
   }
   // A photo much like another on the page (the same plate shot twice) says so wherever that one is.
   const like =

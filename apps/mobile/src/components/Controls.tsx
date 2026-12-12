@@ -425,11 +425,14 @@ export function SecondaryButton({
   label,
   icon,
   onPress,
+  a11yHint,
 }: {
   readonly label: string
   /** The mark of what it does (pencil for 編集する), before the words. */
   readonly icon?: IconName
   readonly onPress?: () => void
+  /** Read aloud after the label, when the words alone do not say where it goes (再選択). */
+  readonly a11yHint?: string
 }) {
   const { colors } = useTheme()
   const maxWidth = useControlMaxWidth()
@@ -437,6 +440,7 @@ export function SecondaryButton({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityHint={a11yHint}
       style={({ pressed }) => ({
         minHeight: 52,
         maxWidth,
