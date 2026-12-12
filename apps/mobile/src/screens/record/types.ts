@@ -170,7 +170,6 @@ export interface RecordFormVM {
   readonly kind: FieldVM
   readonly previous?: PreviousVM
   readonly place: FieldVM
-  readonly time: FieldVM
   /** What the slip shows when there is no photo: the name, else the kind. */
   readonly slipName: string
   /** The chosen kind's top kind (Kind.group): its mark stands faintly behind the name. */

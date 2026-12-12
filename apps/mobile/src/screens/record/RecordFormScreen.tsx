@@ -27,7 +27,6 @@ export interface RecordFormScreenProps {
   readonly onName?: (name: string) => void
   readonly onKind?: () => void
   readonly onPlace?: () => void
-  readonly onTime?: () => void
   readonly onPrevious?: (itemId: string) => void
   /** 選び直す under the photo: back to the picker (only with a photo). */
   readonly onPickAgain?: () => void
@@ -132,21 +131,21 @@ function NameField({
         }}
       />
       <Text variant="caption" color="inkSecondary">
-        例: だし巻き、本日のブレンド、而今 純米吟醸
+        例: だし巻き、本日のブレンド、純米吟醸
       </Text>
     </View>
   )
 }
 
 /**
- * The fields under the name (種類, 場所, 時刻) and 前にも when the name was kept before.
+ * The fields under the name (種類, 場所) and 前にも when the name was kept before. There is no
+ * time field: the item takes the time the photo was taken, else now.
  * @returns Fields.
  */
 function FormFields({
   vm,
   onKind,
   onPlace,
-  onTime,
   onPrevious,
 }: RecordFormScreenProps) {
   const s = useSpace()
@@ -156,7 +155,6 @@ function FormFields({
         <Fields>
           <FieldRow label="種類" field={vm.kind} onPress={onKind} large />
           <FieldRow label="場所" field={vm.place} onPress={onPlace} />
-          <FieldRow label="時刻" field={vm.time} onPress={onTime} />
         </Fields>
       </FadeIn>
 
@@ -200,11 +198,11 @@ function KeepFooter({
 /**
  * The record form, where 写真を選択 (one photo) and 写真なしで記録 both land. It starts with what
  * is recorded, with no heading: the photo picked (選び直す under it) or, without one, the slip
- * written as the name is typed. With a photo, the kind comes from the photo, the place from where
- * it was taken and the time is when it was taken; the photo alone can be saved. Without one (forgot,
- * a dark bar, a counter, a dinner where a camera would be awkward), a name or a kind is enough;
- * the kind is guessed from the name, and place and time come from now and can be chosen again
- * after getting home.
+ * written as the name is typed. With a photo, the kind comes from the photo and the place from
+ * where it was taken; the photo alone can be saved. Without one (forgot, a dark bar, a counter, a
+ * dinner where a camera would be awkward), a name or a kind is enough; the kind is guessed from
+ * the name, and the place comes from now and can be chosen again after getting home. The time is
+ * not asked: it is when the photo was taken, else now.
  */
 export function RecordFormScreen(props: RecordFormScreenProps) {
   const { vm, onName, onKeep, onClose, onPickAgain, autoFocus } = props

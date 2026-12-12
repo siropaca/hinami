@@ -1205,8 +1205,8 @@ export function selectPicker(
 /* ------------------------------------------------------------------ no photo */
 
 /**
- * Builds the record form for 写真なしで記録: the kind is guessed from the name, place and time come
- * from now, and a name or a kind is needed to save.
+ * Builds the record form for 写真なしで記録: the kind is guessed from the name, the place comes from
+ * now (the time is now and is not shown), and a name or a kind is needed to save.
  * @param state - Mock state.
  * @param name - The name typed so far.
  * @param edit - Kind and place chosen in the sheets.
@@ -1227,10 +1227,6 @@ export function selectNoPhotoForm(
     kind: name.trim() || edit.kindId ? kind : { ...kind, note: undefined },
     previous: previousOf(state, name, state.now),
     place: placeField(whereOf(current), edit.place),
-    time: {
-      value: `いま · ${clockTime(new Date(state.now))}`,
-      note: '今日の中で編集できます',
-    },
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
     canKeep: name.trim().length > 0 || kindId !== undefined,
@@ -1239,8 +1235,8 @@ export function selectNoPhotoForm(
 
 /**
  * Builds the record form for one photo picked from the library: the kind comes from the photo
- * (else from the name), the place from where it was taken, the time is when it was taken, and the
- * photo alone is enough to save.
+ * (else from the name), the place from where it was taken (the time is when it was taken and is not
+ * shown), and the photo alone is enough to save.
  * @param state - Mock state.
  * @param photoKey - The photo.
  * @param name - The name typed so far.
@@ -1258,7 +1254,6 @@ export function selectPickedForm(
   if (!lib || !photo) return undefined
   const guessed = name.trim() ? kindFromName(name) : undefined
   const kindId = edit.kindId ?? lib.kindId ?? guessed
-  const at = new Date(lib.at)
   return {
     // A photo from another day starts its own meal (the mock never joins it to one).
     join: { label: '新しい食事', thumbs: [] },
@@ -1272,10 +1267,6 @@ export function selectPickedForm(
     ),
     previous: previousOf(state, name, lib.at),
     place: placeField(lib.where, edit.place),
-    time: {
-      value: `${shortDay(dayOf(at), dayOf(new Date(state.now)))} · ${clockTime(at)}`,
-      note: '写真を撮った日時です',
-    },
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
     canKeep: true,

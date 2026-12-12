@@ -1462,7 +1462,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'form-picked',
     area: 'record',
     title: '写真を選択 (1枚)',
-    note: '写真を 1 枚選ぶと、写真なしで記録と同じ画面に入る。題と説明の文は置かず、選んだ写真から始まる。写真の下の「選び直す」で写真の選択に戻る。種類は写真から、場所は写真の位置から、時刻は写真を撮った日時。写真だけで保存できるので、キーボードは開かない。上の真ん中は「新しい食事」',
+    note: '写真を 1 枚選ぶと、写真なしで記録と同じ画面に入る。題と説明の文は置かず、選んだ写真から始まる。写真の下の「選び直す」で写真の選択に戻る。種類は写真から、場所は写真の位置から入る。時刻の欄は置かず、写真を撮った日時で記録する。写真だけで保存できるので、キーボードは開かない。上の真ん中は「新しい食事」',
     variants: ['light', 'dark', 'large'],
     wide: (s) => {
       const vm = selectPickedForm(s, 'curry2', '')
@@ -1532,7 +1532,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'no-photo',
     area: 'record',
     title: '写真なしで記録',
-    note: '帯の ＋ のメニューから (カメラは開かない)。写真を選択と同じ画面で、題と説明の文は置かず、空いた写真の枠と名前から始まる。名前を入れると、枠にその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで保存でき、それまでは保存の上で知らせる。開くとすぐキーボードが出る',
+    note: '帯の ＋ のメニューから (カメラは開かない)。写真を選択と同じ画面で、題と説明の文は置かず、空いた写真の枠と名前から始まる。名前を入れると、枠にその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで保存でき、それまでは保存の上で知らせる。時刻の欄は置かず、今の時刻で記録する。開くとすぐキーボードが出る',
     wide: (s) => (
       <RecordFormSpread
         vm={selectNoPhotoForm(s, '')}
@@ -1540,7 +1540,6 @@ const screens: readonly GalleryEntry[] = [
         onKeep={noop}
         onKind={noop}
         onPlace={noop}
-        onTime={noop}
       />
     ),
     render: (s) => (
@@ -1551,7 +1550,6 @@ const screens: readonly GalleryEntry[] = [
           onKeep={noop}
           onKind={noop}
           onPlace={noop}
-          onTime={noop}
         />
       </OverCard>
     ),
@@ -1569,7 +1567,6 @@ const screens: readonly GalleryEntry[] = [
         onKeep={noop}
         onKind={noop}
         onPlace={noop}
-        onTime={noop}
         onPrevious={noop}
       />
     ),
@@ -1581,7 +1578,6 @@ const screens: readonly GalleryEntry[] = [
           onKeep={noop}
           onKind={noop}
           onPlace={noop}
-          onTime={noop}
           onPrevious={noop}
         />
       </OverCard>
@@ -1600,7 +1596,6 @@ const screens: readonly GalleryEntry[] = [
         onKeep={noop}
         onKind={noop}
         onPlace={noop}
-        onTime={noop}
       />
     ),
     render: (s) => (
@@ -1611,7 +1606,6 @@ const screens: readonly GalleryEntry[] = [
           onKeep={noop}
           onKind={noop}
           onPlace={noop}
-          onTime={noop}
         />
       </OverCard>
     ),
