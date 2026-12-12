@@ -12,7 +12,6 @@ export default function MealActionsRoute() {
   const router = useRouter()
   const { state, dispatch } = useMockStore()
   const vm = selectMeal(state, id)
-  const first = vm?.items[0]?.id
   const draft = useRecordDraft()
   return (
     <>
@@ -21,13 +20,13 @@ export default function MealActionsRoute() {
         {vm ? (
           <MealActionsSheet
             title={vm.title}
+            // The whole meal on the record form (one item alone is fixed from its own 「…」).
             onEdit={() => {
               router.back()
-              if (first)
-                router.push({
-                  pathname: '/confirm/[id]',
-                  params: { id: first },
-                })
+              router.push({
+                pathname: '/meal-edit/[id]',
+                params: { id: vm.id },
+              })
             }}
             share={mealShareOf(draft, {
               id: vm.id,

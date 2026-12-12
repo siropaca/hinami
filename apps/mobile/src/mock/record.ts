@@ -1635,6 +1635,156 @@ export function selectRecordForm(
 }
 
 /**
+ * The memo of a recorded item as it stands now: the edit's, else its name and memo. Its first line
+ * is the item's name (確認カード).
+ * @param item - The item.
+ * @param edit - Its edit (item:<id>).
+ * @returns Memo.
+ */
+function keptMemo(item: Item, edit: RecordEdit): string {
+  return edit.memo ?? [item.name, item.memo].filter(Boolean).join('\n')
+}
+
+/**
+ * The memo of a recorded item with its first line (the name) written anew: a name typed when the
+ * meal is edited is the same name its 確認カード shows.
+ * @param state - Mock state.
+ * @param itemId - The item.
+ * @param edit - Its edit (item:<id>).
+ * @param name - The name typed.
+ * @returns Memo.
+ */
+export function memoWithName(
+  state: MockState,
+  itemId: string,
+  edit: RecordEdit,
+  name: string,
+): string {
+  const item = state.items.find((i) => i.id === itemId)
+  const rest = item ? keptMemo(item, edit).split('\n').slice(1) : []
+  return [name, ...rest].join('\n')
+}
+
+/**
+ * One item of a recorded meal on the record form (編集する of the meal).
+ * @param state - Mock state.
+ * @param meal - Its meal.
+ * @param item - The item.
+ * @param more - The items joined to it (ほかの品とまとめる), drawn under its photo.
+ * @param actions - What its 「…」 offers.
+ * @param edits - The edits (item:<id>).
+ * @returns The item.
+ */
+function mealEditItem(
+  state: MockState,
+  meal: Meal,
+  item: Item,
+  more: readonly Item[],
+  actions: readonly RecordItemAction[],
+  edits: Readonly<Record<string, RecordEdit>>,
+): RecordItemVM {
+  const edit = edits[`item:${item.id}`] ?? {}
+  const name = keptMemo(item, edit).split('\n')[0] ?? ''
+  const kindId = edit.kindId ?? (item.kindId || undefined)
+  return {
+    key: item.id,
+    photo: item.photoId ? photos[item.photoId] : undefined,
+    more: more.flatMap((m) =>
+      m.photoId && photos[m.photoId]
+        ? [{ key: m.id, photo: photos[m.photoId] ?? photoFallback() }]
+        : [],
+    ),
+    name,
+    ask: false,
+    kind: kindField(item.kindId || undefined, edit.kindId),
+    previous: previousOf(state, name, meal.at, item.id),
+    slipName: name.trim() || kindLabel(kindId),
+    kindGroup: kindGroup(kindId),
+    example: nameExample(kindId),
+    removed: false,
+    actions,
+  }
+}
+
+/**
+ * 編集する of a recorded meal (食事の詳細's 「…」, いまの食事のシート): the record form with every item
+ * of the meal, so the meal is fixed in one place: its place at its head (場所を変更), and each item
+ * with its photo (or its name in the photo's place), its name and its kind. An item's 「…」 joins it
+ * to another item (ほかの品とまとめる) or starts a new meal from it, as on the form before saving;
+ * one item alone is fixed on its 確認カード (its photo pressed). Edits are kept per item
+ * (item:<id>, the same its 確認カード reads); the place of a meal on its first item.
+ * @param state - Mock state.
+ * @param mealId - The meal.
+ * @param edits - The edits.
+ * @param regroup - How its items were regrouped (by item id).
+ * @returns The form, or undefined when the meal is gone.
+ */
+export function selectMealEditForm(
+  state: MockState,
+  mealId: string,
+  edits: Readonly<Record<string, RecordEdit>> = {},
+  regroup: Regrouping = noRegrouping,
+): RecordFormVM | undefined {
+  const meal = state.meals.find((m) => m.id === mealId)
+  const items = itemsOf(state, meal)
+  if (!meal || items.length === 0) return undefined
+  const ids = new Set(items.map((i) => i.id))
+  const joinedTo = (i: Item) => {
+    const to = regroup.joins[i.id]
+    return to && to !== i.id && ids.has(to) ? to : undefined
+  }
+  const tops = items.filter((i) => !joinedTo(i))
+  // A new meal starts at each cut (ここから新しい食事にする), as on the form before saving.
+  const groups: Item[][] = []
+  for (const [i, item] of tops.entries()) {
+    const cut =
+      i > 0 &&
+      regroup.cuts.includes(item.id) &&
+      !regroup.joined.includes(item.id)
+    const last = groups.at(-1)
+    if (!last || cut) groups.push([item])
+    else last.push(item)
+  }
+  const t = dayOf(new Date(state.now))
+  const day = dayHeading(dayOf(new Date(meal.at)), t)
+  const meals: RecordMealVM[] = groups
+    .map((group, gi) => {
+      const first = group[0] as Item
+      const place = edits[`item:${first.id}`]?.place
+      return {
+        id: first.id,
+        join: {
+          label:
+            gi === 0
+              ? `${day}の食事`
+              : day === '今日'
+                ? '新しい食事'
+                : `${day}の新しい食事`,
+        },
+        place: placeField(whereOf(meal), place),
+        placeLocked: false,
+        items: group.map((item, index) => {
+          const more = items.filter((i) => joinedTo(i) === item.id)
+          const actions: RecordItemAction[] = []
+          if (tops.length > 1) actions.push('join')
+          if (index > 0) actions.push('cut')
+          if (more.length > 0) actions.push('unfold')
+          return mealEditItem(state, meal, item, more, actions, edits)
+        }),
+        canJoinEarlier: gi > 0,
+      }
+    })
+    .reverse()
+  return {
+    meals,
+    picked: false,
+    editing: true,
+    count: tops.length,
+    canKeep: true,
+  }
+}
+
+/**
  * 品を選ぶ, opened from an item's 「…」 (ほかの品とまとめる): the other items on the page it can
  * join, by meal, newest first, as the page shows them. Items taken out or already recorded are
  * not offered.

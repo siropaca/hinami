@@ -195,6 +195,11 @@ export interface RecordFormVM {
   readonly meals: readonly RecordMealVM[]
   /** Photos were picked: 再選択 stands at the left of 保存. */
   readonly picked: boolean
+  /**
+   * A recorded meal opened to fix it (編集する of the meal): the foot is 完了, as on the 確認カード,
+   * since what is changed is already in the record.
+   */
+  readonly editing?: boolean
   /** Items that will be saved (read aloud with 保存: 12品を保存). */
   readonly count: number
   readonly canKeep: boolean

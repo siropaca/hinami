@@ -695,8 +695,10 @@ function KeepFooter({
 }) {
   return (
     <CardFooter
-      label="保存"
-      a11yLabel={vm.count > 1 ? `${vm.count}品を保存` : undefined}
+      label={vm.editing ? '完了' : '保存'}
+      a11yLabel={
+        !vm.editing && vm.count > 1 ? `${vm.count}品を保存` : undefined
+      }
       onPress={onKeep}
       disabled={!vm.canKeep}
       note={vm.keepNote}

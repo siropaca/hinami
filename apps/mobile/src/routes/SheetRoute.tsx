@@ -10,8 +10,6 @@ export default function SheetRoute() {
   const router = useRouter()
   const { state, dispatch } = useMockStore()
   const vm = selectMealSheet(state)
-  // 編集する opens the confirm card of the newest item (the one just kept); prints are newest first.
-  const newest = vm?.thumbs[0]?.itemId
   const editItem = (id: string) => {
     router.back()
     router.push({ pathname: '/confirm/[id]', params: { id } })
@@ -32,12 +30,13 @@ export default function SheetRoute() {
               router.back()
               router.push({ pathname: '/previous/[id]', params: { id } })
             }}
+            // 編集する opens the whole meal on the record form; a print opens its item's 確認カード.
             onEdit={() => {
               router.back()
-              if (newest)
+              if (vm)
                 router.push({
-                  pathname: '/confirm/[id]',
-                  params: { id: newest },
+                  pathname: '/meal-edit/[id]',
+                  params: { id: vm.mealId },
                 })
             }}
             onAddItem={() => {

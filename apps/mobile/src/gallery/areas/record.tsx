@@ -27,6 +27,7 @@ import {
   selectConfirm,
   selectJoinSheet,
   selectKindSheet,
+  selectMealEditForm,
   selectPicker,
   selectPlaceSheet,
   selectPreview,
@@ -80,6 +81,7 @@ import type {
   ConfirmVM,
   PlaceSheetVM,
   PreviewVM,
+  RecordFormVM,
 } from '../../screens/record/types'
 import { ShareChoices } from '../../screens/ShareChoices'
 import type { StripVM } from '../../screens/types'
@@ -318,8 +320,22 @@ function formEntry(
     readonly menu?: string
   } = {},
 ): Pick<GalleryEntry, 'render' | 'wide'> {
-  const vmOf = (s: MockState) =>
-    selectRecordForm(s, keys, opts.edits, opts.regroup ?? noRegrouping)
+  return formEntryOf(
+    (s) => selectRecordForm(s, keys, opts.edits, opts.regroup ?? noRegrouping),
+    opts.menu,
+  )
+}
+
+/**
+ * The record form in the gallery from any page of it (a recorded meal's 編集する too).
+ * @param vmOf - Builds the page from the mock state.
+ * @param menu - A 「…」 open from the start.
+ * @returns The phone's and the book's renderings.
+ */
+function formEntryOf(
+  vmOf: (s: MockState) => RecordFormVM | undefined,
+  menu?: string,
+): Pick<GalleryEntry, 'render' | 'wide'> {
   return {
     wide: (s) => {
       const vm = vmOf(s)
@@ -341,7 +357,7 @@ function formEntry(
         <OverCard state={s}>
           <RecordFormScreen
             vm={vm}
-            menu={opts.menu}
+            menu={menu}
             onClose={noop}
             onKeep={noop}
             onKind={noop}
@@ -1564,6 +1580,14 @@ const screens: readonly GalleryEntry[] = [
     ...formEntry(fixPhotos, {
       regroup: { ...noRegrouping, removed: ['pickWine'] },
     }),
+  },
+  {
+    id: 'meal-edit',
+    area: 'record',
+    title: '食事を編集する',
+    note: '食事の詳細の右上の「…」と、いまの食事のシートの「編集する」で開く。記録の入力と同じ頁に、この食事の品をすべて並べる。上の真ん中にどの食事か (昨日の食事)、その下に店の名前と「場所を変更」。品の「…」で、保存したあとでもまとめ直せる。写真のない品は名前で並ぶ。下は「完了」(確認カードと同じ)。品を 1 つだけ直すときは、品の写真から確認カード',
+    variants: ['light', 'dark', 'large'],
+    ...formEntryOf((s) => selectMealEditForm(s, 'm-1128-kuraya')),
   },
   {
     id: 'form-item-menu',
