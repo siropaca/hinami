@@ -5,9 +5,9 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 
 ## 現在地
 
-- 進め方: 仕様のモックで段ごとに作り手と認識を合わせ、合った所からエンジニアが技術を検討し、仕様と技術の両方が OK になった段から iOS に作って、TestFlight で配って作り手が使って試す。公開までにマネタイズを入れる。Claude は PM として振る舞い、デザイナーとエンジニアはエージェントに頼む (作り手の判断、2026-12-12)。段、日付の目安、いまの段は [`docs/schedule.md`](docs/schedule.md)、決めた理由は [ADR-0007](docs/adr/0007-spec-mock-and-staged-delivery.md)
+- 進め方: 仕様のモックで段ごとに作り手と認識を合わせ、合った所からエンジニアが技術を検討し、仕様と技術の両方が OK になった段から iOS に作って、TestFlight で配って作り手が使って試す。公開までにマネタイズを入れる。Claude は PM として振る舞い、デザイナーとエンジニアはエージェントに頼む (作り手の判断、2026-12-12)。日付は引かず、段で進め、段の順は早めたり入れ替えたりする (作り手の指摘、2026-12-13)。段といまの段は [`docs/schedule.md`](docs/schedule.md)、決めた理由は [ADR-0007](docs/adr/0007-spec-mock-and-staged-delivery.md)
 - 正: 画面に出すもの、流れ、言葉の正は仕様のモック (これから作る)。いまのモック (`apps/mobile`) と `docs/ux`・`docs/design` の文書は v0.1 の案で、段ごとに作り手と合わせるときに、仕様もデザインも変えてよい。「モックや文書がこうなっているから」を理由に決め打ちしない (作り手の指摘、2026-12-12、「モックはあくまでもv0.1だと思って」)。決まりと理由は `docs/` に書く
-- 言語: 最初から日本語と英語に対応する (作り手の判断、2026-12-12。[ADR-0008](docs/adr/0008-japanese-and-english.md))
+- 言語と国: 最初から日本語と英語に対応し (作り手の判断、2026-12-12。[ADR-0008](docs/adr/0008-japanese-and-english.md))、世界に向けて公開する (作り手の判断、2026-12-13)
 - 骨組み: タブは 日々 · 好み · 友だち · 検索。記録は、タブバーの上の「いまの食事」の帯の ＋ から始める ([`docs/ux/navigation.md`](docs/ux/navigation.md))
 - 本番: iOS を先に Swift と SwiftUI で作り、Android はのちに Kotlin と Jetpack Compose で作る。端末は iPhone (SE から Pro Max) と iPhone Duo で、iPad には当面対応しない ([ADR-0004](docs/adr/0004-native-per-platform.md)、[ADR-0005](docs/adr/0005-devices-and-layouts.md))
 - 最初の関門 (PHASE 1): 作り手が SwiftUI の iOS のアプリを TestFlight で 4 週間使い、このまま使い続けたいと思えること。数えずに、作り手の手応えで決める。友だちの機能まで入れ、家族とも使う ([`docs/concept.md`](docs/concept.md) の「進め方」、[ADR-0002](docs/adr/0002-phase1-on-testflight.md))
@@ -18,7 +18,7 @@ HINAMI (ひなみ) は、口にする食と飲みを 1 品ずつ記録する個�
 
 | 知りたいこと                                  | 場所                                                                                                                                                |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 進め方、段、日付の目安、いまの段              | [`docs/schedule.md`](docs/schedule.md)                                                                                                              |
+| 進め方、段、いまの段                          | [`docs/schedule.md`](docs/schedule.md)                                                                                                              |
 | 画面に出すもの、流れ、言葉                    | 仕様のモック (これから作る)。v0.1 はプロトタイプで、`task web` で開き、`/gallery` で全画面を見る ([`apps/mobile/README.md`](apps/mobile/README.md)) |
 | エンジニアへの前提、段ごとの技術の検討        | [`docs/tech/README.md`](docs/tech/README.md)                                                                                                        |
 | 何を作るか (コンセプト、前提、収益、進め方)   | [`docs/concept.md`](docs/concept.md)                                                                                                                |
