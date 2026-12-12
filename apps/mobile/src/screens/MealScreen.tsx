@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { Pressable, type ScrollViewInstance, View } from 'react-native'
 import { TextLink } from '../components/Controls'
 import { FeelingRow, FeelingStamp } from '../components/FeelingStamp'
-import { FocusMark, useJumpToSpot } from '../components/FocusSpot'
+import { useJumpToSpot } from '../components/FocusSpot'
 import { Icon } from '../components/Icon'
 import { FadeIn } from '../components/Motion'
 import { NavBar, useTitleUnderRow } from '../components/NavBar'
@@ -70,11 +70,10 @@ export function FeelingPick({
 /** Props of MealScreen. */
 export interface MealScreenProps {
   readonly vm: MealVM
-  /** Opened at this item (from outside the meal): scrolled to it, with a gold mark. */
+  /** Opened at this item (from outside the meal): scrolled to it. */
   readonly focusItemId?: string
   /**
-   * Opened at the meal's own photos (a menu pressed in a meal's row on 日々): scrolled to them,
-   * with the same gold mark.
+   * Opened at the meal's own photos (a menu pressed in a meal's row on 日々): scrolled to them.
    */
   readonly focusMealPhotoId?: string
   readonly onBack?: () => void
@@ -197,7 +196,6 @@ export function MealScreen({
                     : undefined
                 }
               >
-                {it.id === focusItemId ? <FocusMark /> : null}
                 {it.photo ? (
                   <Pressable
                     onPress={() => it.photo && onPhoto?.(it.photo.id)}
@@ -271,7 +269,6 @@ export function MealScreen({
           >
             <Rule style={{ marginBottom: s('space6') }} />
             <View style={{ gap: s('space3') }}>
-              {photosFocused ? <FocusMark /> : null}
               <Text variant="footnote" color="inkSecondary">
                 食事の写真 · お品書き、店の外観など
               </Text>

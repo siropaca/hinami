@@ -259,7 +259,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'meal-at-item',
     area: 'taste',
     title: '食事の詳細 (外から品を開いたとき)',
-    note: '種類のページ、順位、これまでの記録 (前にも)、検索から品を押すと、品だけのページではなく、その食事の詳細をその品の位置で開く。左の余白に金の線が出て、静かに消える',
+    note: '種類のページ、順位、これまでの記録 (前にも)、検索から品を押すと、品だけのページではなく、その食事の詳細をその品の位置で開く。開いた所に印は付けない',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     wide: (s) =>

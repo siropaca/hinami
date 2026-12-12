@@ -1,47 +1,13 @@
 import { type RefObject, useEffect, useRef } from 'react'
-import { Animated, type ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useSpace, useTheme } from '../theme/theme'
+import { useSpace } from '../theme/theme'
 import { useNavBarSpace } from './NavBar'
-
-/**
- * The gold line in the left margin beside the spot a page was opened at (an item pressed on
- * 日々, a kind's page or search): shown for a beat, then it fades, so the eye finds where it
- * landed without a mark staying on the page.
- */
-export function FocusMark() {
-  const { colors, reduceMotion } = useTheme()
-  const s = useSpace()
-  const v = useRef(new Animated.Value(1)).current
-  useEffect(() => {
-    Animated.timing(v, {
-      toValue: 0,
-      delay: 1800,
-      duration: reduceMotion ? 0 : 700,
-      useNativeDriver: true,
-    }).start()
-  }, [v, reduceMotion])
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: -11,
-        top: s(6),
-        width: 2,
-        height: s('space5'),
-        borderRadius: 1,
-        backgroundColor: colors.gold,
-        opacity: v,
-      }}
-    />
-  )
-}
 
 /**
  * Opens a page at a spot below its top: once the spot's y on the page is known, the page scrolls
  * there in one go, clear of the status bar and the navigation bar that lie over it. A new spot
- * jumps again.
+ * jumps again. No mark is left beside the spot: the page opening there says where it is.
  * @param scroll - The page's scroll view.
  * @param spot - What the page was opened at; undefined when it opens at its top.
  * @returns Reports the spot's y on the page, whenever a layout tells more (undefined while it is

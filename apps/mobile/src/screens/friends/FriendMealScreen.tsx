@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native'
 import { TextLink } from '../../components/Controls'
-import { FocusMark, useJumpToSpot } from '../../components/FocusSpot'
+import { useJumpToSpot } from '../../components/FocusSpot'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
@@ -28,7 +28,7 @@ import type { FriendMealVM } from './types'
 /** Props of FriendMealScreen. */
 export interface FriendMealScreenProps {
   readonly vm: FriendMealVM
-  /** Opened at this print (pressed in the feed): scrolled to it, with a gold mark. */
+  /** Opened at this print (pressed in the feed): scrolled to it. */
   readonly focusKey?: string
   readonly onBack?: () => void
   /** … : 通報. */
@@ -157,7 +157,6 @@ export function FriendMealScreen({
               }
             >
               <FadeIn index={i} style={{ gap: s('space3') }}>
-                {p.key === focusKey ? <FocusMark /> : null}
                 {p.photo ? (
                   <OriginalPhoto
                     photo={p.photo}
