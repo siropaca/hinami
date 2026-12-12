@@ -137,12 +137,13 @@ export function MealSheet({
           ))}
         </ScrollView>
         {vm.canUndo ? (
+          // Deletes the record, so it is destructive: shu words, on the right like every text action.
           <Pressable
             onPress={onUndo}
             accessibilityRole="button"
-            style={{ alignItems: 'flex-start', paddingVertical: s('space2') }}
+            style={{ alignSelf: 'flex-end', paddingVertical: s('space2') }}
           >
-            <Text variant="footnote" color="inkSecondary">
+            <Text variant="footnote" color="shu">
               この記録を取り消す
             </Text>
           </Pressable>

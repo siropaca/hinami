@@ -374,8 +374,8 @@ export function PrimaryButton({
 }
 
 /**
- * A button for an action that cannot be undone or that cuts something off (消す, 通報する,
- * ブロックする, 友だちをやめる, アカウントを削除する): shu words on a shu hairline, as the OS draws
+ * A button for a destructive action, one that deletes something or cuts someone off (消す,
+ * 通報する, ブロックする, 友だちをやめる, アカウントを削除する): shu words on a shu hairline, as the OS draws
  * destructive actions in red. Shu is also the red of caution in writing (朱書き).
  */
 export function DestructiveButton({
