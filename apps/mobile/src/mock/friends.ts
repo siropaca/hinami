@@ -1004,7 +1004,6 @@ export function selectMessageSheet(
 /**
  * Builds QR コードを見せる.
  * @param state - Mock state (the day the seal is pressed with).
- * @param local - Area state.
  * @param seed - Seed of the code shown now.
  * @param remainingSec - Seconds until it expires.
  * @param connected - The friend who just read it, if any.
@@ -1012,15 +1011,12 @@ export function selectMessageSheet(
  */
 export function selectQrShow(
   state: MockState,
-  local: FriendsLocal,
   seed: string,
   remainingSec: number,
   connected?: Friend,
   shareAsk?: { readonly answer?: ShareChoice },
 ): QrShowVM {
-  const myName = local.myName ?? ''
   return {
-    myName,
     seed,
     remainingSec,
     totalSec: qrLifetimeSec,

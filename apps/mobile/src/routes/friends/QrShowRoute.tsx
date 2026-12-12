@@ -54,7 +54,7 @@ export default function QrShowRoute() {
   }, [local.myName, router])
   return (
     <QrShowScreen
-      vm={selectQrShow(state, local, seed, left, connected, share)}
+      vm={selectQrShow(state, seed, left, connected, share)}
       onBack={() => router.back()}
       onScan={() =>
         router.push({ pathname: '/qr-scan', params: { from: 'show' } })

@@ -459,14 +459,14 @@ export const entries: readonly GalleryEntry[] = [
     note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で期限が切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から。友だちのタブのページとして開き、左上は戻る (× ではない)。上に「友だちを追加」の題を置き、ほかのページと同じ所から始める。題は手段 (QR コードを見せる) でなく、このページでできることで付ける',
     wide: (s) => (
       <QrShowSpread
-        vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}
+        vm={selectQrShow(s, 'gallery-qr', 272)}
         animate={false}
         onBack={noop}
       />
     ),
     render: (s) => (
       <QrShowScreen
-        vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}
+        vm={selectQrShow(s, 'gallery-qr', 272)}
         animate={false}
         onBack={noop}
       />
@@ -481,28 +481,14 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark', 'large'],
     wide: (s) => (
       <QrShowSpread
-        vm={selectQrShow(
-          s,
-          initialFriendsLocal,
-          'gallery-qr',
-          120,
-          mockNewFriend,
-          {},
-        )}
+        vm={selectQrShow(s, 'gallery-qr', 120, mockNewFriend, {})}
         onBack={noop}
         animate={false}
       />
     ),
     render: (s) => (
       <QrShowScreen
-        vm={selectQrShow(
-          s,
-          initialFriendsLocal,
-          'gallery-qr',
-          120,
-          mockNewFriend,
-          {},
-        )}
+        vm={selectQrShow(s, 'gallery-qr', 120, mockNewFriend, {})}
         onBack={noop}
         animate={false}
       />
@@ -517,30 +503,18 @@ export const entries: readonly GalleryEntry[] = [
     variants: ['light', 'dark'],
     wide: (s) => (
       <QrShowSpread
-        vm={selectQrShow(
-          s,
-          initialFriendsLocal,
-          'gallery-qr',
-          120,
-          mockNewFriend,
-          {
-            answer: 'friends',
-          },
-        )}
+        vm={selectQrShow(s, 'gallery-qr', 120, mockNewFriend, {
+          answer: 'friends',
+        })}
         onBack={noop}
         animate={false}
       />
     ),
     render: (s) => (
       <QrShowScreen
-        vm={selectQrShow(
-          s,
-          initialFriendsLocal,
-          'gallery-qr',
-          120,
-          mockNewFriend,
-          { answer: 'friends' },
-        )}
+        vm={selectQrShow(s, 'gallery-qr', 120, mockNewFriend, {
+          answer: 'friends',
+        })}
         onBack={noop}
         animate={false}
       />

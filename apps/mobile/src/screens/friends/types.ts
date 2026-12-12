@@ -195,7 +195,6 @@ export interface ShareAskVM {
 
 /** QR コードを見せる. */
 export interface QrShowVM {
-  readonly myName: string
   /** Changes every time the code is shown or renewed. */
   readonly seed: string
   readonly remainingSec: number

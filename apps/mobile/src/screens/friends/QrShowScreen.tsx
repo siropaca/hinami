@@ -14,11 +14,10 @@ import {
   useNavBarSpace,
   useTitleUnderRow,
 } from '../../components/NavBar'
-import { PersonMark } from '../../components/PersonMark'
 import { bottomEdge, Screen, useContentWidth } from '../../components/Screen'
 import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
-import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import { useSpace, useTheme } from '../../theme/theme'
 import { SealJoin } from './FriendSeal'
 import { QrCode } from './QrCode'
 import { ShareAsk } from './ShareAsk'
@@ -150,7 +149,9 @@ const howToRead =
   '会っている友だちに、HINAMI で読み取ってもらってください。読み取った人が「友だちになる」を押すと、その場で友だちになります。'
 
 /**
- * The code with the user's name over it, the time left under it, and when it changes.
+ * The code, the time left under it, and when it changes. No icon or name over it for now: the
+ * page's title says what it is for, and the one who reads it sees the name when asked
+ * 友だちになりますか？ (2026-12-12, the maker: 「アイコンと名前は一旦出さなくていい」).
  * @returns The code, centered in its column.
  */
 function CodeCard({
@@ -167,32 +168,16 @@ function CodeCard({
 }) {
   const { colors, highContrast } = useTheme()
   const s = useSpace()
-  const scale = useTextScale()
   const light = paletteFor('light', highContrast)
   return (
     <>
-      <View
-        style={{
-          flexDirection: scale >= 1.3 ? 'column' : 'row',
-          alignItems: 'center',
-          gap: s('space3'),
-        }}
-      >
-        <PersonMark size={40} />
-        <Text
-          variant="title"
-          align="center"
-          accessibilityLabel={`${vm.myName}の QR コード`}
-        >
-          {vm.myName}
-        </Text>
-      </View>
       <Pressable
         onPress={onCodePress}
         disabled={!onCodePress}
-        accessible={false}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel="自分の QR コード"
         style={{
-          marginTop: s('space6'),
           padding: s('space3'),
           backgroundColor: light.paper,
           borderRadius: radius.radiusSlip,
