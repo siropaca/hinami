@@ -34,7 +34,7 @@ import type { MealRowVM, ThumbVM, TopCardVM } from '../screens/types'
 import { kinds } from './data'
 import { seasonItems, seasonMeals } from './days-records'
 import { photos } from './photos'
-import { kindName, placeTitle, thumbOf } from './selectors'
+import { kindName, mealPhotosOf, placeTitle, thumbOf } from './selectors'
 import type { MockState } from './store'
 
 /* ------------------------------------------------------------------ records */
@@ -146,11 +146,9 @@ function mealRow(state: MockState, meal: Meal): MealRowVM {
     placeType: meal.place.type,
     area: meal.place.type === 'shop' ? meal.place.area : undefined,
     time: clockTime(new Date(meal.at)),
-    thumbs: its.slice(0, 3).map(thumbOf),
-    more: Math.max(0, its.length - 3),
-    hasMealPhoto: meal.mealPhotoIds.length > 0,
-    recent: daysBetween(dayOf(new Date(meal.at)), todayOf(state)) <= 1,
-    names: its.slice(0, 3).map((i) => i.name),
+    thumbs: its.map(thumbOf),
+    mealPhotos: mealPhotosOf(meal),
+    names: its.map((i) => i.name),
   }
 }
 
@@ -636,9 +634,8 @@ export function selectPinSheet(
       note: heading === '今日' || heading === '昨日' ? note : weekdayOf(day),
       time,
       place: several ? place?.title : undefined,
-      thumbs: its.slice(0, 3).map(thumbOf),
-      more: Math.max(0, its.length - 3),
-      undecided: m.place.type === 'area',
+      thumbs: its.map(thumbOf),
+      mealPhotos: mealPhotosOf(m),
       a11yLabel: `${heading === note ? note : `${heading}、${note}`}、${time}、${its.length}品`,
     }
   })

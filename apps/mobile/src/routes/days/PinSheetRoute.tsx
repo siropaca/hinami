@@ -3,6 +3,7 @@ import { SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectPinSheet, withSeasonRecords } from '../../mock/days'
 import { useMockStore } from '../../mock/store'
 import { PinSheet } from '../../screens/days/PinSheet'
+import { openMeal } from '../mealNav'
 import { NotFound } from '../NotFound'
 import { startRecord } from '../record/nav'
 
@@ -20,23 +21,14 @@ export default function PinSheetRoute() {
         {vm ? (
           <PinSheet
             vm={vm}
-            onOpenMeal={(id) => {
+            onOpenMeal={(id, at) => {
               router.back()
-              router.push({ pathname: '/meal/[id]', params: { id } })
+              openMeal(router, id, at)
             }}
             onRecordHere={(way) => {
               if (!vm.recordAt) return
               router.back()
               startRecord(router, way, { place: vm.recordAt })
-            }}
-            onChooseShop={(mealId) => {
-              const first = s.meals.find((m) => m.id === mealId)?.itemIds[0]
-              if (!first) return
-              router.back()
-              router.push({
-                pathname: '/place',
-                params: { target: `item:${first}` },
-              })
             }}
           />
         ) : (

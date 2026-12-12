@@ -1,23 +1,22 @@
-import { printGap } from '@hinami/design'
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
-import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
-import { ItemThumb } from '../../components/ItemThumb'
+import { MealPrints } from '../../components/MealPrints'
 import { MenuPanel } from '../../components/Menu'
 import { FadeIn, PressableScale } from '../../components/Motion'
-import { mealRowColumns, Rule, useContentWidth } from '../../components/Screen'
+import { Rule, useContentWidth } from '../../components/Screen'
 import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { lineHeightOf, Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { addMenuItems, type RecordWay } from '../record/AddMenu'
+import type { MealFocus } from '../types'
 import type { PinMealVM, PinSheetVM } from './types'
 
 /** Props of PinSheet. */
 export interface PinSheetProps {
   readonly vm: PinSheetVM
-  readonly onOpenMeal?: (mealId: string) => void
-  readonly onChooseShop?: (mealId: string) => void
+  /** Opens 食事の詳細, at a print when one of a meal's prints was pressed. */
+  readonly onOpenMeal?: (mealId: string, at?: MealFocus) => void
   /**
    * ここで記録: opens the strip's ＋ menu under the button, and what is recorded goes to a meal at
    * this place.
@@ -42,7 +41,6 @@ export interface PinSheetProps {
 export function PinSheet({
   vm,
   onOpenMeal,
-  onChooseShop,
   onRecordHere,
   recordMenuOpen,
   beside,
@@ -101,12 +99,7 @@ export function PinSheet({
       <View style={{ gap: s('space6') }}>
         {vm.meals.map((m, i) => (
           <FadeIn key={m.mealId} index={i}>
-            <PinMeal
-              meal={m}
-              width={width}
-              onOpen={onOpenMeal}
-              onChooseShop={onChooseShop}
-            />
+            <PinMeal meal={m} width={width} onOpen={onOpenMeal} />
           </FadeIn>
         ))}
       </View>
@@ -167,23 +160,21 @@ function RecordHere({
   )
 }
 
-/** One meal at the place: the day and time, then up to three prints. */
+/**
+ * One meal at the place: the day and time, then all of its prints in a row that scrolls
+ * sideways, as on 日々. The heading opens 食事の詳細 at its top; a print opens it at that print.
+ */
 function PinMeal({
   meal,
   width,
   onOpen,
-  onChooseShop,
 }: {
   readonly meal: PinMealVM
   readonly width: number
-  readonly onOpen?: (id: string) => void
-  readonly onChooseShop?: (id: string) => void
+  readonly onOpen?: (id: string, at?: MealFocus) => void
 }) {
   const s = useSpace()
   const scale = useTextScale()
-  const gap = s(printGap)
-  const columns = mealRowColumns(width)
-  const size = Math.floor((width - gap * (columns - 1)) / columns)
   const stacked = scale >= 1.3
   return (
     <View style={{ gap: s('space2') }}>
@@ -192,44 +183,24 @@ function PinMeal({
         accessibilityRole="button"
         accessibilityLabel={meal.a11yLabel}
         scaleTo={0.985}
-        style={{ gap: s('space2') }}
+        style={{
+          flexDirection: stacked ? 'column' : 'row',
+          alignItems: stacked ? 'flex-start' : 'baseline',
+          gap: stacked ? 0 : s('space2'),
+        }}
       >
-        <View
-          style={{
-            flexDirection: stacked ? 'column' : 'row',
-            alignItems: stacked ? 'flex-start' : 'baseline',
-            gap: stacked ? 0 : s('space2'),
-          }}
-        >
-          <Text variant="name">{meal.heading}</Text>
-          <Text
-            variant="caption"
-            color="inkSecondary"
-            style={{ flexShrink: 1 }}
-          >
-            {[meal.note, meal.time, meal.place].filter(Boolean).join(' · ')}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap }}>
-          {meal.thumbs.map((t) => (
-            <ItemThumb key={t.itemId} t={t} size={size} showKind />
-          ))}
-        </View>
+        <Text variant="name">{meal.heading}</Text>
+        <Text variant="caption" color="inkSecondary" style={{ flexShrink: 1 }}>
+          {[meal.note, meal.time, meal.place].filter(Boolean).join(' · ')}
+        </Text>
       </PressableScale>
-      {meal.more > 0 ? (
-        <Text
-          variant="caption"
-          color="inkSecondary"
-        >{`ほか${meal.more}品`}</Text>
-      ) : null}
-      {meal.undecided ? (
-        <TextLink
-          onPress={() => onChooseShop?.(meal.mealId)}
-          style={{ alignSelf: 'flex-end' }}
-        >
-          場所を変更
-        </TextLink>
-      ) : null}
+      <MealPrints
+        thumbs={meal.thumbs}
+        mealPhotos={meal.mealPhotos}
+        width={width}
+        bleed={s('space5')}
+        onOpen={onOpen ? (at) => onOpen(meal.mealId, at) : undefined}
+      />
     </View>
   )
 }

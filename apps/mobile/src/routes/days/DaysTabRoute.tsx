@@ -17,7 +17,8 @@ import { CalendarScreen } from '../../screens/days/CalendarScreen'
 import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { MapCamera } from '../../screens/days/types'
-import type { TopCardVM } from '../../screens/types'
+import type { MealFocus, TopCardVM } from '../../screens/types'
+import { openMeal } from '../mealNav'
 import { startRecord } from '../record/nav'
 import { dispatchSettings } from '../settings/store'
 
@@ -51,13 +52,7 @@ export default function DaysTabRoute() {
     router.setParams({ view: v === 'day' ? undefined : v })
   }
   const onSettings = () => router.push('/settings')
-  const onOpenMeal = (id: string) =>
-    router.push({ pathname: '/meal/[id]', params: { id } })
-  const onChooseShop = (mealId: string) => {
-    const first = s.meals.find((m) => m.id === mealId)?.itemIds[0]
-    if (first)
-      router.push({ pathname: '/place', params: { target: `item:${first}` } })
-  }
+  const onOpenMeal = (id: string, at?: MealFocus) => openMeal(router, id, at)
   const onOpenAlbum = (id: string) =>
     router.push({ pathname: '/album/[id]', params: { id } })
   const onOpen = (card: TopCardVM) => {
@@ -146,7 +141,6 @@ export default function DaysTabRoute() {
               vm={places}
               beside
               onOpenMeal={onOpenMeal}
-              onChooseShop={onChooseShop}
               onRecordHere={
                 places.recordAt
                   ? (way) =>
@@ -166,7 +160,6 @@ export default function DaysTabRoute() {
       onView={onView}
       onSettings={onSettings}
       onOpenMeal={onOpenMeal}
-      onChooseShop={onChooseShop}
       {...cardHandlers}
     />
   )

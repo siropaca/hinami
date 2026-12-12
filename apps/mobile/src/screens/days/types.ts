@@ -130,10 +130,9 @@ export interface PinMealVM {
   readonly time: string
   /** The place, when the sheet holds more than one. */
   readonly place?: string
+  /** Every item, then the meal's own photos, as on 日々. */
   readonly thumbs: readonly ThumbVM[]
-  readonly more: number
-  /** The shop was not decided (場所を変更). */
-  readonly undecided: boolean
+  readonly mealPhotos: readonly Photo[]
   readonly a11yLabel: string
 }
 

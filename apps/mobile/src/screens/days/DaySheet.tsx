@@ -7,6 +7,7 @@ import { useChromeBottomSpace } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
 import { MealRow } from '../DaysScreen'
+import type { MealFocus } from '../types'
 import { TurnButton } from './CalendarScreen'
 import type { DaySheetVM } from './types'
 
@@ -15,8 +16,8 @@ export interface DaySheetProps {
   readonly vm: DaySheetVM
   /** Turns the sheet to another day with records. */
   readonly onDay?: (id: string) => void
-  readonly onOpenMeal?: (mealId: string) => void
-  readonly onChooseShop?: (mealId: string) => void
+  /** Opens 食事の詳細, at a print when one of a meal's prints was pressed. */
+  readonly onOpenMeal?: (mealId: string, at?: MealFocus) => void
 }
 
 /**
@@ -27,12 +28,7 @@ export interface DaySheetProps {
  * chosen on the calendar on the left page instead, which rings it: no ‹ › and no swipe, and its
  * foot clears the strip.
  */
-export function DaySheet({
-  vm,
-  onDay,
-  onOpenMeal,
-  onChooseShop,
-}: DaySheetProps) {
+export function DaySheet({ vm, onDay, onOpenMeal }: DaySheetProps) {
   const { colors } = useTheme()
   const s = useSpace()
   // On a spread's right page, beside the calendar the day was chosen on.
@@ -72,11 +68,7 @@ export function DaySheet({
         <View key={vm.id} style={{ gap: s('space6') }}>
           {vm.meals.map((m, i) => (
             <FadeIn key={m.id} index={i}>
-              <MealRow
-                meal={m}
-                onOpen={onOpenMeal}
-                onChooseShop={onChooseShop}
-              />
+              <MealRow meal={m} onOpen={onOpenMeal} bleed={s('space5')} />
             </FadeIn>
           ))}
         </View>

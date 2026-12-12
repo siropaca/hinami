@@ -17,6 +17,14 @@ export interface ThumbVM {
   readonly kindGroup?: string
 }
 
+/**
+ * Where 食事の詳細 opens when a print of a meal's row is pressed: at that item, or at the meal's
+ * own photos (a menu, the shop) under its items.
+ */
+export type MealFocus =
+  | { readonly itemId: string }
+  | { readonly mealPhotoId: string }
+
 /** One meal in a day. */
 export interface MealRowVM {
   readonly id: string
@@ -25,13 +33,10 @@ export interface MealRowVM {
   readonly placeType: 'shop' | 'home' | 'chosenArea' | 'area'
   readonly area?: string
   readonly time: string
+  /** Every item, in the order they were kept (the row scrolls sideways past the third). */
   readonly thumbs: readonly ThumbVM[]
-  /** Items beyond the three shown. */
-  readonly more: number
-  /** The meal has a menu or signboard photo (shown as a note, not in the row). */
-  readonly hasMealPhoto: boolean
-  /** Today or yesterday: 場所を変更 is offered only while the meal is fresh in memory. */
-  readonly recent: boolean
+  /** The meal's own photos (a menu, the shop), after the items as in 食事の詳細. */
+  readonly mealPhotos: readonly Photo[]
   /** Names under the photos, when known. */
   readonly names: readonly (string | undefined)[]
 }

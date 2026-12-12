@@ -3,6 +3,7 @@ import { SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectDaySheet, withSeasonRecords } from '../../mock/days'
 import { useMockStore } from '../../mock/store'
 import { DaySheet } from '../../screens/days/DaySheet'
+import { openMeal } from '../mealNav'
 import { NotFound } from '../NotFound'
 
 /**
@@ -23,18 +24,9 @@ export default function DaySheetRoute() {
           <DaySheet
             vm={vm}
             onDay={(day) => router.setParams({ id: day })}
-            onOpenMeal={(mealId) => {
+            onOpenMeal={(mealId, at) => {
               router.back()
-              router.push({ pathname: '/meal/[id]', params: { id: mealId } })
-            }}
-            onChooseShop={(mealId) => {
-              const first = s.meals.find((m) => m.id === mealId)?.itemIds[0]
-              if (!first) return
-              router.back()
-              router.push({
-                pathname: '/place',
-                params: { target: `item:${first}` },
-              })
+              openMeal(router, mealId, at)
             }}
           />
         ) : (

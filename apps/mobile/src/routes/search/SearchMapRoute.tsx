@@ -7,6 +7,8 @@ import { useMockStore } from '../../mock/store'
 import { latestPlaceKey, MapScreen } from '../../screens/days/MapScreen'
 import { PinSheet } from '../../screens/days/PinSheet'
 import type { MapCamera } from '../../screens/days/types'
+import type { MealFocus } from '../../screens/types'
+import { openMeal } from '../mealNav'
 import { startRecord } from '../record/nav'
 
 /**
@@ -28,8 +30,7 @@ export default function SearchMapRoute() {
   const places = pin
     ? selectPinSheet(s, pin.split(',').filter(Boolean))
     : undefined
-  const onOpenMeal = (id: string) =>
-    router.push({ pathname: '/meal/[id]', params: { id } })
+  const onOpenMeal = (id: string, at?: MealFocus) => openMeal(router, id, at)
   return (
     <MapScreen
       vm={map}
@@ -52,14 +53,6 @@ export default function SearchMapRoute() {
             vm={places}
             beside
             onOpenMeal={onOpenMeal}
-            onChooseShop={(mealId) => {
-              const first = s.meals.find((m) => m.id === mealId)?.itemIds[0]
-              if (first)
-                router.push({
-                  pathname: '/place',
-                  params: { target: `item:${first}` },
-                })
-            }}
             onRecordHere={
               places.recordAt
                 ? (way) => startRecord(router, way, { place: places.recordAt })

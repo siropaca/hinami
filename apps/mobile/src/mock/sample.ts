@@ -31,9 +31,7 @@ export const sampleMeals: readonly MealRowVM[] = [
     area: '門前仲町',
     time: '12:40',
     thumbs: [prints.udon, prints.onigiri],
-    more: 0,
-    hasMealPhoto: false,
-    recent: false,
+    mealPhotos: [],
     names: ['かけうどん', 'おにぎり'],
   },
   {
@@ -42,9 +40,7 @@ export const sampleMeals: readonly MealRowVM[] = [
     placeType: 'home',
     time: '7:50',
     thumbs: [prints.toast, prints.latte, prints.fruit],
-    more: 0,
-    hasMealPhoto: false,
-    recent: false,
+    mealPhotos: [],
     names: ['トースト', 'カフェラテ', '果物'],
   },
 ]

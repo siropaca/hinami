@@ -1,6 +1,5 @@
 import {
   type IconName,
-  printGap,
   quietMotion,
   stampSize,
   textStyles,
@@ -16,16 +15,13 @@ import {
   CardShell,
   CardWords,
 } from '../components/Card'
-import {
-  GlassIconButton,
-  GlassSegments,
-  TextLink,
-} from '../components/Controls'
+import { GlassIconButton, GlassSegments } from '../components/Controls'
 import { FeelingRow } from '../components/FeelingStamp'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'
 import { ItemThumb } from '../components/ItemThumb'
 import { SymbolMark, TabWordmark, Wordmark } from '../components/Logo'
+import { MealPrints } from '../components/MealPrints'
 import { FadeIn, PressableScale } from '../components/Motion'
 import { useSideBand } from '../components/PhoneFrame'
 import {
@@ -34,12 +30,12 @@ import {
   useSpreadSelected,
 } from '../components/Ribbon'
 import { Sample } from '../components/Sample'
-import { mealRowColumns, Screen, useContentWidth } from '../components/Screen'
+import { Screen, useContentWidth } from '../components/Screen'
 import { AchievementStamp } from '../components/Stamp'
 import { Text } from '../components/Text'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'
 import { AlbumNotice } from './days/AlbumEntrance'
-import type { DaysVM, DayVM, MealRowVM, TopCardVM } from './types'
+import type { DaysVM, DayVM, MealFocus, MealRowVM, TopCardVM } from './types'
 
 /** The three ways to look at 日々. */
 export type DaysView = 'day' | 'calendar' | 'map'
@@ -356,24 +352,25 @@ export function TopCard({
   )
 }
 
-/** One meal in a day: where and when, then up to three square prints. */
+/**
+ * One meal in a day: where and when, then all of its prints in a row that scrolls sideways. The
+ * heading opens 食事の詳細 at its top; a print opens it at that print.
+ */
 export function MealRow({
   meal,
   onOpen,
-  onChooseShop,
+  bleed,
 }: {
   readonly meal: MealRowVM
-  readonly onOpen?: (id: string) => void
-  readonly onChooseShop?: (id: string) => void
+  readonly onOpen?: (id: string, at?: MealFocus) => void
+  /** The margin of the page or sheet the row sits on, which the prints reach into. */
+  readonly bleed?: number
 }) {
   const s = useSpace()
   const scale = useTextScale()
   const width = useContentWidth()
-  const gap = s(printGap)
-  const columns = mealRowColumns(width)
-  const size = Math.floor((width - gap * (columns - 1)) / columns)
   const stacked = scale >= 1.3
-  const label = `${meal.title}、${meal.time}、${meal.thumbs.length + meal.more}品`
+  const label = `${meal.title}、${meal.time}、${meal.thumbs.length}品`
   const selected = useSpreadSelected(meal.id)
   return (
     <View style={{ gap: s('space2') }}>
@@ -383,55 +380,35 @@ export function MealRow({
         accessibilityLabel={label}
         {...selectedA11y(selected)}
         scaleTo={0.985}
-        style={{ gap: s('space2') }}
+        style={{
+          flexDirection: stacked ? 'column' : 'row',
+          alignItems: stacked ? 'flex-start' : 'baseline',
+          gap: stacked ? 0 : s('space2'),
+        }}
       >
-        <View
-          style={{
-            flexDirection: stacked ? 'column' : 'row',
-            alignItems: stacked ? 'flex-start' : 'baseline',
-            gap: stacked ? 0 : s('space2'),
-          }}
+        <Text
+          variant="name"
+          numberOfLines={stacked ? 2 : 1}
+          style={{ flexShrink: 1 }}
         >
-          <Text
-            variant="name"
-            numberOfLines={stacked ? 2 : 1}
-            style={{ flexShrink: 1 }}
-          >
-            {meal.placeType === 'home' ? '家' : meal.title}
-          </Text>
-          <Text
-            variant="caption"
-            color="inkSecondary"
-            numberOfLines={1}
-            style={{ flexShrink: 0 }}
-          >
-            {[meal.time, meal.area, meal.hasMealPhoto ? 'お品書き' : undefined]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap }}>
-          {meal.thumbs.map((t) => (
-            <View key={t.itemId} style={{ width: size, gap: 4 }}>
-              <ItemThumb t={t} size={size} showKind />
-            </View>
-          ))}
-        </View>
-      </PressableScale>
-      {meal.more > 0 ? (
+          {meal.placeType === 'home' ? '家' : meal.title}
+        </Text>
         <Text
           variant="caption"
           color="inkSecondary"
-        >{`ほか${meal.more}品`}</Text>
-      ) : null}
-      {meal.placeType === 'area' && meal.recent ? (
-        <TextLink
-          onPress={() => onChooseShop?.(meal.id)}
-          style={{ alignSelf: 'flex-end' }}
+          numberOfLines={1}
+          style={{ flexShrink: 0 }}
         >
-          場所を変更
-        </TextLink>
-      ) : null}
+          {[meal.time, meal.area].filter(Boolean).join(' · ')}
+        </Text>
+      </PressableScale>
+      <MealPrints
+        thumbs={meal.thumbs}
+        mealPhotos={meal.mealPhotos}
+        width={width}
+        bleed={bleed}
+        onOpen={onOpen ? (at) => onOpen(meal.id, at) : undefined}
+      />
       <SelectionRibbon selected={selected} />
     </View>
   )
@@ -475,11 +452,9 @@ function DayHeading({
 export function DaySection({
   day,
   onOpenMeal,
-  onChooseShop,
 }: {
   readonly day: DayVM
-  readonly onOpenMeal?: (id: string) => void
-  readonly onChooseShop?: (id: string) => void
+  readonly onOpenMeal?: (id: string, at?: MealFocus) => void
 }) {
   const s = useSpace()
   return (
@@ -491,12 +466,7 @@ export function DaySection({
       />
       <View style={{ gap: s('space6') }}>
         {day.meals.map((m) => (
-          <MealRow
-            key={m.id}
-            meal={m}
-            onOpen={onOpenMeal}
-            onChooseShop={onChooseShop}
-          />
+          <MealRow key={m.id} meal={m} onOpen={onOpenMeal} />
         ))}
       </View>
     </View>
@@ -578,8 +548,8 @@ export interface DaysScreenProps extends TopCardHandlers {
   readonly view?: DaysView
   readonly onView?: (v: DaysView) => void
   readonly onSettings?: () => void
-  readonly onOpenMeal?: (id: string) => void
-  readonly onChooseShop?: (id: string) => void
+  /** Opens 食事の詳細, at a print when one of a meal's prints was pressed. */
+  readonly onOpenMeal?: (id: string, at?: MealFocus) => void
   /** Draw the menu of the views open (the gallery, on the iPhone Duo). */
   readonly viewMenuOpen?: boolean
   /** Draw the top card's menu open (the gallery). */
@@ -627,11 +597,7 @@ export function DaysScreen(props: DaysScreenProps) {
           return (
             <FadeIn key={d.id} index={i} once={`day-${d.id}`}>
               {opens ? <MonthDoor id={d.id} /> : null}
-              <DaySection
-                day={d}
-                onOpenMeal={props.onOpenMeal}
-                onChooseShop={props.onChooseShop}
-              />
+              <DaySection day={d} onOpenMeal={props.onOpenMeal} />
             </FadeIn>
           )
         })}

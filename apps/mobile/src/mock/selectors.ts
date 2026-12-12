@@ -15,6 +15,7 @@ import {
   latestStage,
   type Meal,
   nextStage,
+  type Photo,
   type Place,
   rankOf,
   shortDay,
@@ -167,6 +168,17 @@ function whenLine(state: MockState, at: string): string {
 }
 
 /**
+ * The meal's own photos (a menu, the shop), in the order they were kept.
+ * @param meal - The meal.
+ * @returns Its photos.
+ */
+export function mealPhotosOf(meal: Meal): Photo[] {
+  return meal.mealPhotoIds
+    .map((k) => photos[k])
+    .filter((p): p is Photo => p !== undefined)
+}
+
+/**
  * Builds the row of one meal.
  * @param state - Mock state.
  * @param meal - The meal.
@@ -182,11 +194,9 @@ function mealRow(state: MockState, meal: Meal): MealRowVM {
     placeType: meal.place.type,
     area: meal.place.type === 'shop' ? meal.place.area : undefined,
     time: clockTime(new Date(meal.at)),
-    thumbs: its.slice(0, 3).map(thumbOf),
-    more: Math.max(0, its.length - 3),
-    hasMealPhoto: meal.mealPhotoIds.length > 0,
-    recent: daysBetween(dayOf(new Date(meal.at)), today(state)) <= 1,
-    names: its.slice(0, 3).map((i) => i.name),
+    thumbs: its.map(thumbOf),
+    mealPhotos: mealPhotosOf(meal),
+    names: its.map((i) => i.name),
   }
 }
 
@@ -974,9 +984,7 @@ export function selectMeal(
         memo: i.memo,
         previous: previousOf(state, i.name, meal.at, i.id),
       })),
-    mealPhotos: meal.mealPhotoIds
-      .map((k) => photos[k])
-      .filter((p) => p !== undefined),
+    mealPhotos: mealPhotosOf(meal),
     memo: meal.memo,
   }
 }

@@ -111,6 +111,11 @@ export interface MealScreenProps {
   readonly vm: MealVM
   /** Opened at this item (from outside the meal): scrolled to it, with a gold mark. */
   readonly focusItemId?: string
+  /**
+   * Opened at the meal's own photos (a menu pressed in a meal's row on 日々): scrolled to them,
+   * with the same gold mark.
+   */
+  readonly focusMealPhotoId?: string
   readonly onBack?: () => void
   readonly onMore?: () => void
   /** The 「…」 of one item (編集する, まとめる, 好みに入れない, 消す). */
@@ -133,6 +138,7 @@ export interface MealScreenProps {
 export function MealScreen({
   vm,
   focusItemId,
+  focusMealPhotoId,
   onBack,
   onMore,
   onItemMore,
@@ -149,24 +155,36 @@ export function MealScreen({
   const scroll = useRef<ScrollViewInstance>(null)
   const listY = useRef<number | undefined>(undefined)
   const itemY = useRef<number | undefined>(undefined)
+  const photosY = useRef<number | undefined>(undefined)
   const done = useRef(false)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new item means a new jump
+  const photosFocused =
+    focusMealPhotoId !== undefined &&
+    vm.mealPhotos.some((p) => p.id === focusMealPhotoId)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new focus means a new jump
   useEffect(() => {
     done.current = false
     jump()
-  }, [focusItemId])
-  /** Scrolls to the focused item once both positions are known. */
-  function jump() {
+  }, [focusItemId, focusMealPhotoId])
+  /**
+   * Where the focused spot starts on the page, once it is known.
+   * @returns The y of the item or of the meal's photos, or undefined.
+   */
+  function focusY(): number | undefined {
+    if (photosFocused) return photosY.current
     // The first item already shows under the meal's heading: only later items need the scroll.
-    if (!focusItemId || done.current || vm.items[0]?.id === focusItemId) return
-    if (listY.current === undefined || itemY.current === undefined) return
+    if (!focusItemId || vm.items[0]?.id === focusItemId) return undefined
+    if (listY.current === undefined || itemY.current === undefined)
+      return undefined
+    return listY.current + itemY.current
+  }
+  /** Scrolls to the focused item (or the meal's photos) once its position is known. */
+  function jump() {
+    const y = focusY()
+    if (done.current || y === undefined) return
     done.current = true
     scroll.current?.scrollTo({
       // Below the status bar and the navigation bar, which lie over the page.
-      y: Math.max(
-        0,
-        listY.current + itemY.current - insets.top - navBarHeight - s('space4'),
-      ),
+      y: Math.max(0, y - insets.top - navBarHeight - s('space4')),
       animated: false,
     })
   }
@@ -297,9 +315,16 @@ export function MealScreen({
         </View>
 
         {vm.mealPhotos.length > 0 ? (
-          <View style={{ marginTop: s('space6') }}>
+          <View
+            style={{ marginTop: s('space6') }}
+            onLayout={(e) => {
+              photosY.current = e.nativeEvent.layout.y + s('space6')
+              jump()
+            }}
+          >
             <Rule style={{ marginBottom: s('space6') }} />
             <View style={{ gap: s('space3') }}>
+              {photosFocused ? <FocusMark /> : null}
               <Text variant="footnote" color="inkSecondary">
                 食事の写真 · お品書き、店の外観など
               </Text>

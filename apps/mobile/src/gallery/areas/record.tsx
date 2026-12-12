@@ -1750,8 +1750,8 @@ const screens: readonly GalleryEntry[] = [
   {
     id: 'place-sheet-meal',
     area: 'record',
-    title: '場所の変更 (確認カードや日々から)',
-    note: '日々の「場所を変更」や確認カードからは、上まで開く。中身はプレビューからと同じ (題は置かない)。選んだ店は、同じ食事の品すべてに入る',
+    title: '場所の変更 (確認カードや食事の詳細から)',
+    note: '食事の詳細の「場所を変更」や確認カードからは、上まで開く。中身はプレビューからと同じ (題は置かない)。選んだ店は、同じ食事の品すべてに入る',
     state: withRecordDemo,
     wide: (s) =>
       besideConfirm(

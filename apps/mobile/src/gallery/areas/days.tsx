@@ -704,7 +704,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'days',
     area: 'days',
     title: '日々 (日)',
-    note: '開いた画面。今日から過去へ 1 本で続く。いちばん上のカードは一度に1枚',
+    note: '開いた画面。今日から過去へ 1 本で続く。いちばん上のカードは一度に1枚。食事の行は、すべての写真 (品のあとに、お品書きのような食事の写真) を並べ、3 枚より多いと横にスクロールする。写真を押すと、食事の詳細をその写真の位置で開く',
     tab: 'days',
     wide: (s) => daysSpread(s),
     render: (s) => <DaysScreen vm={selectDays(s)} />,
