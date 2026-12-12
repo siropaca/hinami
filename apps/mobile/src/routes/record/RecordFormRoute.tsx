@@ -1,47 +1,80 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { placeAtKey, withSeasonRecords } from '../../mock/days'
 import {
   choiceOfPlace,
-  noPhotoKeepAction,
-  pickedKeepAction,
-  selectNoPhotoForm,
-  selectPickedForm,
+  noPhotoKey,
+  recordFormKeepActions,
+  selectRecordForm,
 } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { CardFrame, cardOptions } from '../../screens/record/parts'
 import { RecordFormScreen } from '../../screens/record/RecordFormScreen'
 import { NotFound } from '../NotFound'
-import { clearEdit, editOf, updateEdit, useRecordDraft } from './draft'
+import {
+  clearRecordForm,
+  cutMealAt,
+  foldIntoPrevious,
+  joinEarlierMeal,
+  toggleRemoved,
+  unfold,
+  updateEdit,
+  useRecordDraft,
+} from './draft'
 
 /**
- * The record form, where both 写真を選択 (one photo, ?photo=) and 写真なしで記録 land, from the
+ * Reads the photos of the record form from the route: ?photos=a,b,c (any number), or ?photo=
+ * (one, from links kept from before the form held many).
+ * @param params - The route's parameters.
+ * @returns Photo keys, none for 写真なしで記録.
+ */
+export function photosOfParams(params: {
+  readonly photos?: string
+  readonly photo?: string
+}): string[] {
+  return (params.photos ?? params.photo ?? '').split(',').filter(Boolean)
+}
+
+/**
+ * The draft key of an item of the record form.
+ * @param key - The photo, or noPhoto.
+ * @returns picked:<photo>, or noPhoto.
+ */
+export function formKeyOf(key: string): string {
+  return key === noPhotoKey ? key : `picked:${key}`
+}
+
+/**
+ * The record form, where 写真を選択 (?photos=, any number) and 写真なしで記録 land, from the
  * strip's ＋ menu or ここで記録 (?place=: what is recorded goes to a meal at that place, chosen from
- * the start). With a photo, 選び直す goes back to the picker; × closes either way.
+ * the start). 写真を選び直す goes back to the picker with the photos still chosen, and what was
+ * written stays in the draft until 保存 or ×.
  */
 export default function RecordFormRoute() {
   const router = useRouter()
   const { state, dispatch } = useMockStore()
-  const params = useLocalSearchParams<{ photo?: string; place?: string }>()
+  const params = useLocalSearchParams<{
+    photos?: string
+    photo?: string
+    place?: string
+  }>()
+  const keys = photosOfParams(params)
+  const joined = keys.join(',')
   const before = params.place
     ? placeAtKey(withSeasonRecords(state), params.place)
     : undefined
-  const key = params.photo ? `picked:${params.photo}` : 'noPhoto'
   const draft = useRecordDraft()
-  const edit = editOf(draft, key)
-  const [name, setName] = useState('')
-  // ここで記録 chose the place before the photo: it starts chosen.
+  // ここで記録 chose the place before the photos: every meal on the page starts there.
   useEffect(() => {
-    if (!params.photo) return
     const p = before ? choiceOfPlace(before) : undefined
-    if (p) updateEdit(key, { place: p })
-  }, [before, key, params.photo])
-  const vm = params.photo
-    ? selectPickedForm(state, params.photo, name, edit)
-    : selectNoPhotoForm(state, name, edit)
+    if (!p) return
+    for (const k of joined.split(',').filter(Boolean))
+      updateEdit(`picked:${k}`, { place: p })
+  }, [before, joined])
+  const vm = selectRecordForm(state, keys, draft.edits, draft.regroup, before)
   if (!vm) return <NotFound />
   const close = () => {
-    clearEdit(key)
+    clearRecordForm(keys)
     router.back()
   }
   return (
@@ -50,32 +83,67 @@ export default function RecordFormRoute() {
       <CardFrame>
         <RecordFormScreen
           vm={vm}
-          autoFocus={!params.photo}
-          onName={setName}
+          autoFocus={keys.length === 0}
+          onName={(k, name) => updateEdit(formKeyOf(k), { name })}
           onClose={close}
-          onPickAgain={() => {
-            clearEdit(key)
-            router.replace(
-              params.place
-                ? { pathname: '/picker', params: { place: params.place } }
-                : '/picker',
-            )
-          }}
-          onKind={() =>
-            router.push({ pathname: '/kind-picker', params: { target: key } })
+          onPickAgain={() =>
+            router.replace({
+              pathname: '/picker',
+              params: params.place
+                ? { photos: joined, place: params.place }
+                : { photos: joined },
+            })
           }
-          onPlace={() =>
-            router.push({ pathname: '/place', params: { target: key } })
+          onKind={(k) =>
+            router.push({
+              pathname: '/kind-picker',
+              params: { target: formKeyOf(k) },
+            })
+          }
+          onPlace={(mealId) =>
+            router.push({
+              pathname: '/place',
+              params: { target: formKeyOf(mealId) },
+            })
           }
           onPrevious={(itemId) =>
             router.push({ pathname: '/previous/[id]', params: { id: itemId } })
           }
+          onPhoto={(k) =>
+            router.push({
+              pathname: '/record-photo',
+              params: { photos: joined, open: k },
+            })
+          }
+          onToggle={toggleRemoved}
+          onAction={(k, action) => {
+            if (action === 'fold') foldIntoPrevious(k)
+            else if (action === 'cut') cutMealAt(k)
+            else {
+              const item = vm.meals
+                .flatMap((m) => m.items)
+                .find((i) => i.key === k)
+              unfold(item?.more.map((m) => m.key) ?? [])
+            }
+          }}
+          onJoinEarlier={joinEarlierMeal}
+          // As a row of これまでの記録 does: the form closes (what was written stays in the
+          // draft) and 食事の詳細 opens.
+          onKept={(mealId) => {
+            router.dismissAll()
+            router.push({ pathname: '/meal/[id]', params: { id: mealId } })
+          }}
           onKeep={() => {
             if (!vm.canKeep) return
-            if (params.photo)
-              dispatch(pickedKeepAction(params.photo, { ...edit, memo: name }))
-            else dispatch(noPhotoKeepAction(state, name, edit, before))
-            clearEdit(key)
+            for (const a of recordFormKeepActions(
+              state,
+              keys,
+              draft.edits,
+              draft.regroup,
+              before,
+            ))
+              dispatch(a)
+            clearRecordForm(keys)
             router.dismissAll()
           }}
         />

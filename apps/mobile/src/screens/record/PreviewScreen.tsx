@@ -28,7 +28,7 @@ import { stripFrame, stripHeight } from '../../components/TabBarStandIn'
 import { Text } from '../../components/Text'
 import { useSpace, useTheme } from '../../theme/theme'
 import { cameraBarHeight, useFinderBox } from './finder'
-import { DarkTheme, JoinPill } from './parts'
+import { DarkTheme, JoinPill, PlaceLine } from './parts'
 import type { PreviewVM } from './types'
 
 /** A short notice over the photo: カメラロールに保存しました, まだ保存していない写真です. */
@@ -495,46 +495,15 @@ export function PreviewPlace({
   readonly vm: PreviewVM
   readonly onPlace?: () => void
 }) {
-  const s = useSpace()
   const p = vm.place
-  const label = vm.locked ? p.name : `${p.name}、場所を変更`
-  const under = [p.note, p.hint].filter(Boolean)
   return (
-    <Pressable
+    <PlaceLine
+      name={p.name}
+      dim={p.none}
+      notes={[p.note, p.hint].filter((t): t is string => Boolean(t))}
+      locked={vm.locked}
       onPress={onPlace}
-      disabled={vm.locked}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => ({
-        minHeight: 44,
-        justifyContent: 'center',
-        gap: 2,
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
-      <View
-        style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
-      >
-        <Text
-          variant="heading"
-          color={p.none ? 'inkPlaceholder' : 'ink'}
-          numberOfLines={2}
-          style={{ flex: 1 }}
-        >
-          {p.name}
-        </Text>
-        {vm.locked ? null : (
-          <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
-            場所を変更
-          </Text>
-        )}
-      </View>
-      {under.map((t) => (
-        <Text key={t} variant="caption" color="inkSecondary">
-          {t}
-        </Text>
-      ))}
-    </Pressable>
+    />
   )
 }
 

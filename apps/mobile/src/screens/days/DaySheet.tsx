@@ -21,9 +21,9 @@ export interface DaySheetProps {
 }
 
 /**
- * The sheet of one day, opened from a date on 暦 over the calendar: the day's heading and its
+ * The sheet of one day, opened from a date on カレンダー over the calendar: the day's heading and its
  * meals as on 日々. The round buttons and a sideways swipe turn to the days with records on
- * either side, as the month turns on 暦, so days can be looked through one after another; pulling
+ * either side, as the month turns on カレンダー, so days can be looked through one after another; pulling
  * the sheet down returns to the calendar where it was. On a spread's right page the day is
  * chosen on the calendar on the left page instead, which rings it: no ‹ › and no swipe, and its
  * foot clears the strip.

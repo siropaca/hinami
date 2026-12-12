@@ -1,6 +1,6 @@
 /**
  * View models of the record area: the camera, the preview after the shutter, the confirm card,
- * the record form (写真を選択 with one photo, 写真なしで記録), the sheets that open from them, and the
+ * the record form (写真を選択 with any number of photos, 写真なしで記録), the sheets that open from them, and the
  * OS surfaces drawn as stand-ins.
  */
 import type { IconName } from '@hinami/design'
@@ -104,8 +104,6 @@ export interface PreviousVM {
 
 /** The confirm card (確認カード). */
 export interface ConfirmVM {
-  /** kept: already saved (編集する); picked: one photo from the library; inMulti: one of several. */
-  readonly mode: 'kept' | 'picked' | 'inMulti'
   /** Read aloud for the photo (the name, or the kind). */
   readonly title: string
   /** The kind's top kind (Kind.group): its mark stands on the slip of an item without a photo. */
@@ -135,49 +133,72 @@ export interface CloseDialogVM {
   readonly keep: string
 }
 
-/** One photo in 確認 (複数枚). */
-export interface MultiItemVM {
-  readonly key: string
-  readonly photo: Photo
-  readonly kind: FieldVM
-  readonly alsoIn: readonly string[]
-  readonly removed: boolean
-}
-
-/** 確認 (複数枚): photos from the library, grouped by meal. */
-export interface MultiConfirmVM {
-  /** 5枚 · 3回の食事. */
-  readonly title: string
-  readonly groups: readonly {
-    readonly id: string
-    readonly when: string
-    readonly place: FieldVM
-    /** The photo whose place the group's place sheet edits. */
-    readonly firstKey: string
-    readonly items: readonly MultiItemVM[]
-  }[]
-  /** Items that will be saved (not removed). */
-  readonly count: number
-}
-
 /**
- * The record form: 写真を選択 with one photo, and 写真なしで記録. The same fields either way; the
- * photo, when there is one, stands where the name would be set.
+ * What the 「…」 of an item on the record form offers: 前の品にまとめる (the same plate taken twice,
+ * a bottle and its glass), ここから新しい食事にする, and, with photos folded into it, 写真を別々の品
+ * にする.
  */
-export interface RecordFormVM {
-  readonly join: JoinVM
-  /** The photo picked from the library. Without it the name is set in the photo's place. */
+export type RecordItemAction = 'fold' | 'cut' | 'unfold'
+
+/** One item on the record form: the photo (or the name in its place), the name, the kind. */
+export interface RecordItemVM {
+  /** The photo's key, or noPhoto. */
+  readonly key: string
+  /** The photo picked. Without it (写真なしで記録) the name is set in the photo's place. */
   readonly photo?: Photo
+  /** Photos folded into the item (前の品にまとめる), drawn under its photo like a stack of prints. */
+  readonly more: readonly { readonly key: string; readonly photo: Photo }[]
   readonly name: string
+  /**
+   * The next name to write: the question (何を口にしましたか？) and the examples stand on it alone,
+   * so a page of twelve photos does not read as twelve blanks to fill.
+   */
+  readonly ask: boolean
   readonly kind: FieldVM
   readonly previous?: PreviousVM
-  readonly place: FieldVM
   /** What the slip shows when there is no photo: the name, else the kind. */
   readonly slipName: string
   /** The chosen kind's top kind (Kind.group): its mark stands faintly behind the name. */
   readonly kindGroup?: string
-  /** A photo is enough; without one, a name or a kind. */
+  /** Taken out (外す): not saved; 戻す puts it back. */
+  readonly removed: boolean
+  /** Already recorded (the OS picker cannot leave it out): the meal it is in. Never saved again. */
+  readonly keptIn?: string
+  /** Looks like the photo before it (よく似た写真です): 前の品にまとめる is offered beside it. */
+  readonly similar: boolean
+  readonly actions: readonly RecordItemAction[]
+}
+
+/** One meal on the record form: which meal, where, and its items. */
+export interface RecordMealVM {
+  /** Its first photo (its place is chosen on it), or noPhoto. */
+  readonly id: string
+  /**
+   * The capsule: 新しい食事, 昨日の新しい食事, 11月27日の新しい食事, いまの食事, 昨日の食事に足す
+   * (with the recorded meal's last prints).
+   */
+  readonly join: JoinVM
+  readonly place: FieldVM
+  /** Only photos already recorded: the place is that meal's and is not changed here. */
+  readonly placeLocked: boolean
+  readonly items: readonly RecordItemVM[]
+  /** 前の食事とまとめる: an earlier meal is on the page. */
+  readonly canJoinEarlier: boolean
+}
+
+/**
+ * The record form: where 写真を選択 (any number of photos) and 写真なしで記録 land. One page, with
+ * no title: the meals the photos fall into, newest first, and one 保存.
+ */
+export interface RecordFormVM {
+  readonly meals: readonly RecordMealVM[]
+  /** Photos were picked: 写真を選び直す stands at the page's end. */
+  readonly picked: boolean
+  /** Items that will be saved (read aloud with 保存: 12品を保存). */
+  readonly count: number
   readonly canKeep: boolean
+  /** What is missing, said above 保存 until it can be saved. */
+  readonly keepNote?: string
 }
 
 /**

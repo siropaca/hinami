@@ -179,11 +179,14 @@ export function CardBar({
  */
 export function CardFooter({
   label,
+  a11yLabel,
   onPress,
   disabled,
   note,
 }: {
   readonly label: string
+  /** Read aloud in place of the label (12品を保存: the count is heard, not shown). */
+  readonly a11yLabel?: string
   readonly onPress?: () => void
   readonly disabled?: boolean
   readonly note?: string
@@ -195,7 +198,12 @@ export function CardFooter({
           {note}
         </Text>
       ) : null}
-      <PrimaryButton label={label} onPress={onPress} disabled={disabled} />
+      <PrimaryButton
+        label={label}
+        a11yLabel={a11yLabel}
+        onPress={onPress}
+        disabled={disabled}
+      />
     </BottomBar>
   )
 }
@@ -285,6 +293,72 @@ export function JoinPill({
         </Text>
       </View>
     </Glass>
+  )
+}
+
+/* --------------------------------------------------------------- place */
+
+/**
+ * The place of a meal being recorded (the preview, the head of a meal on the record form): the
+ * shop, 家 or the area in the shop's ink, the gold 場所を変更 at the right always (a shop found by
+ * itself can be wrong, so the way to change it stays in sight), and under it what the value is.
+ * The line is one button, read as 喫茶 ゆげ、場所を変更, and opens 場所の変更. Locked (the lock
+ * screen, photos already recorded), it is only read.
+ * @returns Place line.
+ */
+export function PlaceLine({
+  name,
+  dim,
+  notes,
+  locked,
+  onPress,
+}: {
+  readonly name: string
+  /** Nothing in it yet (場所なし): drawn in the placeholder ink. */
+  readonly dim?: boolean
+  /** Lines under it: where the value came from, a hint. */
+  readonly notes?: readonly string[]
+  readonly locked?: boolean
+  readonly onPress?: () => void
+}) {
+  const s = useSpace()
+  const under = (notes ?? []).filter(Boolean)
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={locked}
+      accessibilityRole={locked ? undefined : 'button'}
+      accessibilityLabel={locked ? name : `${name}、場所を変更`}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        justifyContent: 'center',
+        gap: 2,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
+      >
+        <Text
+          variant="heading"
+          color={dim ? 'inkPlaceholder' : 'ink'}
+          numberOfLines={2}
+          style={{ flex: 1 }}
+        >
+          {name}
+        </Text>
+        {locked ? null : (
+          <Text variant="subhead" color="gold" style={{ fontWeight: '500' }}>
+            場所を変更
+          </Text>
+        )}
+      </View>
+      {under.map((t) => (
+        <Text key={t} variant="caption" color="inkSecondary">
+          {t}
+        </Text>
+      ))}
+    </Pressable>
   )
 }
 

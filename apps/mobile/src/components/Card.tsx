@@ -201,7 +201,7 @@ function CardCorner({
 }
 
 /**
- * The shell every card on the paper shares (the top of 日々, the album entrances on 暦). The
+ * The shell every card on the paper shares (the top of 日々, the album entrances on カレンダー). The
  * first line is the running head (柱), as at the top of a book's page: a small label on the left,
  * and, when the card can be put away, × or 「…」 at the top right (CardCorner). A card with
  * somewhere to go opens when the whole card is pressed, so no card needs a separate 読む or 見る;

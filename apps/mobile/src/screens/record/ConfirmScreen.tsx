@@ -75,7 +75,7 @@ function ConfirmPhoto({
   readonly onRetake?: () => void
 }) {
   const s = useSpace()
-  const retake = vm.mode === 'kept' && vm.photo !== undefined
+  const retake = vm.photo !== undefined
   return (
     <View>
       <FadeIn once={`confirm-photo-${vm.title}`}>
@@ -254,7 +254,6 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
   const s = useSpace()
   const frame = useSafeAreaFrame()
   const width = frame.width - 40
-  const action = vm.mode === 'picked' ? '保存' : '完了'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <KeyboardAvoidingView
@@ -282,7 +281,7 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
             <ConfirmAnswers {...props} />
           </View>
         </ScrollView>
-        <CardFooter label={action} onPress={onDone} />
+        <CardFooter label="完了" onPress={onDone} />
       </KeyboardAvoidingView>
       {dialog ? (
         <CloseDialog vm={dialog} onDiscard={onDiscard} onKeep={onKeepEditing} />
@@ -318,7 +317,6 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
   } = props
   const { colors } = useTheme()
   const band = useSideBand()
-  const action = vm.mode === 'picked' ? '保存' : '完了'
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <Spread
@@ -327,7 +325,7 @@ export function ConfirmSpread(props: ConfirmScreenProps) {
           <AnswerPage
             bar={<ConfirmBar vm={vm} onMeal={onMeal} closable={false} />}
             onClose={onClose}
-            footer={<CardFooter label={action} onPress={onDone} />}
+            footer={<CardFooter label="完了" onPress={onDone} />}
           >
             <ConfirmAnswers {...props} />
           </AnswerPage>

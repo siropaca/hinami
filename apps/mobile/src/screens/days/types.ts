@@ -1,11 +1,11 @@
 /**
- * View models of 日々's other views (暦, 地図), the pin sheet and the seasonal albums.
+ * View models of 日々's other views (カレンダー, 地図), the pin sheet and the seasonal albums.
  * Screens only draw these; `mock/days.ts` builds them.
  */
 import type { Photo } from '@hinami/domain'
 import type { MealRowVM, ThumbVM } from '../types'
 
-/** One day's sheet, opened from a date on 暦. */
+/** One day's sheet, opened from a date on カレンダー. */
 export interface DaySheetVM {
   /** "2026-11-28". */
   readonly id: string
@@ -75,7 +75,7 @@ export interface MonthVM {
   readonly recordDays: number
 }
 
-/** 暦: months from the first record to this month. */
+/** カレンダー: months from the first record to this month. */
 export interface CalendarVM {
   /** Oldest first. */
   readonly months: readonly MonthVM[]

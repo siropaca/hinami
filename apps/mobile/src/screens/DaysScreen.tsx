@@ -43,11 +43,11 @@ export type DaysView = 'day' | 'calendar' | 'map'
 /** The three views of 日々, with their marks. */
 const daysViews: readonly { key: DaysView; icon: IconName; label: string }[] = [
   { key: 'day', icon: 'viewDays', label: '日' },
-  { key: 'calendar', icon: 'calendar', label: '暦' },
+  { key: 'calendar', icon: 'calendar', label: 'カレンダー' },
   { key: 'map', icon: 'map', label: '地図' },
 ]
 
-/** What the header row of 日々 holds (日, 暦 and 地図 share it). */
+/** What the header row of 日々 holds (日, カレンダー and 地図 share it). */
 export interface DaysToolbarProps {
   readonly view: DaysView
   readonly onView?: (v: DaysView) => void
@@ -75,7 +75,7 @@ export function daysToolbar(props: DaysToolbarProps): ReactNode[] {
 }
 
 /**
- * 日 · 暦 · 地図: three segments in the header row. In the side band (iPhone Duo), where a
+ * 日 · カレンダー · 地図: three segments in the header row. In the side band (iPhone Duo), where a
  * button is one round mark, it is one button showing the view now, which opens a menu of the
  * three, as a toolbar's menu does on iOS.
  */
@@ -221,7 +221,7 @@ export function TopCard({
           never: {
             label: '好みに入れない',
             // Says what happens, so it is not read as 合わなかった.
-            note: 'この品には答えず、好みのタブにも入れません。\n設定から戻せます。',
+            note: 'この品は、好みから除外します。\n設定から戻せます。',
             onPress: () => onNever?.(card),
           },
         }}
@@ -270,7 +270,7 @@ export function TopCard({
   }
   if (card.type === 'album') {
     return (
-      // The same entrance as on 暦: the album's name in the running head, the small closed album
+      // The same entrance as on カレンダー: the album's name in the running head, the small closed album
       // and what it binds.
       <CardShell
         head={card.album.title}

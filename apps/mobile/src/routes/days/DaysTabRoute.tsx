@@ -23,8 +23,8 @@ import { startRecord } from '../record/nav'
 import { dispatchSettings } from '../settings/store'
 
 /**
- * 日々 with its three views. The view (?view=calendar|map) and the month shown on 暦 (?month=)
- * live in the URL, so 暦 returns to the month it was on. A date on 暦 opens its sheet over it. A
+ * 日々 with its three views. The view (?view=calendar|map) and the month shown on カレンダー (?month=)
+ * live in the URL, so カレンダー returns to the month it was on. A date on カレンダー opens its sheet over it. A
  * pin on 地図 opens its sheet; on the iPhone Duo held upright its meals lie under the fold instead
  * (?pin=), the place eaten at last until one is chosen.
  */

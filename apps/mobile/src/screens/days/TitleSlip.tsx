@@ -3,7 +3,7 @@ import { View, type ViewStyle } from 'react-native'
 import { ThemeProvider, useSpace, useTheme } from '../../theme/theme'
 
 /**
- * The album's cloth, fixed in both papers: the cover and the closed albums on 暦 are the same
+ * The album's cloth, fixed in both papers: the cover and the closed albums on カレンダー are the same
  * ink-dyed cloth whether the page around them is light or dark. Inside, the dark palette is in
  * force, so `paper` is the cloth, `ink` the thread and `gold` the gold of the title slip.
  */

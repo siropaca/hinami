@@ -6,16 +6,21 @@ import { PickerScreen } from '../../screens/record/PickerScreen'
 import { CardFrame, cardOptions } from '../../screens/record/parts'
 
 /**
- * The photo picker (a stand-in for the OS one), from 写真を選択 in the strip's ＋ menu or ここで
- * 記録 (?place=). One photo goes to the record form, where 写真なしで記録 lands too; several go to
- * 確認 (複数枚).
- * Production: PhotoKit with the person's chosen photos (see PickerScreen).
+ * The photo picker (a stand-in for the OS one), from 写真を選択 in the strip's ＋ menu, ここで記録
+ * (?place=), or 写真を選び直す on the record form (?photos=: the photos on the form start chosen).
+ * Any number of photos goes to the record form, where 写真なしで記録 lands too.
+ * Production: PhotoKit's picker, reopened with preselectedAssetIdentifiers (see PickerScreen).
  */
 export default function PickerRoute() {
   const router = useRouter()
   const { state } = useMockStore()
-  const { place } = useLocalSearchParams<{ place?: string }>()
-  const [selected, setSelected] = useState<readonly string[]>([])
+  const { place, photos } = useLocalSearchParams<{
+    place?: string
+    photos?: string
+  }>()
+  const [selected, setSelected] = useState<readonly string[]>(() =>
+    (photos ?? '').split(',').filter(Boolean),
+  )
   return (
     <>
       <Stack.Screen options={cardOptions()} />
@@ -29,18 +34,12 @@ export default function PickerRoute() {
             )
           }
           onDone={() => {
-            const [first] = selected
-            if (!first) return
-            if (selected.length === 1)
-              router.replace({
-                pathname: '/record-form',
-                params: place ? { photo: first, place } : { photo: first },
-              })
-            else
-              router.replace({
-                pathname: '/confirm/multi',
-                params: { photos: selected.join(',') },
-              })
+            if (selected.length === 0) return
+            const chosen = selected.join(',')
+            router.replace({
+              pathname: '/record-form',
+              params: place ? { photos: chosen, place } : { photos: chosen },
+            })
           }}
         />
       </CardFrame>

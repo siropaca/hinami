@@ -7,7 +7,7 @@ import { openMeal } from '../mealNav'
 import { NotFound } from '../NotFound'
 
 /**
- * その日の記録, opened from a date on 暦 (?id= the day). Turning to another day replaces the
+ * その日の記録, opened from a date on カレンダー (?id= the day). Turning to another day replaces the
  * day in place, so closing the sheet always returns to the calendar.
  */
 export default function DaySheetRoute() {

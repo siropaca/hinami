@@ -18,18 +18,18 @@ import {
   lastKeptId,
   longItemName,
   nextBeat,
+  noRegrouping,
   type PlaceChoice,
   play,
+  type RecordEdit,
+  type Regrouping,
   selectCamera,
   selectConfirm,
   selectKindSheet,
-  selectMultiConfirm,
-  selectNoPhotoForm,
-  selectPickedConfirm,
-  selectPickedForm,
   selectPicker,
   selectPlaceSheet,
   selectPreview,
+  selectRecordForm,
   selectSplitSheet,
   selectTimeSheet,
   shutterKeepAction,
@@ -54,10 +54,6 @@ import {
 } from '../../screens/record/ConfirmScreen'
 import { KindSheet } from '../../screens/record/KindSheet'
 import {
-  MultiConfirmScreen,
-  MultiConfirmSpread,
-} from '../../screens/record/MultiConfirmScreen'
-import {
   ControlCenterStandIn,
   LockScreenStandIn,
   NotificationsStandIn,
@@ -70,10 +66,11 @@ import {
 } from '../../screens/record/PreviewScreen'
 import { CardFrame, DarkTheme } from '../../screens/record/parts'
 import {
-  RecordFormPhotoPage,
+  RecordFormLeftPage,
   RecordFormScreen,
   RecordFormSpread,
 } from '../../screens/record/RecordFormScreen'
+import { RecordPhotoScreen } from '../../screens/record/RecordPhotoScreen'
 import { SplitSheet } from '../../screens/record/SplitSheet'
 import { TimeSheet } from '../../screens/record/TimeSheet'
 import type {
@@ -258,8 +255,8 @@ function besideConfirm(vm: ConfirmVM | undefined, sheet: ReactNode): ReactNode {
 }
 
 /**
- * A sheet opened from the record form, on the book: the photo picked, or the name in its place,
- * stays on the left page, and the sheet is laid on the right page over the fields.
+ * A sheet opened from the record form, on the book: the page (its meals and items) stays on the
+ * left page, and the sheet is laid on the right page over the item's fields.
  * @param s - Mock state.
  * @param sheet - The sheet's content, without its own ×.
  * @param photoKey - The photo picked, if any (写真なしで記録 without it).
@@ -270,10 +267,82 @@ function besideForm(
   sheet: ReactNode,
   photoKey?: string,
 ): ReactNode {
-  const vm = photoKey
-    ? selectPickedForm(s, photoKey, '')
-    : selectNoPhotoForm(s, '')
-  return sheetBeside(vm ? <RecordFormPhotoPage vm={vm} /> : null, sheet)
+  const vm = selectRecordForm(s, photoKey ? [photoKey] : [])
+  return sheetBeside(vm ? <RecordFormLeftPage vm={vm} /> : null, sheet)
+}
+
+/** Photos of several meals picked at once: today, home this morning, last night, yesterday. */
+const manyPhotos = [
+  'pickToast',
+  'pickCoffee',
+  'pickCurry',
+  'pickLaksa',
+  'pickGyoza',
+  'pickCocktail',
+  'pickMartini',
+  'pickYogurt',
+]
+
+/** Photos that need fixing: one already recorded, the same plate twice, one taken out. */
+const fixPhotos = [
+  'coffee3',
+  'pickCake',
+  'pickCake2',
+  'pickLatte',
+  'pickSteak',
+  'pickWine',
+]
+
+/**
+ * The record form in the gallery, on a phone and on the book.
+ * @param s - Mock state.
+ * @param keys - Photos picked (none for 写真なしで記録).
+ * @param opts - Names and kinds written, regrouping, a 「…」 open.
+ * @returns The phone's and the book's renderings.
+ */
+function formEntry(
+  keys: readonly string[],
+  opts: {
+    readonly edits?: Readonly<Record<string, RecordEdit>>
+    readonly regroup?: Regrouping
+    readonly menu?: string
+  } = {},
+): Pick<GalleryEntry, 'render' | 'wide'> {
+  const vmOf = (s: MockState) =>
+    selectRecordForm(s, keys, opts.edits, opts.regroup ?? noRegrouping)
+  return {
+    wide: (s) => {
+      const vm = vmOf(s)
+      return vm ? (
+        <RecordFormSpread
+          vm={vm}
+          onClose={noop}
+          onKeep={noop}
+          onKind={noop}
+          onPlace={noop}
+          onPickAgain={noop}
+          onPrevious={noop}
+        />
+      ) : null
+    },
+    render: (s) => {
+      const vm = vmOf(s)
+      return vm ? (
+        <OverCard state={s}>
+          <RecordFormScreen
+            vm={vm}
+            menu={opts.menu}
+            onClose={noop}
+            onKeep={noop}
+            onKind={noop}
+            onPlace={noop}
+            onPickAgain={noop}
+            onPrevious={noop}
+          />
+        </OverCard>
+      ) : null
+    },
+  }
 }
 
 /**
@@ -1094,11 +1163,11 @@ const screens: readonly GalleryEntry[] = [
     id: 'picker',
     area: 'record',
     title: '写真の選択 (OS)',
-    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。HINAMI で記録した写真は外して見せる。1枚なら記録の入力、何枚もなら確認 (複数枚)',
+    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。OS の写真の選択では写真を 1 枚ずつ外して見せられないので、HINAMI で記録した写真も出る (記録の入力で知らせる)。何枚選んでも記録の入力に入る。写真を選び直すときは、記録の入力の写真に印を付けたまま開く',
     variants: ['light', 'dark'],
     wide: (s) => (
       <PickerSpread
-        vm={selectPicker(s, ['pickCurry', 'pickLaksa'])}
+        vm={selectPicker(s, ['pickCurry', 'pickLaksa', 'pickToast'])}
         onClose={noop}
         onDone={noop}
       />
@@ -1106,7 +1175,7 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <OverCard state={s}>
         <PickerScreen
-          vm={selectPicker(s, ['pickCurry', 'pickLaksa'])}
+          vm={selectPicker(s, ['pickCurry', 'pickLaksa', 'pickToast'])}
           onClose={noop}
           onDone={noop}
         />
@@ -1351,49 +1420,6 @@ const screens: readonly GalleryEntry[] = [
     },
   },
   {
-    id: 'confirm-sparse',
-    area: 'record',
-    fresh: true,
-    title: '確認カード (分からないことが多いとき)',
-    note: '写真を何枚も選んだ一覧から開いた、位置のない写真で、種類も判定できなかった品。友だちもまだいない。場所は「場所なし」と出し、写真に位置情報がないことを添える。種類は「種類を選ぶ」だけを出し、選ばなくてよいとは書かない',
-    variants: ['light', 'dark'],
-    state: freshStart,
-    wide: (s) => {
-      const vm = selectPickedConfirm(s, 'pickYogurt', {}, true, {
-        noFriends: true,
-      })
-      return vm ? (
-        <ConfirmSpread
-          vm={vm}
-          onClose={noop}
-          onDone={noop}
-          onMeal={noop}
-          onKind={noop}
-          onPlace={noop}
-          onTime={noop}
-        />
-      ) : null
-    },
-    render: (s) => {
-      const vm = selectPickedConfirm(s, 'pickYogurt', {}, true, {
-        noFriends: true,
-      })
-      return vm ? (
-        <OverCard state={s}>
-          <ConfirmScreen
-            vm={vm}
-            onClose={noop}
-            onDone={noop}
-            onMeal={noop}
-            onKind={noop}
-            onPlace={noop}
-            onTime={noop}
-          />
-        </OverCard>
-      ) : null
-    },
-  },
-  {
     id: 'confirm-close',
     area: 'record',
     title: '× で閉じる (メモを書いていたとき)',
@@ -1404,7 +1430,7 @@ const screens: readonly GalleryEntry[] = [
       const vm = selectConfirm(s, lastKeptId(s), {
         memo: 'ジャムトースト\n苺のジャムが、少し酸っぱくて好き',
       })
-      const dialog = closeDialogFor('kept', true)
+      const dialog = closeDialogFor(true)
       return vm ? (
         <ConfirmSpread
           vm={vm}
@@ -1422,7 +1448,7 @@ const screens: readonly GalleryEntry[] = [
       const vm = selectConfirm(s, lastKeptId(s), {
         memo: 'ジャムトースト\n苺のジャムが、少し酸っぱくて好き',
       })
-      const dialog = closeDialogFor('kept', true)
+      const dialog = closeDialogFor(true)
       return vm ? (
         <OverCard state={s}>
           <ConfirmScreen
@@ -1438,56 +1464,6 @@ const screens: readonly GalleryEntry[] = [
         </OverCard>
       ) : null
     },
-  },
-  {
-    id: 'confirm-multi',
-    area: 'record',
-    title: '確認 (複数枚)',
-    note: '写真を何枚も選んで追加したとき。日時と場所で食事ごとにまとめ、場所は食事ごとに、種類は一覧の中で変えられる。品を押すと確認カード',
-    wide: (s) => (
-      <MultiConfirmSpread
-        vm={selectMultiConfirm(
-          s,
-          ['pickCurry', 'pickLaksa', 'pickCocktail', 'pickYogurt', 'pickSteak'],
-          {},
-          ['pickSteak'],
-        )}
-        openKey="pickCurry"
-        open={selectPickedConfirm(s, 'pickCurry', {}, true)}
-        onClose={noop}
-        onKeep={noop}
-        onItem={noop}
-        onKind={noop}
-        onPlace={noop}
-        onToggle={noop}
-        onOpenKind={noop}
-        onOpenPlace={noop}
-      />
-    ),
-    render: (s) => (
-      <OverCard state={s}>
-        <MultiConfirmScreen
-          vm={selectMultiConfirm(
-            s,
-            [
-              'pickCurry',
-              'pickLaksa',
-              'pickCocktail',
-              'pickYogurt',
-              'pickSteak',
-            ],
-            {},
-            ['pickSteak'],
-          )}
-          onClose={noop}
-          onKeep={noop}
-          onItem={noop}
-          onKind={noop}
-          onPlace={noop}
-          onToggle={noop}
-        />
-      </OverCard>
-    ),
   },
 
   {
@@ -1531,73 +1507,73 @@ const screens: readonly GalleryEntry[] = [
     },
   },
 
-  /* ---- record form (写真を選択 with one photo, 写真なしで記録) ---- */
+  /* ---- record form (写真を選択 with any number of photos, 写真なしで記録) ---- */
   {
     id: 'form-picked',
     area: 'record',
     title: '写真を選択 (1枚)',
-    note: '写真を 1 枚選ぶと、写真なしで記録と同じ画面に入る。題と説明の文は置かず、選んだ写真から始まる。写真の下の「選び直す」で写真の選択に戻る。種類は写真から、場所は写真の位置から入る。時刻の欄は置かず、写真を撮った日時で記録する。写真だけで保存できるので、キーボードは開かない。上の真ん中は「新しい食事」',
+    note: '何枚選んでも、写真なしで記録と同じ 1 つの頁に入る。題と説明の文は置かない。1 枚なら、上の真ん中の「新しい食事」、場所の行 (名前の上)、写真と名前、種類だけになる。種類は写真から、場所は写真の位置から入り、時刻は出さない (写真を撮った日時で記録する)。写真だけで保存できるので、キーボードは開かない。写真を押すと大きく開く。頁の終わりの右に「写真を選び直す」',
     variants: ['light', 'dark', 'large'],
-    wide: (s) => {
-      const vm = selectPickedForm(s, 'pickCurry', '')
-      return vm ? (
-        <RecordFormSpread
-          vm={vm}
-          onClose={noop}
-          onKeep={noop}
-          onKind={noop}
-          onPlace={noop}
-          onPickAgain={noop}
-        />
-      ) : null
-    },
-    render: (s) => {
-      const vm = selectPickedForm(s, 'pickCurry', '')
-      return vm ? (
-        <OverCard state={s}>
-          <RecordFormScreen
-            vm={vm}
-            onClose={noop}
-            onKeep={noop}
-            onKind={noop}
-            onPlace={noop}
-            onPickAgain={noop}
-          />
-        </OverCard>
-      ) : null
-    },
+    ...formEntry(['pickCurry']),
   },
   {
     id: 'form-picked-no-location',
     area: 'record',
     title: '写真を選択 (位置も種類もない写真)',
-    note: '受け取った写真やスクリーンショットなど。場所は「場所なし」と出し、写真に位置情報がないことを添える (押すと店名で検索できる)。種類は「種類を選ぶ」だけを出す。名前を入れなくても保存できる',
+    note: '受け取った写真やスクリーンショットなど。前の日の写真なので、上の真ん中は「昨日の新しい食事」。場所は「場所なし」と出し、写真に位置情報がないことを添える (押すと店名で検索できる)。種類は「種類を選ぶ」だけを出す。名前を入れなくても保存できる',
     variants: ['light'],
-    wide: (s) => {
-      const vm = selectPickedForm(s, 'pickYogurt', '')
-      return vm ? (
-        <RecordFormSpread
-          vm={vm}
-          onClose={noop}
-          onKeep={noop}
-          onKind={noop}
-          onPlace={noop}
-          onPickAgain={noop}
-        />
-      ) : null
-    },
+    ...formEntry(['pickYogurt']),
+  },
+  {
+    id: 'form-many',
+    area: 'record',
+    title: '写真を選択 (何枚も)',
+    note: '1 枚のときと同じ頁で、写真の日時と場所から食事ごとにまとめ、新しい食事から並べる。食事の頭に、どの食事か (いちばん上の食事は上の真ん中に留め、送ると、下から来た食事に替わる) と場所の行を置く。日付は札の言葉に入れる (昨日の新しい食事)。記録済みの食事の店で撮った写真は、その食事に足す (昨日の食事に足す、その食事の写真を添える)。問いの文と例は次に書く 1 つの欄にだけ出す。キーボードの「次へ」で次の品の名前へ移る。保存は 1 つで、数は読み上げだけ (8品を保存)',
+    variants: ['light', 'dark', 'large'],
+    ...formEntry(manyPhotos, {
+      edits: { 'picked:pickCurry': { name: 'チキンカレー' } },
+    }),
+  },
+  {
+    id: 'form-fix',
+    area: 'record',
+    title: '写真を選択 (記録済みの写真、よく似た写真、外した写真)',
+    note: '記録済みの写真は OS の写真の選択で外せないので選ばれてしまう。小さく引き、「この写真はもう記録しています」と出して保存に入れない (記録を見るで、その食事の詳細へ)。同じ皿を 2 回撮った写真には「よく似た写真です」と「前の品にまとめる」を添える。外した写真は小さく引き、「戻す」で戻せる',
+    variants: ['light', 'dark'],
+    ...formEntry(fixPhotos, {
+      regroup: { ...noRegrouping, removed: ['pickWine'] },
+    }),
+  },
+  {
+    id: 'form-item-menu',
+    area: 'record',
+    title: '写真を選択 (品の「…」と、まとめた写真)',
+    note: '品の「…」に「前の品にまとめる」(瓶とグラス、同じ皿) と「ここから新しい食事にする」(続けて撮った別の食事が 1 つにまとまったとき)。まとめた写真は、品の写真の下に重ねて見せ、その品の「…」の「写真を別々の品にする」で戻せる',
+    variants: ['light'],
+    ...formEntry(fixPhotos, {
+      regroup: { ...noRegrouping, folded: ['pickCake2'] },
+      menu: 'pickLatte',
+    }),
+  },
+  {
+    id: 'form-meal-menu',
+    area: 'record',
+    title: '写真を選択 (食事の「…」)',
+    note: '下に前の食事がある食事は、札の横の「…」に「前の食事とまとめる」(1 回の食事が、場所や時刻のずれで 2 つに分かれたとき)。食事の詳細と同じ言葉',
+    variants: ['light'],
+    ...formEntry(manyPhotos, { menu: 'meal:pickCurry' }),
+  },
+  {
+    id: 'form-photo',
+    area: 'record',
+    title: '写真を選択 (写真を大きく開く)',
+    note: '記録の入力の写真を押すと開く。暗い面に写真を撮った比率のまま置き、下で名前を入れる。左右に払うと、次の品 (頁の並びの順) へ移る。キーボードの「次へ」も同じ。上の真ん中は、その品の食事。× で頁に戻る',
+    variants: ['light'],
     render: (s) => {
-      const vm = selectPickedForm(s, 'pickYogurt', '')
+      const vm = selectRecordForm(s, manyPhotos)
       return vm ? (
         <OverCard state={s}>
-          <RecordFormScreen
-            vm={vm}
-            onClose={noop}
-            onKeep={noop}
-            onKind={noop}
-            onPlace={noop}
-            onPickAgain={noop}
-          />
+          <RecordPhotoScreen vm={vm} openKey="pickLaksa" onClose={noop} />
         </OverCard>
       ) : null
     },
@@ -1606,27 +1582,8 @@ const screens: readonly GalleryEntry[] = [
     id: 'no-photo',
     area: 'record',
     title: '写真なしで記録',
-    note: '帯の ＋ のメニューから (カメラは開かない)。写真を選択と同じ画面で、題と説明の文は置かず、空いた写真の枠と名前から始まる。名前を入れると、枠にその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで保存でき、それまでは保存の上で知らせる。時刻の欄は置かず、今の時刻で記録する。開くとすぐキーボードが出る',
-    wide: (s) => (
-      <RecordFormSpread
-        vm={selectNoPhotoForm(s, '')}
-        onClose={noop}
-        onKeep={noop}
-        onKind={noop}
-        onPlace={noop}
-      />
-    ),
-    render: (s) => (
-      <OverCard state={s}>
-        <RecordFormScreen
-          vm={selectNoPhotoForm(s, '')}
-          onClose={noop}
-          onKeep={noop}
-          onKind={noop}
-          onPlace={noop}
-        />
-      </OverCard>
-    ),
+    note: '帯の ＋ のメニューから (カメラは開かない)。写真を選択と同じ頁で、題と説明の文は置かず、場所の行と、空いた写真の枠と名前から始まる。名前を入れると、枠にその名前が組まれる (札という言葉は画面に出さない)。名前か種類のどちらかで保存でき、それまでは保存の上で知らせる。時刻の欄は置かず、今の時刻で記録する。開くとすぐキーボードが出る',
+    ...formEntry([]),
   },
   {
     id: 'no-photo-filled',
@@ -1634,28 +1591,7 @@ const screens: readonly GalleryEntry[] = [
     title: '写真なしで記録 (名前から種類と前にも)',
     note: '名前を入れると、AI が種類を推定し、前にも記録していれば「前にも」を出す',
     variants: ['light', 'dark'],
-    wide: (s) => (
-      <RecordFormSpread
-        vm={selectNoPhotoForm(s, '而今 純米吟醸')}
-        onClose={noop}
-        onKeep={noop}
-        onKind={noop}
-        onPlace={noop}
-        onPrevious={noop}
-      />
-    ),
-    render: (s) => (
-      <OverCard state={s}>
-        <RecordFormScreen
-          vm={selectNoPhotoForm(s, '而今 純米吟醸')}
-          onClose={noop}
-          onKeep={noop}
-          onKind={noop}
-          onPlace={noop}
-          onPrevious={noop}
-        />
-      </OverCard>
-    ),
+    ...formEntry([], { edits: { noPhoto: { name: '而今 純米吟醸' } } }),
   },
   {
     id: 'no-photo-long',
@@ -1663,26 +1599,7 @@ const screens: readonly GalleryEntry[] = [
     title: '写真なしで記録 (長い名前)',
     note: '長い名前も札に収める (札の文字を小さくして 3 行まで)',
     variants: ['light', 'large'],
-    wide: (s) => (
-      <RecordFormSpread
-        vm={selectNoPhotoForm(s, longItemName)}
-        onClose={noop}
-        onKeep={noop}
-        onKind={noop}
-        onPlace={noop}
-      />
-    ),
-    render: (s) => (
-      <OverCard state={s}>
-        <RecordFormScreen
-          vm={selectNoPhotoForm(s, longItemName)}
-          onClose={noop}
-          onKeep={noop}
-          onKind={noop}
-          onPlace={noop}
-        />
-      </OverCard>
-    ),
+    ...formEntry([], { edits: { noPhoto: { name: longItemName } } }),
   },
 
   /* ---- sheets ---- */

@@ -57,7 +57,7 @@ export function usePillColor(): string {
     : 'rgba(255, 255, 255, 0.10)'
 }
 
-/** A segmented choice drawn on glass (日 · 暦 · 地図). */
+/** A segmented choice drawn on glass (日 · カレンダー · 地図). */
 export function GlassSegments<K extends string>({
   items,
   value,
@@ -337,11 +337,14 @@ function ButtonLabel({
 /** The filled primary button: ink with paper-colored words (金は帯のカメラと選んだものだけ). */
 export function PrimaryButton({
   label,
+  a11yLabel,
   icon,
   onPress,
   disabled,
 }: {
   readonly label: string
+  /** Read aloud in place of the label, when it says more than the label shows. */
+  readonly a11yLabel?: string
   /** The mark of what it does (camera for 品を足す), before the words. */
   readonly icon?: IconName
   readonly onPress?: () => void
@@ -354,6 +357,7 @@ export function PrimaryButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
       accessibilityState={{ disabled }}
       style={({ pressed }) => ({
         minHeight: 52,

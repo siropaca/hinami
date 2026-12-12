@@ -114,7 +114,7 @@ const putAwayEntries: readonly GalleryEntry[] = [
   }),
 )
 
-/* ------------------------------------------------ 暦 · 地図 · アルバム (days views) */
+/* ------------------------------------------------ カレンダー · 地図 · アルバム (days views) */
 
 /**
  * Adds the summer and early-autumn records (rich states).
@@ -220,7 +220,7 @@ function albumSpreadAt(
 }
 
 /**
- * 暦 with a day's meals on the right page: the day given, or the newest day with records, ringed
+ * カレンダー with a day's meals on the right page: the day given, or the newest day with records, ringed
  * on the calendar as a chosen day is (newestKeptDay). Before any record the right page is the
  * faint sample meal, as beside 日々 (mealPage): the frontispiece is only for the first spread of
  * all.
@@ -332,7 +332,7 @@ function OnFold({
 }
 
 /**
- * A day's sheet over 暦, as when a date is pressed.
+ * A day's sheet over カレンダー, as when a date is pressed.
  * @param s - Mock state.
  * @param id - The day.
  * @returns The calendar with the sheet over it.
@@ -431,12 +431,12 @@ const autumnPages: ReadonlyArray<readonly [string, string, string]> = [
   ],
 ]
 
-/** Gallery entries of 暦, 地図, the pin sheet and the albums (appended to 日々). */
+/** Gallery entries of カレンダー, 地図, the pin sheet and the albums (appended to 日々). */
 const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'calendar',
     area: 'days',
-    title: '暦 (今月)',
+    title: 'カレンダー (今月)',
     note: '月ごとに、その日の一枚。件数も月の集計も出さない。記録のない日は枠を描かず、日付だけを薄い墨で。今日は細い金の正円。年も Cormorant。左右にめくって月を移る',
     tab: 'days',
     state: rich,
@@ -446,7 +446,7 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'calendar-past',
     area: 'days',
-    title: '暦 (9月 · 夏のアルバムの入口)',
+    title: 'カレンダー (9月 · 夏のアルバムの入口)',
     note: '季節の変わり目の月の頭に、終わった季節のアルバムの入口を置く。日々のカードと同じカードで、柱にアルバムの名、小さな閉じたアルバム (墨の布と金の題簽は明暗で替えない)、明朝の題、その下に写真',
     tab: 'days',
     state: rich,
@@ -456,7 +456,7 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'calendar-december',
     area: 'days',
-    title: '暦 (12月 · 秋のアルバムができたあと)',
+    title: 'カレンダー (12月 · 秋のアルバムができたあと)',
     note: '12月2日に開いたとき。まだ記録のない月の頭に、綴じたばかりの秋のアルバム',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
@@ -468,7 +468,7 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'calendar-sparse',
     area: 'days',
     fresh: true,
-    title: '暦 (記録が 2 日だけの月)',
+    title: 'カレンダー (記録が 2 日だけの月)',
     note: '空いた日は日付だけ。はじめの日より前も、日付を同じように置く。これから並ぶことは、日付の升が伝えるので文を添えない',
     tab: 'days',
     state: keep(['m-1129-yuge', 'm-1128-hikari']),
@@ -479,8 +479,8 @@ const viewEntries: readonly GalleryEntry[] = [
     id: 'calendar-empty',
     area: 'days',
     fresh: true,
-    title: '暦 (0件)',
-    note: '日付だけの月。今日は細い金の正円。暦には文も見本も置かない (暦は本物の日付の升で、どこに並ぶかは升が伝える)。Duo の見開きでは、右の頁に日々の 0 件と同じ薄い見本の食事を置く',
+    title: 'カレンダー (0件)',
+    note: '日付だけの月。今日は細い金の正円。カレンダーには文も見本も置かない (カレンダーは本物の日付の升で、どこに並ぶかは升が伝える)。Duo の見開きでは、右の頁に日々の 0 件と同じ薄い見本の食事を置く',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     state: (s) => ({ ...s, meals: [], items: [] }),
@@ -490,8 +490,8 @@ const viewEntries: readonly GalleryEntry[] = [
   {
     id: 'day-sheet',
     area: 'days',
-    title: 'その日の記録 (暦で 11月22日 を押したとき)',
-    note: '暦の上にシートで開き、日々と同じ食事の行で見せる。右上の丸いボタンか左右のスワイプで、記録のある前後の日へ移る。下げると、暦の同じ月に戻る',
+    title: 'その日の記録 (カレンダーで 11月22日 を押したとき)',
+    note: 'カレンダーの上にシートで開き、日々と同じ食事の行で見せる。右上の丸いボタンか左右のスワイプで、記録のある前後の日へ移る。下げると、カレンダーの同じ月に戻る',
     wideTab: 'days',
     variants: ['light', 'dark', 'large'],
     state: rich,
@@ -713,7 +713,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'days-view-menu',
     area: 'days',
     title: '日々 (見方のメニュー · iPhone Duo)',
-    note: 'iPhone Duo では、上の段のボタンを右の縦の帯へ移す。日 · 暦 · 地図 は、いまの見方の記号を 1 つの丸いボタンにし、押すとメニューで 3 つから選ぶ (OS のツールバーのメニューと同じ)。ほかの端末では、上の段の 3 つの切り替えのまま',
+    note: 'iPhone Duo では、上の段のボタンを右の縦の帯へ移す。日 · カレンダー · 地図 は、いまの見方の記号を 1 つの丸いボタンにし、押すとメニューで 3 つから選ぶ (OS のツールバーのメニューと同じ)。ほかの端末では、上の段の 3 つの切り替えのまま',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     // The menu opens over the right page, so the left page is in front.

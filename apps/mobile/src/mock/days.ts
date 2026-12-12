@@ -153,8 +153,8 @@ function mealRow(state: MockState, meal: Meal): MealRowVM {
 }
 
 /**
- * Builds the sheet of one day, opened from a date on 暦: the day's heading and its meals as on
- * 日々, and the days with records on either side, to turn to without leaving 暦.
+ * Builds the sheet of one day, opened from a date on カレンダー: the day's heading and its meals as on
+ * 日々, and the days with records on either side, to turn to without leaving カレンダー.
  * @param state - Mock state.
  * @param id - The day ("2026-11-28").
  * @returns The sheet, or undefined when the day has no records.
@@ -333,7 +333,7 @@ function madeAlbums(state: MockState): Period[] {
   return out
 }
 
-/* ----------------------------------------------------------------------- 暦 */
+/* ----------------------------------------------------------------------- カレンダー */
 
 /**
  * The day's one print on the calendar: the last meal's first item photo (or its meal photo);
@@ -395,7 +395,7 @@ function entranceOf(state: MockState, p: Period): AlbumEntranceVM {
 }
 
 /**
- * Builds 暦: every month from the first record to this month.
+ * Builds カレンダー: every month from the first record to this month.
  * @param state - Mock state.
  * @returns Months, oldest first.
  */

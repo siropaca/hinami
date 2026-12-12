@@ -1,10 +1,11 @@
 /**
  * The record area of the mock: what the camera, the preview, the confirm card, the record form
- * (写真を選択 with one photo, 写真なしで記録) and their sheets show. Every selector is a pure function of MockState (plus the edit being made, which
+ * (写真を選択 with any number of photos, 写真なしで記録) and their sheets show. Every selector is a pure function of MockState (plus the edit being made, which
  * lives in the route layer's draft until the store can hold it).
  */
 import {
   clockTime,
+  dayHeading,
   dayId,
   dayNote,
   dayOf,
@@ -25,7 +26,6 @@ import type {
   JoinVM,
   KindRowVM,
   KindSheetVM,
-  MultiConfirmVM,
   PickerVM,
   PlaceNoticeVM,
   PlaceRowVM,
@@ -33,6 +33,9 @@ import type {
   PreviewPlaceVM,
   PreviewVM,
   RecordFormVM,
+  RecordItemAction,
+  RecordItemVM,
+  RecordMealVM,
   SplitSheetVM,
   TimeSheetVM,
 } from '../screens/record/types'
@@ -74,6 +77,8 @@ export type PlaceChoice =
 
 /** What the person changed on one record before the store holds it. */
 export interface RecordEdit {
+  /** The name typed on the record form. */
+  readonly name?: string
   readonly kindId?: string
   readonly place?: PlaceChoice
   readonly memo?: string
@@ -1000,7 +1005,6 @@ export function selectConfirm(
   const at = new Date(edit.time ?? meal?.at ?? state.now)
   const unread = opts.ai === 'off' && !item.kindId
   return {
-    mode: 'kept',
     title: item.name ?? kindLabel(item.kindId),
     kindGroup: kindGroup(edit.kindId ?? item.kindId),
     // The date under the print, like an album caption (the 時刻 field has the time).
@@ -1034,6 +1038,8 @@ interface LibraryPhoto {
   readonly at: string
   readonly where: Where
   readonly kindId?: string
+  /** The photo it looks like (the same plate taken twice): the device finds it on its own. */
+  readonly similarTo?: string
 }
 
 const atHome: Where = { type: 'home' }
@@ -1051,9 +1057,10 @@ const cafeShop: Where = {
 const dogenzaka: Where = { type: 'area', area: '道玄坂' }
 
 /**
- * The device library the picker shows (HINAMI's own records are left out). A week of a camera roll:
- * shops found from where it was taken, areas with no shop, home, photos with no location (sent by
- * someone) and one whose kind cannot be judged.
+ * The device library the picker shows. A week of a camera roll: shops found from where it was
+ * taken, areas with no shop, home, photos with no location (sent by someone), one whose kind cannot
+ * be judged, one taken at a meal already recorded, two of the same plate, and one photo HINAMI
+ * already holds (the OS picker cannot leave it out).
  */
 const library: readonly LibraryPhoto[] = [
   { key: 'pickToast', at: '2026-11-29T07:48', where: atHome, kindId: 'bread' },
@@ -1061,6 +1068,13 @@ const library: readonly LibraryPhoto[] = [
     key: 'pickCoffee',
     at: '2026-11-29T07:50',
     where: atHome,
+    kindId: 'coffee',
+  },
+  // Already in HINAMI (喫茶 ゆげ this morning): the picker shows it all the same.
+  {
+    key: 'coffee3',
+    at: '2026-11-29T09:12',
+    where: { type: 'shop', name: '喫茶 ゆげ', area: '西荻窪' },
     kindId: 'coffee',
   },
   {
@@ -1077,16 +1091,11 @@ const library: readonly LibraryPhoto[] = [
   },
   // Sent by someone: no location, and a bowl the AI cannot name.
   { key: 'pickYogurt', at: '2026-11-28T08:20', where: noLocation },
-  {
-    key: 'pickRamen',
-    at: '2026-11-28T12:20',
-    where: { type: 'area', area: '神保町' },
-    kindId: 'ramen',
-  },
+  // Taken at 酒処 蔵や, whose dinner is already recorded: it goes into that meal.
   {
     key: 'pickGyoza',
-    at: '2026-11-28T19:30',
-    where: { type: 'shop', name: '餃子 たつみ', area: '渋谷' },
+    at: '2026-11-28T20:15',
+    where: { type: 'shop', name: '酒処 蔵や', area: '神楽坂' },
     kindId: 'gyoza',
   },
   {
@@ -1102,7 +1111,13 @@ const library: readonly LibraryPhoto[] = [
     kindId: 'cocktail',
   },
   { key: 'pickCake', at: '2026-11-27T15:30', where: cafeShop, kindId: 'cake' },
-  { key: 'pickCake2', at: '2026-11-27T15:31', where: cafeShop, kindId: 'cake' },
+  {
+    key: 'pickCake2',
+    at: '2026-11-27T15:31',
+    where: cafeShop,
+    kindId: 'cake',
+    similarTo: 'pickCake',
+  },
   {
     key: 'pickLatte',
     at: '2026-11-27T15:33',
@@ -1121,6 +1136,13 @@ const library: readonly LibraryPhoto[] = [
     where: noLocation,
     kindId: 'wine',
   },
+  // A late bowl after バー 月 (recorded): no shop found, only the area.
+  {
+    key: 'pickRamen',
+    at: '2026-11-25T23:30',
+    where: { type: 'area', area: '銀座' },
+    kindId: 'ramen',
+  },
   {
     key: 'pickSashimi',
     at: '2026-11-25T19:10',
@@ -1129,7 +1151,7 @@ const library: readonly LibraryPhoto[] = [
   },
   {
     key: 'pickKeema',
-    at: '2026-11-24T12:15',
+    at: '2026-11-22T19:20',
     where: { type: 'area', area: '渋谷' },
     kindId: 'curry',
   },
@@ -1143,69 +1165,13 @@ const library: readonly LibraryPhoto[] = [
 ]
 
 /**
- * A date and time from the library: 今日 12:40.
- * @param state - Mock state.
- * @param at - ISO time.
- * @returns Label.
- */
-function libraryWhen(state: MockState, at: string): string {
-  const t = dayOf(new Date(state.now))
-  return `${shortDay(dayOf(new Date(at)), t)} ${clockTime(new Date(at))}`
-}
-
-/**
- * Builds the confirm card of a photo picked from the library (not kept yet).
- * @param state - Mock state.
- * @param photoKey - The photo.
- * @param edit - What was changed so far.
- * @param inMulti - Opened from 確認 (複数枚).
- * @param opts - Gallery options (no friends yet).
- * @returns The card, or undefined for an unknown photo.
- */
-export function selectPickedConfirm(
-  state: MockState,
-  photoKey: string,
-  edit: RecordEdit = {},
-  inMulti = false,
-  opts: ConfirmOptions = {},
-): ConfirmVM | undefined {
-  const lib = library.find((l) => l.key === photoKey)
-  const photo = photos[photoKey]
-  if (!lib || !photo) return undefined
-  const memo = edit.memo ?? ''
-  return {
-    mode: inMulti ? 'inMulti' : 'picked',
-    title: kindLabel(edit.kindId ?? lib.kindId) || '写真',
-    kindGroup: kindGroup(edit.kindId ?? lib.kindId),
-    photo,
-    meal: edit.meal === 'previous' ? '同じ食事 · 2品目' : '新しい食事',
-    when: `${libraryWhen(state, lib.at)} · 写真の日時`,
-    alsoIn: alsoInOf(photoKey, edit),
-    kind: kindField(lib.kindId, edit.kindId),
-    place: placeField(lib.where, edit.place),
-    share: shareField(edit.share ?? 'self', opts),
-    memo,
-    previous: previousOf(state, memo.split('\n')[0], lib.at),
-  }
-}
-
-/**
- * The words of the × confirmation, or undefined when × can close at once.
- * @param mode - The card's mode.
+ * The words of the × confirmation of a kept item's card, or undefined when × can close at once.
  * @param memoChanged - Whether a memo was written in this card.
  * @returns Dialog, or undefined.
  */
 export function closeDialogFor(
-  mode: ConfirmVM['mode'],
   memoChanged: boolean,
 ): CloseDialogVM | undefined {
-  if (mode === 'picked')
-    return {
-      title: 'この写真を記録せずに閉じますか？',
-      body: '閉じると、この写真は記録に入りません。あとから、もう一度選べます。',
-      discard: '記録せずに閉じる',
-      keep: '続ける',
-    }
   if (!memoChanged) return undefined
   return {
     title: '書いたメモを消して閉じますか？',
@@ -1215,76 +1181,11 @@ export function closeDialogFor(
   }
 }
 
-/* ------------------------------------------------------------------ multi */
-
-/**
- * Builds 確認 (複数枚): the picked photos grouped into meals by time and place.
- * @param state - Mock state.
- * @param keys - Picked photo keys.
- * @param edits - Edits by photo key.
- * @param removed - Photo keys taken out of the list.
- * @returns The list.
- */
-export function selectMultiConfirm(
-  state: MockState,
-  keys: readonly string[],
-  edits: Readonly<Record<string, RecordEdit>>,
-  removed: readonly string[],
-): MultiConfirmVM {
-  const picked = library
-    .filter((l) => keys.includes(l.key))
-    .sort((a, b) => b.at.localeCompare(a.at))
-  const groups: { first: LibraryPhoto; list: LibraryPhoto[] }[] = []
-  for (const l of picked) {
-    const g = groups.find(
-      (x) =>
-        JSON.stringify(x.first.where) === JSON.stringify(l.where) &&
-        Math.abs(new Date(x.first.at).getTime() - new Date(l.at).getTime()) <
-          3 * 3600 * 1000,
-    )
-    if (g) g.list.push(l)
-    else groups.push({ first: l, list: [l] })
-  }
-  const vmGroups = groups.map((g) => {
-    const firstKey = g.list[g.list.length - 1]?.key ?? g.first.key
-    const edit = edits[`picked:${firstKey}`] ?? {}
-    return {
-      id: g.first.key,
-      when: libraryWhen(
-        state,
-        [...g.list].sort((a, b) => a.at.localeCompare(b.at))[0]?.at ??
-          g.first.at,
-      ),
-      place: placeField(g.first.where, edit.place),
-      firstKey,
-      items: [...g.list]
-        .sort((a, b) => a.at.localeCompare(b.at))
-        .map((l) => {
-          const e = edits[`picked:${l.key}`] ?? {}
-          return {
-            key: l.key,
-            photo: photos[l.key] ?? photoFallback(),
-            kind: kindField(l.kindId, e.kindId),
-            alsoIn: (alsoInPhoto[l.key] ?? []).filter(
-              (n) => !e.added?.includes(n),
-            ),
-            removed: removed.includes(l.key),
-          }
-        }),
-    }
-  })
-  const count = picked.filter((p) => !removed.includes(p.key)).length
-  return {
-    title: `${picked.length}枚 · ${groups.length}回の食事`,
-    groups: vmGroups,
-    count,
-  }
-}
-
 /* ------------------------------------------------------------------ picker */
 
 /**
- * Builds the photo picker stand-in: the library by day, without HINAMI's own records.
+ * Builds the photo picker stand-in: the library by day. Photos HINAMI already holds are shown too,
+ * as the OS picker shows them (it cannot leave single photos out); the record form tells them.
  * @param state - Mock state.
  * @param selected - Picked photo keys in the order they were tapped.
  * @returns The picker.
@@ -1294,10 +1195,8 @@ export function selectPicker(
   selected: readonly string[],
 ): PickerVM {
   const t = dayOf(new Date(state.now))
-  const used = new Set(state.items.map((i) => i.photoId).filter(Boolean))
   const byDay = new Map<string, LibraryPhoto[]>()
   for (const l of [...library].sort((a, b) => b.at.localeCompare(a.at))) {
-    if (used.has(l.key)) continue
     const title = shortDay(dayOf(new Date(l.at)), t)
     byDay.set(title, [...(byDay.get(title) ?? []), l])
   }
@@ -1317,74 +1216,371 @@ export function selectPicker(
   }
 }
 
-/* ------------------------------------------------------------------ no photo */
+/* ------------------------------------------------------------------ record form */
+
+/** How the person regrouped the photos on the record form before saving. */
+export interface Regrouping {
+  /** Photos taken out (外す): not saved; 戻す puts them back. */
+  readonly removed: readonly string[]
+  /** Photos folded into the item before them (前の品にまとめる): the same plate, a bottle and its glass. */
+  readonly folded: readonly string[]
+  /** Photos a new meal starts at (ここから新しい食事にする). */
+  readonly cuts: readonly string[]
+  /** Meals joined to the meal before them (前の食事とまとめる), by their first photo. */
+  readonly joined: readonly string[]
+}
+
+/** Nothing regrouped. */
+export const noRegrouping: Regrouping = {
+  removed: [],
+  folded: [],
+  cuts: [],
+  joined: [],
+}
+
+/** The draft key of the one item of 写真なしで記録. */
+export const noPhotoKey = 'noPhoto'
+
+/** One item of a meal on the record form: a photo and the photos folded into it. */
+interface FormItem {
+  readonly photo: LibraryPhoto
+  readonly more: LibraryPhoto[]
+  /** The meal HINAMI already holds the photo in. */
+  readonly keptIn?: Meal
+}
+
+/** One meal on the record form, as the photos fall into it. */
+interface FormMeal {
+  readonly first: LibraryPhoto
+  readonly items: FormItem[]
+  /** Where it is: where the photos were taken, or the place chosen for the meal. */
+  readonly where: Where
+  /** The recorded meal the items go into, if any. */
+  readonly recorded?: Meal
+}
 
 /**
- * Builds the record form for 写真なしで記録: the kind is guessed from the name, the place comes from
- * now (the time is now and is not shown), and a name or a kind is needed to save.
- * @param state - Mock state.
- * @param name - The name typed so far.
- * @param edit - Kind and place chosen in the sheets.
- * @returns The form.
+ * Whether two photos were taken at the same place, as the camera roll tells it.
+ * @param a - One place.
+ * @param b - The other.
+ * @returns True when they are the same.
  */
-export function selectNoPhotoForm(
+function sameWhere(a: Where, b: Where): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/**
+ * Where a place chosen in 場所の変更 is, in the record area's terms.
+ * @param choice - What was chosen.
+ * @param where - Where the photo was taken (its area is kept).
+ * @returns Where.
+ */
+function whereOfChoice(choice: PlaceChoice, where: Where): Where {
+  if (choice.type === 'home') return atHome
+  const area = areaOf(where) ?? mockArea
+  if (choice.type === 'chosenArea') return { type: 'chosenArea', area }
+  return { type: 'shop', name: choice.name, area }
+}
+
+/**
+ * Whether a recorded meal's place is where a photo was taken.
+ * @param p - The meal's place.
+ * @param w - Where the photo was taken.
+ * @returns True when they are the same place (never for a photo with no location).
+ */
+function placeIs(p: Place, w: Where): boolean {
+  if (w.type === 'shop') return p.type === 'shop' && p.name === w.name
+  if (w.type === 'home') return p.type === 'home'
+  if (w.type === 'none') return false
+  return (p.type === 'area' || p.type === 'chosenArea') && p.area === w.area
+}
+
+/**
+ * The meal HINAMI already holds a photo in.
+ * @param state - Mock state.
+ * @param key - The photo.
+ * @returns The meal, or undefined when the photo is not recorded.
+ */
+function keptMealOf(state: MockState, key: string): Meal | undefined {
+  const item = state.items.find((i) => i.photoId === key)
+  return item ? state.meals.find((m) => m.id === item.mealId) : undefined
+}
+
+/**
+ * Puts the picked photos into meals, as 日々 groups records: a photo joins the meal of the photo
+ * taken before it when it was taken at the same place within the span of one meal. The person can
+ * cut a meal in two, join it to the one before, and fold a photo into the item before it. A meal
+ * goes into a recorded meal when one of its photos is already in it, or when the recorded meal is
+ * at the same place within the span of one meal.
+ * @param state - Mock state.
+ * @param keys - The photos picked.
+ * @param edits - The edits (a meal's place is chosen on its first photo).
+ * @param regroup - What the person regrouped.
+ * @returns Meals, oldest first, each with its items in the order they were taken.
+ */
+function formMealsOf(
   state: MockState,
-  name: string,
-  edit: RecordEdit = {},
-): RecordFormVM {
-  const guessed = kindFromName(name)
-  const kindId = edit.kindId ?? guessed
-  const current = currentMeal(state)
-  const kind = kindField(guessed, edit.kindId, {}, 'name')
+  keys: readonly string[],
+  edits: Readonly<Record<string, RecordEdit>>,
+  regroup: Regrouping,
+): FormMeal[] {
+  const picked = library
+    .filter((l) => keys.includes(l.key))
+    .sort((a, b) => a.at.localeCompare(b.at))
+  const groups: LibraryPhoto[][] = []
+  for (const l of picked) {
+    const group = groups[groups.length - 1]
+    const last = group?.[group.length - 1]
+    const near =
+      last !== undefined &&
+      sameWhere(last.where, l.where) &&
+      new Date(l.at).getTime() - new Date(last.at).getTime() <= mealSpanMs
+    const together =
+      !regroup.cuts.includes(l.key) && (near || regroup.joined.includes(l.key))
+    if (group && together) group.push(l)
+    else groups.push([l])
+  }
+  return groups.flatMap((list) => {
+    const first = list[0]
+    if (!first) return []
+    const items: FormItem[] = []
+    for (const l of list) {
+      const keptIn = keptMealOf(state, l.key)
+      const before = items[items.length - 1]
+      if (before && !before.keptIn && !keptIn && regroup.folded.includes(l.key))
+        before.more.push(l)
+      else items.push({ photo: l, more: [], keptIn })
+    }
+    const choice = edits[`picked:${first.key}`]?.place
+    const where = choice ? whereOfChoice(choice, first.where) : first.where
+    const at = new Date(first.at).getTime()
+    const recorded =
+      items.find((i) => i.keptIn)?.keptIn ??
+      state.meals.find(
+        (m) =>
+          placeIs(m.place, where) &&
+          Math.abs(new Date(m.at).getTime() - at) <= mealSpanMs,
+      )
+    return [{ first, items, where, recorded }]
+  })
+}
+
+/**
+ * Which meal a meal of the record form is, as its capsule says it: 新しい食事 for today's photos,
+ * the day before it for an older one (昨日の新しい食事, 11月27日の新しい食事), and, going into a
+ * recorded meal, that meal with its last prints (いまの食事, 昨日の食事に足す). Holding only
+ * photos already recorded, it names the meal they are in (今日の食事).
+ * @param state - Mock state.
+ * @param meal - The meal on the form.
+ * @param saving - Whether anything of it will be saved.
+ * @returns The capsule.
+ */
+function formJoin(state: MockState, meal: FormMeal, saving: boolean): JoinVM {
+  const t = dayOf(new Date(state.now))
+  const day = dayHeading(dayOf(new Date(meal.first.at)), t)
+  const recorded = meal.recorded
+  if (recorded) {
+    // The place is on the line under the capsule: the capsule says which meal, with its prints.
+    const shown = {
+      thumbs: itemsOf(state, recorded).slice(-2).map(thumbOf),
+    }
+    if (!saving) return { label: `${day}の食事`, ...shown }
+    if (recorded.id === currentMeal(state)?.id)
+      return { label: 'いまの食事', ...shown }
+    return { label: `${day}の食事に足す`, ...shown }
+  }
   return {
-    join: selectJoin(state),
-    name,
-    kind: name.trim() || edit.kindId ? kind : { ...kind, note: undefined },
-    previous: previousOf(state, name, state.now),
-    place: placeField(whereOf(current), edit.place),
-    slipName: name.trim() || kindLabel(kindId),
-    kindGroup: kindGroup(kindId),
-    canKeep: name.trim().length > 0 || kindId !== undefined,
+    label: day === '今日' ? '新しい食事' : `${day}の新しい食事`,
+    thumbs: [],
   }
 }
 
 /**
- * Builds the record form for one photo picked from the library: the kind comes from the photo
- * (else from the name), the place from where it was taken (the time is when it was taken and is not
- * shown), and the photo alone is enough to save.
+ * One item of the record form with a photo.
  * @param state - Mock state.
- * @param photoKey - The photo.
- * @param name - The name typed so far.
- * @param edit - Kind and place chosen in the sheets.
- * @returns The form, or undefined for an unknown photo.
+ * @param item - The item.
+ * @param index - Its place in its meal.
+ * @param before - The item before it in its meal.
+ * @param edits - The edits (the name typed, the kind chosen).
+ * @param regroup - What the person regrouped.
+ * @returns The item, with ask left off (the form sets it).
  */
-export function selectPickedForm(
+function formItem(
   state: MockState,
-  photoKey: string,
-  name: string,
-  edit: RecordEdit = {},
-): RecordFormVM | undefined {
-  const lib = library.find((l) => l.key === photoKey)
-  const photo = photos[photoKey]
-  if (!lib || !photo) return undefined
+  item: FormItem,
+  index: number,
+  before: FormItem | undefined,
+  edits: Readonly<Record<string, RecordEdit>>,
+  regroup: Regrouping,
+): RecordItemVM {
+  const l = item.photo
+  const edit = edits[`picked:${l.key}`] ?? {}
+  const name = edit.name ?? ''
   const guessed = name.trim() ? kindFromName(name) : undefined
-  const kindId = edit.kindId ?? lib.kindId ?? guessed
+  const kindId = edit.kindId ?? l.kindId ?? guessed
+  const actions: RecordItemAction[] = []
+  if (!item.keptIn) {
+    if (before && !before.keptIn) actions.push('fold')
+    if (index > 0) actions.push('cut')
+    if (item.more.length > 0) actions.push('unfold')
+  }
   return {
-    // A photo from another day starts its own meal (the mock never joins it to one).
-    join: { label: '新しい食事', thumbs: [] },
-    photo,
+    key: l.key,
+    photo: photos[l.key] ?? photoFallback(),
+    more: item.more.map((m) => ({
+      key: m.key,
+      photo: photos[m.key] ?? photoFallback(),
+    })),
     name,
+    ask: false,
     kind: kindField(
-      lib.kindId ?? guessed,
+      l.kindId ?? guessed,
       edit.kindId,
       {},
-      lib.kindId ? 'photo' : 'name',
+      l.kindId ? 'photo' : 'name',
     ),
-    previous: previousOf(state, name, lib.at),
-    place: placeField(lib.where, edit.place),
+    previous: previousOf(state, name, l.at),
     slipName: name.trim() || kindLabel(kindId),
     kindGroup: kindGroup(kindId),
-    canKeep: true,
+    removed: regroup.removed.includes(l.key),
+    keptIn: item.keptIn?.id,
+    similar:
+      !item.keptIn &&
+      before !== undefined &&
+      !before.keptIn &&
+      l.similarTo === before.photo.key,
+    actions,
+  }
+}
+
+/**
+ * Whether an item of the record form will be saved.
+ * @param i - The item.
+ * @returns True unless it was taken out or is already recorded.
+ */
+function saving(i: RecordItemVM): boolean {
+  return !i.removed && i.keptIn === undefined
+}
+
+/**
+ * Builds the record form: one page for any number of photos picked and for 写真なしで記録. The
+ * photos fall into meals by when and where they were taken, newest meal first, each meal with its
+ * place at its head and its items in the order they were taken; the question (何を口にしましたか？)
+ * stands on the next name to write only. Without a photo, the page holds one item whose name is set
+ * in the photo's place.
+ * @param state - Mock state.
+ * @param keys - The photos picked, none for 写真なしで記録.
+ * @param edits - The edits by draft key (picked:<photo>, noPhoto).
+ * @param regroup - What the person regrouped on the page.
+ * @param before - The place chosen before (ここで記録), if any.
+ * @returns The form, or undefined when none of the photos is known.
+ */
+export function selectRecordForm(
+  state: MockState,
+  keys: readonly string[],
+  edits: Readonly<Record<string, RecordEdit>> = {},
+  regroup: Regrouping = noRegrouping,
+  before?: Place,
+): RecordFormVM | undefined {
+  if (keys.length === 0)
+    return noPhotoForm(state, edits[noPhotoKey] ?? {}, before)
+  const formMeals = formMealsOf(state, keys, edits, regroup)
+  if (formMeals.length === 0) return undefined
+  // A meal of photos already recorded is that recorded meal: nothing is joined to it or from it.
+  const keptOnlyAt = formMeals.map((m) => m.items.every((i) => i.keptIn))
+  const meals: RecordMealVM[] = formMeals
+    .map((meal, mi) => {
+      const items = meal.items.map((item, i) =>
+        formItem(state, item, i, meal.items[i - 1], edits, regroup),
+      )
+      const anySaving = items.some(saving)
+      const keptOnly = items.every((i) => i.keptIn !== undefined)
+      const edit = edits[`picked:${meal.first.key}`] ?? {}
+      return {
+        id: meal.first.key,
+        join: formJoin(state, meal, anySaving),
+        place: meal.recorded
+          ? { value: placeTitle(meal.recorded) }
+          : placeField(meal.first.where, edit.place),
+        placeLocked: keptOnly,
+        items,
+        canJoinEarlier: mi > 0 && !keptOnly && !keptOnlyAt[mi - 1],
+      }
+    })
+    .reverse()
+  const next = meals
+    .flatMap((m) => m.items)
+    .find((i) => saving(i) && !i.name.trim())
+  const withAsk = meals.map((m) => ({
+    ...m,
+    items: m.items.map((i) => (i === next ? { ...i, ask: true } : i)),
+  }))
+  const all = meals.flatMap((m) => m.items)
+  const count = all.filter(saving).length
+  return {
+    meals: withAsk,
+    picked: true,
+    count,
+    canKeep: count > 0,
+    keepNote:
+      count > 0
+        ? undefined
+        : all.some((i) => i.removed)
+          ? '外した写真を戻すと、保存できるようになります'
+          : 'どの写真も、もう記録しています',
+  }
+}
+
+/**
+ * The record form of 写真なしで記録: one item, whose name is set in the photo's place. The kind is
+ * guessed from the name, the place comes from now (the time is now and is not shown), and a name or
+ * a kind is needed to save.
+ * @param state - Mock state.
+ * @param edit - The name typed, and the kind and place chosen.
+ * @param before - The place chosen before (ここで記録), if any.
+ * @returns The form.
+ */
+function noPhotoForm(
+  state: MockState,
+  edit: RecordEdit,
+  before?: Place,
+): RecordFormVM {
+  const name = edit.name ?? ''
+  const guessed = kindFromName(name)
+  const kindId = edit.kindId ?? guessed
+  const kind = kindField(guessed, edit.kindId, {}, 'name')
+  const canKeep = name.trim().length > 0 || kindId !== undefined
+  const where = before ? whereOfPlace(before) : whereOf(currentMeal(state))
+  const item: RecordItemVM = {
+    key: noPhotoKey,
+    more: [],
+    name,
+    ask: !name.trim(),
+    kind: name.trim() || edit.kindId ? kind : { ...kind, note: undefined },
+    previous: previousOf(state, name, state.now),
+    slipName: name.trim() || kindLabel(kindId),
+    kindGroup: kindGroup(kindId),
+    removed: false,
+    similar: false,
+    actions: [],
+  }
+  return {
+    meals: [
+      {
+        id: noPhotoKey,
+        join: selectJoin(state, before),
+        place: placeField(where, edit.place),
+        placeLocked: false,
+        items: [item],
+        canJoinEarlier: false,
+      },
+    ],
+    picked: false,
+    count: canKeep ? 1 : 0,
+    canKeep,
+    keepNote: canKeep
+      ? undefined
+      : '名前か種類を入れると、保存できるようになります',
   }
 }
 
@@ -1870,52 +2066,58 @@ export function lastKeptId(state: MockState): string {
 /* ------------------------------------------------------------------ keeping */
 
 /**
- * The keep action of 保存 for a photo picked from the library, at the time it was taken.
- * @param photoKey - The photo.
- * @param edit - What was changed (the kind, the place and the name as memo on the record form;
- *   the kind and memo in 確認 (複数枚)).
- * @returns Action for the store.
- */
-export function pickedKeepAction(
-  photoKey: string,
-  edit: RecordEdit,
-): MockAction {
-  const lib = library.find((l) => l.key === photoKey)
-  const name = edit.memo?.split('\n')[0]?.trim()
-  const where = lib?.where ?? { type: 'none' as const }
-  return {
-    type: 'keep',
-    at: lib?.at,
-    photoId: photoKey,
-    kindId: edit.kindId ?? lib?.kindId ?? '',
-    name: name || undefined,
-    place: edit.place
-      ? placeOfChoice(edit.place, areaOf(where) ?? mockArea)
-      : placeOfWhere(where),
-  }
-}
-
-/**
- * The keep action of 写真なしで記録.
+ * The keep actions of 保存 on the record form: every item not taken out nor already recorded, meal
+ * by meal from the oldest, at the time its photo was taken. A meal going into a recorded meal adds
+ * to it; another starts a meal of its own at its first photo. Photos folded into an item stay with
+ * it (the mock's item holds one photo, so they are not kept).
  * @param state - Mock state.
- * @param name - The name typed.
- * @param edit - The kind and the place chosen, if any.
+ * @param keys - The photos picked, none for 写真なしで記録.
+ * @param edits - The edits by draft key.
+ * @param regroup - What the person regrouped on the page.
  * @param before - The place chosen before (ここで記録), if any.
- * @returns Action for the store.
+ * @returns Actions for the store, in order.
  */
-export function noPhotoKeepAction(
+export function recordFormKeepActions(
   state: MockState,
-  name: string,
-  edit: RecordEdit,
+  keys: readonly string[],
+  edits: Readonly<Record<string, RecordEdit>>,
+  regroup: Regrouping = noRegrouping,
   before?: Place,
-): MockAction {
-  const n = name.trim()
-  return {
-    type: 'keep',
-    name: n || undefined,
-    kindId: edit.kindId ?? kindFromName(n) ?? '',
-    ...keepPlace(state, edit.place, before),
+): MockAction[] {
+  if (keys.length === 0) {
+    const edit = edits[noPhotoKey] ?? {}
+    const n = (edit.name ?? '').trim()
+    return [
+      {
+        type: 'keep',
+        name: n || undefined,
+        kindId: edit.kindId ?? kindFromName(n) ?? '',
+        ...keepPlace(state, edit.place, before),
+      },
+    ]
   }
+  return formMealsOf(state, keys, edits, regroup).flatMap((meal) => {
+    const choice = edits[`picked:${meal.first.key}`]?.place
+    const place = choice
+      ? placeOfChoice(choice, areaOf(meal.first.where) ?? mockArea)
+      : placeOfWhere(meal.first.where)
+    const mealId = meal.recorded?.id ?? `m-pick-${meal.first.key}`
+    return meal.items
+      .filter((i) => !i.keptIn && !regroup.removed.includes(i.photo.key))
+      .map((i): MockAction => {
+        const edit = edits[`picked:${i.photo.key}`] ?? {}
+        const n = (edit.name ?? '').trim()
+        return {
+          type: 'keep',
+          at: i.photo.at,
+          mealId,
+          place,
+          photoId: i.photo.key,
+          kindId: edit.kindId ?? i.photo.kindId ?? kindFromName(n) ?? '',
+          name: n || undefined,
+        }
+      })
+  })
 }
 
 /**

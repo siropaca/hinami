@@ -94,7 +94,7 @@ export type TopCardVM =
   | {
       readonly type: 'album'
       readonly id: string
-      /** The same entrance as on 暦 (2026 秋のアルバム, 9月から11月を作成しました, its prints). */
+      /** The same entrance as on カレンダー (2026 秋のアルバム, 9月から11月を作成しました, its prints). */
       readonly album: AlbumEntranceVM
     }
   | {

@@ -1,7 +1,7 @@
 import type { Feeling, Item, Meal, Place } from '@hinami/domain'
 
 /**
- * Extra mock records for 日々 (暦, 地図) and the seasonal albums: a summer (June to August)
+ * Extra mock records for 日々 (カレンダー, 地図) and the seasonal albums: a summer (June to August)
  * long enough for its album, and September and October so the autumn album covers the whole
  * season. Pure data with no imports from the mock store, so `data.ts` can append these to its
  * own records later (then `withSeasonRecords` in `days.ts` adds nothing twice).

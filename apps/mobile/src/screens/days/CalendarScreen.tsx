@@ -51,7 +51,7 @@ export function newestKeptDay(
 }
 
 /**
- * 日々, the 暦 view: a month at a time, turned like a wall calendar. Each day with records shows
+ * 日々, the カレンダー view: a month at a time, turned like a wall calendar. Each day with records shows
  * its one print; other days only their numeral, in pale ink. Nothing is counted or totaled.
  * The album of the season that has just ended waits at the head of the month where the seasons
  * change. At the largest text size the month becomes a list of days.
@@ -226,7 +226,7 @@ function MonthHeader({
 
 /**
  * A round glass button that turns to the month or the day on one side (kept in place, faded when
- * there is nothing that way). 暦 and the day sheet share it.
+ * there is nothing that way). カレンダー and the day sheet share it.
  */
 export function TurnButton({
   dir,

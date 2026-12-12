@@ -35,9 +35,7 @@ export default function ConfirmRoute() {
   const actions = useConfirmActions(key, setMemo)
   if (!base) return <NotFound />
   const vm = selectConfirm(state, id, { ...edit, memo }, opts) ?? base
-  const dialog = asking
-    ? closeDialogFor('kept', memo !== initialMemo)
-    : undefined
+  const dialog = asking ? closeDialogFor(memo !== initialMemo) : undefined
   return (
     <>
       <Stack.Screen options={cardOptions()} />
@@ -47,7 +45,7 @@ export default function ConfirmRoute() {
           dialog={dialog}
           {...actions}
           onClose={() => {
-            if (closeDialogFor('kept', memo !== initialMemo)) setAsking(true)
+            if (closeDialogFor(memo !== initialMemo)) setAsking(true)
             else router.back()
           }}
           onDiscard={() => router.back()}

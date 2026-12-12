@@ -96,6 +96,11 @@ export type MockAction =
       readonly type: 'keep'
       /** When the photo was taken (defaults to now). */
       readonly at?: string
+      /**
+       * The meal it goes into (the record form keeps a page of photos meal by meal): a recorded
+       * meal's id, or the id of a meal to start. Left out, the open meal takes it.
+       */
+      readonly mealId?: string
       /** Where, when a new meal starts (defaults to the place of the last meal). */
       readonly place?: Place
       /**
@@ -233,14 +238,16 @@ export function reducer(state: MockState, action: MockAction): MockState {
     case 'keep': {
       const open = currentMeal(state)
       // Saved at a chosen place (ここで記録 on その場所の食事): the open meal takes the record only
-      // when it is at that place; otherwise a new meal starts there.
-      const current =
-        open && (!action.place || samePlace(open.place, action.place))
+      // when it is at that place; otherwise a new meal starts there. A meal named by the record
+      // form takes it when it exists, and starts with that id when it does not.
+      const current = action.mealId
+        ? state.meals.find((m) => m.id === action.mealId)
+        : open && (!action.place || samePlace(open.place, action.place))
           ? open
           : undefined
       const at = action.at ?? state.now
       const seq = state.keptThisSession.length + 1
-      const mealId = current?.id ?? `m-new-${seq}`
+      const mealId = current?.id ?? action.mealId ?? `m-new-${seq}`
       const itemId = `${mealId}-k${seq}`
       const item: Item = {
         id: itemId,

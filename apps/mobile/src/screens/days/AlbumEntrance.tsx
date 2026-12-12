@@ -14,7 +14,7 @@ const printCount = 3
 
 /**
  * What an album's entrance says, inside a card: the small closed album, the sentence as the
- * card's title (明朝, like every card) with prints under it. The 日々 card and the entrance on 暦
+ * card's title (明朝, like every card) with prints under it. The 日々 card and the entrance on カレンダー
  * draw the same thing; the album's name is the card's running head, and the card adds the arrow.
  * @returns The row.
  */
@@ -37,7 +37,7 @@ export function AlbumNotice({ album }: { readonly album: AlbumEntranceVM }) {
 }
 
 /**
- * The entrance to a season's album where the seasons change on 暦: the same card as on 日々,
+ * The entrance to a season's album where the seasons change on カレンダー: the same card as on 日々,
  * with the album's name in the running head. The album opens at its cover.
  */
 export function AlbumEntrance({
