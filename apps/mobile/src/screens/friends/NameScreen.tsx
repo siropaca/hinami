@@ -207,7 +207,7 @@ function NamePreview({
 }
 
 /**
- * 名前を決める on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面): how
+ * 名前を決める on the iPhone Duo opened like a book (layouts.md "広い画面", 全面を覆う画面): how
  * friends will see the name on the left page, as large as their feed shows it; the title, the
  * field and 次へ on the right page, where the right thumb reaches. × is the first button of the
  * side band.

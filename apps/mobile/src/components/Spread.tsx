@@ -227,7 +227,7 @@ function Gutter({
 
 /**
  * The HINAMI cover set as a frontispiece (扉): the symbol, the wordmark and the tagline in the
- * middle of a blank page. The frontispiece belongs only to the first spread (direction.md
+ * middle of a blank page. The frontispiece belongs only to the first spread (layouts.md
  * "広い画面"), which draws its own with the symbol drawing itself (WelcomeFrontispiece); this one
  * still stands on the right page of カレンダー and 地図 when there is nothing to open yet.
  */
@@ -280,7 +280,7 @@ const insertTop = 14
 
 /**
  * A sheet on a spread: it does not float over the fold but is laid on the right page as a paper
- * inserted between the pages (direction.md "広い画面"), holding the iPhone sheet's content as it
+ * inserted between the pages (layouts.md "広い画面"), holding the iPhone sheet's content as it
  * is. Its × goes to the side band, after the left page's buttons; the left page stays as it was,
  * so what was chosen there stays in view and can still be pressed. SwiftUI's inspector takes this
  * form (a column on a wide screen, a sheet on a narrow one). The paper's top edge lies a little

@@ -1022,7 +1022,7 @@ function Words({
           }}
         />
         {/* The main word (書き終える) at the right, the way back at its left; both at the right,
-            where the thumb is (direction.md, ボタンを並べるとき). */}
+            where the thumb is (patterns.md "並べ方と置き場"). */}
         <View
           style={{
             flexDirection: 'row',

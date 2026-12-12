@@ -90,7 +90,7 @@ function oneMeal(s: MockState): MockState {
 
 /**
  * 設定 as the left page of a spread (iPhone Duo, open like a book), beside what it opened. It
- * covers both pages (direction.md "広い画面"), so × at the top of the side band closes it in
+ * covers both pages (layouts.md "広い画面"), so × at the top of the side band closes it in
  * place of back, and the bars are hidden.
  * @param s - Mock state.
  * @param settings - Settings state.

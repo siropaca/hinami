@@ -516,7 +516,7 @@ export interface PreviewPagesProps {
  * The left page of the preview on a spread (iPhone Duo, open like a book): the photo over the
  * whole page (cut a little at the sides, as on an iPhone it reaches the top), with × and 「…」 on
  * it. What answers is on the right page: which meal it joins as the heading, the place and 保存
- * at the foot (direction.md "全面を覆う画面").
+ * at the foot (layouts.md "全面を覆う画面").
  * @returns Page.
  */
 export function PreviewPhotoPage({

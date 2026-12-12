@@ -24,7 +24,7 @@ import { SampleKindPage } from '../screens/taste/SampleKindPage'
 import type { GalleryEntry } from './types'
 
 /*
- * Spreads the gallery draws on the iPhone Duo opened like a book (direction.md "広い画面"): the
+ * Spreads the gallery draws on the iPhone Duo opened like a book (layouts.md "広い画面"): the
  * tab's list on the left page and what it opened on the right page, with the selection ribbon at
  * that row. When nothing is chosen, the newest (the top of the list) is open, so no page stands
  * empty; when the list has nothing to open yet, the right page shows what will come (a sample

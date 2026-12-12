@@ -20,7 +20,7 @@ export interface ThreadsScreenProps {
   /**
    * Close, in place of back: on the iPhone Duo opened like a book, メッセージ takes both pages as
    * a full-screen cover (the threads and the thread open beside them), closed by × at the top
-   * right (direction.md "広い画面").
+   * right (layouts.md "広い画面").
    */
   readonly onClose?: () => void
   readonly onOpen?: (friendId: string) => void

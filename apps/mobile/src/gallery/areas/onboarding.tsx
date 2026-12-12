@@ -22,7 +22,7 @@ import type { GalleryEntry } from '../types'
 
 /**
  * 通知のお願い on the book: the notification that would arrive, large on the left page, and the
- * question with its buttons on the right page (direction.md "広い画面").
+ * question with its buttons on the right page (layouts.md "広い画面").
  * @param vm - The page.
  * @param asking - The OS prompt is showing (centred on the whole screen).
  * @returns The spread.

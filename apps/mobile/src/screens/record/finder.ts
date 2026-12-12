@@ -29,7 +29,7 @@ export const cornerInset = 14
  * the shot does not move when the preview takes over. It runs from the top of the screen, under
  * the clock and the bar, to where a 3:4 finder under the bar would end, across the full width.
  * Taller than 3:4, it shows the middle of the shot, cut a little at the sides; the photo kept is
- * 3:4 (direction.md "写真の比率").
+ * 3:4 (direction.md "写真").
  */
 export interface FinderBox {
   readonly width: number

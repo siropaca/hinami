@@ -244,7 +244,7 @@ function NoThreadPage() {
 }
 
 /**
- * メッセージ on the book: a full-screen cover over both pages (direction.md "広い画面"), the
+ * メッセージ on the book: a full-screen cover over both pages (layouts.md "広い画面"), the
  * threads on the left page and a thread on the right page (the newest unless given), its composer
  * at the bottom of the page and the ribbon at its row. The bars are hidden, as in a thread on an
  * iPhone, and × at the top of the side band closes the cover, in place of back.

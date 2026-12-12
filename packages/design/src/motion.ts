@@ -1,5 +1,7 @@
 /**
- * Motion and haptics. Only three moments get a designed motion (docs/design/tokens.md "動きと振動").
+ * Motion and haptics. Only three moments get a designed motion with a haptic. These values are
+ * the source of truth; docs/design/tokens.md ("動きと振動") mirrors them, so change both in the
+ * same commit.
  */
 
 /** Haptic feedback kinds, named after expo-haptics calls. */
@@ -14,7 +16,11 @@ export interface PressMotion {
   readonly haptic: HapticKind
 }
 
-/** Keeping a record: the date stamp is pressed into the strip. */
+/**
+ * Keeping a record: the date stamp is pressed into the strip. The mock reads only `haptic`; the
+ * stamp itself is pressed with `press` (weight ink), and the scale, duration and damping here are
+ * not used.
+ */
 export const keepMotion: PressMotion = {
   fromScale: 1.15,
   durationMs: 260,
@@ -22,7 +28,10 @@ export const keepMotion: PressMotion = {
   haptic: 'impactLight',
 }
 
-/** Unlocking an achievement: the red stamp is pressed the same way, one beat later. */
+/**
+ * Unlocking an achievement: the red stamp is pressed the same way, one beat later. The mock reads
+ * only `haptic`; the stamp is pressed with `press` (weight shu).
+ */
 export const achievementMotion: PressMotion = {
   fromScale: 1.15,
   durationMs: 260,
@@ -30,7 +39,10 @@ export const achievementMotion: PressMotion = {
   haptic: 'impactMedium',
 }
 
-/** A rank settles: from the pale tentative rank (or empty) to gold. */
+/**
+ * A rank settles: from the pale tentative rank (or empty) to gold. The mock reads only `haptic`;
+ * the rank is laid with `press` (weight gold).
+ */
 export const rankMotion = {
   durationMs: 350,
   dampingRatio: 0.9,

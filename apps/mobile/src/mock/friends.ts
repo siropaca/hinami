@@ -756,7 +756,7 @@ export function selectFriendMeal(
 
 /**
  * The friend's sample meal as its page (the first of the sample day, set on today): drawn faint
- * on the right page of 友だち before anything is shared (direction.md "広い画面"). It is not
+ * on the right page of 友だち before anything is shared (layouts.md "広い画面"). It is not
  * data, and the friend is made up.
  * @param state - Mock state.
  * @returns The meal.

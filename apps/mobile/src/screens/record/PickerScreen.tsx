@@ -89,7 +89,7 @@ const chosenSize = 64
 
 /**
  * The OS photo picker across a spread (iPhone Duo, open like a book), drawn after the rule of the
- * full-cover screens (direction.md "全面を覆う画面"): the library on the left page, what was
+ * full-cover screens (layouts.md "全面を覆う画面"): the library on the left page, what was
  * chosen, in the order it was chosen, on the right page with 追加 at its bottom, under the right
  * thumb. The picker is the OS's; how it lays itself out on the open Duo is to be checked on the
  * device, and this stands in for it until then.

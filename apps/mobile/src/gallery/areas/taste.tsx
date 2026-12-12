@@ -138,7 +138,7 @@ function achievementsBehind(s: MockState): ReactNode {
 
 /**
  * しるし on the book: the list on the left page and the frames of the stamp open on the right
- * page, as the page of the list's item (direction.md "広い画面": 設定、しるし), with the
+ * page, as the page of the list's item (layouts.md "広い画面": 設定、しるし), with the
  * selection ribbon at its stamp. Nothing chosen, the first stamp with stages opens (on a
  * newcomer's list too: its frames wait empty); the 47 frames of the prefectures are the last
  * resort, as their frame is always on the list.

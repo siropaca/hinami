@@ -539,7 +539,7 @@ export function placeAtKey(state: MockState, key: string): Place | undefined {
 }
 
 /**
- * Builds 地図: every meal's place as a pin (日々's map is not filtered, history.md "マップ"), or
+ * Builds 地図: every meal's place as a pin (日々's map is not filtered, days.md "地図"), or
  * only the given meals' places (a search's results on the map).
  * @param state - Mock state.
  * @param opts - Whether the current location can be used, and the meals to keep.

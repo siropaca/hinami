@@ -37,7 +37,7 @@ const squareMin = 128
 /**
  * From this content width the two prints stand side by side whatever the height (the iPhone Duo
  * held upright): stacked, the page's width is left over while the prints stay small
- * (direction.md "広い画面").
+ * (layouts.md "広い画面").
  */
 const sideBySideWidth = 600
 

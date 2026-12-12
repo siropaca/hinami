@@ -1,6 +1,7 @@
 /**
  * Stamp geometry: the ink date stamp, the red achievement stamps and the feeling stamp.
- * Mirrors docs/design/tokens.md ("印") and docs/design/direction.md ("アルバムの作法").
+ * These values are the source of truth; docs/design/tokens.md ("印") mirrors them, and
+ * docs/design/direction.md ("アルバムの作法") gives the reasons.
  * Coordinates are in a 100 x 100 box centered on the origin (-50..50), so any renderer
  * (react-native-svg, DOM SVG) can scale them to the stamp size.
  */

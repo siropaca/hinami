@@ -1,5 +1,6 @@
 /**
- * Typography tokens. Values mirror docs/design/tokens.md ("書体", "文字の段").
+ * Typography tokens. These values are the source of truth; docs/design/tokens.md ("書体",
+ * "文字の段") mirrors them, so change both in the same commit.
  * Sizes are in points at the default Dynamic Type size.
  */
 
@@ -187,8 +188,8 @@ export function rankUnitSize(numeralSize: number): number {
 }
 
 /**
- * Space between a Cormorant numeral and the small mincho unit after it (1位, 11月): an eighth
- * of the numeral, so the unit reads as its own character without drifting away. Every
+ * Space between a Cormorant numeral and the small mincho unit after it (1位, 11月): 12% of the
+ * numeral, so the unit reads as its own character without drifting away. Every
  * numeral-and-unit pair uses this one value.
  * @param numeralSize - Font size of the numeral.
  * @returns The gap in points.

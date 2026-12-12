@@ -73,7 +73,7 @@ const buttonSize = 44
  * The buttons the OS stacks in the side band (iPhone Duo, closed, and open like a book), under the
  * time and the battery: a navigation row's (close, back, 「…」) and a tab's toolbar (日々の見方と
  * 設定, 友だちのメッセージと QR, 検索の地図), which are made as the navigation bar's buttons and
- * moved there by the OS (direction.md "OS との分担"). On a spread the right page's follow the left
+ * moved there by the OS (layouts.md "右の縦の帯"). On a spread the right page's follow the left
  * page's, so it tells the spread how many it holds. Draw it at the page's origin (a direct child
  * of the page's root), as its place is measured from the page's edges.
  * @returns The stacked buttons, or nothing on a screen without the band.

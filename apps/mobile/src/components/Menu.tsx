@@ -23,7 +23,7 @@ export interface MenuItem {
   readonly icon?: IconName
   /**
    * It takes something away (外す, このページを外す): label and symbol in shu, as UIMenu draws a
-   * destructive item in red (docs/design/direction.md, 破壊的な操作).
+   * destructive item in red (docs/design/patterns.md "破壊的な操作").
    */
   readonly destructive?: boolean
   readonly onPress: () => void

@@ -304,7 +304,7 @@ function ScanBody({
 }
 
 /**
- * QR コードを読み取る on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面):
+ * QR コードを読み取る on the iPhone Duo opened like a book (layouts.md "広い画面", 全面を覆う画面):
  * the camera on the left page, and on the right page what was read, where the right thumb
  * reaches: the friend and the question, or what happened, with the buttons at the foot of the
  * page. While aiming, the right page says what to do and keeps the way to show one's own code at

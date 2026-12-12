@@ -101,7 +101,7 @@ export function SampleNotification({
 /**
  * The left page of 通知のお願い on a spread (iPhone Duo, open like a book): the notification that
  * would arrive, drawn large in the middle of the page, so it is seen before the question on the
- * right page (direction.md "広い画面").
+ * right page (layouts.md "広い画面").
  */
 export function NotifSamplePage({ vm }: { readonly vm: NotifVM }) {
   const { colors } = useTheme()

@@ -204,7 +204,7 @@ export function DeleteAccountScreen({
 /**
  * The left page beside アカウントを削除しました on a spread (iPhone Duo, open like a book): what is
  * still there after everything went (the photos kept on the device), as アカウントを削除 said
- * before. The next thing worth knowing, in place of a frontispiece (direction.md "広い画面"). When
+ * before. The next thing worth knowing, in place of a frontispiece (layouts.md "広い画面"). When
  * nothing stays, the page is left as plain paper.
  */
 export function AccountDeletedStaysPage({

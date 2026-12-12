@@ -45,6 +45,11 @@
         color: var(--accent);
         text-decoration: none;
       }
+      .desc a,
+      .legend-note a {
+        color: var(--accent);
+        text-decoration: none;
+      }
       .steps {
         display: flex;
         flex-wrap: wrap;
@@ -60,6 +65,11 @@
         color: var(--ink);
         text-decoration: none;
         background: #fff;
+      }
+      .lane-head p a,
+      .band-head p a {
+        color: var(--accent);
+        text-decoration: none;
       }
       .steps a:hover {
         border-color: var(--accent);
@@ -218,6 +228,10 @@
         color: #555;
         line-height: 1.7;
       }
+      .node .ref a {
+        color: var(--accent);
+        text-decoration: none;
+      }
       .node .to a {
         color: var(--accent);
         text-decoration: none;
@@ -299,6 +313,20 @@
         font-size: 14px;
         margin: 18px 0 6px;
       }
+      .node .ref,
+      .lane-head .ref {
+        font-size: 10.5px;
+        color: var(--mute);
+        margin: 4px 0 0;
+        line-height: 1.6;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.92em;
+        background: var(--bg);
+        border-radius: 3px;
+        padding: 0 3px;
+      }
       @media (max-width: 900px) {
         .scroll-hint {
           display: block;
@@ -310,26 +338,28 @@
     <main>
       <h1>画面の全体図</h1>
       <p class="status">
-        2026-11-29 に画面の構造を改めた (タブを 日々 · 好み · 友だち · 検索 に、＋ とトーストを「いまの食事」の帯にした。<a href="navigation.md">navigation.md</a>)。2026-12-11 に、帯のカメラのボタンを ＋ にし (押すと、写真を撮る、写真を選択、写真なしで記録から選ぶ)、アプリの中で「残す」を使わないことにした (記録を確定するボタンは「保存」)。同じ日に、買ってきたもの (買った店) を仕様から外した。2026-12-12 に、写真を選択で 1 枚選んだときも、写真なしで記録と同じ記録の入力に入れることにした。docs/ux で合意した画面の流れを、1 枚の地図にした。見た目は決めていない (ワイヤーフレームと同じ扱い)。正は各 md で、食い違ったら md に合わせる。前の図は
-        <a href="../records/proposals/2026-11-29-structure/screen-map-before.html">../design/proposals/2026-11-29-structure/screen-map-before.html</a>。
+        アプリのすべての画面と、そのつながりを 1 枚にした図。描くのは、画面の名前、開き方の種類 (ページ · 覆う画面 · シート)、つながり、主な道のりとタップ数だけにし、見た目は描かない。画面と流れの正はモック (<code>/gallery</code>)。決まりと理由は各 md (索引は <a href="README.md">README.md</a>)。画面を足したり、つながりを変えたりしたら、同じ変更でこの図も直す。
       </p>
       <p class="lead">
-        入口は、4 つのタブ (日々 · 好み · 友だち · 検索。タブバーには記号だけ) と、タブバーのすぐ上の「いまの食事」の帯。記録の流れはどの画面の上にも重なって開き、保存したら元の画面に戻って、帯の中身が「保存しました」に替わる。
+        入口は、4 つのタブ (日々 · 好み · 友だち · 検索) と、タブバーのすぐ上の「いまの食事」の帯。記録の流れはどの画面の上にも重なって開き、保存すると元の画面に戻って、帯が「保存しました」に替わる。
       </p>
       <ul class="legend">
-        <li><span class="kt kt-tab">タブ</span> タブの画面</li>
-        <li><span class="kt">開く</span> 押して横から開く画面</li>
-        <li><span class="kt kt-modal">重ねる</span> 下から重なる画面 (閉じると元に戻る)</li>
-        <li><span class="kt kt-sheet">シート</span> 下から出る半分の画面</li>
+        <li><span class="kt kt-tab">タブ</span> タブの最初のページ</li>
+        <li><span class="kt">ページ</span> タブの中で開くページ (左上の戻るで戻る)</li>
+        <li><span class="kt kt-modal">覆う</span> 全面を覆う画面 (閉じると元の画面に戻る)</li>
+        <li><span class="kt kt-sheet">シート</span> 下から出るシート</li>
         <li><span class="kt">切替</span> 同じ画面の中の見方の切り替え</li>
-        <li><span class="kt kt-sec">節</span> 種類のページの中の節 (上から順に並ぶ)</li>
-        <li><span class="kt kt-card">カード</span> 日々のいちばん上に出るカード</li>
+        <li><span class="kt kt-sec">節</span> 種類のページの中の節 (上から順)</li>
+        <li><span class="kt kt-card">カード</span> 日々のいちばん上のカード</li>
         <li><span class="kt kt-band">帯</span> いまの食事の帯と、帯に出る知らせ</li>
         <li><span class="kt kt-confirm">確認</span> 消す前などの確認</li>
         <li><span class="kt kt-os">OS</span> OS の画面 (許可、通知など)</li>
-        <li><span class="sw plan"></span> 置き場や形が決まっていない</li>
+        <li><span class="sw plan"></span> モックにまだない、または決めていない</li>
         <li><span class="taps">3</span> アプリを開いた画面 (日々) からの最短のタップ数</li>
       </ul>
+      <p class="legend-note">
+        各画面の下の小さな行は、決まりを書いた文書とその節、gallery の場所 (<code>task web</code> で開き、<code>/gallery?area=…</code>)。どの画面をどの種類で開くかの決まりは <a href="navigation.md">navigation.md</a> の「開き方と戻り方」。
+      </p>
       <ul class="counts" id="counts"></ul>
 
       <section>
@@ -351,13 +381,13 @@
           <div class="journey">
             <h3>写真なしで記録する <small>2 タップ</small></h3>
             <div class="steps">
-              <a href="#strip">帯の ＋</a><i>→</i
+              <a href="#strip">帯の ＋</a><i>→</i><span class="step">写真なしで記録</span><i>→</i
               ><a href="#no-photo">記録の入力</a><i>→</i
               ><span class="step">名前か種類</span><i>→</i
               ><span class="step">保存</span><i>→</i
               ><a href="#kept">帯に「保存しました」</a>
             </div>
-            <p class="sub">数は、記録の入力が開くまで。食事の詳細といまの食事のシートの「品を足す」からも開く。</p>
+            <p class="sub">数は、記録の入力が開くまで。</p>
           </div>
           <div class="journey">
             <h3>食べたあとに好みを付ける <small>1 タップ</small></h3>
@@ -367,7 +397,7 @@
               ><span class="step">大好き / 好き / ふつう / 合わなかった</span>
             </div>
             <p class="sub">
-              聞かれなかった品は、種類のページの<a href="#kp-pending">「好みがまだの品」</a>で続けて付けられる。
+              聞かれなかった品は、種類のページの<a href="#kp-pending">「好みがまだの品」</a>から続けて付けられる。
             </p>
           </div>
           <div class="journey">
@@ -378,14 +408,29 @@
             </div>
           </div>
           <div class="journey">
-            <h3>店を直す <small>3 タップ</small></h3>
+            <h3>記録し忘れた品を食事に足す <small>4 タップ</small></h3>
+            <div class="steps">
+              <a href="#days">日々の食事</a><i>→</i><a href="#meal">食事の詳細</a><i>→</i
+              ><a href="#meal-actions">右上の「…」</a><i>→</i
+              ><span class="step">品を足す</span><i>→</i
+              ><span class="step">写真なしで記録</span><i>→</i
+              ><a href="#no-photo">記録の入力</a>
+            </div>
+            <p class="sub">
+              数は、記録の入力が開くまで。保存すると、その食事の詳細が開く。前の食事なら、<a href="#strip">帯</a> → <a href="#meal-sheet">シート</a>の「品を足す」→ 写真なしで記録 の 3 タップ。
+            </p>
+          </div>
+          <div class="journey">
+            <h3>店が決まっていない食事に店を選ぶ <small>3 タップ</small></h3>
             <div class="steps">
               <a href="#days">日々の食事</a><i>→</i
               ><a href="#meal">食事の詳細</a><i>→</i
-              ><a href="#place-sheet">場所の変更</a><i>→</i
+              ><a href="#place-sheet">場所を変更</a><i>→</i
               ><span class="step">店</span>
             </div>
-            <p class="sub">店が決まらなかった食事も、同じく食事の詳細の「場所を変更」から開く (日々の行には出さない)。</p>
+            <p class="sub">
+              店が決まっている食事の店を変えるのは、<a href="#meal-actions">食事の「…」</a>の「編集する」→ <a href="#no-photo">記録の入力</a>の「場所を変更」→ 店 (5 タップ)。
+            </p>
           </div>
           <div class="journey">
             <h3>「あの日本酒、なんだっけ」 <small>2 タップ (名前が見えるまで)</small></h3>
@@ -438,7 +483,7 @@
             <div class="band">
               <div class="band-head">
                 <h3>どの画面にも</h3>
-                <p>タブバーのすぐ上の「いまの食事」の帯。記録の流れは、いまの画面の上に重なって開き、保存したら元の画面に戻って帯で知らせる</p>
+                <p>タブバーのすぐ上の「いまの食事」の帯と、そこから始まる記録の流れ。<a href="recording.md">recording.md</a> · <code>?area=record</code></p>
               </div>
               <div class="band-body">
                 <div>
@@ -447,16 +492,14 @@
                       <span class="kt kt-band">帯</span><b>いまの食事の帯</b
                       ><span class="taps">どの画面にも</span>
                     </div>
-                    <p>
-                      タブバーのすぐ上 (iOS 26 の BottomAccessory)。タブバーが出ている画面ならいつも出る。「いまの食事」(次に撮ると同じ食事に入るとき) か「最後の記録」と書き、店名、時刻、品のサムネを出す。右に金の ＋。押すとメニューが出て、「写真を撮る」「写真を選択」「写真なしで記録」から選ぶ (2026-12-11。前はカメラのボタンで、押すとカメラが開き、長押しで写真なし)。下へスクロールすると 1 行に縮み、＋ は残る。カメラやシートのように全面に開く画面では出さない。
-                    </p>
+                    <p>いまの食事 (なければ前の食事) と、記録を始める金の ＋ を置く帯。</p>
                     <p class="to">
                       → <a href="#camera">カメラ</a> (＋ の「写真を撮る」) /
                       <a href="#picker">写真の選択</a> (＋ の「写真を選択」) /
                       <a href="#no-photo">記録の入力</a> (＋ の「写真なしで記録」) /
                       <a href="#meal-sheet">いまの食事のシート</a> (帯を押す)
-                      <span class="flag">帯は iOS 26 から。対応する OS は技術の確認で</span>
                     </p>
+                    <p class="ref"><a href="navigation.md">navigation.md</a>「いまの食事の帯」、<a href="recording.md">recording.md</a>「いまの食事の帯 (中身と ＋)」 · <code>?area=record</code></p>
                   </div>
                   <div class="kids">
                     <div class="node" id="meal-sheet">
@@ -464,16 +507,16 @@
                         <span class="kt kt-sheet">シート</span><b>いまの食事のシート</b
                         ><span class="taps">1</span>
                       </div>
-                      <p>
-                        帯を押すと開く。店名と時刻、品のサムネ、自動で入った種類と店、前にも、獲得したしるし。「編集する」「品を足す」。「この記録を取り消す」はここだけに置く。食事の写真を記録したときは、その写真に「品にする」と「取り消す」。
-                      </p>
+                      <p>いまの食事 (なければ前の食事) を見て、編集するシート。</p>
                       <p class="to">
-                        → <a href="#confirm">確認カード</a> (品の写真) /
+                        → <a href="#meal">食事の詳細</a> (題) /
+                        <a href="#confirm">確認カード</a> (品の写真) /
                         <a href="#no-photo">記録の入力</a> (編集する。この食事の品がすべて並ぶ) /
                         <a href="#prev">これまでの記録</a> (前にも) /
                         <a href="#camera">カメラ</a> (品を足す。いまの食事) /
-                        <a href="#no-photo">写真なしで記録</a>・<a href="#picker">写真の選択</a> (品を足す。前の食事は、ボタンの上のメニューから選び、その食事に足す)
+                        <a href="#picker">写真の選択</a>・<a href="#no-photo">写真なしで記録</a> (品を足す。前の食事は、ボタンの上のメニューから)
                       </p>
+                      <p class="ref"><a href="recording.md">recording.md</a>「いまの食事のシート」 · <code>?area=record</code></p>
                     </div>
                   </div>
                   <div class="node" id="kept">
@@ -481,12 +524,11 @@
                       <span class="kt kt-band">帯</span><b>保存しました</b
                       ><span class="taps">保存したあと</span>
                     </div>
-                    <p>
-                      撮っても写真から選んでも、記録を始めた画面に戻り、帯の中身が「保存しました」に替わる。墨の日付印が押され、軽く 1 回振動する。画面は移らない。獲得したしるしがあれば、次の一拍で朱の印に替わる (いくつもなら 1 つずつ)。はじめての種類も、同じ一拍で 1 行。1 つの食事の 2 回目からは知らせを短くする。食事の写真のときは「食事の写真」のラベル。写真からまとめて記録したときは「N 件を保存しました」。
-                    </p>
+                    <p>保存したあと、記録を始めた画面の帯に出る知らせ (保存しました、獲得したしるし、はじめての種類)。</p>
                     <p class="to">
                       → <a href="#meal-sheet">いまの食事のシート</a> (帯を押す)
                     </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「保存したあと」、<a href="achievements.md">achievements.md</a>「獲得の知らせ (帯の一拍)」 · <code>?area=record</code></p>
                   </div>
                 </div>
 
@@ -494,32 +536,29 @@
                   <p class="group-label">帯の ＋ のメニュー (写真を撮る · 写真を選択 · 写真なしで記録) から開くもの</p>
                   <div class="node root" id="camera">
                     <div class="nh">
-                      <span class="kt kt-modal">重ねる</span><b>カメラ</b
+                      <span class="kt kt-modal">覆う</span><b>カメラ</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>
-                      撮るだけの画面。ファインダーは、プレビューの写真と同じ枠 (画面の上から。左右が少し切れる) にし、シャッターを押しても写真が動かずにプレビューに替わる (2026-12-12)。上の真ん中に、どの食事に入るかを出す。× は左上 (プレビューの × と同じ位置。2026-12-12)、フラッシュは右上。ズームのボタンは置かず、2 本の指で広げる (2026-12-12)。写真から選ぶ、写真なしのボタンは置かない (2026-12-11。どちらも帯の ＋ のメニューから)。
-                    </p>
+                    <p>撮るだけの画面。</p>
                     <p class="to">
-                      開く所: <a href="#strip">帯の ＋</a>の「写真を撮る」<br />
+                      開く所: <a href="#strip">帯の ＋</a>の「写真を撮る」、<a href="#meal-sheet">シート</a>と<a href="#meal-actions">食事の「…」</a>の「品を足す」(いまの食事)、<a href="#pin-sheet">地図のピンの「ここで記録」</a>、<a href="#confirm">確認カード</a>の「撮り直す」<br />
                       → <a href="#preview">プレビュー</a> (シャッター)
                     </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「カメラ」 · <code>?area=record</code></p>
                   </div>
                   <div class="kids">
                     <div class="node" id="preview">
                       <div class="nh">
-                        <span class="kt kt-modal">重ねる</span><b>プレビュー</b
+                        <span class="kt kt-modal">覆う</span><b>プレビュー</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>
-                        撮った写真を画面の上までのばして出し (下の端はファインダーと同じ。左右が少し切れる)、写真の下、「保存」の上に場所の行 (店名、家、決まっていなければ地名と「場所を変更」) を書く (2026-12-12)。上の段の真ん中には、カメラと同じく「新しい食事」か「いまの食事に足す 2品目」を出し、時刻は出さない。以前記録した店は、場所の行から開く場所の変更の中で選ぶ (2026-12-12)。左上の × で撮り直す (カメラの × と同じ位置)、右上の「…」にダウンロード (カメラロールに保存するだけ。記号を添える)。種類やメモは出さない。「保存」で記録になり、カメラロールにも保存する。保存する前にアプリが閉じられても、次に開いたときに同じプレビューに戻る (2026-12-11)。
-                      </p>
+                      <p>撮った写真と場所を確かめ、「保存」で記録にする画面。</p>
                       <p class="to">
-                        開く所: <a href="#camera">カメラ</a>のシャッター (写真の選択からは開かない。2026-12-12)<br />
                         → <a href="#kept">帯</a> (保存) /
-                        <a href="#camera">カメラ</a> (×、撮り直す) /
+                        <a href="#camera">カメラ</a> (左上の ×。撮り直す) /
                         <a href="#place-sheet">場所の変更</a> (場所の行)
                       </p>
+                      <p class="ref"><a href="recording.md">recording.md</a>「プレビュー」、<a href="place.md">place.md</a>「場所の行」 · <code>?area=record</code></p>
                     </div>
                   </div>
                   <div class="node root" id="picker">
@@ -527,107 +566,157 @@
                       <span class="kt kt-os">OS</span><b>写真の選択</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>
-                      はじめてなら写真の許可。OS の写真の選択では記録済みの写真を外せないので、選んだあとに記録の入力で知らせる。写真の位置と日時を使う。選び直すときは、今の写真に印を付けたまま開く。
-                    </p>
+                    <p>OS の写真の選択 (何枚でも選べる)。</p>
                     <p class="to">
-                      開く所: <a href="#strip">帯の ＋</a>の「写真を選択」、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」<br />
-                      → <a href="#no-photo">記録の入力</a> (何枚でも)
+                      開く所: <a href="#strip">帯の ＋</a>の「写真を選択」、<a href="#no-photo">記録の入力</a>の「再選択」、<a href="#meal-actions">食事の「…」</a>と<a href="#meal-sheet">前の食事のシート</a>の「品を足す」<br />
+                      → <a href="#no-photo">記録の入力</a>
                     </p>
-                  </div>
-                  <div class="kids">
-                    <div class="node" id="confirm">
-                      <div class="nh">
-                        <span class="kt kt-modal">重ねる</span><b>確認カード</b
-                        ><span class="taps">2 (帯から)</span>
-                      </div>
-                      <p>
-                        直したいときだけ開く。写真、一緒に写っているもの、種類、場所、時刻 (保存した品だけ。押すとその日の中で時刻を選び直すシート。記録の入力では聞かない。2026-12-12)、シェア (友だちがいるとき)、メモ、食事の表示 (同じ食事 · 2 品目)。撮り直しは写真の上から。保存した品を編集する頁なので、前にもは出さない (2026-12-12)。
-                      </p>
-                      <p class="to">
-                        開く所: <a href="#meal-sheet">シートの「編集する」</a><br />
-                        → <a href="#kept">帯</a> (保存) /
-                        <a href="#camera">カメラ</a> (撮り直し)
-                      </p>
-                    </div>
-                    <div class="kids">
-                      <div class="node" id="confirm-close">
-                        <div class="nh">
-                          <span class="kt kt-confirm">確認</span><b>× で閉じる</b>
-                        </div>
-                        <p>
-                          直さずに閉じる (記録は残る)。確認カードは保存したあとにしか開かないため。メモを書いていたときだけ確かめる。
-                        </p>
-                      </div>
-                    </div>
+                    <p class="ref"><a href="recording.md">recording.md</a>「写真の選択」 · <code>?area=record</code></p>
                   </div>
                   <div class="node root" id="no-photo">
                     <div class="nh">
-                      <span class="kt kt-modal">重ねる</span><b>記録の入力</b
+                      <span class="kt kt-modal">覆う</span><b>記録の入力</b
                       ><span class="taps">2 (写真なし) / 3 〜 (写真を選択)</span>
                     </div>
-                    <p>
-                      写真を選択で何枚選んでも、写真なしで記録も、同じ 1 つの頁に入る (2026-12-12。前は何枚もなら別の一覧「確認 (複数枚)」だった)。何枚もなら、写真の日時と場所で食事ごとにまとめ、新しい食事から並べる。食事の頭に、どの食事か (昨日の新しい食事、昨日の食事に足す) と場所の行。品の「…」でほかの品とまとめる (品を選ぶシートで、撮った順に関係なく相手を選ぶ)・ここから新しい食事にする、食事の札 (▾) で前の食事とまとめる。記録済みの写真は小さく引いて保存に入れない。写真を押すと大きく開き、払って次の品へ。題と説明の文は置かず、写真 (写真なしなら、空いた写真の枠に名前が組まれる) と名前の欄から始まり、種類・場所の欄と保存が続く。時刻の欄は置かず、写真を撮った日時か今の時刻で記録する (2026-12-12)。写真を選択したときは、種類は写真から、場所は写真の位置から入り、写真だけで保存できる。保存の左の「再選択」で写真の選択に戻る。品を保存に入れないのは、品の「…」の「外す」。写真なしなら、名前か種類のどちらかを入れる。場所は今のもので、家に帰ってからは選び直せる。前にも。
-                    </p>
+                    <p>写真を選択、写真なしで記録、食事を編集する、食事に足すが、どれも入る 1 つのページ (画面に名前は出さない)。</p>
                     <p class="to">
-                      開く所: <a href="#picker">写真の選択</a>、<a href="#strip">帯の ＋</a>の「写真なしで記録」、<a href="#meal">食事の詳細</a>と<a href="#meal-sheet">シート</a>の「品を足す」、食事の詳細の「…」とシートの「編集する」 (保存した食事を直す。この食事の品がすべて並び、下は「完了」)<br />
+                      開く所: <a href="#picker">写真の選択</a>、<a href="#strip">帯の ＋</a>の「写真なしで記録」、<a href="#meal-sheet">シート</a>と<a href="#meal-actions">食事の「…」</a>の「編集する」「品を足す」<br />
                       → <a href="#kept">帯</a> (保存) /
-                      <a href="#picker">写真の選択</a> (選び直す) /
+                      <a href="#meal">食事の詳細</a> (食事に足して保存したとき) /
+                      <a href="#picker">写真の選択</a> (再選択) /
+                      <a href="#form-photo">写真を大きく開く</a> (品の写真) /
+                      <a href="#confirm">確認カード</a> (食事を編集するときの品の写真) /
+                      <a href="#form-join">品を選ぶ</a> (品の「…」) /
                       <a href="#kind-sheet">種類を選ぶ</a> /
                       <a href="#place-sheet">場所の変更</a> /
-                      <a href="#prev">これまでの記録</a>
+                      <a href="#prev">これまでの記録</a> (前にも)
                     </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「記録の入力」 · <code>?area=record</code></p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="form-photo">
+                      <div class="nh">
+                        <span class="kt kt-modal">覆う</span><b>写真を大きく開く</b
+                        ><span class="taps">4 〜</span>
+                      </div>
+                      <p>記録の入力の品の写真を大きく開き、見ながら名前を入れる画面。</p>
+                      <p class="ref"><a href="recording.md">recording.md</a>「写真を大きく開く」 · <code>?area=record</code></p>
+                    </div>
+                  </div>
+                  <p class="group-label">保存したあとに編集する</p>
+                  <div class="node root" id="confirm">
+                    <div class="nh">
+                      <span class="kt kt-modal">覆う</span><b>確認カード</b
+                      ><span class="taps">2 (帯から)</span>
+                    </div>
+                    <p>保存した品を 1 つだけ編集するカード。</p>
+                    <p class="to">
+                      開く所: <a href="#meal-sheet">シート</a>の品の写真、<a href="#item-actions">品の「…」</a>の「編集する」、<a href="#no-photo">食事を編集する</a>の品の写真<br />
+                      → <a href="#split-sheet">どの食事に入れますか？</a> (上のどの食事か) /
+                      <a href="#photo">写真を大きく見る</a> (写真) /
+                      <a href="#camera">カメラ</a> (撮り直す) /
+                      <a href="#kind-sheet">種類を選ぶ</a> /
+                      <a href="#place-sheet">場所の変更</a> /
+                      <a href="#time-sheet">時刻</a> /
+                      <a href="#share-sheet">見せる人</a> (友だちがいるとき)
+                    </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「確認カード」 · <code>?area=record</code></p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="confirm-close">
+                      <div class="nh">
+                        <span class="kt kt-confirm">確認</span><b>× で閉じる</b>
+                      </div>
+                      <p>メモを書いていたときだけ、閉じる前に確かめる。</p>
+                      <p class="ref"><a href="recording.md">recording.md</a>「確認カード」 · <code>?area=record</code></p>
+                    </div>
                   </div>
                 </div>
 
                 <div>
-                  <p class="group-label">確認カード・品の「…」の編集する・記録の入力から開くもの</p>
+                  <p class="group-label">記録の流れ・確認カード・食事の詳細から開くシート</p>
                   <div class="node" id="place-sheet">
                     <div class="nh">
                       <span class="kt kt-sheet">シート</span><b>場所の変更</b
-                      ><span class="taps">1 〜</span>
+                      ><span class="taps">2 〜</span>
                     </div>
-                    <p>
-                      題は置かず、検索の欄から始める (2026-12-12。前は題「変更」、その前は「場所を選ぶ」)。検索、家、地域名 (店を選ばずに地域名で決める) と、「以前記録した店」(撮った位置のまわりの、前に記録した店) と「近くの店」(それ以外の近くの店と建物) の 2 つの節。
-                    </p>
+                    <p>場所 (店、家、地域名) を選び直すシート。</p>
                     <p class="to">
-                      開く所: <a href="#preview">プレビューの場所の行</a> (4)、<a href="#meal">食事の詳細</a> (2)、確認カード、記録の入力
+                      開く所: <a href="#preview">プレビューの場所の行</a> (4)、<a href="#meal">食事の詳細</a> (店が決まっていない食事。2)、<a href="#confirm">確認カード</a>、<a href="#no-photo">記録の入力</a>の場所の行
                     </p>
+                    <p class="ref"><a href="place.md">place.md</a>「場所の変更」 · <code>?area=record</code></p>
                   </div>
                   <div class="node" id="kind-sheet">
                     <div class="nh">
                       <span class="kt kt-sheet">シート</span><b>種類を選ぶ</b
                       ><span class="taps">3 〜</span>
                     </div>
-                    <p>運営が持つ 3 段の一覧から探して選ぶ。一覧になければ「その他」。</p>
+                    <p>運営が持つ種類の一覧から、探して選ぶシート。</p>
                     <p class="to">
-                      開く所: 記録の入力 (3)、確認カード (3)、<a href="#item">品の「…」の編集する</a> (4)
+                      開く所: <a href="#no-photo">記録の入力</a> (3)、<a href="#confirm">確認カード</a> (3)
                     </p>
+                    <p class="ref"><a href="kinds.md">kinds.md</a>、<a href="recording.md">recording.md</a>「確認カード」 · <code>?area=record</code></p>
+                  </div>
+                  <div class="node" id="time-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>時刻</b
+                      ><span class="taps">3</span>
+                    </div>
+                    <p>保存した品の時刻を、その日の中で選び直すシート。</p>
+                    <p class="to">開く所: <a href="#confirm">確認カード</a>の時刻</p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「確認カード」 · <code>?area=record</code></p>
+                  </div>
+                  <div class="node" id="share-sheet">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>見せる人</b
+                      ><span class="taps">3</span>
+                    </div>
+                    <p>食事を自分だけにするか、友だちに見せるかを選ぶシート。</p>
+                    <p class="to">
+                      開く所: <a href="#confirm">確認カード</a>の見せ方。<a href="#meal-actions">食事の「…」</a>の「見せる人」は、同じ選び方をそのシートの中で出す
+                    </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「確認カード」、<a href="connect.md">connect.md</a>「シェアするかどうか」 · <code>?area=record</code></p>
                   </div>
                   <div class="node" id="split-sheet">
                     <div class="nh">
-                      <span class="kt kt-sheet">シート</span><b>食事の分け直し</b
+                      <span class="kt kt-sheet">シート</span><b>どの食事に入れますか？</b
                       ><span class="taps">3</span>
                     </div>
-                    <p>食事の表示 (同じ食事 · 2 品目) をタップ。「新しい食事にする / 前の食事に入れる」。</p>
+                    <p>品を前の食事に入れるか、新しい食事にするかを選ぶシート (食事の分け直し)。</p>
+                    <p class="to">
+                      開く所: <a href="#confirm">確認カード</a>のどの食事か、<a href="#meal-actions">食事の「…」</a>の「食事を分ける」
+                    </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「同じ食事のまとめ方」 · <code>?area=record</code></p>
+                  </div>
+                  <div class="node" id="form-join">
+                    <div class="nh">
+                      <span class="kt kt-sheet">シート</span><b>品を選ぶ</b
+                      ><span class="taps">3 〜</span>
+                    </div>
+                    <p>まとめる相手の品を選ぶシート。</p>
+                    <p class="to">
+                      開く所: <a href="#no-photo">記録の入力</a>と<a href="#item-actions">食事の詳細</a>の品の「…」の「ほかの品とまとめる」
+                    </p>
+                    <p class="ref"><a href="recording.md">recording.md</a>「品の「…」」、<a href="days.md">days.md</a>「「…」の操作」 · <code>?area=record</code></p>
                   </div>
                   <p class="group-label">OS から入るもの</p>
                   <div class="node" id="push">
                     <div class="nh">
                       <span class="kt kt-os">OS</span><b>プッシュ通知</b>
                     </div>
-                    <p>運営からのお知らせ、友だちになった、反応、友だちの新しい食事。</p>
+                    <p>運営からのお知らせと、友だちの通知。</p>
                     <p class="to">
-                      → <a href="#news">お知らせ</a> (運営から) /
-                      <a href="#friends">友だち</a>
-                      <span class="flag">友だちの通知の行き先は md で未定</span>
+                      → <a href="#news-notice">お知らせの 1 通</a> (運営から)
+                      <span class="flag">友だちの通知を押したときに開く所は決めていない (settings.md)</span>
                     </p>
+                    <p class="ref"><a href="settings.md">settings.md</a>「通知」、<a href="connect.md">connect.md</a>「知らせ方」 · <code>?area=record</code></p>
                   </div>
                   <div class="node" id="os-settings">
                     <div class="nh">
                       <span class="kt kt-os">OS</span><b>OS の設定へ案内する</b>
                     </div>
-                    <p>カメラ・位置・写真の許可を断ったあとに使おうとしたとき、その場で案内する。</p>
+                    <p>カメラや位置情報の許可を断ったあとに使おうとしたとき、その場で出す案内。</p>
+                    <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=record</code></p>
                   </div>
                 </div>
               </div>
@@ -639,7 +728,7 @@
               <div class="lane">
                 <div class="lane-head">
                   <h3>日々</h3>
-                  <p>自分の食事を、今日から過去へ時間で並べる。日 · カレンダー · 地図は同じ記録の見方の違い</p>
+                  <p>自分の食事を、今日から過去へ時間で並べる。日 · カレンダー · 地図で見方を変える。<a href="days.md">days.md</a> · <code>?area=days</code></p>
                 </div>
                 <div class="lane-split">
                   <div>
@@ -648,66 +737,69 @@
                         <span class="kt kt-tab">タブ</span><b>日々 (日)</b
                         ><span class="taps">開いた画面</span>
                       </div>
-                      <p>
-                        右上に見方の切り替え (日 · カレンダー · 地図) と設定の歯車。いちばん上にカードを 1 枚 (あるときだけ)。日ごとの見出し (今日・昨日・11月25日) の下に食事を新しい順に並べ、期間で区切らず過去へ続く。食事の行は店名と時刻と、その食事のすべての写真 (品のあとに、お品書きのような食事の写真)。3 枚より多いときは横にスクロールし、写真を押すと食事の詳細をその写真の位置で開く。写真のない品は札。店が決まらなかった食事は地域名で書き、「場所を変更」は食事の詳細に置く。友だちは出さない。0 件なら帯の ＋ へ案内。電波が戻って判定が済んだしるしの獲得は、次に開いたときに出す (形は未定)。
-                      </p>
+                      <p>自分の食事を、日ごとに新しい順に並べる。アプリを開いたときの画面。</p>
                       <p class="to">
-                        → <a href="#meal">食事の詳細</a> /
-                        <a href="#place-sheet">場所の変更</a> (場所を変更) /
-                        <a href="#calendar">カレンダー</a>・<a href="#map">地図</a> (見方) /
-                        <a href="#settings">設定</a> (歯車)
+                        → <a href="#meal">食事の詳細</a> (食事の行) /
+                        <a href="#calendar">カレンダー</a>・<a href="#map">地図</a> (右上の見方) /
+                        <a href="#settings">設定</a> (右上の歯車)
                       </p>
+                      <p class="ref"><a href="days.md">days.md</a>「日」 · <code>?area=days</code></p>
                     </div>
                     <div class="kids">
-                      <p class="group-label">いちばん上のカード (一度に 1 枚。この順。出せなかったものは次に開いたとき)</p>
+                      <p class="group-label">いちばん上のカード (一度に 1 枚。はじめのうちは<a href="#hint">ヒント</a>が先)</p>
                       <div class="node" id="feeling-card">
                         <div class="nh">
                           <span class="kt kt-card">カード</span><b>好みの 1 問</b
                           ><span class="taps">0</span>
                         </div>
-                        <p>食べてから 7 日以内の品を、新しい順に 1 問。触らなければ流れる。ためない。7 日で聞けなくなるので、いちばん先に出す。</p>
+                        <p>食べてから 7 日以内の品に、好みを 1 問聞くカード。</p>
+                        <p class="ref"><a href="compare.md">compare.md</a>「そのときの好み (日々の 1 問)」 · <code>?area=days</code></p>
                       </div>
                       <div class="node" id="notice-card">
                         <div class="nh">
                           <span class="kt kt-card">カード</span><b>運営からのお知らせ</b
                           ><span class="taps">0</span>
                         </div>
-                        <p>届いたときだけ出す。お知らせのベルは置かない。読み返すのは設定の中のお知らせ。</p>
-                        <p class="to">→ <a href="#news">お知らせ</a> (読み返す)</p>
+                        <p>運営からのお知らせが届いたときのカード。</p>
+                        <p class="to">→ <a href="#news-notice">お知らせの 1 通</a></p>
+                        <p class="ref"><a href="settings.md">settings.md</a>「お知らせ」 · <code>?area=days</code></p>
                       </div>
                       <div class="node" id="late-ach-card">
                         <div class="nh">
                           <span class="kt kt-card">カード</span><b>あとから獲得したしるし</b
                           ><span class="taps">0</span>
                         </div>
-                        <p>運営がしるしや種類を足して過去の記録で獲得されたものと、電波が戻って判定が済んで獲得されたものを、1 回にまとめて知らせる。歯車には未読の印を付けない。</p>
-                        <p class="to">→ <a href="#achievements">しるしの一覧</a> (タップ)</p>
+                        <p>保存の流れの外で獲得したしるしを、まとめて知らせるカード。</p>
+                        <p class="to">→ <a href="#achievements">しるしの一覧</a></p>
+                        <p class="ref"><a href="achievements.md">achievements.md</a>「保存の流れの外で獲得した分」 · <code>?area=days</code></p>
                       </div>
                       <div class="node" id="best-card">
                         <div class="nh">
                           <span class="kt kt-card">カード</span><b>ランキングが替わりました</b
                           ><span class="taps">0</span>
                         </div>
-                        <p>種類のページの表紙 (いまの自分のいちばん) が替わったときに知らせる。</p>
-                        <p class="to">→ <a href="#kind-page">種類のページ</a> (タップ)</p>
+                        <p>種類のページの表紙 (自分のいちばん) が替わったことを知らせるカード。</p>
+                        <p class="to">→ <a href="#kind-page">種類のページ</a></p>
+                        <p class="ref"><a href="days.md">days.md</a>「いちばん上のカード」 · <code>?area=days</code></p>
                       </div>
                       <div class="node" id="album-card">
                         <div class="nh">
                           <span class="kt kt-card">カード</span><b>季節と年のアルバムができた</b
                           ><span class="taps">0</span>
                         </div>
-                        <p>季節や年が終わったあと、記録が足りるときだけ。</p>
+                        <p>季節や年のアルバムができたことを知らせるカード。</p>
+                        <p class="to">→ <a href="#album">アルバム</a></p>
+                        <p class="ref"><a href="memory.md">memory.md</a>「表紙と入口」 · <code>?area=days</code></p>
                       </div>
                       <div class="kids">
                         <div class="node" id="album">
                           <div class="nh">
-                            <span class="kt kt-modal">重ねる</span><b>2026 秋のアルバム</b
+                            <span class="kt kt-modal">覆う</span><b>季節と年のアルバム</b
                             ><span class="taps">1</span>
                           </div>
-                          <p>
-                            新しい出会い / 久しぶりの再会 / ずっと好き、行った都道府県、好みの移り変わりの 1 文 (候補)、自分の言葉。ページごとに外せる。
-                          </p>
-                          <p class="to">開く所: カード、<a href="#calendar">カレンダーの季節の変わり目</a> (過去のアルバム)</p>
+                          <p>季節や年の記録を、本のようにめくって見る画面。</p>
+                          <p class="to">開く所: カード、<a href="#calendar">カレンダーの季節の変わり目</a></p>
+                          <p class="ref"><a href="memory.md">memory.md</a>「季節と年のアルバム」 · <code>?area=days</code></p>
                         </div>
                       </div>
                       <div class="node" id="yearly-card">
@@ -715,8 +807,9 @@
                           <span class="kt kt-card">カード</span><b>毎年の楽しみ</b
                           ><span class="taps">0</span>
                         </div>
-                        <p>1 年以上使った人に、その季節に入ったら。「もう出さない」。</p>
-                        <p class="to">→ <a href="#meal">去年の記録</a> (写真をタップ)</p>
+                        <p>その季節に、去年の同じころの記録を見せるカード。</p>
+                        <p class="to">→ <a href="#meal">食事の詳細</a> (写真)</p>
+                        <p class="ref"><a href="memory.md">memory.md</a>「毎年の楽しみ」 · <code>?area=days</code></p>
                       </div>
 
                       <p class="group-label">見方 (右上で切り替える)</p>
@@ -725,22 +818,22 @@
                           <span class="kt">切替</span><b>カレンダー</b
                           ><span class="taps">1</span>
                         </div>
-                        <p>
-                          月ごとのカレンダー。日付ごとに代表の写真 1 枚と件数。月のまとめ (記録 N 件 · 外食 N 回 · N 軒)。季節の変わり目に、その季節のアルバムの入口を置く (冬は 3 月の頭)。年のアルバムの入口は 1 月の頭。
-                        </p>
+                        <p>月ごとのカレンダー。</p>
                         <p class="to">
-                          → <a href="#album">季節と年のアルバム</a> (季節の変わり目) /
-                          <a href="#day">その日の記録</a> (日付)
+                          → <a href="#day">その日の記録</a> (日付) /
+                          <a href="#album">アルバム</a> (季節の変わり目の入口)
                         </p>
+                        <p class="ref"><a href="days.md">days.md</a>「カレンダー」 · <code>?area=days</code></p>
                       </div>
                       <div class="kids">
                         <div class="node" id="day">
                           <div class="nh">
-                            <span class="kt">開く</span><b>その日の記録</b
+                            <span class="kt kt-sheet">シート</span><b>その日の記録</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>日付をタップ。カレンダーの上に、その日の記録をシートで開く。丸いボタンかスワイプで前後の日へ移り、下げるとカレンダーに戻る。</p>
+                          <p>カレンダーの日付を押すと開く、その日の食事の一覧。</p>
                           <p class="to">→ <a href="#meal">食事の詳細</a></p>
+                          <p class="ref"><a href="days.md">days.md</a>「カレンダー」 · <code>?area=days</code></p>
                         </div>
                       </div>
                       <div class="node" id="map">
@@ -748,9 +841,9 @@
                           <span class="kt">切替</span><b>地図</b
                           ><span class="taps">1</span>
                         </div>
-                        <p>
-                          現在地を中心に開く (位置が使えなければ、すべてのピンが入る範囲)。ピンの数字はその場所の回数。
-                        </p>
+                        <p>自分の食事のピンを立てた地図。</p>
+                        <p class="to">→ <a href="#pin-sheet">その場所の食事</a> (ピン)</p>
+                        <p class="ref"><a href="days.md">days.md</a>「地図」 · <code>?area=days</code></p>
                       </div>
                       <div class="kids">
                         <div class="node" id="pin-sheet">
@@ -758,8 +851,9 @@
                             <span class="kt kt-sheet">シート</span><b>その場所の食事</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>その場所で食べた日の一覧 (日の見方と同じ形)。題の下の「ここで記録」で、その場所の食事を記録する。押すと帯の ＋ と同じメニューが出る。</p>
-                          <p class="to">→ <a href="#meal">食事の詳細</a> · <a href="#camera">カメラ</a>・<a href="#picker">写真の選択</a>・<a href="#no-photo">写真なしで記録</a> (ここで記録)</p>
+                          <p>その場所で食べた食事の一覧。</p>
+                          <p class="to">→ <a href="#meal">食事の詳細</a> / 「ここで記録」(帯の ＋ と同じメニュー) → <a href="#camera">カメラ</a>・<a href="#picker">写真の選択</a>・<a href="#no-photo">記録の入力</a></p>
+                          <p class="ref"><a href="days.md">days.md</a>「その場所の食事 (ピンを押したとき)」 · <code>?area=days</code></p>
                         </div>
                       </div>
                     </div>
@@ -769,110 +863,198 @@
                       <p class="group-label">右上の歯車</p>
                       <div class="node" id="settings">
                         <div class="nh">
-                          <span class="kt">開く</span><b>設定</b
+                          <span class="kt">ページ</span><b>設定</b
                           ><span class="taps">1</span>
                         </div>
-                        <p>
-                          お知らせ / 通知 / 名前* / シェアの既定* / 覚えた家 / 好みに入れない / 思い出に出さない / 写真を端末に保存する / 判定の改善に使う / ブロックした人* / アカウント / 規約・プライバシー / 問い合わせ / バージョン
-                        </p>
-                        <p class="to">* は友だちの機能を使い始めてから出す</p>
+                        <p>設定の一覧。</p>
+                        <p class="ref"><a href="settings.md">settings.md</a>「設定」 · <code>?area=settings</code></p>
                       </div>
                       <div class="kids">
                         <div class="node" id="news">
                           <div class="nh">
-                            <span class="kt">開く</span><b>お知らせ</b
+                            <span class="kt">ページ</span><b>お知らせ</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>運営からのお知らせを読み返す (届いたときは日々のカードで出す)。さかのぼって獲得したしるしも、1 件にまとめてここに置く。読んでいないものがあれば、設定のお知らせの行に未読の印。</p>
-                          <p class="to">→ <a href="#achievements">しるしの一覧</a></p>
+                          <p>運営からのお知らせと、さかのぼって獲得したしるしを読み返す一覧。</p>
+                          <p class="to">→ <a href="#news-notice">お知らせの 1 通</a> / <a href="#achievements">しるしの一覧</a></p>
+                          <p class="ref"><a href="settings.md">settings.md</a>「お知らせ」 · <code>?area=settings</code></p>
+                        </div>
+                        <div class="kids">
+                          <div class="node" id="news-notice">
+                            <div class="nh">
+                              <span class="kt">ページ</span><b>お知らせの 1 通</b
+                              ><span class="taps">3</span>
+                            </div>
+                            <p>運営からのお知らせを 1 通読むページ。</p>
+                            <p class="to">開く所: お知らせ、<a href="#notice-card">日々のカード</a>、<a href="#push">プッシュ通知</a></p>
+                            <p class="ref"><a href="settings.md">settings.md</a>「お知らせ」 · <code>?area=settings</code></p>
+                          </div>
+                        </div>
+                        <div class="node" id="notifications">
+                          <div class="nh">
+                            <span class="kt">ページ</span><b>通知</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>通知を種類ごとに止めるページ。</p>
+                          <p class="ref"><a href="settings.md">settings.md</a>「通知」 · <code>?area=settings</code></p>
                         </div>
                         <div class="node" id="settings-sub">
                           <div class="nh">
-                            <span class="kt">開く</span><b>一覧で見て戻す画面</b
+                            <span class="kt">ページ</span><b>一覧で見て戻すページ</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>覚えた家、好みに入れない (期間はここから足す)、思い出に出さない、ブロックした人。それぞれ 1 画面。</p>
+                          <p>覚えた家、好みに入れない、思い出に出さない、ブロックした人。それぞれ 1 ページ。</p>
+                          <p class="to">→ <a href="#taste-period">期間を足す</a> (好みに入れない)</p>
+                          <p class="ref"><a href="settings.md">settings.md</a>「設定」 · <code>?area=settings</code></p>
+                        </div>
+                        <div class="kids">
+                          <div class="node" id="taste-period">
+                            <div class="nh">
+                              <span class="kt kt-sheet">シート</span><b>期間を足す</b
+                              ><span class="taps">3</span>
+                            </div>
+                            <p>好みに入れない期間を足すシート。</p>
+                            <p class="ref"><a href="taste.md">taste.md</a>「好みに入れない」 · <code>?area=settings</code></p>
+                          </div>
+                        </div>
+                        <div class="node" id="friend-settings">
+                          <div class="nh">
+                            <span class="kt">ページ</span><b>名前 · はじめの見せ方</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>友だちの節のページ (友だちに見える名前、新しい食事の見せ方)。</p>
+                          <p class="ref"><a href="settings.md">settings.md</a>「設定」、<a href="connect.md">connect.md</a> · <code>?area=settings</code></p>
+                        </div>
+                        <div class="node" id="contact">
+                          <div class="nh">
+                            <span class="kt">ページ</span><b>お問い合わせ</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>運営に問い合わせを送るページ。</p>
+                          <p class="ref"><a href="settings.md">settings.md</a>「設定」 · <code>?area=settings</code></p>
+                        </div>
+                        <div class="node" id="licenses">
+                          <div class="nh">
+                            <span class="kt">ページ</span><b>ライセンス</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>使っているソフトウェア、フォント、地図と店のデータの出典の一覧。</p>
+                          <p class="ref"><a href="settings.md">settings.md</a>「設定」 · <code>?area=settings</code></p>
                         </div>
                         <div class="node" id="account">
                           <div class="nh">
-                            <span class="kt">開く</span><b>アカウント</b
+                            <span class="kt">ページ</span><b>アカウント</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>Google でサインイン中、ログアウト、アカウントを削除。</p>
+                          <p>サインイン中のアカウント、ログアウト、アカウントを削除。</p>
+                          <p class="to">→ <a href="#delete-account">アカウントを削除</a> / <a href="#welcome">ようこそ</a> (ログアウトしたとき)</p>
+                          <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=settings</code></p>
                         </div>
                         <div class="kids">
                           <div class="node" id="delete-account">
                             <div class="nh">
-                              <span class="kt kt-confirm">確認</span><b>アカウントを削除</b
+                              <span class="kt">ページ</span><b>アカウントを削除</b
                               ><span class="taps">3</span>
                             </div>
-                            <p>消えるもの (記録・写真・友だち・メッセージ) を見せて確かめる。</p>
+                            <p>消えるものと残るものを見せて、確かめるページ。</p>
+                            <p class="to">→ <a href="#deleted">アカウントを削除したあと</a></p>
+                            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=settings</code></p>
+                          </div>
+                          <div class="kids">
+                            <div class="node" id="deleted">
+                              <div class="nh">
+                                <span class="kt kt-modal">覆う</span><b>アカウントを削除したあと</b>
+                              </div>
+                              <p>アカウントを削除したことを知らせるページ。</p>
+                              <p class="to">→ <a href="#welcome">ようこそ</a> (はじめの画面へ)</p>
+                              <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=onboarding</code></p>
+                            </div>
                           </div>
                         </div>
                       </div>
 
-                      <p class="group-label">日々・カレンダー・地図・検索・種類のページから開く</p>
+                      <p class="group-label">日々・カレンダー・地図・検索・種類のページ・これまでの記録から開く</p>
                       <div class="node root" id="meal">
                         <div class="nh">
-                          <span class="kt">開く</span><b>食事の詳細</b
+                          <span class="kt">ページ</span><b>食事の詳細</b
                           ><span class="taps">1 (日々から)</span>
                         </div>
-                        <p>
-                          日時、場所、シェア (友だちがいるとき)、届いた反応 (届いたとき)、食事の好み、食事のメモ、食事の写真、品 (撮った順)、品を足す、思い出に出さない、食事を消す。順位としるしは出さない。
-                        </p>
+                        <p>記録を見返すただ 1 つのページ。どのタブから開いても、そのタブの中に開く。</p>
                         <p class="to">
-                          → <a href="#place-sheet">場所の変更</a> /
-                          <a href="#no-photo">記録の入力</a> (右上の「…」の編集する。この食事の品がすべて並ぶ) /
-                          <a href="#no-photo">写真なしで記録</a>・<a href="#picker">写真の選択</a> (右上の「…」の品を足す。同じシートの中で選び、この食事の時刻と場所で足す。保存するとこの食事に戻る) /
-                          <a href="#thread">スレッド</a> (反応から)
+                          → <a href="#place-sheet">場所の変更</a> (店が決まっていない食事) /
+                          <a href="#meal-actions">食事の「…」</a> (右上) /
+                          <a href="#item-actions">品の「…」</a> (品の名前の右) /
+                          <a href="#photo">写真を大きく見る</a> (写真) /
+                          <a href="#prev">これまでの記録</a> (前にも)
                         </p>
+                        <p class="ref"><a href="days.md">days.md</a>「食事の詳細」 · <code>?area=taste</code></p>
                       </div>
                       <div class="kids">
-                        <div class="node" id="photo">
+                        <div class="node" id="meal-actions">
                           <div class="nh">
-                            <span class="kt">開く</span><b>写真を大きく見る</b
+                            <span class="kt kt-sheet">シート</span><b>食事の「…」</b
                             ><span class="taps">2</span>
                           </div>
-                          <p>品の写真や、お品書きのような食事の写真を押したとき (確認カードの写真も)。押せる写真の右下には拡大の印がある。黒地に写真だけ。× か、下へ引くと閉じる。</p>
-                        </div>
-                        <div class="node" id="meal-delete">
-                          <div class="nh">
-                            <span class="kt kt-confirm">確認</span><b>食事を消す</b
-                            ><span class="taps">2</span>
-                          </div>
-                          <p>消す前に確かめる。</p>
-                        </div>
-                        <div class="node" id="item">
-                          <div class="nh">
-                            <span class="kt">開く</span><b>品の「…」と編集する</b
-                            ><span class="taps">2</span>
-                          </div>
-                          <p>
-                            品の名前の右の「…」から。編集する (確認カードと同じ形。写真 (写真のない品は写真を足す)、一緒に写っているもの、種類、メモ)、ほかの品とまとめる (品を選ぶシート)、好みに入れない、品を消す。食事の品をすべて 1 品にするのは、食事の「…」の「品をすべて1品にまとめる」 (2026-12-12)。品だけを見るページは置かない (2026-12-04)。
-                          </p>
+                          <p>食事全体にすることのシート (編集する、見せる人、品を足す、品をすべて1品にまとめる、食事を分ける、この食事を消す)。</p>
                           <p class="to">
-                            → <a href="#kind-sheet">種類を選ぶ</a> /
-                            <a href="#split-sheet">食事の分け直し</a>
+                            → <a href="#no-photo">記録の入力</a> (編集する、品を足す) /
+                            <a href="#picker">写真の選択</a>・<a href="#camera">カメラ</a> (品を足す) /
+                            <a href="#split-sheet">どの食事に入れますか？</a> (食事を分ける)
                           </p>
+                          <p class="ref"><a href="days.md">days.md</a>「「…」の操作」 · <code>?area=taste</code></p>
                         </div>
                         <div class="kids">
-                          <div class="node" id="prev">
+                          <div class="node" id="meal-delete">
                             <div class="nh">
-                              <span class="kt kt-sheet">シート</span><b>これまでの記録</b
-                              ><span class="taps">2 〜</span>
+                              <span class="kt kt-confirm">確認</span><b>この食事を消す</b
+                              ><span class="taps">3</span>
                             </div>
-                            <p>「4回目です。前回は11月25日で「大好き」でした。」を押すと開く。題に名前、前に記録したときを新しい順に並べ、写真、日、時刻と店、そのときのメモと好みの印を出す。行を押すと、そのときの食事の詳細を、その品の位置で開く。</p>
-                            <p class="to">
-                              開く所: <a href="#meal-sheet">シート</a> (2)、<a href="#meal">食事の詳細</a> (2)、<a href="#confirm">確認カード</a>、<a href="#no-photo">記録の入力</a> → 行から <a href="#meal">食事の詳細</a> (3 〜)
-                            </p>
+                            <p>消す前に、同じシートの中で確かめる。</p>
+                            <p class="ref"><a href="days.md">days.md</a>「「…」の操作」 · <code>?area=taste</code></p>
                           </div>
+                        </div>
+                        <div class="node" id="item-actions">
+                          <div class="nh">
+                            <span class="kt kt-sheet">シート</span><b>品の「…」</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>この品にすることのシート (編集する、ほかの品とまとめる、好みに入れない、この品を消す)。</p>
+                          <p class="to">
+                            → <a href="#confirm">確認カード</a> (編集する) /
+                            <a href="#form-join">品を選ぶ</a> (ほかの品とまとめる)
+                          </p>
+                          <p class="ref"><a href="days.md">days.md</a>「「…」の操作」 · <code>?area=taste</code></p>
+                        </div>
+                        <div class="kids">
                           <div class="node" id="item-delete">
                             <div class="nh">
-                              <span class="kt kt-confirm">確認</span><b>品を消す</b
+                              <span class="kt kt-confirm">確認</span><b>この品を消す</b
                               ><span class="taps">3</span>
                             </div>
                             <p>消す前に確かめる。</p>
+                            <p class="ref"><a href="days.md">days.md</a>「「…」の操作」 · <code>?area=taste</code></p>
                           </div>
+                        </div>
+                        <div class="node" id="photo">
+                          <div class="nh">
+                            <span class="kt kt-modal">覆う</span><b>写真を大きく見る</b
+                            ><span class="taps">2</span>
+                          </div>
+                          <p>品の写真や食事の写真を、黒地に大きく見る画面。</p>
+                          <p class="to">開く所: 食事の詳細の写真、<a href="#confirm">確認カード</a>の写真</p>
+                          <p class="ref"><a href="days.md">days.md</a>「開き方と細かな決まり」 · <code>?area=taste</code></p>
+                        </div>
+                        <div class="node" id="prev">
+                          <div class="nh">
+                            <span class="kt kt-sheet">シート</span><b>これまでの記録</b
+                            ><span class="taps">2 〜</span>
+                          </div>
+                          <p>同じ品を前に記録したときを、新しい順に並べるシート。</p>
+                          <p class="to">
+                            開く所: 食事の詳細、<a href="#meal-sheet">シート</a>、<a href="#no-photo">記録の入力</a>の前にも<br />
+                            → <a href="#meal">食事の詳細</a> (行。その品の位置で開く)
+                          </p>
+                          <p class="ref"><a href="memory.md">memory.md</a>「これまでの記録」 · <code>?area=taste</code></p>
                         </div>
                       </div>
                     </div>
@@ -884,30 +1066,49 @@
               <div class="lane">
                 <div class="lane-head">
                   <h3>好み</h3>
-                  <p>種類ごとのページを並べる。順位、好みのことば、印は種類のページに集め、いちばん上にしるし</p>
+                  <p>種類ごとのページを並べる。いちばん上にしるしのカード。<a href="taste-tab.md">taste-tab.md</a> · <code>?area=taste</code></p>
                 </div>
                 <div class="node root" id="taste">
                   <div class="nh">
                     <span class="kt kt-tab">タブ</span><b>好み</b
                     ><span class="taps">1</span>
                   </div>
-                  <p>
-                    いちばん上にしるしのカード (最近獲得したしるしと名前)。その下に種類のページを、「好き」を付けた数の多い順に並べる。自分で並べ替えられる。表紙は、その種類のいまの自分のいちばん。好みが付いた品のない種類は、記録した数の順で後ろに。並べ替えで下げたページと、数の少ないページは「ほかの種類」にまとめる。ページができるのは、その種類の品を 2 つ以上記録したとき。空の表紙は並べない。
-                  </p>
+                  <p>種類のページを表紙で並べるタブ。</p>
                   <p class="to">
                     → <a href="#achievements">しるしの一覧</a> (しるしのカード) /
-                    <a href="#kind-page">種類のページ</a> (表紙)
+                    <a href="#kind-page">種類のページ</a> (表紙) /
+                    <a href="#taste-sort">並べ替え</a>
                   </p>
+                  <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「好みのタブ」 · <code>?area=taste</code></p>
                 </div>
                 <div class="kids">
-                  <div class="node" id="achievements">
+                  <div class="node" id="taste-sort">
                     <div class="nh">
-                      <span class="kt">開く</span><b>しるしの一覧</b
+                      <span class="kt kt-sheet">シート</span><b>並べ替え</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>
-                      前のしるしのタブの中身。初めて / 積み重ね / シークレット (「あと N 個」)。獲得したもの、進み具合の輪、まだのものを同じ形で並べ、空いた枠も見せる。
-                    </p>
+                    <p>種類のページの並べ方を 4 つから選ぶシート。</p>
+                    <p class="to">→ <a href="#taste-arrange">自分で並べる</a></p>
+                    <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「並べ替え」 · <code>?area=taste</code></p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="taste-arrange">
+                      <div class="nh">
+                        <span class="kt kt-modal">覆う</span><b>自分で並べる</b
+                        ><span class="taps">3</span>
+                      </div>
+                      <p>種類のページの並びを、手で並べる画面。</p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「並べ替え」 · <code>?area=taste</code></p>
+                    </div>
+                  </div>
+                  <div class="node" id="achievements">
+                    <div class="nh">
+                      <span class="kt">ページ</span><b>しるしの一覧</b
+                      ><span class="taps">2</span>
+                    </div>
+                    <p>しるしを、獲得したものもまだのものも同じ形で並べるページ。</p>
+                    <p class="to">→ <a href="#tier-sheet">段ごとの枠</a> / <a href="#pref-sheet">都道府県の 47 の枠</a></p>
+                    <p class="ref"><a href="achievements.md">achievements.md</a>「しるしの一覧」 · <code>?area=taste</code></p>
                   </div>
                   <div class="kids">
                     <div class="node" id="tier-sheet">
@@ -915,74 +1116,85 @@
                         <span class="kt kt-sheet">シート</span><b>段ごとの枠</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>
-                        段階のあるしるしをタップ。段はしるしごと (種類と同じ店は 2〜100、都道府県は 2〜47、軒は 5〜100) で、名前と条件を並べる。
-                      </p>
+                      <p>段階のあるしるしの、段ごとの名前と条件のシート。</p>
+                      <p class="to">開く所: しるしの一覧、<a href="#kp-stamps">この種類のしるし</a>の印</p>
+                      <p class="ref"><a href="achievements.md">achievements.md</a>「しるしの一覧」 · <code>?area=taste</code></p>
                     </div>
                     <div class="node" id="pref-sheet">
                       <div class="nh">
                         <span class="kt kt-sheet">シート</span><b>都道府県の 47 の枠</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>行った都道府県を埋めていく。</p>
+                      <p>行った都道府県を埋めていく枠のシート。</p>
+                      <p class="ref"><a href="achievements.md">achievements.md</a>「しるしの一覧」 · <code>?area=taste</code></p>
                     </div>
                   </div>
 
                   <div class="node root" id="kind-page">
                     <div class="nh">
-                      <span class="kt">開く</span><b>種類のページ (コーヒー、日本酒など)</b
+                      <span class="kt">ページ</span><b>種類のページ (コーヒー、日本酒など)</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>その種類について、自分の好みを 1 つにまとめたページ。上から下の節の順に置く。右上の地図の記号で、その種類の記録だけを地図で見られる。</p>
+                    <p>その種類について、自分の好みを 1 つにまとめたページ。下の節が上から順に並ぶ。</p>
                     <p class="to">
                       開く所: 好みの表紙、<a href="#search-results">検索の結果の先頭</a>、<a href="#best-card">日々の「ランキングが替わりました」</a>
                     </p>
+                    <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「種類のページ」 · <code>?area=taste</code></p>
                   </div>
                   <div class="kids">
-                    <div class="node" id="kp-cover">
-                      <div class="nh">
-                        <span class="kt kt-sec">節</span><b>表紙</b
-                        ><span class="taps">2</span>
-                      </div>
-                      <p>いまの自分のいちばん。品名、店、日付。</p>
-                      <p class="to">替わったら → <a href="#best-card">日々のカード</a></p>
-                    </div>
                     <div class="node" id="kp-sub">
                       <div class="nh">
                         <span class="kt">切替</span><b>細かい種類</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>
-                        「すべて · 浅煎り · 深煎り」「すべて · 赤 · 白 · 泡」のように、ページの見え方を切り替える。順位は今までどおり種類ごとに 1 つ。
-                      </p>
+                      <p>「すべて · 浅煎り · 深煎り」のように、ページの見え方を切り替える。</p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「細かい種類」 · <code>?area=taste</code></p>
+                    </div>
+                    <div class="node" id="kp-cover">
+                      <div class="nh">
+                        <span class="kt kt-sec">節</span><b>表紙</b
+                        ><span class="taps">2</span>
+                      </div>
+                      <p>いまの自分のいちばん。</p>
+                      <p class="to">→ <a href="#meal">食事の詳細</a> / 替わったら <a href="#best-card">日々のカード</a></p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「表紙」 · <code>?area=taste</code></p>
                     </div>
                     <div class="node" id="kp-pending">
                       <div class="nh">
                         <span class="kt kt-sec">節</span><b>好みがまだの品</b
                         ><span class="taps">2</span>
                       </div>
-                      <p>
-                        好みを付けていない品を並べ、「続けて付ける」で続けて付けられる (日々の 1 問とは別)。一晩に何杯も飲む人の順位も育つ。
-                      </p>
-                      <p class="to"><span class="flag">続けて付けるときの画面の形は未定</span></p>
+                      <p>この 7 日に記録して、好みを付けていない品。</p>
+                      <p class="to">→ <a href="#pending">好みを続けて付ける</a> (続けて付ける)</p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「好みがまだの品」 · <code>?area=taste</code></p>
+                    </div>
+                    <div class="kids">
+                      <div class="node" id="pending">
+                        <div class="nh">
+                          <span class="kt kt-modal">覆う</span><b>好みを続けて付ける</b
+                          ><span class="taps">3</span>
+                        </div>
+                        <p>好みがまだの品に、1 品ずつ続けて好みを付ける画面。</p>
+                        <p class="ref"><a href="compare.md">compare.md</a>「好みを続けて付ける (好みがまだの品)」 · <code>?area=taste</code></p>
+                      </div>
                     </div>
                     <div class="node" id="ranking">
                       <div class="nh">
                         <span class="kt kt-sec">節</span><b>自分の順位</b
                         ><span class="taps">2</span>
                       </div>
-                      <p>
-                        大好き → 好き → ふつう → 合わなかった → まだ。順位は「1位」と書く。比べて決まった品は金、途中まで比べた品は入りうるいちばん上の順位 (同率) を薄い色、順位のまだない品は「-位」を半透明で。上の段だけを見せ、残りは畳む。手で並べ替え。
-                      </p>
-                      <p class="to">→ <a href="#compare">比べる</a></p>
+                      <p>好みの段ごとの順位。</p>
+                      <p class="to">→ <a href="#compare">比べる</a> / <a href="#meal">食事の詳細</a> (行)</p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「自分の順位」、<a href="compare.md">compare.md</a>「ランキング」 · <code>?area=taste</code></p>
                     </div>
                     <div class="kids">
                       <div class="node" id="compare">
                         <div class="nh">
-                          <span class="kt kt-modal">重ねる</span><b>比べる (2 択)</b
+                          <span class="kt kt-modal">覆う</span><b>比べる (2 択)</b
                           ><span class="taps">3</span>
                         </div>
-                        <p>好みが同じ品の中で。「比べられない」、いつでもやめられる。</p>
+                        <p>好みが同じ品を 2 つずつ比べて、順位を決める画面。</p>
+                        <p class="ref"><a href="compare.md">compare.md</a>「自分から比べる (2 択)」 · <code>?area=taste</code></p>
                       </div>
                     </div>
                     <div class="node" id="kp-stamps">
@@ -990,19 +1202,18 @@
                         <span class="kt kt-sec">節</span><b>この種類のしるし</b
                         ><span class="taps">2</span>
                       </div>
-                      <p>
-                        その種類の、獲得したしるしだけを新しい順に。印だけを並べ、名前と日付は添えない。進み具合の輪と「あと N 回」は出さない (<a href="#achievements">しるしの一覧</a>にだけ出す)。
-                      </p>
+                      <p>その種類の、獲得したしるしの印。</p>
+                      <p class="to">→ <a href="#tier-sheet">段ごとの枠</a> (印)</p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「この種類のしるし」 · <code>?area=taste</code></p>
                     </div>
                     <div class="node" id="kp-all">
                       <div class="nh">
                         <span class="kt kt-sec">節</span><b>すべての記録</b
                         ><span class="taps">2</span>
                       </div>
-                      <p>その種類の品を新しい順に、正方形のサムネで。同じ名前の品は 1 つにまとめ、回数を添える。</p>
-                      <p class="to">
-                        → <a href="#meal">食事の詳細</a>、その品の位置 (同じ名前でまとめた品は、その名前の品の一覧から)
-                      </p>
+                      <p>その種類の品を、新しい順にすべて。</p>
+                      <p class="to">→ <a href="#meal">食事の詳細</a> (その名前のいちばん新しい品の位置)</p>
+                      <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「すべての記録」 · <code>?area=taste</code></p>
                     </div>
                   </div>
                 </div>
@@ -1012,46 +1223,63 @@
               <div class="lane">
                 <div class="lane-head">
                   <h3>友だち</h3>
-                  <p>お試しの機能。メインの画面に混ぜず、このタブに閉じる</p>
+                  <p>友だちの食事、友だちの一覧、メッセージ。<a href="connect.md">connect.md</a> · <code>?area=friends</code></p>
                 </div>
                 <div class="node root" id="friends">
                   <div class="nh">
                     <span class="kt kt-tab">タブ</span><b>友だち</b
                     ><span class="taps">1</span>
                   </div>
-                  <p>
-                    0 人: QR を見せる・読み取る の案内。1 人以上: 友だちがシェアした食事 (写真とメモ) を新しい順に。写真は日々と同じく、すべてを並べて横にスクロールし、押すとその品の位置で友だちの食事を開く。「友だち N 人」「メッセージ N」。タブに数の印 (自分あての未読と、友だちの新しい食事)。日々には出さない。
+                  <p>友だちがシェアした食事を、新しい順に並べるタブ。</p>
+                  <p class="to">
+                    → <a href="#friend-meal">友だちの食事</a> /
+                    <a href="#threads">メッセージ</a> (右上) /
+                    <a href="#qr-show">友だちを追加</a> (右上の QR) /
+                    <a href="#friend-list">友だちの一覧</a> (題の横の「N人」) /
+                    <a href="#qr-scan">QR コードを読み取る</a> (友だちがいないとき)
                   </p>
+                  <p class="ref"><a href="connect.md">connect.md</a>「友だちのタブ」 · <code>?area=friends</code></p>
                 </div>
                 <div class="kids">
                   <div class="node" id="name">
                     <div class="nh">
-                      <span class="kt">開く</span><b>名前を決める</b
+                      <span class="kt kt-modal">覆う</span><b>名前を決める</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>友だちの機能をはじめて使うときだけ。QR を見せる・読み取るの手前。</p>
+                    <p>友だちに見える名前を決める画面。友だちの機能をはじめて使うときだけ。</p>
+                    <p class="to">→ <a href="#qr-show">友だちを追加</a>・<a href="#qr-scan">QR コードを読み取る</a></p>
+                    <p class="ref"><a href="connect.md">connect.md</a>「友だちの見つけ方」 · <code>?area=friends</code></p>
                   </div>
                   <div class="node" id="qr-show">
                     <div class="nh">
-                      <span class="kt">開く</span><b>友だちを追加 (QR コードを見せる)</b
+                      <span class="kt">ページ</span><b>友だちを追加 (QR コードを見せる)</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>見せるたびに変わり、すぐ切れる。友だちのタブのページで、左上は戻る (× ではない)。友だちになったら「完了」で戻る。</p>
+                    <p>自分の QR コードを見せて、読み取ってもらうページ。</p>
+                    <p class="to">→ <a href="#qr-scan">QR コードを読み取る</a> (読み取る側になる)</p>
+                    <p class="ref"><a href="connect.md">connect.md</a>「友だちの見つけ方」 · <code>?area=friends</code></p>
                   </div>
                   <div class="node" id="qr-scan">
                     <div class="nh">
-                      <span class="kt kt-modal">重ねる</span><b>QR コードを読み取る</b
+                      <span class="kt kt-modal">覆う</span><b>QR コードを読み取る</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>「はるか さんと友だちになりますか？」→ その場で友だち。</p>
+                    <p>友だちの QR コードを読み取って、友だちになる画面。</p>
+                    <p class="to">→ <a href="#qr-show">友だちを追加</a> (自分の QR コードを見せる)</p>
+                    <p class="ref"><a href="connect.md">connect.md</a>「友だちの見つけ方」 · <code>?area=friends</code></p>
                   </div>
                   <div class="node" id="friend-meal">
                     <div class="nh">
-                      <span class="kt">開く</span><b>友だちの食事</b
+                      <span class="kt">ページ</span><b>友だちの食事</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>品ごとに写真とメモ。下にスタンプと、メッセージを送る (ふたりにだけ見える)。場所・種類・好みは見せない。</p>
-                    <p class="to">→ <a href="#thread">スレッド</a> (やりとりを見る)</p>
+                    <p>友だちがシェアした食事の詳細。下にスタンプとメッセージ。</p>
+                    <p class="to">
+                      → <a href="#friend-meal-stamps">ほかのスタンプ</a> /
+                      <a href="#report">通報</a> (右上の「…」) /
+                      <a href="#thread">スレッド</a> (やりとりを見る)
+                    </p>
+                    <p class="ref"><a href="connect.md">connect.md</a>「友だちの食事の詳細と友だちの一覧」「反応」 · <code>?area=friends</code></p>
                   </div>
                   <div class="kids">
                     <div class="node" id="friend-meal-stamps">
@@ -1059,41 +1287,64 @@
                         <span class="kt kt-sheet">シート</span><b>ほかのスタンプ</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>基本の絵文字をすべて。名前で探せ、タブで群へ飛ぶ。選ぶと、そのまま送る。</p>
+                      <p>基本の絵文字をすべて並べ、選ぶとそのまま送るシート。</p>
+                      <p class="ref"><a href="connect.md">connect.md</a>「スタンプ」 · <code>?area=friends</code></p>
                     </div>
                     <div class="node" id="report">
                       <div class="nh">
                         <span class="kt kt-sheet">シート</span><b>通報</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>… から。通報したものは自分から見えなくなり、運営に届く。メッセージは、スレッドの各メッセージの横の … から (コピーも)。</p>
+                      <p>友だちの食事やメッセージを、理由を選んで通報するシート。</p>
+                      <p class="to">開く所: 友だちの食事の「…」、<a href="#message-menu">メッセージの「…」</a></p>
+                      <p class="ref"><a href="connect.md">connect.md</a>「友だちをやめる・ブロック・通報」 · <code>?area=friends</code></p>
                     </div>
                   </div>
                   <div class="node" id="threads">
                     <div class="nh">
-                      <span class="kt">開く</span><b>メッセージ (スレッドの一覧)</b
+                      <span class="kt">ページ</span><b>メッセージ (スレッドの一覧)</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>友だちごとに 1 つ。</p>
+                    <p>友だちごとのスレッドの一覧。</p>
+                    <p class="to">→ <a href="#thread">スレッド</a></p>
+                    <p class="ref"><a href="connect.md">connect.md</a>「メッセージとスレッド」 · <code>?area=friends</code></p>
                   </div>
                   <div class="kids">
                     <div class="node" id="thread">
                       <div class="nh">
-                        <span class="kt">開く</span><b>スレッド</b
-                        ><span class="taps">2</span>
+                        <span class="kt">ページ</span><b>スレッド</b
+                        ><span class="taps">3</span>
                       </div>
-                      <p>
-                        どの食事への反応かを写真で添えて流れる。スタンプも同じ。相手のメッセージの横の … からコピーと通報。自分の食事の詳細の反応からも開く (日々から 2)。タブバーといまの食事の帯は出さず、書く欄を下に置く。
+                      <p>1 人の友だちとのやりとり。タブバーと帯を出さないページ。</p>
+                      <p class="to">
+                        → <a href="#friend-meal">友だちの食事</a>・<a href="#meal">自分の食事の詳細</a> (添えた写真) /
+                        <a href="#message-menu">メッセージの「…」</a>
                       </p>
+                      <p class="ref"><a href="connect.md">connect.md</a>「メッセージとスレッド」 · <code>?area=friends</code></p>
+                    </div>
+                    <div class="kids">
+                      <div class="node" id="message-menu">
+                        <div class="nh">
+                          <span class="kt kt-sheet">シート</span><b>メッセージの「…」</b
+                          ><span class="taps">4</span>
+                        </div>
+                        <p>相手のメッセージをコピーするか、通報するかのシート。</p>
+                        <p class="to">→ <a href="#report">通報</a></p>
+                        <p class="ref"><a href="connect.md">connect.md</a>「友だちをやめる・ブロック・通報」 · <code>?area=friends</code></p>
+                      </div>
                     </div>
                   </div>
                   <div class="node" id="friend-list">
                     <div class="nh">
-                      <span class="kt">開く</span><b>友だちの一覧</b
+                      <span class="kt">ページ</span><b>友だちの一覧</b
                       ><span class="taps">2</span>
                     </div>
-                    <p>「友だち N 人」から。</p>
-                    <p class="to">→ <a href="#qr-show">QR コード</a> (友だちを追加)</p>
+                    <p>友だちと、いつから友だちかの一覧。</p>
+                    <p class="to">
+                      → <a href="#unfriend">友だちをやめる・ブロック</a> (「…」) /
+                      <a href="#qr-show">友だちを追加</a>・<a href="#qr-scan">QR コードを読み取る</a> (友だちを追加の段)
+                    </p>
+                    <p class="ref"><a href="connect.md">connect.md</a>「友だちの食事の詳細と友だちの一覧」 · <code>?area=friends</code></p>
                   </div>
                   <div class="kids">
                     <div class="node" id="unfriend">
@@ -1101,7 +1352,8 @@
                         <span class="kt kt-sheet">シート</span><b>友だちをやめる・ブロック</b
                         ><span class="taps">3</span>
                       </div>
-                      <p>相手には知らせない。ブロックは設定から解除できる。</p>
+                      <p>友だちをやめるか、ブロックするかを選んで確かめるシート。</p>
+                      <p class="ref"><a href="connect.md">connect.md</a>「友だちをやめる・ブロック・通報」 · <code>?area=friends</code></p>
                     </div>
                   </div>
                 </div>
@@ -1111,35 +1363,43 @@
               <div class="lane">
                 <div class="lane-head">
                   <h3>検索</h3>
-                  <p>タブバーの右端のタブ。欄はページの上、題の下。名前、店、地域、メモ、種類で探す</p>
+                  <p>名前、店、地域、メモ、種類で探す。<a href="search.md">search.md</a> · <code>?area=search</code></p>
                 </div>
                 <div class="node root" id="search">
                   <div class="nh">
                     <span class="kt kt-tab">タブ</span><b>検索</b
                     ><span class="taps">1</span>
                   </div>
-                  <p>
-                    押すとすぐ打てる。探す先は品のメモ、食事のメモ、店名、地域名、種類名。ひらがな・カタカナ・全角半角・長音の違いはそろえる。打つ前は、最近探した言葉と、よく記録する種類を出す。端末の中で動く (電波がなく判定がまだの記録は、種類では見つからない)。
-                  </p>
+                  <p>記録を言葉で探すタブ。押すとすぐ打てる。</p>
                   <p class="to">
-                    → <a href="#search-results">検索の結果</a> (打つ)
+                    → <a href="#search-results">検索の結果</a> (打つ。最近探した言葉、よく記録する種類)
                   </p>
+                  <p class="ref"><a href="search.md">search.md</a>「置き場」「打つ前」 · <code>?area=search</code></p>
                 </div>
                 <div class="kids">
                   <div class="node" id="search-results">
                     <div class="nh">
-                      <span class="kt">切替</span><b>検索の結果</b
+                      <span class="kt">ページ</span><b>検索の結果</b
                       ><span class="taps">1 + 打つ</span>
                     </div>
-                    <p>
-                      種類のページ → 名前 (品名とメモに合う品。同じ名前は 1 行にまとめて回数を添える) → 店と地域 (食事。月の見出しとまとめ。写真は日々と同じく、すべてを並べて横にスクロールし、押すとその写真の位置で食事の詳細を開く) の順。細かい種類の名前なら、ページをその細かい種類に切り替えて出す。右上の地図の記号で、結果の記録だけを地図で見られる。合う記録がないときは、そう出す。
-                    </p>
+                    <p>種類のページ、名前 (品)、店と地域 (食事) の 3 つの節に分けた結果。</p>
                     <p class="to">
                       → <a href="#kind-page">種類のページ</a> (先頭) /
-                      <a href="#meal">食事の詳細</a>、その品の位置 (名前) /
-                      <a href="#meal">食事の詳細</a> (店と地域) /
-                      <a href="#map">地図</a> (地図の記号)
+                      <a href="#meal">食事の詳細</a> (名前、店と地域) /
+                      <a href="#search-map">結果の地図</a> (右上の地図)
                     </p>
+                    <p class="ref"><a href="search.md">search.md</a>「結果」 · <code>?area=search</code></p>
+                  </div>
+                  <div class="kids">
+                    <div class="node" id="search-map">
+                      <div class="nh">
+                        <span class="kt">ページ</span><b>結果の地図</b
+                        ><span class="taps">2 + 打つ</span>
+                      </div>
+                      <p>検索の結果の食事の場所だけを出した地図。</p>
+                      <p class="to">→ <a href="#pin-sheet">その場所の食事</a> (ピン)</p>
+                      <p class="ref"><a href="search.md">search.md</a>「結果を地図で見る」 · gallery にはまだない (モックの検索の結果から開く)</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1150,64 +1410,102 @@
 
       <section>
         <h2>はじめて開いたとき</h2>
-        <p class="desc">一度だけ通る。許可は、使う場面で聞く。</p>
+        <p class="desc">一度だけ通る。許可は、使う場面で聞く。<a href="onboarding.md">onboarding.md</a> · <code>?area=onboarding</code></p>
         <div class="strip">
           <div class="node root" id="welcome">
-            <div class="nh"><span class="kt">画面</span><b>ようこそ</b></div>
-            <p>何ができるかを 3 行で。「Google で続ける」。規約とプライバシーへの同意の言葉に、写真を AI に送って種類を判定することも 1 文で添える (同意のための画面は作らない)。</p>
+            <div class="nh"><span class="kt kt-modal">覆う</span><b>ようこそ</b></div>
+            <p>何ができるかを見せ、Google でアカウントを作る画面。</p>
+            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=onboarding</code></p>
           </div>
           <div class="arr"></div>
           <div class="node" id="notif">
-            <div class="nh"><span class="kt">画面</span><b>通知のお願い</b></div>
-            <p>何を知らせるかを見せる。「受け取る」だけ OS の許可へ。お知らせが宣伝を含むなら同意を別に。</p>
+            <div class="nh"><span class="kt kt-modal">覆う</span><b>通知のお願い</b></div>
+            <p>届く通知を見せて、受け取るかを聞く画面。</p>
+            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=onboarding</code></p>
           </div>
           <div class="arr"></div>
           <div class="node" id="days-empty">
             <div class="nh"><span class="kt kt-tab">タブ</span><b>日々 (0 件)</b></div>
-            <p>帯の ＋ へ案内する。罫だけのアルバムと、まだ押していない日付印で見せる。</p>
+            <p>記録がまだない日々。</p>
+            <p class="ref"><a href="days.md">days.md</a>「記録が 0 件のとき」 · <code>?area=days</code></p>
           </div>
           <div class="arr">はじめての<br />「写真を撮る」</div>
           <div class="node">
             <div class="nh"><span class="kt kt-os">OS</span><b>カメラと位置情報の許可</b></div>
-            <p>断られても、写真を選択・場所は検索で、記録はできる。</p>
+            <p>カメラと、撮った場所の位置情報の許可。</p>
+            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」</p>
           </div>
-          <div class="arr">はじめての<br />シャッター</div>
+          <div class="arr">はじめての<br />「保存」か<br />「ダウンロード」</div>
           <div class="node">
-            <div class="nh"><span class="kt kt-os">OS</span><b>写真を端末に保存する許可</b></div>
-            <p>断られたら、撮った写真を端末に保存しない。</p>
+            <div class="nh"><span class="kt kt-os">OS</span><b>写真への追加の許可</b></div>
+            <p>撮った写真をカメラロールに保存する許可。</p>
+            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」、<a href="recording.md">recording.md</a>「プレビュー」 · <code>?area=record</code></p>
           </div>
-          <div class="arr"></div>
+          <div class="arr">はじめて<br />記録したあと</div>
           <div class="node" id="hint">
             <div class="nh"><span class="kt kt-card">カード</span><b>はじめてのヒント</b></div>
-            <p>はじめて記録したあと、日々のいちばん上のカードで 1 回、「種類と場所は自動入力されます。違うときだけ編集してください」。帯は 1 行で状態を見せる所なので、説明は入れない。</p>
+            <p>日々のいちばん上に 1 回だけ出すカード。</p>
+            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」 · <code>?area=days</code></p>
           </div>
         </div>
         <h3 class="sub-h">ほかに、使う場面で一度だけ聞くもの</h3>
         <div class="grid-nodes">
           <div class="node">
-            <div class="nh"><span class="kt kt-os">OS</span><b>写真の許可</b></div>
-            <p>はじめて「写真を選択」を押したとき。</p>
+            <div class="nh"><span class="kt kt-os">OS</span><b>位置情報の許可</b></div>
+            <p>「写真を撮る」より先に「写真なしで記録」を押したとき。</p>
+            <p class="ref"><a href="onboarding.md">onboarding.md</a>「決まり」</p>
           </div>
           <div class="node">
             <div class="nh"><b>名前を決める</b></div>
             <p>友だちの機能をはじめて使うとき (<a href="#name">友だちの列</a>)。</p>
+            <p class="ref"><a href="connect.md">connect.md</a>「友だちの見つけ方」 · <code>?area=friends</code></p>
           </div>
         </div>
       </section>
 
       <section>
-        <h2>置き場か、入れるかが決まっていないもの</h2>
-        <p class="desc">中身や方針は決まっているが、どの画面に置くか、入れるかが決まっていない。</p>
+        <h2>まだ決めていない画面とつながり</h2>
+        <p class="desc">文書にはあるが、モックにまだないもの。作るか外すかは <a href="../open-questions.md">open-questions.md</a> の「UX」で決める。</p>
         <div class="grid-nodes">
           <div class="node plan">
-            <div class="nh"><b>はじめの数週の好み</b></div>
-            <p>
-              品を 2 つ以上記録した種類からページになり、空の表紙は並べない。ページがまだ少ないときの見せ方は、PHASE 1 の手応えで見る (navigation.md)。
-            </p>
+            <div class="nh"><b>店が決まっている食事の場所を、気づいた所から変える</b></div>
+            <p>食事の詳細や地図のピンから 1 回で場所の変更を開くか。</p>
+            <p class="ref"><a href="place.md">place.md</a>「場所の変更」、<a href="days.md">days.md</a>「食事の段」</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>食事の写真を「品にする」</b></div>
+            <p>いまの食事のシートと食事の詳細から、食事の写真を品にする道。</p>
+            <p class="ref"><a href="recording.md">recording.md</a>「品と写真」</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>自分の食事に届いた反応 → スレッド</b></div>
+            <p>食事の詳細に届いたスタンプとメッセージを並べ、押すとスレッドへ。</p>
+            <p class="ref"><a href="connect.md">connect.md</a>「メッセージとスレッド」、<a href="days.md">days.md</a>「食事の段」</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>「思い出に出さない」の入口</b></div>
+            <p>食事・期間・店をどこで選ぶか (設定の一覧はある)。</p>
+            <p class="ref"><a href="memory.md">memory.md</a>「思い出に出さない」</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>種類のページの地図</b></div>
+            <p>種類のページの右上から、その種類の記録だけを地図で見る。</p>
+            <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「種類のページ」</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>同じ名前でまとめた品の一覧</b></div>
+            <p>すべての記録でまとめた品を押したとき、その品の一覧を開いてから食事の詳細へ進むか。</p>
+            <p class="ref"><a href="taste-tab.md">taste-tab.md</a>「すべての記録」</p>
+          </div>
+          <div class="node plan">
+            <div class="nh"><b>友だちの通知を押したときに開く所</b></div>
+            <p>友だちになった、スタンプやメッセージ、友だちの新しい食事。</p>
+            <p class="ref"><a href="settings.md">settings.md</a>「決めていないこと」</p>
           </div>
           <div class="node plan">
             <div class="nh"><b>年単位で見る画面</b></div>
-            <p>「今年はどれだけ」。一旦入れないと決めた。入れるなら、カレンダーに 12 か月のカレンダー (history.md)。</p>
+            <p>「今年はどれだけ」。一旦入れない。入れるなら、カレンダーに 12 か月のカレンダー。</p>
+            <p class="ref"><a href="days.md">days.md</a>「決めていないこと」</p>
           </div>
         </div>
       </section>
@@ -1223,9 +1521,8 @@
       }
       const order = [
         "タブ",
-        "画面",
-        "開く",
-        "重ねる",
+        "ページ",
+        "覆う",
         "シート",
         "切替",
         "節",

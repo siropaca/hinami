@@ -58,7 +58,7 @@ export interface DaysToolbarProps {
 
 /**
  * The buttons of 日々's header row: the view switch and settings. They are the navigation bar's
- * buttons, so on the iPhone Duo the OS stacks them in the side band (direction.md "OS との分担").
+ * buttons, so on the iPhone Duo the OS stacks them in the side band (layouts.md "右の縦の帯").
  * @param props - The view and its handlers.
  * @returns The buttons, in order.
  */
@@ -182,7 +182,7 @@ export interface TopCardHandlers {
 
 /**
  * The single card at the top of 日々 (好みの1問, お知らせ, アルバム ...). Every card is put away
- * from its top right (direction.md "カードの操作の決まり"): 「…」 with a menu when there are two
+ * from its top right (patterns.md "カードの片付け方"): 「…」 with a menu when there are two
  * ways (for now, and for good), × when there is one.
  */
 export function TopCard({

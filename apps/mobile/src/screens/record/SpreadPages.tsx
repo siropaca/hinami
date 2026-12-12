@@ -8,7 +8,7 @@ import { CardBar } from './parts'
 
 /*
  * The two pages of a full-cover screen of the record flow across a spread (iPhone Duo, open like
- * a book; direction.md "全面を覆う画面"): what is shown (the photo, the name in its place) on the
+ * a book; layouts.md "全面を覆う画面"): what is shown (the photo, the name in its place) on the
  * left page, what is answered (the fields, the one action) on the right page, under the right
  * thumb. Nothing lies on the fold.
  */

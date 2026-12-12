@@ -1,5 +1,5 @@
 /**
- * Icon symbols. On iOS the app draws the SF Symbol named in `sf` (Light weight, per tokens.md).
+ * Icon symbols. On iOS the app draws the SF Symbol named in `sf` (Light weight, per docs/design/tokens.md).
  * On web and Android it draws the SVG below, drawn on a 24 x 24 grid in the same thin manner.
  * HINAMI does not invent its own icons (stamps, the logo and the marks of the top kinds in
  * groupMarks.ts are the exception).

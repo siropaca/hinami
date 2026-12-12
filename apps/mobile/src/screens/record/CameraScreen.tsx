@@ -430,7 +430,7 @@ export interface CameraSpreadProps extends CameraScreenProps {
 }
 
 /**
- * HINAMI's camera across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * HINAMI's camera across a spread (iPhone Duo, open like a book; layouts.md "全面を覆う画面"):
  * what is shown on the left page, what answers on the right. The 3:4 viewfinder fills the left
  * page (455×607pt at most); the right page is today's meal opened as a page (the day, the place)
  * with the shutter at its bottom right, under the right thumb when the device is held like a

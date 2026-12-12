@@ -51,7 +51,7 @@ export interface ScrollEdgeProps {
 
 /**
  * The blur behind the buttons at the top once the page has scrolled, as iOS 26 does with its
- * scroll edge effect (direction.md "上の段"). Under a tab's row with the wordmark it is a band of
+ * scroll edge effect (patterns.md "上の段"). Under a tab's row with the wordmark it is a band of
  * blur on translucent paper that ends at a clean edge (the Photos tab's コレクション); under
  * buttons alone it is lighter and fades out downward (an album in Photos). At the top of the page
  * it is not drawn, and the buttons float on the paper alone. On web the browser blurs what is

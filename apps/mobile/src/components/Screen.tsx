@@ -56,7 +56,7 @@ const referenceContentWidth = 402 - screenMargin * 2
  * How many columns a grid of prints takes. On an iPhone, and on a page of a spread, it is the
  * grid's own count. On a page wider than any iPhone (the iPhone Duo's open inner screen held
  * upright), the grid adds columns rather than drawing larger prints: about as many more as the
- * extra width holds at the iPhone's print size, rounded to an even count (direction.md "広い画面").
+ * extra width holds at the iPhone's print size, rounded to an even count (layouts.md "広い画面").
  * A lone print stays alone.
  * @param base - Columns on an iPhone.
  * @param contentWidth - Width of the page between the margins.
@@ -75,7 +75,7 @@ const wideMealRowColumns = 4
 /**
  * How many columns a meal's row of prints (日々, その日の記録, その場所の食事) is set on. On an
  * iPhone, and on a page of a spread, its three prints fill the row. On a page wider than any
- * iPhone they sit on the page's even grid of four, the shelf's (direction.md "広い画面"), at a
+ * iPhone they sit on the page's even grid of four, the shelf's (layouts.md "広い画面"), at a
  * print's size rather than spread out or shrunk.
  * @param contentWidth - Width between the margins.
  * @returns Columns.

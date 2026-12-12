@@ -73,10 +73,10 @@ export function latestPlaceKey(vm: MapVM): string | undefined {
 /**
  * 日々, the 地図 view: every meal's place as a pin with its newest print, on a quiet paper map.
  * It opens around the current location; near pins gather as the map zooms out, and a gathered
- * pin zooms in when tapped. Not filtered (history.md "マップ"). Opened from a search's results,
+ * pin zooms in when tapped. Not filtered (days.md "地図"). Opened from a search's results,
  * it shows only their places, under a back button (onBack). On the iPhone Duo held upright
  * the map fills the half above the fold, and the chosen place's meals the half under it, as the
- * calendar and its day (direction.md "広い画面").
+ * calendar and its day (layouts.md "広い画面").
  */
 export function MapScreen({
   vm,

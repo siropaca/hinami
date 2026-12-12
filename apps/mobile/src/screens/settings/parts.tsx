@@ -491,7 +491,7 @@ export function MapTile({
 /**
  * The empty state of a list, in the album's manner: one ruled line waiting to be filled, with a
  * sentence on what will appear here and when. No picture: a dashed print or a faint icon reads as
- * a placeholder of a blueprint (direction.md 「点線の箱は使わない」).
+ * a placeholder of a blueprint (direction.md "情報が少ないとき").
  */
 export function EmptyLine({ text }: { readonly text: string }) {
   const s = useSpace()

@@ -21,8 +21,8 @@ export interface CardPutAwayAction {
 }
 
 /**
- * How a card is put away, from the same place at its top right on every card (direction.md
- * "カードの操作の決まり"): × when there is one way (閉じる), 「…」 with a menu when there are
+ * How a card is put away, from the same place at its top right on every card (patterns.md
+ * "カードの片付け方"): × when there is one way (閉じる), 「…」 with a menu when there are
  * two (for now, and for good).
  */
 export type CardPutAway =

@@ -898,7 +898,7 @@ export function selectKindPage(
 
 /**
  * The sample meal as its detail page: the first meal of the sample day (lunch out), set on
- * today. Drawn faint on the right page of 日々 before the first record (direction.md "広い画面"),
+ * today. Drawn faint on the right page of 日々 before the first record (layouts.md "広い画面"),
  * with the same sample as 日々 itself. It is not data.
  * @param state - Mock state.
  * @returns The meal.

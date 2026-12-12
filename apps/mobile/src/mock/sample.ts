@@ -72,7 +72,7 @@ const blend: ThumbVM = { itemId: 'sample-blend', photo: photo('coffee') }
 
 /**
  * The sample shelf's first book opened (コーヒー): the kind page as it will read, drawn faint on
- * the right page beside 好み before the first record (direction.md "広い画面"). Its best item is
+ * the right page beside 好み before the first record (layouts.md "広い画面"). Its best item is
  * the book's cover on the shelf (カフェラテ); the ranking holds the two coffees of the sample day.
  */
 export const sampleKindPage: KindPageVM = {

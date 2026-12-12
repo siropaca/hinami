@@ -1,5 +1,6 @@
 /**
- * Color tokens for the paper layer. Values mirror docs/design/tokens.md ("色").
+ * Color tokens for the paper layer. These values are the source of truth; docs/design/tokens.md
+ * ("色") mirrors them, so change both in the same commit.
  * The control layer (tab bar, strip, sheets) is left to the OS glass and has no tokens.
  */
 
@@ -94,7 +95,9 @@ export function paletteFor(
   return highContrast ? set.highContrast : set.standard
 }
 
-/** Brand gold used outside the app (App Store, print). See tokens.md "ブランドの金". */
+/**
+ * Brand gold used outside the app (App Store, print). See docs/design/tokens.md "ブランドの金".
+ */
 export const brandGold = {
   base: '#B8995F',
   onLight: '#8F7832',

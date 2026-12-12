@@ -23,7 +23,7 @@ import type { PendingScreenProps } from './PendingScreen'
 import type { PendingVM } from './types'
 
 /*
- * 好みがまだの品 on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面):
+ * 好みがまだの品 on the iPhone Duo opened like a book (layouts.md "広い画面", 全面を覆う画面):
  * what is shown on the left page (the item's print, or the answered prints at the end) and what
  * is answered on the right page (the question and the four feeling stamps stacked under the right
  * thumb, or the way on). Nothing is placed on the fold. The iPhone layout (PendingScreen) is not

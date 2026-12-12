@@ -18,7 +18,8 @@ export interface BindingProps {
 /**
  * The stitched spine of a Japanese bound book (四つ目綴じ): four holes along the spine, the
  * thread running between them and wrapping round the edge. It is the album's own mark
- * (direction.md "綴じる"): the cover, the inner pages and the entrances on カレンダー all carry it.
+ * (direction.md "アルバムの作法"): the cover, the inner pages and the entrances on カレンダー all
+ * carry it.
  * Decoration only, so it is hidden from screen readers.
  */
 export function Binding({ height, width = 22, tone = 'cover' }: BindingProps) {

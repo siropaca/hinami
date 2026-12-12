@@ -8,7 +8,7 @@ import { useTheme } from '../theme/theme'
  * The selection ribbon (しおりの紐, a design name never shown on screen): on the left page of a
  * spread, what the right page has open (a meal, a kind's book, a friend, a result, a settings
  * row, a mark) gets a thin ink cord hanging at the fold-side end of its row, the way a bookmark's
- * ribbon lies by the binding (direction.md "広い画面"). Ink, never gold (gold is kept for what
+ * ribbon lies by the binding (layouts.md "広い画面"). Ink, never gold (gold is kept for what
  * is precious). When the right page changes, the cord shows which row it was opened from.
  * On an iPhone nothing is selected, so nothing is drawn.
  */

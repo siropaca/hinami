@@ -90,7 +90,7 @@ function openedResult(
 }
 
 /**
- * 検索 on the book (direction.md "広い画面"): the field at the top right of the content area, and
+ * 検索 on the book (layouts.md "広い画面"): the field at the top right of the content area, and
  * on the left page the first section of the start page (recent words), the results, or what was
  * not found. The right page holds the rest of the start page (the kinds recorded most) until a
  * result is opened: while typing (the keyboard up) it stays as it was before typing, so the page

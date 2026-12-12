@@ -750,7 +750,7 @@ export interface RecordFormSpreadProps extends RecordFormScreenProps {
 }
 
 /**
- * The record form across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * The record form across a spread (iPhone Duo, open like a book; layouts.md "全面を覆う画面"):
  * the page on the left (meals, places, the items as rows), and on the right page the item pressed,
  * written there (its photo, the name, the kind), with 保存 at its bottom and × in the side band.
  * One photo has the same two pages.

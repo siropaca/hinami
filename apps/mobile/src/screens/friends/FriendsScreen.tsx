@@ -41,7 +41,7 @@ export interface FriendsScreenProps {
   /**
    * The left page of a spread before the first friend: the friends seal alone, large, as what is
    * shown; the words and the buttons are the right page (FriendsEmptyPage), as on the other
-   * spreads that ask something once (direction.md "広い画面").
+   * spreads that ask something once (layouts.md "広い画面").
    */
   readonly emptySpread?: boolean
 }

@@ -9,7 +9,7 @@ export const compactMaxWidth = 466
 
 /**
  * About how many Japanese characters a line of running text holds at most on a wide page, so a
- * line does not run across 669pt (direction.md "広い画面").
+ * line does not run across 669pt (layouts.md "広い画面").
  */
 export const readableChars = 36
 
@@ -22,7 +22,7 @@ export const ReadableMeasureContext = createContext(false)
 
 /**
  * The widest a row of answers (the four feeling stamps) or a full-width button grows on a page
- * wider than any iPhone (direction.md "広い画面"): over the 629pt of the iPhone Duo held upright,
+ * wider than any iPhone (layouts.md "広い画面"): over the 629pt of the iPhone Duo held upright,
  * each stamp stretched to about 150pt and its proportions broke, and 送る ran 630pt.
  */
 export const controlMaxWidth = 480

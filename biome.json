@@ -10,6 +10,7 @@
       "**",
       "!docs/records/decks/early",
       "!docs/design/sketches",
+      "!docs/records/sketches",
       "!**/*.d.ts",
       "!apps/mobile/.expo",
       "!apps/mobile/expo-env.d.ts"

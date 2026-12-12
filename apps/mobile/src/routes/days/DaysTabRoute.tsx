@@ -47,7 +47,7 @@ export default function DaysTabRoute() {
   const view: DaysView =
     params.view === 'calendar' || params.view === 'map' ? params.view : 'day'
   const onView = (v: DaysView) => {
-    // The map opens around the current location every time (history.md "マップ").
+    // The map opens around the current location every time (days.md "地図").
     setCamera(undefined)
     router.setParams({ view: v === 'day' ? undefined : v })
   }

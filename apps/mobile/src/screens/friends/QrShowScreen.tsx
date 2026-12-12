@@ -214,7 +214,7 @@ function CodeCard({
 const spreadCardMax = 360
 
 /**
- * QR コードを見せる on the iPhone Duo opened like a book (direction.md "広い画面"): the code large
+ * QR コードを見せる on the iPhone Duo opened like a book (layouts.md "広い画面"): the code large
  * on the left page, to be held out to the friend; on the right page what to do and the way to
  * become the one who reads, at the foot of the page. Once read, the friends seal joining is the
  * left page, and what changes, the question after becoming friends and the buttons are the right

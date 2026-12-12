@@ -30,7 +30,7 @@ import {
 import type { MockState } from './store'
 
 /*
- * 検索 runs on the device (docs/ux/days.md "検索"). Words are compared after folding the
+ * 検索 runs on the device (docs/ux/search.md "探す先"). Words are compared after folding the
  * differences people do not mean: hiragana and katakana, full and half width, upper and lower
  * case, long vowel marks, middle dots and spaces. Kind names are searched by their readings too.
  */
@@ -460,7 +460,7 @@ function placeHeader(
 }
 
 /**
- * The summary of a month: 記録 N 件 · 外食 N 回 · N 軒 (docs/ux/days.md "月のまとめ").
+ * The summary of a month: 記録 N 件 · 外食 N 回 · N 軒 (docs/ux/search.md "月のまとめ").
  * Home is not 外食; meals whose shop was not decided count as 外食 but not as a shop. When every
  * meal is at one place (its header says how many times), only the records are counted.
  * @param state - Mock state.

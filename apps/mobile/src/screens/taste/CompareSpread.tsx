@@ -33,7 +33,7 @@ import {
 import type { CompareSideVM, CompareVM } from './types'
 
 /*
- * 比べる on the iPhone Duo opened like a book (direction.md "広い画面", 全面を覆う画面): the two
+ * 比べる on the iPhone Duo opened like a book (layouts.md "広い画面", 全面を覆う画面): the two
  * prints face each other, the item being placed pasted on the left page and its opponent on the
  * right page, so the fold itself is the line between the two answers. Each page is pressed whole
  * (but for 24pt beside the fold); the pressed page takes an ink seal, and only the opponent's

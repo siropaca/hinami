@@ -86,7 +86,7 @@ function WelcomeTitle({
 /**
  * The frontispiece of the first spread (iPhone Duo, open like a book): the title of ようこそ alone
  * in the middle of the left page, the plate and the chopsticks drawing themselves larger than on
- * an iPhone. The only frontispiece in the app (direction.md "広い画面"); the right page is
+ * an iPhone. The only frontispiece in the app (layouts.md "広い画面"); the right page is
  * ようこそ without its title (WelcomeScreen titleBeside).
  */
 export function WelcomeFrontispiece() {

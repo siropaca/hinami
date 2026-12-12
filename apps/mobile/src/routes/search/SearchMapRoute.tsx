@@ -13,9 +13,9 @@ import { startRecord } from '../record/nav'
 
 /**
  * 検索の結果の地図 (?q= what was searched): only the results' places, opened from the map button
- * of the results inside the search tab, so the back button returns to them (history.md "検索").
- * It opens with all of its pins in view. A pin opens その場所の食事 as on 日々's map; on the
- * iPhone Duo held upright the place's meals lie under the fold instead (?pin=).
+ * of the results inside the search tab, so the back button returns to them (search.md
+ * "結果を地図で見る"). It opens with all of its pins in view. A pin opens その場所の食事 as on
+ * 日々's map; on the iPhone Duo held upright the place's meals lie under the fold instead (?pin=).
  */
 export default function SearchMapRoute() {
   const router = useRouter()

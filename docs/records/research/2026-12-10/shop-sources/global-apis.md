@@ -1,6 +1,6 @@
 # 世界の商用の店 (POI) の検索 API とデータ (2026-12-10)
 
-> 受け持ち: 日本で使える、世界の商用の店の検索 API と、買える店のデータ。前の調べ ([`docs/records/research/2026-12-10/map-places.md`](docs/records/research/2026-12-10/map-places.md)) と ADR-0006 の続き。
+> 受け持ち: 日本で使える、世界の商用の店の検索 API と、買える店のデータ。前の調べ ([`map-places.md`](../map-places.md)) と ADR-0006 の続き。
 > 印: **読んだ** (一次情報で確かめた)、**測った** (自分で動かした)、**推測** (それ以外)。規約はすべて 2026-12-10 に読んだ。条項の原文は、決め手になるものだけを短く引く。
 > 一次情報は 4 人で手分けして読み、決め手の条項 (Amazon 82.5、Foursquare の使い方の決まり、Stadia の ToS 30.4 と料金と出典、HERE の 2(a) と 7(c)、Google の 15〜16、Open Places API の規約) は、まとめる前に読み直した。
 > アカウント・登録・API キー・有料の利用はしていない。測ったのは、キーの要らない公開の写し (Source Cooperative の FSQ OS Places) と、前の調べで手元に取った Overture だけ。
@@ -122,7 +122,7 @@
 - 差は、前からある店 (2023 年までの許可) で大きい (小布施町 82% 対 51%)。2024 年からの店は、FSQ の版 (2025-02) が古いので差が縮む。最新の版なら上がる見込み (推測)
 - 閉店の日付のある店まで含めると、吉祥寺で 69% が 73% になる。閉店の印が付いた店にも、営業許可のある店 (同じ名前の別の店、移転、印の誤り) が混ざる
 - 注意: FSQ は Overture より候補が多いので、名前の照合の誤りも増えうる。B (吉祥寺と小布施町) で、FSQ にだけ当たり Overture に当たらなかった 214 組から 60 組を無作為に抜いて目で見ると、**別の店は 10〜12 組** (「ジャム」と「スコーン＆ジャム専門カフェ」、「小布施ハイウェイオアシス」と「ハイウェイオアシス交差点」、「マモカフェ」と「カフェド 銀座みゆき館」など)。残りの 48〜50 組は同じ店 (「沖縄酒場 ゆい」、「赤から吉祥寺北口店」と「赤から 吉祥寺店」、「KHUCHAI」と「KHAUCHAI」など)。この 2 割を差し引くと、合わせた再現率は吉祥寺で 75% 前後、小布施町で 69% 前後になる (推測)。Overture の側の照合の誤りは、国内の受け持ちが見ている
-- 抜いた組は [`fsq_measure/fsq_only_samples.tsv`](fsq_measure/fsq_only_samples.tsv) (店の名前を含むので作業用の場所に置いた)
+- 抜いた組は `fsq_measure/fsq_only_samples.tsv` (店の名前を含むので作業用の場所に置いた)
 
 ## 2. 方法ごとの詳細
 
@@ -232,7 +232,7 @@
 
 ## 4. 測るとよいもの
 
-1. **最新の FSQ OS Places の網羅と閉店** (作り手の Portal のアカウントが要る): 日本の範囲を取り、この調べの [`fsq_vs_overture.py`](fsq_vs_overture.py) と [`fsq_permit_ruler.py`](fsq_permit_ruler.py) をそのまま回す。2025-02 版との差で、閉店の推定 (2025-08 から日本も対象) がどれだけ効いたかを見る。指標は、営業許可の物差しでの再現率と、FSQ にしかない店のうち物差しに合う割合
+1. **最新の FSQ OS Places の網羅と閉店** (作り手の Portal のアカウントが要る): 日本の範囲を取り、この調べの [`fsq_vs_overture.py`](../spike/shops/fsq_vs_overture.py) と [`fsq_permit_ruler.py`](../spike/shops/fsq_permit_ruler.py) をそのまま回す。2025-02 版との差で、閉店の推定 (2025-08 から日本も対象) がどれだけ効いたかを見る。指標は、営業許可の物差しでの再現率と、FSQ にしかない店のうち物差しに合う割合
 2. **FSQ にしかない店は本物か**: 5 地点の FSQ にしかない 2,187 件から 50〜100 件を抜き、営業許可の一覧 (住所) と照らす。合わないものを、閉店・重複・店でないものに分ける
 3. **Stadia の日本の当たり方** (試用のキーが要る): 営業許可の物差し (吉祥寺 1,239 件) の店名を、吉祥寺駅を中心に Search と Autocomplete に投げ、正しい店が 5 件までに返る割合と、返った `gid` の出典 (foursquare か openstreetmap か) を数える。2 文字の店名 (松屋、鼎など) と、かなと漢字の揺れ (すし・寿司) も入れる。HERE と TomTom は規約で比べて測ることを禁じるので、測らない
 4. **閉店の扱いを比べる**: FSQ の `date_closed` と、Overture の `operating_status` と、営業許可の廃業の日付を、同じ店で突き合わせる
@@ -241,15 +241,15 @@
 
 スクリプトは作業用の場所に置いた。
 
-- [`fsq_extract_jp.py`](fsq_extract_jp.py): Source Cooperative の一覧 (curl で取った XML) からファイルの URL を作り、DuckDB (PyPI の duckdb 2.0.1) で日本を囲む範囲を取り出す
+- [`fsq_extract_jp.py`](../spike/shops/fsq_extract_jp.py): Source Cooperative の一覧 (curl で取った XML) からファイルの URL を作り、DuckDB (PyPI の duckdb 2.0.1) で日本を囲む範囲を取り出す
 
   ```sh
   curl -s "https://data.source.coop/fused/fsq-os-places/?list-type=2&prefix=2025-02-06/" -o list.xml
   python -I fsq_extract_jp.py list.xml fsq_jp_bbox_2025-02-06.parquet
   ```
-- [`fsq_vs_overture.py`](fsq_vs_overture.py): 前の調べの `analyze.py` の照合の関数で、5 地点の FSQ と Overture を突き合わせる
-- [`fsq_permit_ruler.py`](fsq_permit_ruler.py): 国内の受け持ちの `scripts/permit_ruler_lib.py` の物差し (営業許可の一覧) と照合の決まりで、FSQ と Overture の再現率を測る。FSQ の写しに電話番号の列を入れていないので、名前だけで照合した
-- [`fsq_permit_samples.py`](fsq_permit_samples.py): 上の物差しの B で、FSQ にだけ当たった組を 60 組抜き出す (照合の誤りを目で見るため)
+- [`fsq_vs_overture.py`](../spike/shops/fsq_vs_overture.py): 前の調べの `analyze.py` の照合の関数で、5 地点の FSQ と Overture を突き合わせる
+- [`fsq_permit_ruler.py`](../spike/shops/fsq_permit_ruler.py): 国内の受け持ちの `scripts/permit_ruler_lib.py` の物差し (営業許可の一覧) と照合の決まりで、FSQ と Overture の再現率を測る。FSQ の写しに電話番号の列を入れていないので、名前だけで照合した
+- [`fsq_permit_samples.py`](../spike/shops/fsq_permit_samples.py): 上の物差しの B で、FSQ にだけ当たった組を 60 組抜き出す (照合の誤りを目で見るため)
 - 飲食の定義: FSQ の業種の 1 段目が `Dining and Drinking` のもの (1 つの店に複数の業種があれば、どれか 1 つ)。「閉店の日付なし」は `date_closed` が空のもの。入れ物 (Shopping Mall、Hotel、Train Station、Food Court など) は照合の相手から外した
 
 ## 出典 (2026-12-10 に読んだ)

@@ -12,7 +12,7 @@ import type { PlaceRowVM, PlaceSheetVM } from './types'
 
 /**
  * Height of 場所の変更 over the preview: about two thirds of the screen, so the top of the photo stays
- * in view (recording.md "場所の変更").
+ * in view (place.md "場所の変更").
  */
 export const overPreviewDetent = 0.66
 
@@ -38,7 +38,7 @@ export interface PlaceSheetProps {
  * take off a shop put on by itself. One press chooses and closes; closing without one leaves the
  * place as it was.
  * Production: 地図で選ぶ when the location is rough, and the buildings of a busy street with their
- * shops inside, come in at the top of 近くの店 (recording.md "場所の変更"); the mock does not draw
+ * shops inside, come in at the top of 近くの店 (place.md "場所の変更"); the mock does not draw
  * them yet.
  */
 export function PlaceSheet({

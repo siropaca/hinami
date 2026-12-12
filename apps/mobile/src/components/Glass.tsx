@@ -10,7 +10,7 @@ export interface GlassProps extends ViewProps {
 
 /**
  * The control layer's glass. On iOS 26 and later it is the OS Liquid Glass with no tint added
- * (direction.md "OS との分担"); older systems get a quiet translucent paper.
+ * (patterns.md "操作の層と紙面の層 (OS との分担)"); older systems get a quiet translucent paper.
  */
 export function Glass({ interactive, style, ...rest }: GlassProps) {
   const { appearance, colors } = useTheme()

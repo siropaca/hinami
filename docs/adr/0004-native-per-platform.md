@@ -3,6 +3,8 @@
 - 状態: 採用
 - 日付: 2026-12-06
 
+> その後の注記 (本文は決めた時点のまま): 最初の試作の流れ (「決定」の最後) は、2026-12-11 に記録がシャッターのあとのプレビューを挟む形になったので、帯の ＋ → カメラへのズーム → シャッター → プレビュー → 保存 → もとの画面、で試す ([`../open-questions.md`](../open-questions.md) の「技術」)。「結果」に挙げたロック中の撮影は、2026-12-12 に仕様から外した (リリースのあとで改めて企画する。[`../concept.md`](../concept.md))。
+
 ## 背景
 
 [ADR-0001](0001-monorepo-and-stack.md) では、iOS と Android を同じ TypeScript で書けるとして、ネイティブアプリを Expo (React Native) にした。[ADR-0002](0002-phase1-on-testflight.md) では PHASE 1 を Expo のアプリで TestFlight に載せるとし、[ADR-0003](0003-mock-on-expo-web.md) では Expo のアプリを web で動かしてモックにし、そのまま本番に育てるとした。

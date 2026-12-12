@@ -235,7 +235,7 @@ export function MealSheet({
       </ScrollView>
       {/* Fixed to the sheet's bottom edge: the rows scroll instead of pushing them out. Side by
           side while the words fit on one line, the main button at the right; above each other at
-          large text, the main button on top (direction.md, ボタンを並べるとき). */}
+          large text, the main button on top (patterns.md "並べ方と置き場"). */}
       <BottomBar inset={s('space5')}>
         <View
           style={{

@@ -309,7 +309,7 @@ export function ConfirmScreen(props: ConfirmScreenProps) {
 const photoCaptionRoom = 68
 
 /**
- * 確認カード across a spread (iPhone Duo, open like a book; direction.md "全面を覆う画面"):
+ * 確認カード across a spread (iPhone Duo, open like a book; layouts.md "全面を覆う画面"):
  * what is shown on the left page, what is answered on the right. The left page holds the photo,
  * as large as the page allows, with its date under it; the right page holds the meal's pill and × at its top, the fields and 名前 · メモ, and 完了 (保存) at its
  * bottom, under the right thumb. Nothing lies on the fold. The confirmation before closing is

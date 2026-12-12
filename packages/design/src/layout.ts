@@ -1,5 +1,6 @@
 /**
- * Spacing, radius, line and photo tokens. Values mirror docs/design/tokens.md.
+ * Spacing, radius, line and photo tokens. These values are the source of truth;
+ * docs/design/tokens.md mirrors them, so change both in the same commit.
  */
 
 /** Spacing steps on a 4pt grid. Closer things sit tighter: 8 < 12 < 20 < 24 < 40. */
@@ -23,7 +24,10 @@ export const radius = {
   radiusPhoto: 3,
   /** Surfaces on the paper (the feeling card and other slips). */
   radiusSlip: 6,
-  /** The search field. */
+  /**
+   * Fields on the paper (name, memo, contact) and the search field inside a sheet (place, kind).
+   * The search tab's field is the OS glass.
+   */
   radiusField: 12,
 } as const
 
@@ -63,7 +67,7 @@ export const iconLabelGap = 6
  */
 export const iconLabelRatio = 1.2
 
-/** Between full-width buttons stacked one above the other (閉じる / 続けて QR コードを表示). */
+/** Between full-width buttons stacked one above the other (完了 / 続けて QR コードを表示). */
 export const buttonStackGap: SpaceName = 'space3'
 
 /** Screen side margin (space5). */
