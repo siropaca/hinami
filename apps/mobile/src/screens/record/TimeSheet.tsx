@@ -24,7 +24,7 @@ const rowHeight = 34
 
 /**
  * Rows seen at once: the chosen one in the band, two above it and two below; one above and one
- * below when the sheet has no room for five (iPhone SE, larger text).
+ * below when the screen has no room for five.
  */
 const fullRows = 5
 const shortRows = 3
@@ -167,7 +167,15 @@ export function TimeSheet({ vm, onDone }: TimeSheetProps) {
       </View>
       <View
         onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+        // The sheet fits its contents: the wheel asks for five rows, and gives way to three when
+        // the sheet stops under the status bar (a short screen, larger text).
+        style={{
+          height: h * fullRows + s('space4') * 2,
+          minHeight: h * shortRows,
+          flexShrink: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <View style={{ flexDirection: 'row' }}>
           {/* The band the chosen row stops in, as the OS wheel draws it. */}

@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectSplitSheet } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { SplitSheet } from '../../screens/record/SplitSheet'
@@ -16,8 +16,8 @@ export default function SplitRoute() {
   if (!t) return <NotFound />
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.42, 0.7])} />
-      <SheetFrame detent={0.42} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         <SplitSheet
           vm={selectSplitSheet(state, t.target, editOf(draft, t.key))}
           onChoose={(meal) => {

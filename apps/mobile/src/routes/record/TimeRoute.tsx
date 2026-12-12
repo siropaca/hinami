@@ -1,14 +1,11 @@
 import { Stack, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectTimeSheet, timeOnSheet } from '../../mock/record'
 import { useMockStore } from '../../mock/store'
 import { TimeSheet } from '../../screens/record/TimeSheet'
 import { NotFound } from '../NotFound'
 import { editOf, updateEdit, useRecordDraft } from './draft'
 import { useTarget } from './nav'
-
-/** Height of the time sheet: the heading, the wheel and 完了. */
-const timeSheetDetent = 0.52
 
 /** 時刻 of a kept item (the confirm card's field), for the record named by ?target=. */
 export default function TimeRoute() {
@@ -22,8 +19,8 @@ export default function TimeRoute() {
   if (!t || !vm) return <NotFound />
   return (
     <>
-      <Stack.Screen options={sheetOptions([timeSheetDetent])} />
-      <SheetFrame detent={timeSheetDetent} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         <TimeSheet
           vm={vm}
           onDone={(hour, minute) => {

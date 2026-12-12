@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectMeal } from '../../mock/selectors'
 import { useMockStore } from '../../mock/store'
 import { ShareChoices } from '../../screens/ShareChoices'
@@ -12,9 +12,6 @@ import {
   useRecordDraft,
 } from './draft'
 import { useTarget } from './nav'
-
-/** Height of the share sheet: the heading and the two answers. */
-const shareSheetDetent = 0.5
 
 /**
  * 見せ方 of the confirm card (?target=), as a sheet: the same choice as 見せる人 in the meal's
@@ -34,8 +31,8 @@ export default function ShareRoute() {
   const title = (meal && selectMeal(state, meal.id)?.title) ?? '食事'
   return (
     <>
-      <Stack.Screen options={sheetOptions([shareSheetDetent])} />
-      <SheetFrame detent={shareSheetDetent} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         <ShareChoices
           title={title}
           share={share}

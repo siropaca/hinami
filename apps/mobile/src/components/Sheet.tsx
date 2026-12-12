@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, PanResponder, Platform, Pressable, View } from 'react-native'
 import {
   useSafeAreaFrame,
@@ -14,6 +14,28 @@ const sheetRadius = 34
 /** The large detent: the sheet rises to just under the status bar. */
 export const largeDetent = 1
 
+/**
+ * The detent of a sheet whose rows are fixed and few (a 「…」 menu, a choice, a confirmation): it
+ * opens at the height of its contents, up to the large detent, and scrolls past that. A fixed
+ * fraction (half the screen) hid the last rows on a short screen (the iPhone SE, a phone browser
+ * with its bars) and with large text, and nothing showed that there were more (2026-12-12, the
+ * maker: 品を足す was under the edge of the meal's 「…」). Lists that grow (品を選ぶ, これまでの記録)
+ * keep their fractions.
+ */
+export const fitDetent = 'fit'
+
+/** Where a sheet rests: a fraction of the screen, or the height of its contents. */
+export type SheetDetent = number | typeof fitDetent
+
+/**
+ * Whether a sheet rises to just under the status bar.
+ * @param detent - Where the sheet rests.
+ * @returns True for the large detent.
+ */
+function isLarge(detent: SheetDetent): boolean {
+  return detent !== fitDetent && detent >= largeDetent
+}
+
 /** How far below the safe area the large sheet's top stays on web (the OS leaves this gap). */
 const largeSheetGap = 10
 
@@ -27,10 +49,12 @@ export const fieldSheetDetents: readonly number[] = [largeDetent]
 /**
  * Stack.Screen options for a sheet. iOS shows the OS form sheet (glass edge, grabber, detents);
  * web shows a transparent modal so SheetFrame can draw a stand-in over the screen behind.
- * @param detents - Heights the sheet can rest at, as fractions of the screen.
+ * @param detents - Heights the sheet can rest at, as fractions of the screen, or fitDetent.
  * @returns Options to pass to <Stack.Screen options={...} />.
  */
-export function sheetOptions(detents: readonly number[] = [0.62, 1]) {
+export function sheetOptions(
+  detents: readonly number[] | typeof fitDetent = [0.62, 1],
+) {
   if (Platform.OS === 'web') {
     return {
       presentation: 'transparentModal' as const,
@@ -40,7 +64,8 @@ export function sheetOptions(detents: readonly number[] = [0.62, 1]) {
   }
   return {
     presentation: 'formSheet' as const,
-    sheetAllowedDetents: [...detents],
+    sheetAllowedDetents:
+      detents === fitDetent ? ('fitToContents' as const) : [...detents],
     sheetGrabberVisible: true,
     sheetCornerRadius: sheetRadius,
   }
@@ -49,8 +74,8 @@ export function sheetOptions(detents: readonly number[] = [0.62, 1]) {
 /** Props of SheetFrame. */
 export interface SheetFrameProps {
   readonly children: ReactNode
-  /** Height on web, as a fraction of the screen (the first detent). */
-  readonly detent?: number
+  /** Height on web, as a fraction of the screen (the first detent), or fitDetent. */
+  readonly detent?: SheetDetent
   /** Called when the dimmed area is tapped or the sheet is pulled down (web). */
   readonly onClose?: () => void
 }
@@ -66,8 +91,16 @@ export function SheetFrame({
 }: SheetFrameProps) {
   const { colors } = useTheme()
   if (Platform.OS !== 'web') {
+    // A sheet fitted to its contents takes their height, so its frame must not fill the sheet.
     return (
-      <View style={{ flex: 1, backgroundColor: colors.paper }}>{children}</View>
+      <View
+        style={{
+          flex: detent === fitDetent ? undefined : 1,
+          backgroundColor: colors.paper,
+        }}
+      >
+        {children}
+      </View>
     )
   }
   return (
@@ -285,12 +318,14 @@ function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
     floatingSheet.width,
     frame.width - floatingSheetMargin * 2,
   )
-  const height = Math.round(
-    Math.min(
-      room,
-      detent >= largeDetent ? room : detent * floatingSheet.height,
-    ),
-  )
+  const fit = detent === fitDetent
+  const height = fit
+    ? undefined
+    : Math.round(
+        Math.min(room, isLarge(detent) ? room : detent * floatingSheet.height),
+      )
+  // A fitted sheet learns its height once laid out; until then its page is the room it may take.
+  const [fitted, setFitted] = useState(room)
   const pull = useSheetPull(onClose)
   const translateY = Animated.add(
     v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }),
@@ -308,9 +343,13 @@ function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
     >
       <Backdrop opacity={v} onClose={onClose} />
       <Animated.View
+        onLayout={
+          fit ? (e) => setFitted(e.nativeEvent.layout.height) : undefined
+        }
         style={{
           width,
           height,
+          maxHeight: room,
           borderRadius: sheetRadius,
           backgroundColor: colors.paper,
           overflow: 'hidden',
@@ -323,13 +362,13 @@ function FloatingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
           layout={{
             x: (frame.width - width) / 2,
             width,
-            height,
+            height: height ?? fitted,
             top: 0,
             bottom: 0,
           }}
         >
           <Grabber />
-          <View style={{ flex: 1 }}>{children}</View>
+          <SheetBody fit={fit}>{children}</SheetBody>
           <PullStrip handlers={pull.handlers} />
         </PageContext>
       </Animated.View>
@@ -350,21 +389,26 @@ function RisingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
     pull.y,
   )
   const insets = useSafeAreaInsets()
-  // The large sheet stops under the status bar, as the OS's does.
-  const large = detent >= largeDetent
+  // The large sheet stops under the status bar, as the OS's does; so does a fitted one at most.
+  const large = isLarge(detent)
+  const fit = detent === fitDetent
   return (
     <View
       style={{
         flex: 1,
         justifyContent: 'flex-end',
-        paddingTop: large ? insets.top + largeSheetGap : 0,
+        paddingTop: large || fit ? insets.top + largeSheetGap : 0,
       }}
     >
       <Backdrop opacity={v} onClose={onClose} />
       <Animated.View
         style={{
-          height: large ? undefined : `${Math.round(detent * 100)}%`,
+          height:
+            large || detent === fitDetent
+              ? undefined
+              : `${Math.round(detent * 100)}%`,
           flex: large ? 1 : undefined,
+          flexShrink: fit ? 1 : undefined,
           marginHorizontal: 6,
           marginBottom: 6,
           borderRadius: sheetRadius,
@@ -375,9 +419,24 @@ function RisingSheet({ children, detent = 0.62, onClose }: SheetFrameProps) {
         }}
       >
         <Grabber />
-        <View style={{ flex: 1 }}>{children}</View>
+        <SheetBody fit={fit}>{children}</SheetBody>
         <PullStrip handlers={pull.handlers} />
       </Animated.View>
     </View>
   )
+}
+
+/**
+ * The room under a sheet's grabber. A sheet at a fraction fills it; a fitted sheet takes its
+ * contents' height and shrinks (its rows scrolling) once that is more than the screen allows.
+ * @returns Body.
+ */
+function SheetBody({
+  fit,
+  children,
+}: {
+  readonly fit: boolean
+  readonly children: ReactNode
+}) {
+  return <View style={fit ? { flexShrink: 1 } : { flex: 1 }}>{children}</View>
 }

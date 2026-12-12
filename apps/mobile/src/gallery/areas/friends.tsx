@@ -3,7 +3,12 @@ import { View } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import { Sample } from '../../components/Sample'
 import { Screen } from '../../components/Screen'
-import { largeDetent, SheetFrame } from '../../components/Sheet'
+import {
+  fitDetent,
+  largeDetent,
+  type SheetDetent,
+  SheetFrame,
+} from '../../components/Sheet'
 import { Spread } from '../../components/Spread'
 import { Text } from '../../components/Text'
 import { friends } from '../../mock/data'
@@ -127,7 +132,7 @@ function WithSheet({
   children,
 }: {
   readonly behind: ReactNode
-  readonly detent: number
+  readonly detent: SheetDetent
   readonly children: ReactNode
 }) {
   return (
@@ -296,7 +301,7 @@ function unfriend(s: MockState, step: UnfriendStep) {
           onBack={noop}
         />
       }
-      detent={0.56}
+      detent={fitDetent}
     >
       {vm ? <UnfriendSheet vm={vm} initialStep={step} /> : null}
     </WithSheet>

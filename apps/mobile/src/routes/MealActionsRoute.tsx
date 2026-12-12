@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../components/Sheet'
 import { selectMeal } from '../mock/selectors'
 import { useMockStore } from '../mock/store'
 import { MealActionsSheet } from '../screens/MealActionsSheet'
@@ -15,8 +15,8 @@ export default function MealActionsRoute() {
   const draft = useRecordDraft()
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.5, 1])} />
-      <SheetFrame detent={0.5} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         {vm ? (
           <MealActionsSheet
             title={vm.title}

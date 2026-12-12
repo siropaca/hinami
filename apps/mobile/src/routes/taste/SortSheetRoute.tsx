@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectSortSheet } from '../../mock/taste'
 import { SortSheet } from '../../screens/taste/SortSheet'
 import { setTasteOrder, useTasteOrder } from './tasteOrder'
@@ -10,8 +10,8 @@ export default function SortSheetRoute() {
   const { sort } = useTasteOrder()
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.5, 1])} />
-      <SheetFrame detent={0.5} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         <SortSheet
           vm={selectSortSheet(sort)}
           onChoose={(next) => {

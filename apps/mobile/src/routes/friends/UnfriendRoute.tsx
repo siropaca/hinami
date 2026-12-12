@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
 import { selectUnfriend } from '../../mock/friends'
 import { useMockStore } from '../../mock/store'
 import {
@@ -20,8 +20,8 @@ export default function UnfriendRoute() {
   const vm = selectUnfriend(state, local, id)
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.56, 1])} />
-      <SheetFrame detent={0.56} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         {vm ? (
           <UnfriendSheet
             vm={vm}

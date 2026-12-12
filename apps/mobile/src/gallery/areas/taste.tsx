@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { SheetFrame } from '../../components/Sheet'
+import { fitDetent, type SheetDetent, SheetFrame } from '../../components/Sheet'
 import { SheetPage, Spread } from '../../components/Spread'
 import { photos } from '../../mock/photos'
 import {
@@ -66,7 +66,7 @@ function SheetOver({
   children,
 }: {
   readonly behind: ReactNode
-  readonly detent: number
+  readonly detent: SheetDetent
   readonly children: ReactNode
 }) {
   return (
@@ -340,7 +340,7 @@ export const entries: readonly GalleryEntry[] = [
         <View style={{ flex: 1 }}>
           {vm ? <MealScreen vm={vm} /> : null}
           <View style={StyleSheet.absoluteFill}>
-            <SheetFrame detent={0.5}>
+            <SheetFrame detent={fitDetent}>
               <ItemActionsSheet
                 title={vm?.items[1]?.name ?? '品'}
                 onMerge={() => {}}
@@ -690,7 +690,7 @@ export const entries: readonly GalleryEntry[] = [
     render: (s) => (
       <SheetOver
         behind={<TasteScreen vm={selectTasteSorted(s, 'liked')} />}
-        detent={0.5}
+        detent={fitDetent}
       >
         <SortSheet vm={selectSortSheet('liked')} />
       </SheetOver>

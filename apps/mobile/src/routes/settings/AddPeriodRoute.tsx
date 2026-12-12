@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router'
-import { SheetFrame, sheetOptions } from '../../components/Sheet'
+import { fitDetent, SheetFrame, sheetOptions } from '../../components/Sheet'
 import { AddPeriodSheet } from '../../screens/settings/SettingsListScreen'
 import { dispatchSettings } from './store'
 
@@ -21,8 +21,8 @@ export default function AddPeriodRoute() {
   const router = useRouter()
   return (
     <>
-      <Stack.Screen options={sheetOptions([0.5])} />
-      <SheetFrame detent={0.5} onClose={() => router.back()}>
+      <Stack.Screen options={sheetOptions(fitDetent)} />
+      <SheetFrame detent={fitDetent} onClose={() => router.back()}>
         <AddPeriodSheet
           from={pickerDay(mockPeriod.from)}
           to={pickerDay(mockPeriod.to)}

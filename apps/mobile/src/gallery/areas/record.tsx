@@ -5,7 +5,12 @@ import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
-import { largeDetent, SheetFrame } from '../../components/Sheet'
+import {
+  fitDetent,
+  largeDetent,
+  type SheetDetent,
+  SheetFrame,
+} from '../../components/Sheet'
 import { Strip, type StripPlacement } from '../../components/Strip'
 import { StripPrints } from '../../components/StripPrints'
 import { BottomChrome, stripHeight } from '../../components/TabBarStandIn'
@@ -186,7 +191,7 @@ export function OverSheet({
   children,
 }: {
   readonly state: MockState
-  readonly detent: number
+  readonly detent: SheetDetent
   readonly children: ReactNode
 }) {
   return (
@@ -1950,7 +1955,7 @@ const screens: readonly GalleryEntry[] = [
         />,
       ),
     render: (s) => (
-      <OverSheet state={s} detent={0.46}>
+      <OverSheet state={s} detent={fitDetent}>
         <SplitSheet
           vm={selectSplitSheet(s, { type: 'item', itemId: 'demo-pasta' }, {})}
           onChoose={noop}
@@ -1972,7 +1977,7 @@ const screens: readonly GalleryEntry[] = [
         <TimeSheetSpecimen s={s} />,
       ),
     render: (s) => (
-      <OverSheet state={s} detent={0.52}>
+      <OverSheet state={s} detent={fitDetent}>
         <TimeSheetSpecimen s={s} />
       </OverSheet>
     ),
@@ -1991,7 +1996,7 @@ const screens: readonly GalleryEntry[] = [
         <ShareSheetSpecimen s={s} />,
       ),
     render: (s) => (
-      <OverSheet state={s} detent={0.5}>
+      <OverSheet state={s} detent={fitDetent}>
         <ShareSheetSpecimen s={s} />
       </OverSheet>
     ),

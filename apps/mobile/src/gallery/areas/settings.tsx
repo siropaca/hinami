@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { SheetFrame } from '../../components/Sheet'
+import { fitDetent, SheetFrame } from '../../components/Sheet'
 import { Spread } from '../../components/Spread'
 import {
   contactSampleImages,
@@ -359,7 +359,7 @@ const screens: readonly GalleryEntry[] = [
         <View
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         >
-          <SheetFrame detent={0.5}>
+          <SheetFrame detent={fitDetent}>
             <AddPeriodSheet from="2026年11月16日" to="2026年11月22日" />
           </SheetFrame>
         </View>
