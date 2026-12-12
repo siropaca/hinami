@@ -31,6 +31,7 @@ import {
   selectPlaceSheet,
   selectPreview,
   selectSplitSheet,
+  selectTimeSheet,
   shutterKeepAction,
   withLongShop,
   withRecordDemo,
@@ -74,6 +75,7 @@ import {
   RecordFormSpread,
 } from '../../screens/record/RecordFormScreen'
 import { SplitSheet } from '../../screens/record/SplitSheet'
+import { TimeSheet } from '../../screens/record/TimeSheet'
 import type {
   ConfirmVM,
   PlaceSheetVM,
@@ -272,6 +274,15 @@ function besideForm(
     ? selectPickedForm(s, photoKey, '')
     : selectNoPhotoForm(s, '')
   return sheetBeside(vm ? <RecordFormPhotoPage vm={vm} /> : null, sheet)
+}
+
+/**
+ * The time sheet of the last kept item.
+ * @returns Sheet.
+ */
+function TimeSheetSpecimen({ s }: { readonly s: MockState }) {
+  const vm = selectTimeSheet(s, { type: 'item', itemId: lastKeptId(s) }, {})
+  return vm ? <TimeSheet vm={vm} onDone={noop} /> : null
 }
 
 /** A shop chosen before the camera opened (ここで記録 on a pin of 地図). */
@@ -1106,7 +1117,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'confirm',
     area: 'record',
     title: '確認カード (保存した品)',
-    note: 'シートの「編集する」から。写真は撮ったまま、下にアルバムのような日時。一緒に写っているもの、種類・場所・シェア、メモ',
+    note: 'シートの「編集する」から。写真は撮ったまま、下にアルバムのような日付。一緒に写っているもの、種類・場所・時刻・シェア、メモ。時刻は記録の入力では聞かず、ここで選び直せる。上の真ん中は食事の場所だけで、時刻は時刻の欄にある',
     state: kept,
     wide: (s) => {
       const vm = selectConfirm(s, lastKeptId(s))
@@ -1118,6 +1129,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
           onShare={noop}
         />
       ) : null
@@ -1133,6 +1145,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
             onShare={noop}
           />
         </OverCard>
@@ -1156,6 +1169,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
           onShare={noop}
         />
       ) : null
@@ -1171,6 +1185,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
             onShare={noop}
           />
         </OverCard>
@@ -1194,6 +1209,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
           onShare={noop}
           onPrevious={noop}
         />
@@ -1210,6 +1226,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
             onShare={noop}
             onPrevious={noop}
           />
@@ -1234,6 +1251,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
           onShare={noop}
         />
       ) : null
@@ -1249,6 +1267,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
             onShare={noop}
           />
         </OverCard>
@@ -1272,6 +1291,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
         />
       ) : null
     },
@@ -1286,6 +1306,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
           />
         </OverCard>
       ) : null
@@ -1308,6 +1329,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
         />
       ) : null
     },
@@ -1322,6 +1344,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
           />
         </OverCard>
       ) : null
@@ -1347,6 +1370,7 @@ const screens: readonly GalleryEntry[] = [
           onMeal={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
         />
       ) : null
     },
@@ -1363,6 +1387,7 @@ const screens: readonly GalleryEntry[] = [
             onMeal={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
           />
         </OverCard>
       ) : null
@@ -1388,6 +1413,7 @@ const screens: readonly GalleryEntry[] = [
           onDone={noop}
           onKind={noop}
           onPlace={noop}
+          onTime={noop}
           onMeal={noop}
         />
       ) : null
@@ -1406,6 +1432,7 @@ const screens: readonly GalleryEntry[] = [
             onDone={noop}
             onKind={noop}
             onPlace={noop}
+            onTime={noop}
             onMeal={noop}
           />
         </OverCard>
@@ -1455,6 +1482,47 @@ const screens: readonly GalleryEntry[] = [
         />
       </OverCard>
     ),
+  },
+
+  {
+    id: 'confirm-time',
+    area: 'record',
+    title: '確認カード (時刻を選んだ)',
+    note: '家で朝に食べた品の時刻を、昼に選び直したとき。同じ食事のほかの品から離れたので、上の真ん中が「新しい食事」になる。時刻と場所で食事にまとめる決まりのとおり',
+    variants: ['light'],
+    state: withRecordDemo,
+    wide: (s) => {
+      const vm = selectConfirm(s, 'demo-pasta', { time: '2026-11-29T12:30' })
+      return vm ? (
+        <ConfirmSpread
+          vm={vm}
+          onClose={noop}
+          onDone={noop}
+          onMeal={noop}
+          onKind={noop}
+          onPlace={noop}
+          onTime={noop}
+          onShare={noop}
+        />
+      ) : null
+    },
+    render: (s) => {
+      const vm = selectConfirm(s, 'demo-pasta', { time: '2026-11-29T12:30' })
+      return vm ? (
+        <OverCard state={s}>
+          <ConfirmScreen
+            vm={vm}
+            onClose={noop}
+            onDone={noop}
+            onMeal={noop}
+            onKind={noop}
+            onPlace={noop}
+            onTime={noop}
+            onShare={noop}
+          />
+        </OverCard>
+      ) : null
+    },
   },
 
   /* ---- record form (写真を選択 with one photo, 写真なしで記録) ---- */
@@ -1898,6 +1966,25 @@ const screens: readonly GalleryEntry[] = [
           vm={selectSplitSheet(s, { type: 'item', itemId: 'demo-pasta' }, {})}
           onChoose={noop}
         />
+      </OverSheet>
+    ),
+  },
+
+  {
+    id: 'time-sheet',
+    area: 'record',
+    title: '時刻',
+    note: '確認カード (保存した品の「編集する」) の時刻の欄から。記録の入力では時刻を聞かない。OS の時刻のホイールで、その品の日の中から選ぶ。時は朝5時から翌朝4時の順に並び、今日は今より後を選べない。完了で決まり、離れた時刻なら別の食事になる',
+    variants: ['light', 'dark', 'large'],
+    state: kept,
+    wide: (s) =>
+      besideConfirm(
+        selectConfirm(s, lastKeptId(s)),
+        <TimeSheetSpecimen s={s} />,
+      ),
+    render: (s) => (
+      <OverSheet state={s} detent={0.52}>
+        <TimeSheetSpecimen s={s} />
       </OverSheet>
     ),
   },

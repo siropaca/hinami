@@ -5,10 +5,13 @@
  */
 import {
   clockTime,
+  dayId,
   dayNote,
   dayOf,
+  dayStartHour,
   type Item,
   type Meal,
+  minuteOfDay,
   type Photo,
   type Place,
   shortDay,
@@ -31,6 +34,7 @@ import type {
   PreviewVM,
   RecordFormVM,
   SplitSheetVM,
+  TimeSheetVM,
 } from '../screens/record/types'
 import { friends, kinds } from './data'
 import { initialShareOf } from './friends'
@@ -78,6 +82,8 @@ export interface RecordEdit {
   readonly added?: readonly string[]
   /** 食事の分け直し. */
   readonly meal?: 'previous' | 'new'
+  /** The time chosen for a kept item on the time sheet (local ISO). */
+  readonly time?: string
 }
 
 /**
@@ -905,30 +911,66 @@ function photoFallback(): Photo {
 
 /* ------------------------------------------------------------------ confirm */
 
+/** How far apart records may be and still be one meal (the open meal of the mock is the same). */
+const mealSpanMs = 90 * 60 * 1000
+
 /**
- * The meal a kept item is in, as the card's pill says it: 喫茶 ゆげ · 13:05. 新しい食事 only when
- * the item is being split off (分け直し, or another shop chosen).
+ * The meal a kept item is in, as the card's pill says it: 喫茶 ゆげ. The time is not in the pill:
+ * the 時刻 field under the photo has it. 新しい食事 only when the item is being split off (分け直し,
+ * another shop chosen, or a time chosen away from the rest of its meal); a time near another meal
+ * at the same place moves it there, as meals are grouped by time and place.
  * @param state - Mock state.
+ * @param item - The item.
  * @param meal - The meal the item is in.
- * @param index - Position of the item in its meal.
- * @param edit - The edit (分け直し).
+ * @param edit - The edit (分け直し, the time chosen).
  * @param sameShop - Whether the chosen place keeps the meal's shop.
  * @returns Label.
  */
 function mealLabel(
   state: MockState,
+  item: Item,
   meal: Meal | undefined,
-  index: number,
   edit: RecordEdit,
   sameShop: boolean,
 ): string {
   if (edit.meal === 'new') return '新しい食事'
   if (!sameShop && edit.meal !== 'previous') return '新しい食事'
+  const index = meal?.itemIds.indexOf(item.id) ?? 0
   const sorted = [...state.meals].sort((a, b) => a.at.localeCompare(b.at))
   const earlier = sorted[sorted.findIndex((m) => m.id === meal?.id) - 1]
   const target = edit.meal === 'previous' && index <= 0 ? earlier : meal
   if (!target) return '新しい食事'
-  return `${placeTitle(target)} · ${clockTime(new Date(target.at))}`
+  if (edit.time && !edit.meal) {
+    const at = new Date(edit.time).getTime()
+    const alone = target.itemIds.every((id) => id === item.id)
+    const away = Math.abs(at - new Date(target.at).getTime()) > mealSpanMs
+    if (!alone && away) {
+      const near = state.meals.find(
+        (m) =>
+          m.id !== target.id &&
+          samePlace(m.place, target.place) &&
+          Math.abs(at - new Date(m.at).getTime()) <= mealSpanMs,
+      )
+      return near ? placeTitle(near) : '新しい食事'
+    }
+  }
+  return placeTitle(target)
+}
+
+/**
+ * The time field of a kept item: when the photo was taken, else when it was recorded, until a
+ * time is chosen. The mock keeps one time per meal, so an item shows its meal's.
+ * @param at - The item's time.
+ * @param edit - The edit (the time chosen).
+ * @param hasPhoto - Whether the item has a photo.
+ * @returns Field.
+ */
+function timeField(at: Date, edit: RecordEdit, hasPhoto: boolean): FieldVM {
+  if (edit.time) return { value: clockTime(at), note: '選択しました' }
+  return {
+    value: clockTime(at),
+    note: hasPhoto ? '写真を撮った時刻です' : '記録した時刻です',
+  }
 }
 
 /**
@@ -948,7 +990,6 @@ export function selectConfirm(
   const item = state.items.find((i) => i.id === itemId)
   if (!item) return undefined
   const meal = state.meals.find((m) => m.id === item.mealId)
-  const index = meal?.itemIds.indexOf(item.id) ?? 0
   const memo = edit.memo ?? [item.name, item.memo].filter(Boolean).join('\n')
   const where = whereOf(meal)
   const sameShop =
@@ -957,21 +998,22 @@ export function selectConfirm(
       where.type === 'shop' &&
       edit.place.name === where.name)
   const t = dayOf(new Date(state.now))
-  const at = new Date(meal?.at ?? state.now)
+  const at = new Date(edit.time ?? meal?.at ?? state.now)
   const unread = opts.ai === 'off' && !item.kindId
   return {
     mode: 'kept',
     title: item.name ?? kindLabel(item.kindId),
     kindGroup: kindGroup(edit.kindId ?? item.kindId),
-    // The date under the print, like an album caption (the pill above has the time).
+    // The date under the print, like an album caption (the 時刻 field has the time).
     when: dayNote(dayOf(at), t),
     photo: item.photoId ? photos[item.photoId] : undefined,
     crop: item.crop,
-    meal: mealLabel(state, meal, index, edit, sameShop),
+    meal: mealLabel(state, item, meal, edit, sameShop),
     // Nothing is judged from a photo that was not sent: no other things in it.
     alsoIn: unread ? [] : alsoInOf(item.photoId, edit),
     kind: kindField(item.kindId || undefined, edit.kindId, opts),
     place: placeField(where, edit.place, opts),
+    time: timeField(at, edit, item.photoId !== undefined),
     // A kept meal may already be shown to friends (the meals they answered).
     share: shareField(
       edit.share ?? (meal ? initialShareOf(meal.id) : 'self'),
@@ -1590,6 +1632,72 @@ export function selectSplitSheet(
       },
     ],
   }
+}
+
+/* ------------------------------------------------------------------ time sheet */
+
+/**
+ * Writes a moment the way the mock keeps times: local, to the minute.
+ * @param at - The moment.
+ * @returns 2026-11-29T13:05.
+ */
+function localIso(at: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${at.getFullYear()}-${p(at.getMonth() + 1)}-${p(at.getDate())}T${p(at.getHours())}:${p(at.getMinutes())}`
+}
+
+/**
+ * Builds the time sheet of a kept item (its card's 時刻): the hours and minutes of the item's day,
+ * up to now on today.
+ * @param state - Mock state.
+ * @param target - The record being edited (only a kept item has the field).
+ * @param edit - Its edit (the time chosen so far).
+ * @returns The sheet, or undefined for anything but a kept item.
+ */
+export function selectTimeSheet(
+  state: MockState,
+  target: RecordTarget,
+  edit: RecordEdit,
+): TimeSheetVM | undefined {
+  if (target.type !== 'item') return undefined
+  const item = state.items.find((i) => i.id === target.itemId)
+  if (!item) return undefined
+  const meal = state.meals.find((m) => m.id === item.mealId)
+  const at = new Date(edit.time ?? meal?.at ?? state.now)
+  const now = new Date(state.now)
+  const day = dayOf(at)
+  const today = dayOf(now)
+  return {
+    day: dayNote(day, today),
+    dayStart: localIso(new Date(day.y, day.m - 1, day.d, dayStartHour)),
+    hours: Array.from({ length: 24 }, (_, i) => (i + dayStartHour) % 24),
+    hour: at.getHours(),
+    minute: at.getMinutes(),
+    latest:
+      dayId(day) === dayId(today)
+        ? { hour: now.getHours(), minute: now.getMinutes() }
+        : undefined,
+  }
+}
+
+/**
+ * The moment a time on the sheet stands for: on the sheet's day, 0:00 to 4:59 being after
+ * midnight. A time later than the latest becomes the latest.
+ * @param vm - The sheet.
+ * @param hour - Hour chosen.
+ * @param minute - Minute chosen.
+ * @returns Local ISO time.
+ */
+export function timeOnSheet(
+  vm: TimeSheetVM,
+  hour: number,
+  minute: number,
+): string {
+  const latest = vm.latest
+    ? minuteOfDay(vm.latest.hour, vm.latest.minute)
+    : Number.POSITIVE_INFINITY
+  const m = Math.min(minuteOfDay(hour, minute), latest)
+  return localIso(new Date(new Date(vm.dayStart).getTime() + m * 60 * 1000))
 }
 
 /* ------------------------------------------------------------------ gallery states */

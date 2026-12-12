@@ -24,6 +24,7 @@ export function useConfirmActions(
   | 'onMeal'
   | 'onKind'
   | 'onPlace'
+  | 'onTime'
   | 'onShare'
   | 'onAlsoIn'
   | 'onMemo'
@@ -42,6 +43,7 @@ export function useConfirmActions(
     onKind: () =>
       router.push({ pathname: '/kind-picker', params: { target: key } }),
     onPlace: () => router.push({ pathname: '/place', params: { target: key } }),
+    onTime: () => router.push({ pathname: '/time', params: { target: key } }),
     onShare: () => {
       if (keptMeal) {
         const now = mealShareOf(draft, keptMeal)

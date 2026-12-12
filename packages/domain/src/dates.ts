@@ -99,6 +99,17 @@ export function shortDay(day: DayKey, today: DayKey): string {
 }
 
 /**
+ * Where a clock time stands in its day, which runs from 5:00 to 4:59: 5:00 is 0, 4:59 the last.
+ * Times are compared this way when a day's 0:00 to 4:59 come after its 23:59.
+ * @param hour - Hour (0-23).
+ * @param minute - Minute.
+ * @returns Minutes from the start of the day.
+ */
+export function minuteOfDay(hour: number, minute: number): number {
+  return ((hour - dayStartHour + 24) % 24) * 60 + minute
+}
+
+/**
  * Clock time: 9:10, 19:30.
  * @param at - The moment.
  * @returns Hours and minutes.

@@ -119,6 +119,8 @@ export interface ConfirmVM {
   readonly alsoIn: readonly AlsoInVM[]
   readonly kind: FieldVM
   readonly place: FieldVM
+  /** 時刻: only on a kept item (編集する); the record form does not ask it. */
+  readonly time?: FieldVM
   /** Only when there are friends. */
   readonly share?: FieldVM
   readonly memo: string
@@ -176,6 +178,23 @@ export interface RecordFormVM {
   readonly kindGroup?: string
   /** A photo is enough; without one, a name or a kind. */
   readonly canKeep: boolean
+}
+
+/**
+ * The time sheet: an OS time wheel over the item's day. The day runs from 5:00 to 4:59, so the
+ * hours start at 5; on today nothing later than now can be chosen.
+ */
+export interface TimeSheetVM {
+  /** The item's day: 11月29日 日曜日. */
+  readonly day: string
+  /** 5:00 of the day (local ISO). */
+  readonly dayStart: string
+  /** Hours in the order the day runs: 5 … 23, 0 … 4. */
+  readonly hours: readonly number[]
+  readonly hour: number
+  readonly minute: number
+  /** The latest time that can be chosen (now), on today only. */
+  readonly latest?: { readonly hour: number; readonly minute: number }
 }
 
 /** One row of 場所の変更 (the place sheet). */

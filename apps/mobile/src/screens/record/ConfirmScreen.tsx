@@ -40,6 +40,7 @@ export interface ConfirmScreenProps {
   readonly onMeal?: () => void
   readonly onKind?: () => void
   readonly onPlace?: () => void
+  readonly onTime?: () => void
   readonly onShare?: () => void
   readonly onMemo?: (text: string) => void
   readonly onPrevious?: (itemId: string) => void
@@ -121,8 +122,8 @@ function ConfirmPhoto({
 }
 
 /**
- * What is answered on the card: the fields (種類, 場所, 見せ方), 前にも, 一緒に写っているもの,
- * and 名前 · メモ.
+ * What is answered on the card: the fields (種類, 場所, 時刻 on a kept item, 見せ方), 前にも,
+ * 一緒に写っているもの, and 名前 · メモ.
  * @returns The answers.
  */
 export function ConfirmAnswers({
@@ -130,6 +131,7 @@ export function ConfirmAnswers({
   onAlsoIn,
   onKind,
   onPlace,
+  onTime,
   onShare,
   onMemo,
   onPrevious,
@@ -140,6 +142,9 @@ export function ConfirmAnswers({
       <Fields>
         <FieldRow label="種類" field={vm.kind} onPress={onKind} large />
         <FieldRow label="場所" field={vm.place} onPress={onPlace} />
+        {vm.time ? (
+          <FieldRow label="時刻" field={vm.time} onPress={onTime} />
+        ) : null}
         {vm.share ? (
           <FieldRow label="見せ方" field={vm.share} onPress={onShare} />
         ) : null}

@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { clockTime, dayHeading, dayNote, dayOf, shortDay } from './dates.ts'
+import {
+  clockTime,
+  dayHeading,
+  dayNote,
+  dayOf,
+  minuteOfDay,
+  shortDay,
+} from './dates.ts'
 
 const today = { y: 2026, m: 11, d: 29 }
 
@@ -15,6 +22,14 @@ test('the day starts at 5:00', () => {
     m: 11,
     d: 29,
   })
+})
+
+test('a day runs from 5:00 to 4:59', () => {
+  assert.equal(minuteOfDay(5, 0), 0)
+  assert.equal(minuteOfDay(23, 59), 18 * 60 + 59)
+  assert.equal(minuteOfDay(0, 0), 19 * 60)
+  assert.equal(minuteOfDay(4, 59), 24 * 60 - 1)
+  assert.ok(minuteOfDay(1, 0) > minuteOfDay(23, 0))
 })
 
 test('headings read 今日, 昨日, then the date', () => {
