@@ -9,8 +9,6 @@ description: HINAMI の段を始める、進める、閉じるときに使う。
 
 工程の中身、作り手が見るもの、次へ進む条件、カルテの決まりの正は [`docs/schedule.md`](../../../docs/schedule.md) の「段の流れ」と「段のカルテ」。始める前に必ず読む。このスキルには、どの段でも同じ形で作るための手順と道具を書く。
 
-「段のカルテ」は仮の呼び名で、作り手と決める (schedule.md の「作り手に決めてもらうこと」)。決まったら、`scripts/build.mjs` の `PAGE_NAME`、このスキル、schedule.md、AGENTS.md、`docs/tech/README.md`、`docs/records/README.md` の呼び名を同じ変更で直す。
-
 ## 置き場と道具
 
 ```
@@ -45,7 +43,7 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 | `note`                    | カルテの頭に朱で出す、ひとこと (ふだんは空。工程に戻ったときは、戻った理由)                                                                                  |
 | `artifact`                | 公開したカルテの URL                                                                                                                                         |
 | 各工程の `status` と `ok` | `todo` まだ / `doing` 作っている / `review` 作り手に見せている / `ok` OK。`ok` には OK の日付。実装の `review` は、作り手は見るだけで、PM が見比べている間    |
-| 各工程の `asks`           | 決めてほしいこと: `{ "q": "…？", "options": [{ "key": "a", "text": "…" }], "pick": "a", "answer": "" }`。`pick` は推し、`answer` は作り手の答え              |
+| 各工程の `asks`           | 決めてほしいこと: `{ "q": "…？", "options": [{ "key": "a", "text": "…" }], "pick": "a", "answer": "" }`。`pick` は推し、`answer` は作り手の答え。答えのない問いは、カルテの上で選ぶと答えの文ができ、作り手がチャットに貼って返す              |
 | `scope`                   | `do` (やること)、`dont` (`{ "text", "stage" }`)、`swaps` (`{ "stage", "ready", "good", "bad" }`)、`recommend`、`requests` (作り手にお願いすること。文の配列) |
 | `mock`                    | `base` (撮るときの仕様のモックの URL)、`url` (作り手が開くモックの URL)、`commit`、`groups` (`{ "title", "shots" }`)                                         |
 | shot                      | `{ "id", "caption", "path", "tags", "device", "theme", "wait" }`。`device` は `phone` `se` `max` `duo-outer` `duo-open`、`theme` は `light` `dark`           |
@@ -63,20 +61,19 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 1. 読む:
    - schedule.md の段の節 (「決めること」を含む)、段の一覧の「先に要るもの」、段を早めたり入れ替えたりするときに PM が見ること
    - [`docs/open-questions.md`](../../../docs/open-questions.md) で、この段に割り当てた判断待ち
-   - 段 0 では [`docs/tech/README.md`](../../../docs/tech/README.md) の「段 0 で固めるもの」
+   - 段 0 では [`docs/tech/README.md`](../../../docs/tech/README.md) の「段 0 と段 1 で固めるもの」
    - 前の段の実機で見つかったこと
-2. カルテの呼び名が決まっていなければ、範囲を出す前に、チャットで a, b, c と推しを添えて聞く (名前の案は、カルテに入れずチャットで出す)
-3. 段のフォルダを作り、`stage` `title` `goal` と `scope` を書く
+2. 段のフォルダを作り、`stage` `title` `goal` と `scope` を書く
    - `do`: 5〜8 行、要点だけ。画面と流れの段は画面と流れの単位で、土台の段は作り手が手で確かめられる単位で書く
    - `dont`: 入っていると思われやすいものだけを、どの段でやるかを添えて
    - `swaps`: いま始められて、この段と入れ替えうる段を 1〜3。`ready` に、先に要るものがそろうかを書く。そろわない段は出さない。候補がないときは空にし、ない理由を `recommend` に書く (カルテには「差し替えの候補はありません」と出る)
    - `recommend`: 推しと理由を 1〜2 文
    - `asks`: 段に割り当てた判断待ちのうち、段でやることが変わるもの。作り方だけが変わるものは、技術の工程の `tech.asks` に回す
    - `requests`: 作り手にしかできない作業 (登録、端末の設定、お金の支払い) と、作り手に聞きたい事実 (家族の端末の機種など)
-4. 観点の違うエージェント (消費者向けアプリの PM の目) に、抜けと差し替えの見立てをレビューしてもらい、直す
-5. `phase: scope`、`scope.status: review` で公開する (下の「公開」)
-6. チャットで、要点を 3〜5 行、決めてほしいこと (a, b, c と推し)、お願いすること、カルテの URL を送る
-7. 作り手の OK で `scope.status: ok` と日付、`asks[].answer` に答え。schedule.md の「いま」と段の節を合わせる
+3. 観点の違うエージェント (消費者向けアプリの PM の目) に、抜けと差し替えの見立てをレビューしてもらい、直す
+4. `phase: scope`、`scope.status: review` で公開する (下の「公開」)
+5. チャットで、要点を 3〜5 行、決めてほしいこと (a, b, c と推し)、お願いすること、カルテの URL を送る
+6. 作り手の OK で `scope.status: ok` と日付、`asks[].answer` に答え。schedule.md の「いま」と段の節を合わせる
 
 ### 2. モック
 

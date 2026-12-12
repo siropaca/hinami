@@ -10,10 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/**
- * The name of the stage page. Provisional until the maker decides it; when it changes,
- * rename it in SKILL.md and the docs it lists in the same change.
- */
+/** The name of the stage page (段のカルテ), decided by the maker. */
 export const PAGE_NAME = '段のカルテ'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -109,6 +106,8 @@ function check(stage, dir) {
     for (const a of stage[key]?.asks ?? []) {
       if (!a.q?.endsWith('？'))
         warn.push(`question in ${key} should end with "？": ${a.q}`)
+      if (stage[key]?.status === 'ok' && !a.answer)
+        warn.push(`${key} is ok but this question has no answer: ${a.q}`)
       const keys = (a.options ?? []).map((o) => o.key)
       if (a.pick && !keys.includes(a.pick))
         warn.push(`pick "${a.pick}" is not an option of: ${a.q}`)
