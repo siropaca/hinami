@@ -807,12 +807,10 @@ export function selectJoin(state: MockState, place?: Place): JoinVM {
     return {
       label: '新しい食事',
       title: place ? placeName(place) : undefined,
-      thumbs: [],
     }
   return {
     label: 'いまの食事',
     title: placeTitle(current),
-    thumbs: itemsOf(state, current).slice(-2).map(thumbOf),
   }
 }
 
@@ -875,9 +873,7 @@ export function selectCamera(
   const permission = opts.permission ?? 'granted'
   const subject = nextSubject(state)
   return {
-    join: opts.locked
-      ? { label: 'ロック中', thumbs: [] }
-      : selectJoin(state, opts.place),
+    join: opts.locked ? { label: 'ロック中' } : selectJoin(state, opts.place),
     preview: photos[subject.photo] ?? photoFallback(),
     permission,
     locked: opts.locked,
@@ -958,14 +954,10 @@ export function selectPreview(
   return {
     photo: photos[subject.photo] ?? photoFallback(),
     join: opts.locked
-      ? { label: 'ロック中', thumbs: [] }
+      ? { label: 'ロック中' }
       : joins
-        ? {
-            label: 'いまの食事に足す',
-            title: `${prints.length + 1}品目`,
-            thumbs: prints.slice(-3).map(thumbOf),
-          }
-        : { label: '新しい食事', thumbs: [] },
+        ? { label: 'いまの食事に足す', title: `${prints.length + 1}品目` }
+        : { label: '新しい食事' },
     place,
     locked: opts.locked,
   }
@@ -1484,19 +1476,12 @@ function formJoin(state: MockState, meal: FormMeal, saving: boolean): JoinVM {
   const day = dayHeading(dayOf(new Date(meal.first.at)), t)
   const recorded = meal.recorded
   if (recorded) {
-    // The place is on the line under the capsule: the capsule says which meal, with its prints.
-    const shown = {
-      thumbs: itemsOf(state, recorded).slice(-2).map(thumbOf),
-    }
-    if (!saving) return { label: `${day}の食事`, ...shown }
-    if (recorded.id === currentMeal(state)?.id)
-      return { label: 'いまの食事', ...shown }
-    return { label: `${day}の食事に足す`, ...shown }
+    // The place is on the line under the capsule, and the capsule says which meal in words only.
+    if (!saving) return { label: `${day}の食事` }
+    if (recorded.id === currentMeal(state)?.id) return { label: 'いまの食事' }
+    return { label: `${day}の食事に足す` }
   }
-  return {
-    label: day === '今日' ? '新しい食事' : `${day}の新しい食事`,
-    thumbs: [],
-  }
+  return { label: day === '今日' ? '新しい食事' : `${day}の新しい食事` }
 }
 
 /**
@@ -2333,7 +2318,7 @@ export function selectRetakeCamera(
   const memo = edit.memo ?? item.name ?? ''
   const name = memo.split('\n')[0] || kindLabel(edit.kindId ?? item.kindId)
   return {
-    join: { label: '撮り直し', title: name || undefined, thumbs: [] },
+    join: { label: '撮り直し', title: name || undefined },
     preview:
       (item.photoId ? photos[item.photoId] : undefined) ?? photoFallback(),
     permission: 'granted',

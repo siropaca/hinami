@@ -21,7 +21,6 @@ import {
 } from '../../components/Controls'
 import { Glass } from '../../components/Glass'
 import { Icon } from '../../components/Icon'
-import { ItemThumb } from '../../components/ItemThumb'
 import { PressableScale } from '../../components/Motion'
 import { BottomBar, Rule } from '../../components/Screen'
 import { Text } from '../../components/Text'
@@ -252,7 +251,9 @@ export function GlassPill({
 }
 
 /**
- * Which meal the next record joins, as a glass capsule: the last prints and the label.
+ * Which meal the next record joins, as a glass capsule, in words only: no prints of the meal.
+ * They were too small to tell the meal by, and the place line under it already names it
+ * (2026-12-12, the maker: 今日の食事にサムネはいらない).
  * Drawn on the camera (dark), the preview and the record form. With onPress it is the meal's menu
  * itself, with ▾ as the confirm card's meal capsule has (the record form: 前の食事とまとめる), not a
  * 「…」 beside it: the menu is of that meal, and a button beside it would read as a second thing.
@@ -271,13 +272,6 @@ export function JoinPill({
   const text = join.title ? `${join.label} · ${join.title}` : join.label
   const content = (
     <>
-      {join.thumbs.length > 0 ? (
-        <View style={{ flexDirection: 'row', gap: 2 }}>
-          {join.thumbs.map((t) => (
-            <ItemThumb key={t.itemId} t={t} size={26} />
-          ))}
-        </View>
-      ) : null}
       {icon ? <Icon name={icon} size={14} color="ink" /> : null}
       <Text
         variant="footnote"
@@ -299,7 +293,7 @@ export function JoinPill({
   )
   const row = {
     minHeight: 40,
-    paddingLeft: join.thumbs.length > 0 ? 6 : 14,
+    paddingLeft: 14,
     paddingRight: 14,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -357,7 +351,7 @@ export function PlaceLine({
   const s = useSpace()
   const under = (notes ?? []).filter(Boolean)
   return (
-    <View style={{ minHeight: 44, justifyContent: 'center', gap: 2 }}>
+    <View style={{ gap: 2 }}>
       <View
         style={{ flexDirection: 'row', alignItems: 'center', gap: s('space3') }}
       >

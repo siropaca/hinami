@@ -627,12 +627,9 @@ function FormPage(props: PageProps) {
                   locked={meal.placeLocked}
                   onPress={() => onPlace?.(meal.id)}
                 />
-                {/* Every row written or chosen sits on its own rule: the place here, the name on its
-                    ink line, the kind on the rule under it. Items are parted by room, not by a rule
-                    of their own, which would double the kind's. */}
-                <Rule
-                  style={{ marginTop: index ? s('space3') : s('space5') }}
-                />
+                {/* The capsule and the place line are the meal's head, not a row to fill in: no rule
+                    under them. A row written or chosen sits on its own rule (the name on its ink
+                    line, the kind on the rule under it); items are parted by room. */}
                 {meal.items.map((item, ii) => (
                   <View
                     key={item.key}

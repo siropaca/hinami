@@ -26,7 +26,6 @@ export interface JoinVM {
   /** いまの食事, 新しい食事, ロック中, or 撮り直し. */
   readonly label: string
   readonly title?: string
-  readonly thumbs: readonly ThumbVM[]
 }
 
 /**
