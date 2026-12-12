@@ -106,8 +106,11 @@ function DaysViewSwitch({ view, onView, viewMenuOpen }: DaysToolbarProps) {
   )
 }
 
-/** Width of the menu of the views. */
-const viewMenuWidth = 168
+/**
+ * Width of the menu of the views: that of an iOS menu (about 250pt), so a name as long as
+ * カレンダー stays on one line at large text sizes too.
+ */
+const viewMenuWidth = 250
 
 /**
  * The menu of the views, opened from the button in the side band: a glass panel beside the

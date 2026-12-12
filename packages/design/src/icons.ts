@@ -107,7 +107,7 @@ export const icons = {
     sf: 'rectangle.grid.1x2',
     elements: [r(4.5, 3.5, 15, 7.5, 1.6), r(4.5, 13, 15, 7.5, 1.6)],
   },
-  /** View: 暦. */
+  /** View: カレンダー. */
   calendar: {
     sf: 'calendar',
     elements: [
