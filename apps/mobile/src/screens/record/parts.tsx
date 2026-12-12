@@ -833,8 +833,11 @@ export function CloseDialog({
             borderColor: colors.rule,
           }}
         >
+          {/* The way back (書き続ける) at the left, closing at the right; stacked at large text,
+              closing on top and the way back at the bottom, as iOS stacks an alert. */}
+          {stack ? button(vm.discard, 'shu', onDiscard) : null}
           {button(vm.keep, 'ink', onKeep)}
-          {button(vm.discard, 'shu', onDiscard)}
+          {stack ? null : button(vm.discard, 'shu', onDiscard)}
         </View>
       </Glass>
     </View>

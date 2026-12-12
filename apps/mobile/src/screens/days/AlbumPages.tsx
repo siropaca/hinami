@@ -1021,7 +1021,27 @@ function Words({
             paddingVertical: s('space2'),
           }}
         />
-        <View style={{ flexDirection: 'row', gap: s('space5') }}>
+        {/* The main word (書き終える) at the right, the way back at its left; both at the right,
+            where the thumb is (direction.md, ボタンを並べるとき). */}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            gap: s('space5'),
+          }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => {
+              setDraft(words ?? '')
+              setEditing(false)
+            }}
+          >
+            <Text variant="footnote" color="inkSecondary">
+              やめる
+            </Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             hitSlop={8}
@@ -1036,18 +1056,6 @@ function Words({
               style={{ fontWeight: '600' }}
             >
               書き終える
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => {
-              setDraft(words ?? '')
-              setEditing(false)
-            }}
-          >
-            <Text variant="footnote" color="inkSecondary">
-              やめる
             </Text>
           </Pressable>
         </View>

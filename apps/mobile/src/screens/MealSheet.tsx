@@ -89,6 +89,14 @@ export function MealSheet({
   const { colors } = useTheme()
   const s = useSpace()
   const stacked = useTextScale() >= 1.3
+  const add = {
+    key: 'add',
+    node: <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />,
+  }
+  const edit = {
+    key: 'edit',
+    node: <SecondaryButton label="編集する" icon="edit" onPress={onEdit} />,
+  }
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView
@@ -188,7 +196,8 @@ export function MealSheet({
         </View>
       </ScrollView>
       {/* Fixed to the sheet's bottom edge: the rows scroll instead of pushing them out. Side by
-          side while the words fit on one line; above each other at large text. */}
+          side while the words fit on one line, the main button at the right; above each other at
+          large text, the main button on top (direction.md, ボタンを並べるとき). */}
       <BottomBar inset={s('space5')}>
         <View
           style={{
@@ -196,12 +205,11 @@ export function MealSheet({
             gap: s('space3'),
           }}
         >
-          <View style={{ flex: stacked ? undefined : 1 }}>
-            <PrimaryButton label="品を足す" icon="camera" onPress={onAddItem} />
-          </View>
-          <View style={{ flex: stacked ? undefined : 1 }}>
-            <SecondaryButton label="編集する" icon="edit" onPress={onEdit} />
-          </View>
+          {(stacked ? [add, edit] : [edit, add]).map((button) => (
+            <View key={button.key} style={{ flex: stacked ? undefined : 1 }}>
+              {button.node}
+            </View>
+          ))}
         </View>
       </BottomBar>
     </View>

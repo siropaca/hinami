@@ -383,7 +383,9 @@ export function OsAlert({ title, message, actions }: OsAlertProps) {
             gap: s('space2'),
           }}
         >
-          {actions.map((a) => (
+          {/* Side by side the action is at the right; stacked at large text it is on top and
+              the way back at the bottom, as iOS stacks an alert's buttons. */}
+          {(stacked ? [...actions].reverse() : actions).map((a) => (
             <Pressable
               key={a.label}
               onPress={a.onPress}
