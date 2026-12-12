@@ -8,7 +8,7 @@
   "files": {
     "includes": [
       "**",
-      "!docs/references",
+      "!docs/records/decks/early",
       "!docs/design/sketches",
       "!**/*.d.ts",
       "!apps/mobile/.expo",

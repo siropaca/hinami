@@ -26,7 +26,7 @@
         "--bind",
         "127.0.0.1",
         "--directory",
-        "docs/concept-deck"
+        "docs/records/decks/concept-2026-11-28"
       ],
       "port": 4174,
       "url": "http://127.0.0.1:4174"

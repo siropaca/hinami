@@ -3,9 +3,9 @@
 > **状態: 決めた (2026-11-28、作り手の判断)**。シンボル「皿と箸」、テキストロゴ、横組み・縦組みのセット、アプリのアイコン。セットに添える言葉「味の記録帳」は 2026-12-06 に決めた。
 
 - 一覧: [`index.html`](index.html) をブラウザで開く
-- スライド: [`../deck/`](../deck/README.md) の「LOGO」の 4 枚
+- スライド: [`../deck/`](../../records/decks/design-2026-11-28/README.md) の「LOGO」の 4 枚
 - 世界観と色: [`../direction.md`](../direction.md)、色の値: [`../tokens.md`](../tokens.md)
-- 経緯と、検討して外した案: [`../history.md`](../history.md) の「ロゴ」
+- 経緯と、検討して外した案: [`../history.md`](../../records/history/design.md) の「ロゴ」
 
 ## シンボル「皿と箸」
 
@@ -84,7 +84,7 @@
 
 ## 作り直す
 
-ロゴのファイルは [`build.py`](build.py) で書き出している。形や字間を直すときは、ここを直して書き出し直す。スライドに載せる画像の撮り直しは [`../tools/README.md`](../tools/README.md)。
+ロゴのファイルは [`build.py`](build.py) で書き出している。形や字間を直すときは、ここを直して書き出し直す。スライドに載せる画像の撮り直しは [`../tools/README.md`](../../records/decks/design-2026-11-28/tools/README.md)。
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install fonttools

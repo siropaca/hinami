@@ -1,7 +1,7 @@
 /**
  * A rough, hand-made geography for the stand-in map (west Tokyo, Kyoto, and central Honshu for
  * the widest view). Production draws the same paper map from OpenStreetMap tiles with MapLibre
- * (ADR-0006, docs/research/2026-12-10/map-render.md); this lets the mock show what it shows.
+ * (ADR-0006, docs/records/research/2026-12-10/map-render.md); this lets the mock show what it shows.
  * Points are [lat, lng].
  */
 

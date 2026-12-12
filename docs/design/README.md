@@ -2,7 +2,7 @@
 
 HINAMI の見た目の決まりの入口。どの資料に何があり、どれを正とするかを示す。
 
-> **現在地 (2026-12-07)**: 方向性、ロゴ、デザイントークン、ブランドの金、画面の構造 (2026-11-29。[`proposals/2026-11-29-structure/`](proposals/2026-11-29-structure/README.md)) を決め、全画面を Expo のアプリのモックとして一通り作った。トークン・印・記号・ロゴは `packages/design` に置いた。全画面は、アプリを web で動かした `/gallery` で、明暗と文字の大きさごとに並べて見る (下の「全画面の見方」)。本番はプラットフォームごとのネイティブで作ると決めた ([ADR-0004](../adr/0004-native-per-platform.md))。いまのフェーズでは、エンジニアに実装を渡せるところまでデザインを詰める (下の「実装に渡すまで」)。
+> **現在地 (2026-12-07)**: 方向性、ロゴ、デザイントークン、ブランドの金、画面の構造 (2026-11-29。[`proposals/2026-11-29-structure/`](../records/proposals/2026-11-29-structure/README.md)) を決め、全画面を Expo のアプリのモックとして一通り作った。トークン・印・記号・ロゴは `packages/design` に置いた。全画面は、アプリを web で動かした `/gallery` で、明暗と文字の大きさごとに並べて見る (下の「全画面の見方」)。本番はプラットフォームごとのネイティブで作ると決めた ([ADR-0004](../adr/0004-native-per-platform.md))。いまのフェーズでは、エンジニアに実装を渡せるところまでデザインを詰める (下の「実装に渡すまで」)。
 
 ## アプリ全体の UI/UX の進め方
 
@@ -15,7 +15,7 @@ HINAMI の見た目の決まりの入口。どの資料に何があり、どれ�
 | 3. 動く web のモック | 主な道のりを触って確かめられるようにする。ふだんの写真と、実際に近い量のデータで作る |
 
 - アイコン、印、ロゴ、絵などの素材は、モックだけでなく本番でそのまま使える形で作る (作り手の依頼)。SVG を元にし、色・文字・余白はトークンとして `packages/` に置く。本番は iOS の SwiftUI と、のちの Android の Compose なので、同じ元から各 OS の値と素材を生成する ([ADR-0004](../adr/0004-native-per-platform.md))
-- 画面の全体図 (俯瞰図) を、作る前と作ったあとの両方で用意する (作り手の依頼)。今の構造の図は [`../ux/screen-map.html`](../ux/screen-map.html)。前の構造の図は [`proposals/2026-11-29-structure/screen-map-before.html`](proposals/2026-11-29-structure/screen-map-before.html) に残した
+- 画面の全体図 (俯瞰図) を、作る前と作ったあとの両方で用意する (作り手の依頼)。今の構造の図は [`../ux/screen-map.html`](../ux/screen-map.html)。前の構造の図は [`proposals/2026-11-29-structure/screen-map-before.html`](../records/proposals/2026-11-29-structure/screen-map-before.html) に残した
 
 ## 実装に渡すまで
 
@@ -87,23 +87,23 @@ task web
 
 ## 資料の地図
 
-| 場所                                       | 中身                                                                                      | 扱い                                |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------- |
-| [`direction.md`](direction.md)             | 考え方と理由。志向、原則、アルバムの作法、色・書体・写真の使い方、OS との分担、使いやすさ | 正                                  |
-| [`tokens.md`](tokens.md)                   | 実装で使う名前と値。ブランドの金                                                          | 正 (値)                             |
-| [`logo/`](logo/README.md)                  | ロゴの決まりと SVG、書き出しの道具 (`build.py`)                                           | 正 (ロゴ)                           |
-| [`history.md`](history.md)                 | 前の案、検討して外した案、レビューの記録                                                  | 経緯 (直さない)                     |
-| [`deck/`](deck/README.md)                  | デザインコンセプトのスライド (オンライン版あり)                                           | 写し。正の文書に合わせて直す        |
-| [`screens/index.html`](screens/index.html) | 画面イメージ 8 枚と印。ブラウザで開く                                                     | 見本。UX と見た目を詰めた形ではない |
-| [`tools/`](tools/README.md)                | 画面イメージ・ロゴ・スライドを画像にする道具                                              | 道具                                |
-| [`proposals/`](proposals/)                 | 作り手に出した提案。日付ごとのフォルダ                                                    | 判断待ち、または経緯                |
+| 場所                                                                          | 中身                                                                                      | 扱い                                |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`direction.md`](direction.md)                                                | 考え方と理由。志向、原則、アルバムの作法、色・書体・写真の使い方、OS との分担、使いやすさ | 正                                  |
+| [`tokens.md`](tokens.md)                                                      | 実装で使う名前と値。ブランドの金                                                          | 正 (値)                             |
+| [`logo/`](logo/README.md)                                                     | ロゴの決まりと SVG、書き出しの道具 (`build.py`)                                           | 正 (ロゴ)                           |
+| [`history.md`](../records/history/design.md)                                  | 前の案、検討して外した案、レビューの記録                                                  | 経緯 (直さない)                     |
+| [`deck/`](../records/decks/design-2026-11-28/README.md)                       | デザインコンセプトのスライド (オンライン版あり)                                           | 写し。正の文書に合わせて直す        |
+| [`screens/index.html`](../records/decks/design-2026-11-28/screens/index.html) | 画面イメージ 8 枚と印。ブラウザで開く                                                     | 見本。UX と見た目を詰めた形ではない |
+| [`tools/`](../records/decks/design-2026-11-28/tools/README.md)                | 画面イメージ・ロゴ・スライドを画像にする道具                                              | 道具                                |
+| [`proposals/`](../records/proposals/)                                         | 作り手に出した提案。日付ごとのフォルダ                                                    | 判断待ち、または経緯                |
 
 ## 直すときの順番
 
 1. 決まりが変わったら、正の文書 (`direction.md`、`tokens.md`、`logo/README.md`) を直す。値は `tokens.md` を正とし、ほかの文書に値を書くのは理由の説明に要るときだけにする
-2. 画面イメージやロゴの SVG を合わせ、[`tools/`](tools/README.md) でスライドの画像を作り直す
-3. スライドを直して公開し直す ([`deck/README.md`](deck/README.md))
-4. 外した案は [`history.md`](history.md) に移す。判断待ちが決まったら [`../open-questions.md`](../open-questions.md) から消す
+2. 画面イメージやロゴの SVG を合わせ、[`tools/`](../records/decks/design-2026-11-28/tools/README.md) でスライドの画像を作り直す
+3. スライドを直して公開し直す ([`deck/README.md`](../records/decks/design-2026-11-28/README.md))
+4. 外した案は [`history.md`](../records/history/design.md) に移す。判断待ちが決まったら [`../open-questions.md`](../open-questions.md) から消す
 
 ## 決めていないこと
 
