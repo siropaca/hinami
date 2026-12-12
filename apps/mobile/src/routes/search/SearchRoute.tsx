@@ -11,6 +11,7 @@ import {
 } from '../../screens/search/SearchField'
 import { SearchScreen } from '../../screens/search/SearchScreen'
 import { useTheme } from '../../theme/theme'
+import { openMeal } from '../mealNav'
 
 /**
  * Where the web mock draws its stand-in field: in the tab bar's slot, as iOS 26 does (the web
@@ -99,9 +100,9 @@ export default function SearchRoute() {
           remember()
           router.push({ pathname: '/item/[id]', params: { id } })
         }}
-        onMeal={(id) => {
+        onMeal={(id, at) => {
           remember()
-          router.push({ pathname: '/meal/[id]', params: { id } })
+          openMeal(router, id, at)
         }}
         onMap={() => {
           remember()

@@ -1,12 +1,12 @@
-import { printGap, quietMotion } from '@hinami/design'
+import { quietMotion } from '@hinami/design'
 import { Pressable, View } from 'react-native'
 import {
   GlassIconButton,
   PrimaryButton,
   SecondaryButton,
 } from '../../components/Controls'
-import { ItemThumb } from '../../components/ItemThumb'
 import { TabWordmark } from '../../components/Logo'
+import { MealPrints } from '../../components/MealPrints'
 import { FadeIn, PressableScale, useAnimatedTo } from '../../components/Motion'
 import { FreshRing, PersonMark } from '../../components/PersonMark'
 import {
@@ -31,7 +31,8 @@ import type { FriendFeedDayVM, FriendFeedEntryVM, FriendsTabVM } from './types'
 /** Props of FriendsScreen. */
 export interface FriendsScreenProps {
   readonly vm: FriendsTabVM
-  readonly onOpenMeal?: (id: string) => void
+  /** Opens 友だちの食事, at a print when one of the meal's prints was pressed. */
+  readonly onOpenMeal?: (id: string, itemKey?: string) => void
   readonly onThreads?: () => void
   readonly onFriendList?: () => void
   /** QR コードを見せる (the add button, and the empty state). */
@@ -157,7 +158,7 @@ function FeedDay({
 }: {
   readonly day: FriendFeedDayVM
   readonly index: number
-  readonly onOpenMeal?: (id: string) => void
+  readonly onOpenMeal?: (id: string, itemKey?: string) => void
 }) {
   const s = useSpace()
   const scale = useTextScale()
@@ -191,19 +192,24 @@ function FeedDay({
 }
 
 /**
- * One friend's meal: who and when, then the prints with the memo under each, like captions
- * written under photos in an album. A meal not opened yet rings the friend's mark in gold.
+ * One friend's meal: who and when, then all of its prints in a row that scrolls sideways, as on
+ * 日々, with the name under each photo like captions written under photos in an album. A meal
+ * not opened yet rings the friend's mark in gold. Who and when opens 友だちの食事 at its top; a
+ * print opens it at that print.
  */
 export function FeedEntry({
   entry,
   onOpen,
   width: within,
+  bleed,
   pendingName,
 }: {
   readonly entry: FriendFeedEntryVM
-  readonly onOpen?: (id: string) => void
+  readonly onOpen?: (id: string, itemKey?: string) => void
   /** Width to lay the prints in, when narrower than the page (a preview in a frame). */
   readonly width?: number
+  /** The margin the prints reach into as they scroll (the frame's padding, in a preview). */
+  readonly bleed?: number
   /** The name is a placeholder still to be written (the preview on 名前を決める). */
   readonly pendingName?: boolean
 }) {
@@ -211,21 +217,20 @@ export function FeedEntry({
   const scale = useTextScale()
   const page = useContentWidth()
   const width = within ?? page
-  const columns = gridColumns(scale >= 1.6 ? 2 : 3, width)
-  const gap = s(printGap)
-  const size = Math.floor((width - gap * (columns - 1)) / columns)
   const ring = useAnimatedTo(entry.unseen ? 1 : 0, quietMotion.exitMs)
   const mark = Math.round(28 * Math.min(scale, 1.4))
   const selected = useSpreadSelected(entry.id)
+  // A slip already shows its name: only a photo gets the name under it.
+  const captions = Object.fromEntries(
+    entry.prints.map((p) => [p.key, p.photo ? p.name : undefined]),
+  )
   return (
-    <PressableScale
-      onPress={() => onOpen?.(entry.id)}
-      accessibilityRole="button"
-      accessibilityLabel={entry.a11yLabel}
-      {...selectedA11y(selected)}
-      style={{ gap: s('space2') }}
-    >
-      <View
+    <View style={{ gap: s('space2') }}>
+      <PressableScale
+        onPress={() => onOpen?.(entry.id)}
+        accessibilityRole="button"
+        accessibilityLabel={entry.a11yLabel}
+        {...selectedA11y(selected)}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -256,36 +261,22 @@ export function FeedEntry({
             {entry.time}
           </Text>
         </View>
-      </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          columnGap: gap,
-          rowGap: s('space3'),
-        }}
-      >
-        {entry.prints.map((p) => (
-          <View key={p.key} style={{ width: size, gap: s('space1') + 2 }}>
-            <ItemThumb t={p.thumb} size={size} />
-            {p.name && p.photo ? (
-              <Text
-                variant="nameSmall"
-                numberOfLines={scale >= 1.3 ? undefined : 2}
-              >
-                {p.name}
-              </Text>
-            ) : null}
-          </View>
-        ))}
-      </View>
-      {entry.more > 0 ? (
-        <Text variant="caption" color="inkSecondary">
-          {`ほか${entry.more}品`}
-        </Text>
-      ) : null}
+      </PressableScale>
+      <MealPrints
+        thumbs={entry.prints.map((p) => p.thumb)}
+        width={width}
+        columns={gridColumns(scale >= 1.6 ? 2 : 3, width)}
+        bleed={bleed}
+        showKind={false}
+        captions={captions}
+        onOpen={
+          onOpen
+            ? (at) => onOpen(entry.id, 'itemId' in at ? at.itemId : undefined)
+            : undefined
+        }
+      />
       <SelectionRibbon selected={selected} />
-    </PressableScale>
+    </View>
   )
 }
 

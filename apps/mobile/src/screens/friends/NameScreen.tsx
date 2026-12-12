@@ -189,6 +189,7 @@ function NamePreview({
       >
         <FeedEntry
           width={width - s('space4') * 2 - 2}
+          bleed={s('space4')}
           pendingName={!name}
           entry={{
             friendId: 'me',
@@ -196,7 +197,6 @@ function NamePreview({
             id: 'name-preview',
             time: preview.time,
             prints: preview.prints,
-            more: 0,
             unseen: false,
             a11yLabel: `${name || '名前'}、${preview.time}`,
           }}

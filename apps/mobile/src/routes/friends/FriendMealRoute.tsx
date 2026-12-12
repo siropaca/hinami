@@ -13,9 +13,12 @@ import {
   useFriendsLocal,
 } from './store'
 
-/** 友だちの食事, connected to the mock. Opening it counts as seen (the tab badge goes down). */
+/**
+ * 友だちの食事, connected to the mock. Opening it counts as seen (the tab badge goes down). Opened
+ * at a print (?item=, pressed in the feed), it scrolls there.
+ */
 export default function FriendMealRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, item } = useLocalSearchParams<{ id: string; item?: string }>()
   const router = useRouter()
   const { state, dispatch } = useMockStore()
   const local = useFriendsLocal()
@@ -45,6 +48,7 @@ export default function FriendMealRoute() {
   return (
     <FriendMealScreen
       vm={vm}
+      focusKey={item}
       burst={burst}
       onBack={() => router.back()}
       onMore={() =>

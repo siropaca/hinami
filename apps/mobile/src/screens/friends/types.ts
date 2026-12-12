@@ -29,9 +29,8 @@ export interface FriendFeedEntryVM extends FriendMarkVM {
   readonly id: string
   /** 11:40 */
   readonly time: string
+  /** Every item the friend shared; the row scrolls sideways past the third. */
   readonly prints: readonly FriendPrintVM[]
-  /** Items beyond the three prints shown. */
-  readonly more: number
   /** Not opened yet (counts toward the tab badge). */
   readonly unseen: boolean
   readonly a11yLabel: string

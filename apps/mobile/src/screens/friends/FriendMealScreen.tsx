@@ -1,6 +1,12 @@
-import { useState } from 'react'
-import { AccessibilityInfo, Pressable, View } from 'react-native'
+import { useRef, useState } from 'react'
+import {
+  AccessibilityInfo,
+  Pressable,
+  type ScrollViewInstance,
+  View,
+} from 'react-native'
 import { TextLink } from '../../components/Controls'
+import { FocusMark, useJumpToSpot } from '../../components/FocusSpot'
 import { FadeIn } from '../../components/Motion'
 import { NavBar, useTitleUnderRow } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
@@ -22,6 +28,8 @@ import type { FriendMealVM } from './types'
 /** Props of FriendMealScreen. */
 export interface FriendMealScreenProps {
   readonly vm: FriendMealVM
+  /** Opened at this print (pressed in the feed): scrolled to it, with a gold mark. */
+  readonly focusKey?: string
   readonly onBack?: () => void
   /** … : 通報. */
   readonly onMore?: () => void
@@ -46,6 +54,7 @@ export interface FriendMealScreenProps {
  */
 export function FriendMealScreen({
   vm,
+  focusKey,
   onBack,
   onMore,
   onStamp,
@@ -69,6 +78,23 @@ export function FriendMealScreen({
   const [pressCounts, setPressCounts] = useState<
     Readonly<Record<string, number>>
   >({})
+  const scroll = useRef<ScrollViewInstance>(null)
+  const listY = useRef<number | undefined>(undefined)
+  const printY = useRef<number | undefined>(undefined)
+  // The first print already shows under the heading: only later prints need the scroll.
+  const jumpTo = useJumpToSpot(
+    scroll,
+    focusKey !== vm.prints[0]?.key ? focusKey : undefined,
+  )
+  /**
+   * Where the focused print starts on the page, once it is known.
+   * @returns Its y, or undefined.
+   */
+  function focusY(): number | undefined {
+    if (listY.current === undefined || printY.current === undefined)
+      return undefined
+    return listY.current + printY.current
+  }
   // The page's title: the row says it again only once it has scrolled away.
   const pageTitle = useTitleUnderRow()
   return (
@@ -79,6 +105,7 @@ export function FriendMealScreen({
         scrolledTitle={{ text: vm.name, shown: pageTitle.under }}
       />
       <Screen
+        ref={scroll}
         bar
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
@@ -110,33 +137,52 @@ export function FriendMealScreen({
           </View>
         </View>
 
-        <View style={{ marginTop: s('space6'), gap: s('space8') }}>
+        <View
+          style={{ marginTop: s('space6'), gap: s('space8') }}
+          onLayout={(e) => {
+            listY.current = e.nativeEvent.layout.y
+            jumpTo(focusY())
+          }}
+        >
           {vm.prints.map((p, i) => (
-            <FadeIn key={p.key} index={i} style={{ gap: s('space3') }}>
-              {p.photo ? (
-                <OriginalPhoto
-                  photo={p.photo}
-                  width={width}
-                  maxHeight={screen * 1.25}
-                />
-              ) : (
-                <Slip
-                  name={p.name ?? ''}
-                  size={width}
-                  group={p.thumb.kindGroup}
-                />
-              )}
-              {p.name || p.memo ? (
-                <View style={{ gap: s('space1') }}>
-                  {p.name ? <Text variant="heading">{p.name}</Text> : null}
-                  {p.memo ? <Text variant="subhead">{p.memo}</Text> : null}
-                </View>
-              ) : (
-                <Text variant="footnote" color="inkSecondary">
-                  メモはありません
-                </Text>
-              )}
-            </FadeIn>
+            <View
+              key={p.key}
+              onLayout={
+                p.key === focusKey
+                  ? (e) => {
+                      printY.current = e.nativeEvent.layout.y
+                      jumpTo(focusY())
+                    }
+                  : undefined
+              }
+            >
+              <FadeIn index={i} style={{ gap: s('space3') }}>
+                {p.key === focusKey ? <FocusMark /> : null}
+                {p.photo ? (
+                  <OriginalPhoto
+                    photo={p.photo}
+                    width={width}
+                    maxHeight={screen * 1.25}
+                  />
+                ) : (
+                  <Slip
+                    name={p.name ?? ''}
+                    size={width}
+                    group={p.thumb.kindGroup}
+                  />
+                )}
+                {p.name || p.memo ? (
+                  <View style={{ gap: s('space1') }}>
+                    {p.name ? <Text variant="heading">{p.name}</Text> : null}
+                    {p.memo ? <Text variant="subhead">{p.memo}</Text> : null}
+                  </View>
+                ) : (
+                  <Text variant="footnote" color="inkSecondary">
+                    メモはありません
+                  </Text>
+                )}
+              </FadeIn>
+            </View>
           ))}
         </View>
 

@@ -1,4 +1,4 @@
-import { printGap, radius } from '@hinami/design'
+import { radius } from '@hinami/design'
 import { type ReactNode, useState } from 'react'
 import { Pressable, type TextStyle, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,6 +10,7 @@ import {
 import { Icon } from '../../components/Icon'
 import { ItemThumb } from '../../components/ItemThumb'
 import { TabWordmark } from '../../components/Logo'
+import { MealPrints } from '../../components/MealPrints'
 import { FadeIn, PressableScale } from '../../components/Motion'
 import { useSideBand } from '../../components/PhoneFrame'
 import { Thumb } from '../../components/Photo'
@@ -29,6 +30,7 @@ import { FieldHint } from '../../components/SheetParts'
 import { Slip } from '../../components/Slip'
 import { Text } from '../../components/Text'
 import { useSpace, useTextScale, useTheme } from '../../theme/theme'
+import type { MealFocus } from '../types'
 import { qty } from './format'
 import {
   type BackTab,
@@ -600,33 +602,31 @@ function NameFeature({
   )
 }
 
-/** One meal under 店と地域: the place, when, and its prints. */
+/**
+ * One meal under 店と地域: the place, when, what was eaten, then all of its prints in a row that
+ * scrolls sideways, as on 日々. The words open 食事の詳細 at its top; a print opens it at that
+ * print.
+ */
 function MealHitRow({
   meal,
   onPress,
-  size,
 }: {
   readonly meal: MealHitVM
-  readonly onPress?: (mealId: string) => void
-  /** Print size; by default four prints fill the line. */
-  readonly size?: number
+  readonly onPress?: (mealId: string, at?: MealFocus) => void
 }) {
   const s = useSpace()
   const width = useContentWidth()
   const stacked = useTextScale() >= 1.3
-  const gap = s(printGap)
-  const columns = gridColumns(4, width)
-  const print = size ?? Math.floor((width - gap * (columns - 1)) / columns)
   const selected = useSpreadSelected(meal.mealId)
   return (
-    <PressableScale
-      onPress={() => onPress?.(meal.mealId)}
-      accessibilityRole="button"
-      accessibilityLabel={meal.a11yLabel}
-      {...selectedA11y(selected)}
-      style={{ gap: s('space2') }}
-    >
-      <View style={{ gap: 1 }}>
+    <View style={{ gap: s('space2') }}>
+      <PressableScale
+        onPress={() => onPress?.(meal.mealId)}
+        accessibilityRole="button"
+        accessibilityLabel={meal.a11yLabel}
+        {...selectedA11y(selected)}
+        style={{ gap: 1 }}
+      >
         {meal.dateLead && !stacked ? (
           <View
             style={{
@@ -661,21 +661,17 @@ function MealHitRow({
             color="inkSecondary"
           />
         ) : null}
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap }}>
-        {meal.thumbs.map((t) => (
-          <ItemThumb key={t.itemId} t={t} size={print} showKind />
-        ))}
-        {meal.more > 0 ? (
-          <Text
-            variant="caption"
-            color="inkSecondary"
-            style={{ marginLeft: s('space2') }}
-          >{`ほか${qty(meal.more, '品')}`}</Text>
-        ) : null}
-      </View>
+      </PressableScale>
+      {/* Four fill the line: the results are many, so their prints are smaller than 日々'. */}
+      <MealPrints
+        thumbs={meal.thumbs}
+        mealPhotos={meal.mealPhotos}
+        width={width}
+        columns={gridColumns(4, width)}
+        onOpen={onPress ? (at) => onPress(meal.mealId, at) : undefined}
+      />
       <SelectionRibbon selected={selected} />
-    </PressableScale>
+    </View>
   )
 }
 
@@ -685,7 +681,7 @@ function MonthBlock({
   onMeal,
 }: {
   readonly month: MonthHitVM
-  readonly onMeal?: (mealId: string) => void
+  readonly onMeal?: (mealId: string, at?: MealFocus) => void
 }) {
   const s = useSpace()
   const stacked = useTextScale() >= 1.3
@@ -723,7 +719,8 @@ function MonthBlock({
 interface ResultHandlers {
   readonly onKind?: (kindId: string, sub?: string) => void
   readonly onItem?: (itemId: string) => void
-  readonly onMeal?: (mealId: string) => void
+  /** Opens 食事の詳細, at a print when one of a meal's prints was pressed. */
+  readonly onMeal?: (mealId: string, at?: MealFocus) => void
 }
 
 /**

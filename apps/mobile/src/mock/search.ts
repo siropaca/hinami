@@ -20,7 +20,13 @@ import type {
   SearchPageVM,
 } from '../screens/search/types'
 import { kinds } from './data'
-import { kindName, placeTitle, selectKindPage, thumbOf } from './selectors'
+import {
+  kindName,
+  mealPhotosOf,
+  placeTitle,
+  selectKindPage,
+  thumbOf,
+} from './selectors'
 import type { MockState } from './store'
 
 /*
@@ -381,8 +387,8 @@ function mealHit(
     mealId: meal.id,
     memo,
     items: itemLine(its),
-    thumbs: its.slice(0, 4).map(thumbOf),
-    more: Math.max(0, its.length - 4),
+    thumbs: its.map(thumbOf),
+    mealPhotos: mealPhotosOf(meal),
     a11yLabel: `${title}、${day} ${time}、${itemLine(its)}`,
   }
   if (dateTitle) {

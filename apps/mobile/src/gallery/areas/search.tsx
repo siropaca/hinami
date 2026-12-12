@@ -228,7 +228,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'search-results-all',
     area: 'search',
     title: '検索の結果 (「ラーメン」 · 3つの節)',
-    note: '種類のページ → 名前 (同じ名前は1行に回数) → 店と地域 (月の見出しとまとめ)。カタカナの「ラーメン」で、ひらがなの「らーめん 凪」にも合う',
+    note: '種類のページ → 名前 (同じ名前は1行に回数) → 店と地域 (月の見出しとまとめ)。店と地域の食事は、日々と同じく、すべての写真を並べて横にスクロールし、押すとその写真の位置で開く。カタカナの「ラーメン」で、ひらがなの「らーめん 凪」にも合う',
     wide: (s) => searchSpread(s, 'ラーメン', 'tabBar'),
     render: (s) => search(s, 'ラーメン', 'tabBar'),
   },

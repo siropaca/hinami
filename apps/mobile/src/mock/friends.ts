@@ -649,8 +649,7 @@ function feedEntry(
     ...markOf(f),
     id: m.id,
     time,
-    prints: prints.slice(0, 3),
-    more: Math.max(0, prints.length - 3),
+    prints,
     unseen,
     a11yLabel: [
       unseen ? '新しい食事' : undefined,
@@ -719,7 +718,6 @@ export function selectFriendsTab(
               id: m.id,
               time: m.time,
               prints: m.prints,
-              more: 0,
               unseen: false,
               a11yLabel: '',
             })),

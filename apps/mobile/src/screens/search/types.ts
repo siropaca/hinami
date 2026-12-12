@@ -1,6 +1,7 @@
 /**
  * View models of 検索. Screens only draw these; src/mock/search.ts builds them.
  */
+import type { Photo } from '@hinami/domain'
 import type { ThumbVM } from '../types'
 
 /** The part of a text that matched what was typed (UTF-16 offsets, end exclusive). */
@@ -73,8 +74,10 @@ export interface MealHitVM {
   readonly memo?: HitTextVM
   /** What was eaten: 而今 純米吟醸、十四代 本丸 ほか2品. */
   readonly items: string
+  /** Every item, the ones the word was found in first; the row scrolls sideways past four. */
   readonly thumbs: readonly ThumbVM[]
-  readonly more: number
+  /** The meal's own photos (a menu, the shop), after the items as on 日々. */
+  readonly mealPhotos: readonly Photo[]
   /** Read as one: 麺屋 ひかり、11月28日 土曜日 12:20、1品. */
   readonly a11yLabel: string
 }

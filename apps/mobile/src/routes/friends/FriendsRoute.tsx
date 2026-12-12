@@ -13,8 +13,11 @@ export default function FriendsRoute() {
   return (
     <FriendsScreen
       vm={selectFriendsTab(state, local)}
-      onOpenMeal={(id) =>
-        router.push({ pathname: '/friend-meal/[id]', params: { id } })
+      onOpenMeal={(id, item) =>
+        router.push({
+          pathname: '/friend-meal/[id]',
+          params: item ? { id, item } : { id },
+        })
       }
       onThreads={() => router.push('/threads')}
       onFriendList={() => router.push('/friend-list')}

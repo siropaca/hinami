@@ -1,18 +1,13 @@
 import { printGap } from '@hinami/design'
 import type { Feeling } from '@hinami/domain'
-import { useEffect, useRef, useState } from 'react'
-import {
-  Animated,
-  Pressable,
-  type ScrollViewInstance,
-  View,
-} from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useRef, useState } from 'react'
+import { Pressable, type ScrollViewInstance, View } from 'react-native'
 import { TextLink } from '../components/Controls'
 import { FeelingRow, FeelingStamp } from '../components/FeelingStamp'
+import { FocusMark, useJumpToSpot } from '../components/FocusSpot'
 import { Icon } from '../components/Icon'
 import { FadeIn } from '../components/Motion'
-import { NavBar, useNavBarSpace, useTitleUnderRow } from '../components/NavBar'
+import { NavBar, useTitleUnderRow } from '../components/NavBar'
 import { OriginalPhoto, Thumb } from '../components/Photo'
 import { PreviousLine } from '../components/PreviousLine'
 import {
@@ -23,7 +18,7 @@ import {
 } from '../components/Screen'
 import { Slip } from '../components/Slip'
 import { Text } from '../components/Text'
-import { useSpace, useTheme } from '../theme/theme'
+import { useSpace } from '../theme/theme'
 import type { MealVM } from './types'
 
 /**
@@ -72,40 +67,6 @@ export function FeelingPick({
   )
 }
 
-/**
- * A short gold line in the margin beside the item a record was opened at (from a kind's page,
- * a ranking, 前にも or search). Gold is the color of what was chosen; it fades after a moment
- * so the page returns to plain paper.
- */
-function FocusMark() {
-  const { colors, reduceMotion } = useTheme()
-  const s = useSpace()
-  const v = useRef(new Animated.Value(1)).current
-  useEffect(() => {
-    Animated.timing(v, {
-      toValue: 0,
-      delay: 1800,
-      duration: reduceMotion ? 0 : 700,
-      useNativeDriver: true,
-    }).start()
-  }, [v, reduceMotion])
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: -11,
-        top: s(6),
-        width: 2,
-        height: s('space5'),
-        borderRadius: 1,
-        backgroundColor: colors.gold,
-        opacity: v,
-      }}
-    />
-  )
-}
-
 /** Props of MealScreen. */
 export interface MealScreenProps {
   readonly vm: MealVM
@@ -150,43 +111,29 @@ export function MealScreen({
   const s = useSpace()
   const width = useContentWidth()
   const screen = useScreenWidth()
-  const insets = useSafeAreaInsets()
-  const navBarHeight = useNavBarSpace()
   const scroll = useRef<ScrollViewInstance>(null)
   const listY = useRef<number | undefined>(undefined)
   const itemY = useRef<number | undefined>(undefined)
   const photosY = useRef<number | undefined>(undefined)
-  const done = useRef(false)
   const photosFocused =
     focusMealPhotoId !== undefined &&
     vm.mealPhotos.some((p) => p.id === focusMealPhotoId)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new focus means a new jump
-  useEffect(() => {
-    done.current = false
-    jump()
-  }, [focusItemId, focusMealPhotoId])
+  // The first item already shows under the meal's heading: only later items need the scroll.
+  const spot = photosFocused
+    ? 'mealPhotos'
+    : focusItemId !== vm.items[0]?.id
+      ? focusItemId
+      : undefined
+  const jumpTo = useJumpToSpot(scroll, spot)
   /**
    * Where the focused spot starts on the page, once it is known.
    * @returns The y of the item or of the meal's photos, or undefined.
    */
   function focusY(): number | undefined {
     if (photosFocused) return photosY.current
-    // The first item already shows under the meal's heading: only later items need the scroll.
-    if (!focusItemId || vm.items[0]?.id === focusItemId) return undefined
     if (listY.current === undefined || itemY.current === undefined)
       return undefined
     return listY.current + itemY.current
-  }
-  /** Scrolls to the focused item (or the meal's photos) once its position is known. */
-  function jump() {
-    const y = focusY()
-    if (done.current || y === undefined) return
-    done.current = true
-    scroll.current?.scrollTo({
-      // Below the status bar and the navigation bar, which lie over the page.
-      y: Math.max(0, y - insets.top - navBarHeight - s('space4')),
-      animated: false,
-    })
   }
   // The page's title: the row says it again only once it has scrolled away.
   const pageTitle = useTitleUnderRow()
@@ -232,7 +179,7 @@ export function MealScreen({
           style={{ marginTop: s('space6'), gap: s('space8') }}
           onLayout={(e) => {
             listY.current = e.nativeEvent.layout.y
-            jump()
+            jumpTo(focusY())
           }}
         >
           {vm.items.map((it) => {
@@ -245,7 +192,7 @@ export function MealScreen({
                   it.id === focusItemId
                     ? (e) => {
                         itemY.current = e.nativeEvent.layout.y
-                        jump()
+                        jumpTo(focusY())
                       }
                     : undefined
                 }
@@ -319,7 +266,7 @@ export function MealScreen({
             style={{ marginTop: s('space6') }}
             onLayout={(e) => {
               photosY.current = e.nativeEvent.layout.y + s('space6')
-              jump()
+              jumpTo(focusY())
             }}
           >
             <Rule style={{ marginBottom: s('space6') }} />
