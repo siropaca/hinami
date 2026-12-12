@@ -30,9 +30,12 @@ export default function NameRoute() {
           const name = draft.trim()
           if (!name) return
           friendsDispatch({ type: 'setName', name })
-          if (next === 'show') router.replace('/qr-show')
-          else if (next === 'scan') router.replace('/qr-scan')
-          else router.back()
+          if (next === 'scan') router.replace('/qr-scan')
+          else {
+            router.back()
+            // QR コードを見せる is a page of the friends tab, not a modal over this one.
+            if (next === 'show') router.push('/qr-show')
+          }
         }}
       />
     </>

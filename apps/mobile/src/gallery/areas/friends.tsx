@@ -454,28 +454,30 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'qr-show',
     area: 'friends',
+    tab: 'friends',
     title: 'QR コードを見せる',
-    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で期限が切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から',
+    note: 'いつも明るい紙に墨の QR。見せるたびに変わり、5分で期限が切れて替わる。残りの時間は墨の細い線で、両端から真ん中へなめらかに縮む (残りだけを描き、溝は描かない)。現れるときは上から刷られるように。名前を変えるのは設定から。友だちのタブのページとして開き、左上は戻る (× ではない)。上に「QR コードを見せる」の題を置き、ほかのページと同じ所から始める',
     wide: (s) => (
       <QrShowSpread
         vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}
         animate={false}
-        onClose={noop}
+        onBack={noop}
       />
     ),
     render: (s) => (
       <QrShowScreen
         vm={selectQrShow(s, initialFriendsLocal, 'gallery-qr', 272)}
         animate={false}
-        onClose={noop}
+        onBack={noop}
       />
     ),
   },
   {
     id: 'qr-show-connected',
     area: 'friends',
+    tab: 'friends',
     title: 'QR コードを見せる (読み取られた)',
-    note: '相手が「友だちになる」を押すと、その場で知らせる。朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。シェアの既定が「自分だけ」なら、これから記録する食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「閉じる」は出さない)',
+    note: '相手が「友だちになる」を押すと、その場で知らせる。朱の友だちの印の2つの半分 (2 人の分) が寄ってきて、真ん中の細いすき間が閉じ、会った日の入った1つの印になる。割印のように (動きを減らす設定では動かさず、そろった印だけ。ここはそろったあとの形)。シェアの既定が「自分だけ」なら、これから記録する食事を見せるかを1度だけ聞く (どちらも選んでいない状態で出し、答えるまで「完了」は出さない)',
     variants: ['light', 'dark', 'large'],
     wide: (s) => (
       <QrShowSpread
@@ -487,7 +489,7 @@ export const entries: readonly GalleryEntry[] = [
           mockNewFriend,
           {},
         )}
-        onClose={noop}
+        onBack={noop}
         animate={false}
       />
     ),
@@ -501,7 +503,7 @@ export const entries: readonly GalleryEntry[] = [
           mockNewFriend,
           {},
         )}
-        onClose={noop}
+        onBack={noop}
         animate={false}
       />
     ),
@@ -509,8 +511,9 @@ export const entries: readonly GalleryEntry[] = [
   {
     id: 'qr-show-connected-answered',
     area: 'friends',
+    tab: 'friends',
     title: 'QR コードを見せる (読み取られた · 見せると答えた)',
-    note: '答えは1文で返し、「閉じる」と、その下に控えめなボタンで「続けて QR コードを表示」を出す。既定は設定の「友だち」になる',
+    note: '答えは1文で返し、「完了」(このページから戻る) と、その下に控えめなボタンで「続けて QR コードを表示」を出す。既定は設定の「友だち」になる',
     variants: ['light', 'dark'],
     wide: (s) => (
       <QrShowSpread
@@ -524,7 +527,7 @@ export const entries: readonly GalleryEntry[] = [
             answer: 'friends',
           },
         )}
-        onClose={noop}
+        onBack={noop}
         animate={false}
       />
     ),
@@ -538,7 +541,7 @@ export const entries: readonly GalleryEntry[] = [
           mockNewFriend,
           { answer: 'friends' },
         )}
-        onClose={noop}
+        onBack={noop}
         animate={false}
       />
     ),

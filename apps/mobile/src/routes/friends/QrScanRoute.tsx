@@ -1,4 +1,4 @@
-import { Stack, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import {
@@ -23,6 +23,8 @@ const readAfterMs = 1600
  */
 export default function QrScanRoute() {
   const router = useRouter()
+  // Opened from QR コードを見せる (読み取る側になる): that page is under the camera.
+  const { from } = useLocalSearchParams<{ from?: 'show' }>()
   const { state } = useMockStore()
   const local = useFriendsLocal()
   const { settings, dispatch: settingsDispatch } = useSettings()
@@ -61,7 +63,12 @@ export default function QrScanRoute() {
           setShare({ answer })
         }}
         onRetry={() => setPhase('scanning')}
-        onShowMine={() => router.replace('/qr-show')}
+        onShowMine={() => {
+          // QR コードを見せる is a page of the friends tab: close the camera, then open it (or
+          // only close, when the camera was opened from it).
+          router.back()
+          if (from !== 'show') router.push('/qr-show')
+        }}
       />
     </>
   )

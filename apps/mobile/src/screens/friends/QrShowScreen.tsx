@@ -10,9 +10,9 @@ import {
 import { FadeIn } from '../../components/Motion'
 import {
   NavBar,
-  navBarHeight,
   pageTopGap,
   useNavBarSpace,
+  useTitleUnderRow,
 } from '../../components/NavBar'
 import { PersonMark } from '../../components/PersonMark'
 import { bottomEdge, Screen, useContentWidth } from '../../components/Screen'
@@ -27,7 +27,8 @@ import type { QrShowVM, ShareChoice } from './types'
 /** Props of QrShowScreen. */
 export interface QrShowScreenProps {
   readonly vm: QrShowVM
-  readonly onClose?: () => void
+  /** Back to the page it was opened from (戻る, and 完了 once someone read the code). */
+  readonly onBack?: () => void
   readonly onScan?: () => void
   /** After someone connected: show a fresh code for the next person. */
   readonly onShowAgain?: () => void
@@ -49,14 +50,19 @@ function clock(sec: number): string {
   return `${m}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`
 }
 
+/** The page's title, at its head and in the row once it has scrolled away. */
+const pageTitleText = 'QR コードを見せる'
+
 /**
  * QR コードを見せる: the code to be read in person. Showing it is the request; the friend who
  * reads it and presses 友だちになる accepts. The code changes every time and expires in a few
- * minutes, so a screenshot that travels cannot bring strangers in.
+ * minutes, so a screenshot that travels cannot bring strangers in. A page of the friends tab, not
+ * a modal: 戻る at the top left and the page's title under it, as the friend list it is opened
+ * from (2026-12-12, the maker: 「このページはバツじゃなくてページとして扱い戻るにして」).
  */
 export function QrShowScreen({
   vm,
-  onClose,
+  onBack,
   onScan,
   onShowAgain,
   onShare,
@@ -65,18 +71,29 @@ export function QrShowScreen({
 }: QrShowScreenProps) {
   const s = useSpace()
   const width = useContentWidth()
+  const pageTitle = useTitleUnderRow()
   return (
     <View style={{ flex: 1 }}>
-      <NavBar onClose={onClose} />
+      <NavBar
+        onBack={onBack}
+        scrolledTitle={{ text: pageTitleText, shown: pageTitle.under }}
+      />
       <Screen
-        withChrome={false}
         bar
+        onScroll={pageTitle.onScroll}
         contentStyle={vm.connected ? { flexGrow: 1 } : undefined}
       >
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          onLayout={pageTitle.onTitleLayout}
+        >
+          {pageTitleText}
+        </Text>
         {vm.connected ? (
           <Connected
             vm={vm}
-            onClose={onClose}
+            onDone={onBack}
             onShowAgain={onShowAgain}
             onShare={onShare}
             meet={
@@ -90,7 +107,7 @@ export function QrShowScreen({
             }
           />
         ) : (
-          <View style={{ alignItems: 'center' }}>
+          <View style={{ alignItems: 'center', marginTop: s('space6') }}>
             <CodeCard
               vm={vm}
               card={Math.min(width, 300)}
@@ -161,7 +178,6 @@ function CodeCard({
         <Text
           variant="title"
           align="center"
-          accessibilityRole="header"
           accessibilityLabel={`${vm.myName}の QR コード`}
         >
           {vm.myName}
@@ -213,11 +229,11 @@ const spreadCardMax = 360
  * on the left page, to be held out to the friend; on the right page what to do and the way to
  * become the one who reads, at the foot of the page. Once read, the friends seal joining is the
  * left page, and what changes, the question after becoming friends and the buttons are the right
- * page. × is the first button of the side band.
+ * page. 戻る is the first button of the side band.
  */
 export function QrShowSpread({
   vm,
-  onClose,
+  onBack,
   onScan,
   onShowAgain,
   onShare,
@@ -244,11 +260,11 @@ export function QrShowSpread({
       }
       right={
         <View style={{ flex: 1 }}>
-          <NavBar onClose={onClose} />
+          <NavBar onBack={onBack} />
           {vm.connected ? (
             <ConnectedAnswer
               vm={vm}
-              onClose={onClose}
+              onDone={onBack}
               onShowAgain={onShowAgain}
               onShare={onShare}
             />
@@ -259,7 +275,7 @@ export function QrShowSpread({
               }
             >
               <Text variant="title" accessibilityRole="header">
-                QR コードを見せる
+                {pageTitleText}
               </Text>
               <Text variant="body" color="inkSecondary">
                 {howToRead}
@@ -414,13 +430,13 @@ function TimeLeft({
  */
 function Connected({
   vm,
-  onClose,
+  onDone,
   onShowAgain,
   onShare,
   meet,
 }: {
   readonly vm: QrShowVM
-  readonly onClose?: () => void
+  readonly onDone?: () => void
   readonly onShowAgain?: () => void
   readonly onShare?: (choice: ShareChoice) => void
   /** The two meeting: the halves of the friends seal joining. */
@@ -438,7 +454,7 @@ function Connected({
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingBottom: navBarHeight,
+        paddingVertical: s('space6'),
       }}
     >
       {meet}
@@ -477,7 +493,7 @@ function Connected({
           index={5}
           style={{ marginTop: s('space8'), alignSelf: 'stretch' }}
         >
-          <ConnectedButtons onClose={onClose} onShowAgain={onShowAgain} />
+          <ConnectedButtons onDone={onDone} onShowAgain={onShowAgain} />
         </FadeIn>
       )}
     </View>
@@ -497,19 +513,20 @@ function connectedNote(name: string, asking: boolean): string {
 }
 
 /**
- * The way on after someone read the code: close, or show a fresh code for the next person.
+ * The way on after someone read the code: 完了 goes back from the page, or show a fresh code for
+ * the next person.
  * @returns Buttons.
  */
 function ConnectedButtons({
-  onClose,
+  onDone,
   onShowAgain,
 }: {
-  readonly onClose?: () => void
+  readonly onDone?: () => void
   readonly onShowAgain?: () => void
 }) {
   return (
     <ButtonStack secondary="続けて QR コードを表示" onSecondary={onShowAgain}>
-      <PrimaryButton label="閉じる" onPress={onClose} />
+      <PrimaryButton label="完了" onPress={onDone} />
     </ButtonStack>
   )
 }
@@ -546,12 +563,12 @@ function ConnectedMarks({
  */
 function ConnectedAnswer({
   vm,
-  onClose,
+  onDone,
   onShowAgain,
   onShare,
 }: {
   readonly vm: QrShowVM
-  readonly onClose?: () => void
+  readonly onDone?: () => void
   readonly onShowAgain?: () => void
   readonly onShare?: (choice: ShareChoice) => void
 }) {
@@ -565,7 +582,7 @@ function ConnectedAnswer({
     <SpreadPage
       foot={
         waiting ? undefined : (
-          <ConnectedButtons onClose={onClose} onShowAgain={onShowAgain} />
+          <ConnectedButtons onDone={onDone} onShowAgain={onShowAgain} />
         )
       }
     >

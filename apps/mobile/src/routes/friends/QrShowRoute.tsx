@@ -1,5 +1,5 @@
 import type { Friend } from '@hinami/domain'
-import { Stack, useRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import {
   mockNewFriend,
@@ -22,7 +22,8 @@ function newSeed(): string {
 }
 
 /**
- * QR コードを見せる. The code renews itself when it expires. In the mock, pressing the code
+ * QR コードを見せる, a page of the friends tab (戻る, not ×). 読み取る側になる opens the camera over
+ * it, so closing the camera comes back here. The code renews itself when it expires. In the mock, pressing the code
  * stands in for a friend reading it and pressing 友だちになる (production learns it from the
  * server and sends the push notification 友だちになりました).
  */
@@ -52,31 +53,30 @@ export default function QrShowRoute() {
       router.replace({ pathname: '/friend-name', params: { next: 'show' } })
   }, [local.myName, router])
   return (
-    <>
-      <Stack.Screen options={{ presentation: 'modal' }} />
-      <QrShowScreen
-        vm={selectQrShow(state, local, seed, left, connected, share)}
-        onClose={() => router.back()}
-        onScan={() => router.replace('/qr-scan')}
-        onCodePress={() => {
-          if (shouldAskShare(local, settings.shareDefault)) {
-            setShare({})
-            friendsDispatch({ type: 'askShare' })
-          }
-          friendsDispatch({ type: 'addFriend', friend: mockNewFriend })
-          setConnected(mockNewFriend)
-        }}
-        onShare={(answer) => {
-          settingsDispatch({ type: 'setShareDefault', value: answer })
-          setShare({ answer })
-        }}
-        onShowAgain={() => {
-          setShare(undefined)
-          setConnected(undefined)
-          setSeed(newSeed())
-          setLeft(qrLifetimeSec)
-        }}
-      />
-    </>
+    <QrShowScreen
+      vm={selectQrShow(state, local, seed, left, connected, share)}
+      onBack={() => router.back()}
+      onScan={() =>
+        router.push({ pathname: '/qr-scan', params: { from: 'show' } })
+      }
+      onCodePress={() => {
+        if (shouldAskShare(local, settings.shareDefault)) {
+          setShare({})
+          friendsDispatch({ type: 'askShare' })
+        }
+        friendsDispatch({ type: 'addFriend', friend: mockNewFriend })
+        setConnected(mockNewFriend)
+      }}
+      onShare={(answer) => {
+        settingsDispatch({ type: 'setShareDefault', value: answer })
+        setShare({ answer })
+      }}
+      onShowAgain={() => {
+        setShare(undefined)
+        setConnected(undefined)
+        setSeed(newSeed())
+        setLeft(qrLifetimeSec)
+      }}
+    />
   )
 }
