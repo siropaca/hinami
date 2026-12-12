@@ -15,13 +15,19 @@ export interface MealActionsSheetProps {
   /** Changes who sees this meal (this meal only; the default is in the settings). */
   readonly onShareChange?: (share: MealShare) => void
   readonly onAddItem?: () => void
+  /**
+   * 品をすべて1品にまとめる (a course kept as one item): only when the meal has two items or
+   * more. A meal-wide act, so it stands here and not in an item's 「…」, where ほかの品とまとめる
+   * joins one item to another (2026-12-12, the maker: the two read alike side by side).
+   */
+  readonly onMergeAll?: () => void
   readonly onSplit?: () => void
   readonly onDelete?: () => void
 }
 
 /**
  * The 「…」 of a meal: tending a record after the fact (編集する, who sees it, adding an item,
- * splitting the meal) and, last, deleting it with one calm confirmation. 見せる人 shows, faintly
+ * keeping all its items as one, splitting the meal) and, last, deleting it with one calm confirmation. 見せる人 shows, faintly
  * at its right, who sees the meal now, so it is known without opening it (2026-12-10, the
  * maker: 見せる人にはここで現在の状態を薄く見たい). Opening it chooses for this meal, in the
  * same sheet; choosing comes back to the list with the new answer in the row.
@@ -84,6 +90,16 @@ export function MealActionsSheet(props: MealActionsSheetProps) {
       <Rule />
       <ListRow icon="plus" label="品を足す" onPress={props.onAddItem} />
       <Rule />
+      {props.onMergeAll ? (
+        <>
+          <ListRow
+            icon="merge"
+            label="品をすべて1品にまとめる"
+            onPress={props.onMergeAll}
+          />
+          <Rule />
+        </>
+      ) : null}
       <ListRow icon="split" label="食事を分ける" onPress={props.onSplit} />
       <Rule />
       <ListRow

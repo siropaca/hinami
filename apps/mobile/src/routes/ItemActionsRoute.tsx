@@ -37,7 +37,6 @@ export default function ItemActionsRoute() {
                     })
                 : undefined
             }
-            onMergeAll={several ? () => router.back() : undefined}
             onExclude={() => router.back()}
             onDelete={() => {
               dispatch({ type: 'deleteItem', itemId: item.id })

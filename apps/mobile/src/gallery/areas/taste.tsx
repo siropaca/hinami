@@ -324,7 +324,7 @@ export const entries: readonly GalleryEntry[] = [
     id: 'item-actions',
     area: 'taste',
     title: '品の「…」',
-    note: '食事の詳細で、品の名前の右の「…」から。編集する、ほかの品とまとめる (品を選ぶシート。2 品以上の食事)、1 品にまとめる (2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
+    note: '食事の詳細で、品の名前の右の「…」から。編集する、ほかの品とまとめる (品を選ぶシート。2 品以上の食事)、好みに入れない、この品を消す (確かめてから)。食事の右上の「…」と同じ形',
     wideTab: 'days',
     wide: (s) =>
       overMealSpread(
@@ -332,7 +332,6 @@ export const entries: readonly GalleryEntry[] = [
         <ItemActionsSheet
           title={selectMeal(s, 'm-1128-kuraya')?.items[1]?.name ?? '品'}
           onMerge={noop}
-          onMergeAll={noop}
         />,
       ),
     render: (s) => {
@@ -345,7 +344,6 @@ export const entries: readonly GalleryEntry[] = [
               <ItemActionsSheet
                 title={vm?.items[1]?.name ?? '品'}
                 onMerge={() => {}}
-                onMergeAll={() => {}}
               />
             </SheetFrame>
           </View>

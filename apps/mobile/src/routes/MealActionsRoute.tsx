@@ -40,6 +40,8 @@ export default function MealActionsRoute() {
               router.back()
               router.push('/camera')
             }}
+            // The mock keeps items with one photo each: choosing only closes the sheet.
+            onMergeAll={vm.items.length > 1 ? () => router.back() : undefined}
             onSplit={() => {
               router.back()
               router.push({

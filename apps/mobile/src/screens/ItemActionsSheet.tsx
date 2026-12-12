@@ -12,8 +12,6 @@ export interface ItemActionsSheetProps {
   readonly onEdit?: () => void
   /** ほかの品とまとめる (opens 品を選ぶ): only when the meal has another item. */
   readonly onMerge?: () => void
-  /** 1 品にまとめる (a course kept as one item): only when the meal has two items or more. */
-  readonly onMergeAll?: () => void
   readonly onExclude?: () => void
   readonly onDelete?: () => void
 }
@@ -69,16 +67,6 @@ export function ItemActionsSheet(props: ItemActionsSheetProps) {
             icon="merge"
             label="ほかの品とまとめる"
             onPress={props.onMerge}
-          />
-        </>
-      ) : null}
-      {props.onMergeAll ? (
-        <>
-          <Rule />
-          <ListRow
-            icon="merge"
-            label="1 品にまとめる"
-            onPress={props.onMergeAll}
           />
         </>
       ) : null}
