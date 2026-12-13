@@ -1,0 +1,53 @@
+| 番号 | かな   | 判定     | 理由 (1 行)                                                                                                                                                                                                                                  |
+| ---: | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|    1 | あみお | 使えない | [「めぐる」](https://maoridictionary.co.nz/word/13003)は正しいが、「網を」と完全に同音で、助詞の先に続きが欲しくなる。                                                                                                                       |
+|    2 | あもな | 使える   | 母音がゆったり開き、親しみやすい。[「おばあちゃん」](https://hiztegiak.elhuyar.eus/eu_es/amona)を好みの覚え手に見立てる物語に人の温かさがある。                                                                                              |
+|    3 | いえり | 使える   | 軽く一息で言え、店の種類も浮かばない。[「きのう」](https://www.treccani.it/vocabolario/ieri/)という身近な意味を知ると、記録する理由がすぐに分かる。                                                                                          |
+|    4 | いりり | 使えない | [「経験」](https://repository.ui.edu.ng/server/api/core/bitstreams/3e9ad075-aed5-46d7-8f7b-47306cf6b9a9/content#page=19)は正しいが、イ段だけでリを二度繰り返すため、舌がもつれやすく幼い。                                                   |
+|    5 | うくす | 使えない | [「好み」](https://en.wiktionary.org/wiki/ukus#Serbo-Croatian)は的確だが、ウ段が三つ重なり、クの母音も無声化しやすく、音の輪郭が弱い。                                                                                                       |
+|    6 | うゆむ | 使えない | [「調和・相性」](https://en.wiktionary.org/wiki/uyum#Turkish)は合うが、ウ・ユ・ムが同じ口の構えに偏り、聞き取って復唱しにくい。                                                                                                              |
+|    7 | えなら | 使えない | 「え、なら」と会話に切れる。[「ツバメ」](https://hiztegiak.elhuyar.eus/eu_es/enara)は正しいが、毎年同じ軒先に帰るという[断定も強い](https://kawasemi.main.jp/research/tubame/answer2.html)。                                                 |
+|    8 | おりむ | 使える   | 静かな響きで業種を選ばず、[「かつて」と詩語の「いつか」](https://en.wiktionary.org/wiki/olim#Latin)が、記録を残す過去と未来をきれいに結ぶ。                                                                                                  |
+|    9 | かむす | 使えない | [「辞書」](https://kbbi.web.id/kamus)の比喩は秀逸だが、食の文脈では「噛む」が先に立ち、語尾のスが付け足しに聞こえる。                                                                                                                        |
+|   10 | かれむ | 使える   | 音に起伏があり、一語として収まりがよい。[「筆記具」と「リストの一項目」](https://en.wiktionary.org/wiki/kalem#Turkish)の二義が効く。「一品」は記録の一項目という比喩。                                                                       |
+|   11 | きえり | 使えない | [「舌」と「言語」](https://en.wiktionary.org/wiki/kieli#Finnish)の二義は魅力的だが、「消え」が耳に残り、大切な記録を預ける名前として気になる。                                                                                               |
+|   12 | くぬろ | 使えない | [「相棒」](https://en.wiktionary.org/wiki/kunulo#Esperanto)は合うが、クヌの重い出だしからロへの移りがぎこちなく、初見の親しみが弱い。                                                                                                        |
+|   13 | けるた | 使える   | ルを挟むリズムが明快で復唱しやすい。[「一回」](https://en.wiktionary.org/wiki/kerta#Finnish)が同じ品も毎回残す価値を伝える。[国内同名のソフトウェア会社](https://certa.co.jp/company.php)には留意。                                          |
+|   14 | さふら | 使えない | [「収穫」](https://dicionario.priberam.org/safra)は正しいが、食の名前として聞くと「サフラン」の末尾を落としたようで、香辛料の印象が強い。                                                                                                    |
+|   15 | さむれ | 使えない | [「集める」](https://en.wiktionary.org/wiki/samle#Norwegian_Nynorsk)は合うが、「寒い」の語幹が立ち、写真の話では「サムネ」とも聞き違えやすい。                                                                                               |
+|   16 | せちき | 使えない | チ・キが続いて発音がせわしない。[「選集」](https://tureng.com/en/turkish-english/se%C3%A7ki)の物語も、合わなかった品まで残す帳面の幅を狭める。                                                                                               |
+|   17 | せちむ | 使えない | [「選択」](https://en.wiktionary.org/wiki/se%C3%A7im#Turkish)は正しいが、セチの鋭さとムのこもり方がちぐはぐで、繰り返し呼ぶ名前になじみにくい。                                                                                              |
+|   18 | せらた | 使える   | 滑らかな出だしをタが締める。[「ページをめくって眺める」](https://fi.wiktionary.org/wiki/selata)が、写真の記録を見返す楽しみにそのまま重なる。                                                                                                |
+|   19 | せれら | 使える   | レからラへの母音の変化が軽やか。[「食欲」と「好み」](https://prpm.dbp.gov.my/Cari1?d=202792&keyword=selera)を一語で言える由来に、このアプリならではの納得感がある。                                                                          |
+|   20 | そりと | 使える   | 三拍が明瞭で落ち着きがあり、[注文の「いつもの」](https://www.treccani.it/vocabolario/solito/)という場面だけで、好みを覚えてくれる価値が伝わる。                                                                                              |
+|   21 | たらむ | 使える   | 大きく開いてムで収まり、異国の語として覚えやすい。[食べ物も飲み物ものせる盆](https://prpm.dbp.gov.my/Cari1?d=10456&keyword=talam)という見立てに偏りがない。                                                                                  |
+|   22 | たりな | 使えない | [「物語」](https://en.wiktionary.org/wiki/tarina#Finnish)は正しいが、「足りない」の言いさしが強く、食事の記録に不足感を持ち込む。                                                                                                            |
+|   23 | たりひ | 使えない | [「年代記」](https://en.wiktionary.org/wiki/tarihi#Swahili)は正しいが、リヒの終わりが弱く、「日」を使った和風の造語にも聞こえる。                                                                                                            |
+|   24 | てねお | 使える   | テネの反復感と最後のオが耳に残る。[「持つ・覚えている」](https://en.wiktionary.org/wiki/teneo#Latin)が好みを預ける道具に合う。古典語の末尾は長いō。                                                                                          |
+|   25 | なさく | 使えない | [「配列・秩序」](https://en.wiktionary.org/wiki/نسق#Arabic)は正しいが、サクで切れる音が和風の作業名に近く、外国語ブランドとしての手がかりが乏しい。                                                                                          |
+|   26 | にとあ | 使える   | ニ・ト・アの音がそれぞれ立ち、軽く覚えやすい。[「紙を綴じて本にする」](https://en.wiktionary.org/wiki/nitoa#Finnish)が一品ずつ記録する仕組みにぴたりと合う。                                                                                 |
+|   27 | ねうむ | 使えない | [文学的な「心地よいにおい」](https://en.wiktionary.org/wiki/내음#Korean)は合うが、ネウからムへ音が沈み、眠りや香りの商品に寄って聞こえる。                                                                                                   |
+|   28 | のいま | 使えない | ノイの異国感はあるが、「の、今」とも切れ、[「意味」](https://en.wiktionary.org/wiki/νόημα#Greek)を残すという説明も四段階の好みから遠い。                                                                                                     |
+|   29 | のとる | 使えない | [「身元を請け合う人」](https://en.wiktionary.org/wiki/notor#Latin)の比喩に無理があり、「乗っ取る」に近い音も個人の記録を扱うアプリには不利。                                                                                                 |
+|   30 | へきま | 使えない | [「知恵」](https://en.wiktionary.org/wiki/hekima#Swahili)は正しいが、ヘキが硬く耳に残り、語義を知っても食の記憶に結びつくまでが遠い。                                                                                                        |
+|   31 | へるみ | 使えない | [「真珠・糸に通す玉」](https://en.wiktionary.org/wiki/helmi#Finnish)の比喩はよいが、食事アプリでは「減る身」やヘルシーを連想し、体重管理に見えやすい。                                                                                       |
+|   32 | まれあ | 使えない | [「潮の満ち引き」](https://en.wiktionary.org/wiki/marea)は正しいが、海辺の施設名の印象が強く、実際に[国内のダイビングスクール](https://www.marea.jp/)とも同名。                                                                              |
+|   33 | みえり | 使える   | 柔らかくリで締まり、[「心」](https://en.wiktionary.org/wiki/mieli#Finnish)から[記憶に残る](https://en.wiktionary.org/wiki/jäädä_mieleen)・[好みに合う](https://en.wiktionary.org/wiki/olla_jonkun_mieleen)へつながる。後二つは成句での意味。 |
+|   34 | みらり | 使えない | [「奇跡」](https://hiztegia.labayru.eus/emaitza/LH/es/mirari/2414748?locale=eu)は日々の記録には大げさで、[国内展開の化粧品ブランド](https://mirari.jp/)と綴りも読みも一致する。                                                              |
+|   35 | みりす | 使えない | [「におい・香り」](https://en.wiktionary.org/wiki/мирис#Macedonian)は正しいが、細いイ段と末尾のスが香水や美容用品の名前に寄りすぎる。                                                                                                        |
+|   36 | むあら | 使えない | [「河口」](https://kbbi.web.id/muara)は正しいが、ムアの母音が滑ってムワラになりやすく、由来を知ると南国のリゾート感がさらに強まる。                                                                                                          |
+|   37 | めとか | 使えない | [「目印」](https://en.wiktionary.org/wiki/метка#Russian)は機能に合うが、「目とか」と完全に同音で、日常会話の断片にしか聞こえにくい。                                                                                                         |
+|   38 | めるき | 使えない | [「しるし」](https://en.wiktionary.org/wiki/merki#Icelandic)は合うが、メルからカ行へ進む音がメルカリに近く、独自の名前として覚えてもらいにくい。                                                                                             |
+|   39 | めるけ | 使える   | メルからケへの収まりが自然。[「印を付ける」と「気づく」](https://en.wiktionary.org/wiki/merke#Norwegian_Nynorsk)の二義だけで、入力から好みの発見までを語れる。                                                                               |
+|   40 | らこん | 使えない | [「演目・主役」](https://kbbi.web.id/lakon)は正しいが、「〜コン」という催しやサービスの略称に聞こえ、物語も芝居の比喩が先に立つ。                                                                                                            |
+|   41 | らとあ | 使える   | ラで開き、トを挟んでアに抜ける音が軽快。[「並べる・積み重ねる・活字を組む」](https://fi.wiktionary.org/wiki/latoa)が写真と名前で一冊を作る体験に重なる。                                                                                     |
+|   42 | らぬむ | 使えない | [「よく熟した」](https://kbbi.web.id/ranum)は正しいが、ヌ・ムの鼻音が続いてこもる。「ちょうど食べごろ」は原義より少し踏み込んだ訳。                                                                                                          |
+|   43 | りらと | 使えない | [「関係・つながり」](https://en.wiktionary.org/wiki/rilato#Esperanto)は正しいが、リラに助詞の「と」が付いたように聞こえ、由来も抽象的。                                                                                                      |
+|   44 | るむす | 使えない | [「公式」](https://en.wiktionary.org/wiki/rumus#Indonesian)の比喩は面白いが、三拍ともウ段でムが埋もれやすく、数字で管理する印象も生む。                                                                                                      |
+|   45 | るるく | 使えない | [「束ねる・リングバインダー」](https://maoridictionary.co.nz/search?histLoanWords=&idiom=&keywords=ruruku&loan=&phrase=&proverb=)は確かだが、ルルの反復に薬や幼児向け商品の印象があり、三拍ともウ段で言いづらい。                            |
+|   46 | れめお | 使えない | [「戻ってくる」](https://en.wiktionary.org/wiki/remeo#Latin)は合うが、既知のイタリア系の固有名を一音変えたように聞こえる。古典語の末尾も長いō。                                                                                              |
+|   47 | れらと | 使える   | レ・ラの軽い反復をトが締め、外国語らしさと呼びやすさが両立する。[「語り・短い物語」](https://temporalweb.asale.org/diccionario-estudiante/relato)も一品ごとの短い記録に合う。                                                                |
+
+**全体の所感**  
+特に手応えがあるのは、にとあ・せらた・めるけ・らとあ。名前の由来を明かすだけで、記録帳を使う場面が浮かぶ。  
+商標の登録可能性は判定に含めていない。
