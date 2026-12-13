@@ -68,23 +68,18 @@ const r = (
 
 /** Every icon the app uses, by role. */
 export const icons = {
-  /** Tab: 日々. */
+  /** Tab: 日々 (a clock: the meals run back in time from today). */
   days: {
-    sf: 'book.pages',
-    elements: [
-      r(5, 6.5, 12, 14, 1.5),
-      p('M8 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v13'),
-      p('M8 11h6M8 14.5h4', 1.4),
-    ],
+    sf: 'clock',
+    elements: [c(12, 12, 8.5), p('M12 6.5v5.5l3.8 2.3')],
   },
-  /** Tab: 好み (a shelf of books, one leaning). */
+  /** Tab: 好み (a star: one's own ranks and likes gather here). */
   taste: {
-    sf: 'books.vertical',
+    sf: 'star',
     elements: [
-      p('M3.5 20.5h17'),
-      r(5, 6, 3.6, 14.5, 0.8),
-      r(10.2, 4, 3.6, 16.5, 0.8),
-      p('m15.6 7.4 3.4-1 3 13.8-3.4.8z'),
+      p(
+        'M12 3.2 14.7 8.8 20.9 9.7 16.4 14.1 17.5 20.3 12 17.4 6.5 20.3 7.6 14.1 3.1 9.7 9.3 8.8Z',
+      ),
     ],
   },
   /** Tab: 友だち. */

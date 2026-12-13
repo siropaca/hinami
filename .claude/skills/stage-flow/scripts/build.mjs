@@ -115,6 +115,10 @@ function check(stage, dir) {
       if (a.pick && !keys.includes(a.pick))
         warn.push(`pick "${a.pick}" is not an option of: ${a.q}`)
     }
+    for (const q of stage[key]?.asks ?? [])
+      for (const o of q.options ?? [])
+        if (o.image && !existsSync(path.join(dir, o.image)))
+          warn.push(`missing ${o.image} (an option of "${q.q}")`)
     for (const r of stage[key]?.requests ?? []) {
       const text = typeof r === 'string' ? r : r?.text
       if (!text) warn.push(`a request in ${key} has no text`)
@@ -225,6 +229,19 @@ function escapeAttr(text) {
 }
 
 /**
+ * Lists the pictures that the options of the asks show (paths in the stage folder).
+ * @param {object} stage stage.json
+ * @returns {string[]} image paths
+ */
+export function askImages(stage) {
+  return PHASES.flatMap((key) =>
+    (stage[key]?.asks ?? []).flatMap((q) =>
+      (q.options ?? []).map((o) => o.image).filter(Boolean),
+    ),
+  )
+}
+
+/**
  * Lists the files to publish: index.html and the screenshots that exist.
  * @param {string} dir stage folder
  * @returns {Array<{ as: string, path: string }>} files
@@ -238,6 +255,10 @@ export function manifest(dir) {
       if (existsSync(file))
         files.push({ as: `shots/${kind}/${shot.id}.jpg`, path: file })
     }
+  }
+  for (const image of askImages(stage)) {
+    const file = path.join(dir, image)
+    if (existsSync(file)) files.push({ as: image, path: file })
   }
   return files
 }

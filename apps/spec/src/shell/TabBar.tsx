@@ -1,4 +1,4 @@
-import type { IconName } from '@hinami/design'
+import { type IconName, palettes } from '@hinami/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import { Glass } from '../components/Glass'
@@ -29,6 +29,25 @@ const sidePadding = 3
 
 /** How long the chosen tab's mark slides to its place (quietMotion.slideMs). */
 const slideMs = 240
+
+/**
+ * The tab bar's colors. The bar is the OS's (the control layer has no tokens: tokens.md), so
+ * these stand in for what iOS draws: the other tabs in the OS's label color, the chosen tab in
+ * the app's tint (the paper's gold token), on a pill behind it. The pill tells the chosen tab
+ * apart by shape as well as by hue, so the gold stays the token's gold on both papers.
+ */
+const tabColors = {
+  light: {
+    other: '#000000',
+    chosen: palettes.light.standard.gold,
+    pill: 'rgba(22, 19, 15, 0.12)',
+  },
+  dark: {
+    other: '#FFFFFF',
+    chosen: palettes.dark.standard.gold,
+    pill: 'rgba(255, 255, 255, 0.14)',
+  },
+} as const
 
 /** Props of TabBar. */
 export interface TabBarProps {
@@ -68,10 +87,7 @@ function useSlide(index: number): Animated.Value {
  */
 export function TabBar({ active, onSelect, upright = false }: TabBarProps) {
   const { appearance } = useTheme()
-  const mark =
-    appearance === 'light'
-      ? 'rgba(22, 19, 15, 0.06)'
-      : 'rgba(255, 255, 255, 0.08)'
+  const tint = tabColors[appearance]
   const [length, setLength] = useState(0)
   const index = Math.max(
     0,
@@ -102,7 +118,7 @@ export function TabBar({ active, onSelect, upright = false }: TabBarProps) {
             {
               position: 'absolute',
               borderRadius: (thickness - pad * 2) / 2,
-              backgroundColor: mark,
+              backgroundColor: tint.pill,
             },
             upright
               ? { left: pad, right: pad, top: offset, height: step }
@@ -130,7 +146,7 @@ export function TabBar({ active, onSelect, upright = false }: TabBarProps) {
               <Icon
                 name={t.icon}
                 size={tabIconSize}
-                color={on ? 'gold' : 'inkSecondary'}
+                tint={on ? tint.chosen : tint.other}
               />
             </View>
           </Pressable>

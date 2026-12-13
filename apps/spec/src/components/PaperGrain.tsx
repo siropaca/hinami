@@ -14,9 +14,10 @@ const grainIntercept = (1 - grainContrast) / 2
 /**
  * Fine fractal noise, gray around the middle, as an SVG tile. Laid over the paper with the
  * overlay blend, it lightens and darkens the paper by turns and leaves its color as the token
- * says on average.
+ * says on average. The filter works in sRGB: in the default linear RGB, its middle gray comes
+ * out lighter than the middle, and the grain turned the paper whiter and cooler.
  */
-const grainTile = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='${grainContrast}' intercept='${grainIntercept}'/><feFuncG type='linear' slope='${grainContrast}' intercept='${grainIntercept}'/><feFuncB type='linear' slope='${grainContrast}' intercept='${grainIntercept}'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`
+const grainTile = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g' x='0' y='0' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='${grainContrast}' intercept='${grainIntercept}'/><feFuncG type='linear' slope='${grainContrast}' intercept='${grainIntercept}'/><feFuncB type='linear' slope='${grainContrast}' intercept='${grainIntercept}'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`
 
 /** How strongly the grain shows on each paper (a look to judge on the device: design/README.md). */
 const grainCss = `

@@ -66,6 +66,7 @@ label.opt input{accent-color:var(--shu);flex:none;transform:translateY(2px)}
 .memo{display:block;width:100%;margin-top:6px;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
 .memo[hidden]{display:none}.reqs{list-style:none;margin:0;padding:0}label.req{display:flex;align-items:baseline;gap:10px;padding:7px 0;font-size:15px;cursor:pointer}
 label.req input{accent-color:var(--shu);flex:none;width:18px;height:18px;transform:translateY(3px)}label.req input:disabled+span{color:var(--ink2)}.req-ans{margin:-4px 0 8px 28px}.reqs .memo{margin:0 0 8px 28px;width:calc(100% - 28px)}
+.opt-img{display:block;width:100%;max-width:420px;margin:8px 0 4px;border-radius:8px;border:1px solid var(--line, rgba(0,0,0,.12))}
 .hint{font-size:14px;color:var(--ink2);margin:-4px 0 4px}
 .reply{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
 .reply textarea{display:block;width:100%;min-height:7em;font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;resize:vertical}
@@ -198,13 +199,14 @@ function answers(key) {
   const rs = reqs(key)
   if (!qs.length && !rs.length) return ''
   const badge = (q, o) => (q.pick && o.key === q.pick ? '<span class="badge">推し</span>' : '')
+  const pic = (o) => (o.image ? `<img class="opt-img" src="${esc(o.image)}" alt="${esc(o.key)} の見本" loading="lazy">` : '')
   const items = qs.map((q, n) => {
     if (q.answer) {
-      const opts = q.options.map((o) => `<li class="opt${q.pick === o.key ? ' pick' : ''}">${esc(o.key)}. ${esc(o.text)}${badge(q, o)}</li>`).join('')
+      const opts = q.options.map((o) => `<li class="opt${q.pick === o.key ? ' pick' : ''}">${esc(o.key)}. ${esc(o.text)}${badge(q, o)}${pic(o)}</li>`).join('')
       return `<li class="ask"><p class="q">${n + 1}. ${esc(q.q)}</p>${opts ? `<ul class="opts">${opts}</ul>` : ''}<p class="ans">答え: ${esc(q.answer)}</p></li>`
     }
     const name = `${key}-q-${q.id}`
-    const opts = q.options.map((o) => `<label class="opt${q.pick === o.key ? ' pick' : ''}"><input type="radio" name="${name}" value="${esc(o.key)}"><span>${esc(o.key)}. ${esc(o.text)}${badge(q, o)}</span></label>`).join('')
+    const opts = q.options.map((o) => `<label class="opt${q.pick === o.key ? ' pick' : ''}"><input type="radio" name="${name}" value="${esc(o.key)}"><span>${esc(o.key)}. ${esc(o.text)}${badge(q, o)}${pic(o)}</span></label>`).join('')
     const other = `<label class="opt"><input type="radio" name="${name}" value="other"><span>${otherKey(q)}. その他</span></label><input class="memo" type="text" data-other="${q.id}" placeholder="答えを書いてください" aria-label="${esc(q.q)} のその他の答え" hidden>`
     const memo = `<input class="memo" type="text" data-memo="${q.id}" placeholder="${esc(q.memo ?? 'ひとこと (なくてもよい)')}" aria-label="${esc(q.q)} へのひとこと">`
     return `<li class="ask"><fieldset class="pickset"><legend class="q">${n + 1}. ${esc(q.q)}</legend>${opts}${other}${memo}</fieldset></li>`

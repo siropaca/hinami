@@ -47,7 +47,7 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 | 各工程の `requests`       | 作り手にお願いすること: `{ "text", "done", "ask", "answer" }`。カルテが通し番号を振る。作り手にしかできない作業と、作り手に聞きたい事実。`ask: true` は答えの欄を出す。作り手はカルテでチェックを入れ (答えを書くとチェックが入る)、チェックと答えは答えの文と、カルテの db (`requests`) に入る。PM が確かめたら `done: true` にし、答えは `answer` に書く (カルテはチェック済みの下に答えを出す) |
 | `scope`                   | `do` (やること。`{ "text", "kinds" }`。`kinds` は、その行が何に当たるかで、`spec` 仕様 (画面に出すもの、流れ、言葉)、`design` デザイン (見た目)、`tech` 技術 (作り方)、`biz` 事業 (名前、お金、届出) から 1 つ以上。カルテが印にして行の頭に出す)、`dont` (`{ "text", "stage" }`。`stage` がいくつもに分かれるときは、`text` に段を添えて `stage` を空に)、`swaps` (`{ "stage", "ready", "good", "bad" }`)、`recommend` |
 | `mock`                    | `base` (撮るときの仕様のモックの URL)、`url` (作り手が開くモックの URL)、`commit`、`groups` (`{ "title", "shots" }`)                                         |
-| shot                      | `{ "id", "caption", "path", "tags", "device", "theme", "wait" }`。`device` は `phone` `se` `max` `duo-outer` `duo-open`、`theme` は `light` `dark`           |
+| shot                      | `{ "id", "caption", "path", "tags", "device", "theme", "wait" }`。`device` は `phone` (393×852) `pro` (402×874) `se` `max` `duo-outer` `duo-open` (縦) `duo-book` (開いた Duo の横)、`theme` は `light` `dark`           |
 | `impl`                    | `commit`、`build`、`notes` (`{ "<id>": "ちがい: …" }`)                                                                                                       |
 | `device`                  | `build`、`installed`、`checks` (`{ "text", "result": "" \| "ok" \| "ng", "note" }`)、`issues` (`{ "text", "next" }`)                                         |
 

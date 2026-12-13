@@ -45,13 +45,21 @@ export interface DeviceModel {
 }
 
 /**
+ * Top of the page on a screen whose status is in the side band (the iPhone Duo closed, and open
+ * like a book). The OS gives 0, but the logo's row would then run into the screen's rounded
+ * corner (40pt), so the page starts this far down on both screens.
+ */
+const bandPageTop = 24
+
+/**
  * Every screen the mock can be drawn on. `phone` is 393×852, the size the stage-flow shooter
  * takes by default: the iPhone 16 (the family's phone; the iPhone 15 and 15 Pro are the same).
  * The maker's own iPhone 16 Pro is 402×874 (`pro`). The iPhone Duo is measured on the simulator
  * (Xcode 27.2, iOS 27.2): the band where the OS puts the bars is 84pt; closed, the outer screen
- * leaves a page of 382pt (the top is kept at 24pt so the page clears the corner, though the OS
- * gives 0); open like a book (951×669) the fold is a vertical 40pt band at x 455–495; held
- * upright (669×951) it runs across at y 455–495 and the status row is about 30pt.
+ * leaves a page of 382pt; open like a book (951×669) the fold is a vertical 40pt band at x
+ * 455–495; held upright (669×951) it runs across at y 455–495 and the status row is about 30pt.
+ * With the status in the side band (closed, and open like a book), the OS gives the page no top
+ * safe area; the page keeps bandPageTop anyway.
  */
 export const devices = {
   phone: {
@@ -94,7 +102,7 @@ export const devices = {
     label: 'Duo 閉じた外の画面',
     width: 466,
     height: 678,
-    top: 24,
+    top: bandPageTop,
     bottom: 34,
     radius: 40,
     band: 84,
@@ -112,7 +120,7 @@ export const devices = {
     label: 'Duo 開いた内の画面・横',
     width: 951,
     height: 669,
-    top: 0,
+    top: bandPageTop,
     bottom: 34,
     radius: 40,
     band: 84,

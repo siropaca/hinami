@@ -8,6 +8,11 @@ import { type DeviceModel, devices } from './devices'
 import { BandStatusStandIn, HomeIndicator, StatusBarStandIn } from './StandIns'
 import { ScreenContext, type ScreenLayout } from './screen'
 import { useMockSettings, useSettingsInUrl } from './settings'
+import {
+  StatusBarStyleProvider,
+  statusInk,
+  useStatusBarStyleValue,
+} from './statusBar'
 
 /**
  * How the mock is put on the page.
@@ -121,6 +126,7 @@ function DeviceScreen({
   readonly children: ReactNode
 }) {
   const { colors } = useTheme()
+  const ink = statusInk(useStatusBarStyleValue(), colors.ink)
   return (
     <ScreenContext.Provider value={layout}>
       <View
@@ -137,12 +143,16 @@ function DeviceScreen({
         {children}
         {model ? (
           model.band ? (
-            <BandStatusStandIn band={model.band} width={model.width} />
+            <BandStatusStandIn
+              band={model.band}
+              width={model.width}
+              ink={ink}
+            />
           ) : (
-            <StatusBarStandIn model={model} />
+            <StatusBarStandIn model={model} ink={ink} />
           )
         ) : null}
-        {model && !model.homeButton ? <HomeIndicator /> : null}
+        {model && !model.homeButton ? <HomeIndicator ink={ink} /> : null}
       </View>
     </ScreenContext.Provider>
   )
@@ -203,9 +213,19 @@ function useBackdrop(): string {
 
 /**
  * Puts the app on the page as a device's screen (see StageMode), and keeps the settings in the
- * URL. Everything inside reads the screen it is on from useScreen().
+ * URL. Everything inside reads the screen it is on from useScreen(), and may ask for the color
+ * of the OS's marks over it (useStatusBarStyle).
  */
 export function DeviceStage({ children }: { readonly children: ReactNode }) {
+  return (
+    <StatusBarStyleProvider>
+      <Stage>{children}</Stage>
+    </StatusBarStyleProvider>
+  )
+}
+
+/** The stage itself (see DeviceStage). */
+function Stage({ children }: { readonly children: ReactNode }) {
   useSettingsInUrl()
   const { settings } = useMockSettings()
   const win = useWindowDimensions()

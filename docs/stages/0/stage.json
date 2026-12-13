@@ -127,6 +127,21 @@
     "commit": "",
     "groups": [
       {
+        "title": "起動とアイコン",
+        "shots": [
+          {
+            "id": "app-icon",
+            "path": "/app-icon",
+            "caption": "ホーム画面のアイコン (既定、暗い、色付き、クリア)"
+          },
+          {
+            "id": "launch",
+            "path": "/launch",
+            "caption": "起動の画面"
+          }
+        ]
+      },
+      {
         "title": "タブ",
         "shots": [
           {
@@ -175,6 +190,12 @@
             "device": "pro"
           },
           {
+            "id": "taste-max",
+            "path": "/taste?device=max",
+            "caption": "Pro Max",
+            "device": "max"
+          },
+          {
             "id": "taste-se",
             "path": "/taste?device=se",
             "caption": "SE",
@@ -203,6 +224,13 @@
             "device": "duo-outer"
           },
           {
+            "id": "days-duo-outer",
+            "path": "/?device=duo-outer",
+            "caption": "Duo の閉じた外の画面の日々",
+            "tags": ["Duo"],
+            "device": "duo-outer"
+          },
+          {
             "id": "taste-duo-open",
             "path": "/taste?device=duo-open",
             "caption": "開いた Duo の内の画面 (縦)",
@@ -219,12 +247,52 @@
           {
             "id": "days-no-grain",
             "path": "/?grain=0",
-            "caption": "紙の肌理なし (比べる用)"
+            "caption": "紙の肌理なし"
+          },
+          {
+            "id": "days-dark-no-grain",
+            "path": "/?theme=dark&grain=0",
+            "caption": "暗い紙面で紙の肌理なし",
+            "tags": ["暗い"],
+            "theme": "dark"
           }
         ]
       }
     ],
-    "asks": []
+    "asks": [
+      {
+        "q": "タブバーの、日々と好みの記号を、どちらにしますか？",
+        "options": [
+          {
+            "key": "a",
+            "text": "日々は時計、好みは星。名前を伏せた当てっこで、好みの違う 4 人がみな当て、使えないと言った人はいませんでした。星は「★5 の採点」「行きたい店」と読まれることがあります。モックはこちらで作っています",
+            "image": "shots/asks/tab-icons-a.png"
+          },
+          {
+            "key": "b",
+            "text": "日々は時計、好みはハート。4 人がみな当てましたが、ハートは「いいねの通知」「健康」と読まれることがありました",
+            "image": "shots/asks/tab-icons-b.png"
+          }
+        ],
+        "pick": "a",
+        "answer": ""
+      },
+      {
+        "q": "ホーム画面のアイコンの下に出す名前を、どちらで書きますか？",
+        "options": [
+          {
+            "key": "a",
+            "text": "HINAMI。アプリの中のロゴと同じ字で、アイコンとアプリを結びつけます。ローマ字なので、ひなみと読めます"
+          },
+          {
+            "key": "b",
+            "text": "ひなみ。日本の利用者がいちばん迷わず読めますが、アプリの中のロゴ (HINAMI) とは字が変わります"
+          }
+        ],
+        "pick": "a",
+        "answer": ""
+      }
+    ]
   },
   "tech": {
     "status": "todo",

@@ -12,23 +12,28 @@ export interface IconProps {
   readonly name: IconName
   readonly size?: number
   readonly color?: ColorName
+  /**
+   * A color outside the paper's tokens, for the OS's own controls the mock stands in for (the
+   * tab bar). Wins over color.
+   */
+  readonly tint?: string
 }
 
 /**
  * An icon, drawn from its SVG in packages/design (the same thin lines as the SF Symbol the iOS
  * app uses). Icons are decoration: the control around one carries the label that is read out.
  */
-export function Icon({ name, size = 22, color = 'ink' }: IconProps) {
+export function Icon({ name, size = 22, color = 'ink', tint }: IconProps) {
   const { colors } = useTheme()
-  const tint = colors[color]
+  const paintColor = tint ?? colors[color]
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       {icons[name].elements.map((e, i) => {
         const paint = e.fill
-          ? { fill: tint }
+          ? { fill: paintColor }
           : {
               fill: 'none',
-              stroke: tint,
+              stroke: paintColor,
               strokeWidth: e.w ?? iconStroke,
               strokeLinecap: 'round' as const,
               strokeLinejoin: 'round' as const,

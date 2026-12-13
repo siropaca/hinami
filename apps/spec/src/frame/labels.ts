@@ -21,6 +21,13 @@ export const labels = {
     dark: '暗い',
   } satisfies Record<ThemeChoice, string>,
   grains: { on: 'あり', off: 'なし' },
+  /** The looks of the home screen's icons (iOS 26), over each row of the app-icon stand-in. */
+  iconLooks: {
+    default: '既定',
+    dark: '暗い',
+    tinted: '色付き',
+    clear: 'クリア',
+  },
   devices: {
     phone: 'iPhone 16',
     pro: '16 Pro',

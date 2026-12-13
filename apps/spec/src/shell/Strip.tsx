@@ -6,14 +6,14 @@ import { Text } from '../components/Text'
 import { copy } from '../copy'
 import { useTheme } from '../theme/theme'
 
-/** Size of the gold ＋. */
-const addSize = 42
+/** How much shorter the gold ＋ is than the strip it sits in: it keeps 6pt to the strip's edge. */
+const addInset = 12
+
+/** Least size of the place that takes a press on the ＋ (HIG: 44pt). */
+const minTarget = 44
 
 /** Gap between the words and the ＋. */
 const wordsGap = 10
-
-/** Inset at the right of the strip, beside the ＋. */
-const rightInset = 6
 
 /**
  * The OS fixes the strip's height, so its words grow only this far with the text size
@@ -28,22 +28,25 @@ const stripTextCap = 1.25
 const stripLeading = 1.3
 
 /**
- * The gold ＋, where every record starts (recording.md). It opens the menu of the ways to record
- * from 段 2; until then it does nothing when pressed, but is still a button that reads out what
- * it is for (段 0).
+ * The gold ＋, where every record starts (recording.md). Its size follows the strip's height
+ * (54pt above the tab bar, 47pt on the iPhone Duo), and the place that takes a press grows past
+ * it to 44pt. It opens the menu of the ways to record from 段 2; until then it does nothing when
+ * pressed, but is still a button that reads out what it is for (段 0).
  * @returns The button.
  */
-export function AddButton() {
+export function AddButton({ size }: { readonly size: number }) {
   const { colors } = useTheme()
+  const slop = Math.max(0, Math.ceil((minTarget - size) / 2))
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={copy.strip.add}
-      hitSlop={8}
+      accessibilityHint={copy.strip.addHint}
+      hitSlop={slop}
       style={{
-        width: addSize,
-        height: addSize,
-        borderRadius: addSize / 2,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
         backgroundColor: colors.gold,
         alignItems: 'center',
         justifyContent: 'center',
@@ -51,7 +54,7 @@ export function AddButton() {
           '0 6px 16px rgba(22, 19, 15, 0.22), inset 0 0 0 0.75px rgba(255,255,255,0.3)',
       }}
     >
-      <Icon name="plus" size={Math.round(addSize * 0.52)} color="onGold" />
+      <Icon name="plus" size={Math.round(size * 0.52)} color="onGold" />
     </Pressable>
   )
 }
@@ -59,9 +62,11 @@ export function AddButton() {
 /**
  * いまの食事の帯, before the first record: the words that point to the gold ＋, and the ＋. The
  * words fill the strip and break onto a second line where the strip is narrow (SE, the Duo's
- * outer screen) or the text is large. They are read out as they are shown.
+ * outer screen) or the text is large. VoiceOver skips them and reads the ＋ with its hint, which
+ * says the same.
  */
 export function Strip({ height }: { readonly height: number }) {
+  const addSize = height - addInset
   return (
     <Glass
       style={{ height, borderRadius: height / 2, justifyContent: 'center' }}
@@ -72,11 +77,16 @@ export function Strip({ height }: { readonly height: number }) {
           alignItems: 'center',
           gap: wordsGap,
           paddingLeft: capsuleInset.regular,
-          paddingRight: rightInset,
+          paddingRight: addInset / 2,
           height: '100%',
         }}
       >
-        <View style={{ flex: 1, minWidth: 0 }}>
+        <View
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ flex: 1, minWidth: 0 }}
+        >
           <Text
             variant="footnote"
             color="inkSecondary"
@@ -87,7 +97,7 @@ export function Strip({ height }: { readonly height: number }) {
             {copy.strip.empty}
           </Text>
         </View>
-        <AddButton />
+        <AddButton size={addSize} />
       </View>
     </Glass>
   )
