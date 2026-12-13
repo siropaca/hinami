@@ -122,10 +122,108 @@
   "mock": {
     "status": "doing",
     "ok": "",
-    "base": "",
-    "url": "",
+    "base": "http://localhost:8082",
+    "url": "http://localhost:8082",
     "commit": "",
-    "groups": [],
+    "groups": [
+      {
+        "title": "タブ",
+        "shots": [
+          {
+            "id": "days-default",
+            "path": "/",
+            "caption": "日々の最初のページ"
+          },
+          {
+            "id": "taste-default",
+            "path": "/taste",
+            "caption": "好みの最初のページ"
+          },
+          {
+            "id": "friends-default",
+            "path": "/friends",
+            "caption": "友だちの最初のページ"
+          },
+          {
+            "id": "search-default",
+            "path": "/search",
+            "caption": "検索の最初のページ"
+          }
+        ]
+      },
+      {
+        "title": "見え方",
+        "shots": [
+          {
+            "id": "taste-dark",
+            "path": "/taste?theme=dark",
+            "caption": "暗い紙面",
+            "tags": ["暗い"],
+            "theme": "dark"
+          },
+          {
+            "id": "taste-large-text",
+            "path": "/taste?text=xxxl",
+            "caption": "文字を大きく (1.35 倍)",
+            "tags": ["大きな文字"]
+          },
+          {
+            "id": "taste-pro",
+            "path": "/taste?device=pro",
+            "caption": "iPhone 16 Pro",
+            "tags": ["16 Pro"],
+            "device": "pro"
+          },
+          {
+            "id": "taste-se",
+            "path": "/taste?device=se",
+            "caption": "SE",
+            "tags": ["SE"],
+            "device": "se"
+          },
+          {
+            "id": "taste-se-large-text",
+            "path": "/taste?device=se&text=xxxl",
+            "caption": "SE で文字を大きく (1.35 倍)",
+            "tags": ["SE", "大きな文字"],
+            "device": "se"
+          },
+          {
+            "id": "taste-duo-outer",
+            "path": "/taste?device=duo-outer",
+            "caption": "Duo の閉じた外の画面",
+            "tags": ["Duo"],
+            "device": "duo-outer"
+          },
+          {
+            "id": "taste-duo-outer-large-text",
+            "path": "/taste?device=duo-outer&text=xxxl",
+            "caption": "Duo の外の画面で文字を大きく (1.35 倍)",
+            "tags": ["Duo", "大きな文字"],
+            "device": "duo-outer"
+          },
+          {
+            "id": "taste-duo-open",
+            "path": "/taste?device=duo-open",
+            "caption": "開いた Duo の内の画面 (縦)",
+            "tags": ["Duo"],
+            "device": "duo-open"
+          },
+          {
+            "id": "taste-duo-book",
+            "path": "/taste?device=duo-book",
+            "caption": "開いた Duo の内の画面 (横)",
+            "tags": ["Duo"],
+            "device": "duo-book"
+          },
+          {
+            "id": "days-no-grain",
+            "path": "/?grain=0",
+            "caption": "紙の肌理なし (比べる用)"
+          }
+        ]
+      }
+    ],
     "asks": []
   },
   "tech": {

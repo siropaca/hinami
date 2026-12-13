@@ -32,6 +32,12 @@ tasks:
     cmds:
       - pnpm exec expo start --web
 
+  spec:
+    desc: 仕様のモックを web で動かす (port 8082)。/gallery で段のパターンの一覧
+    dir: apps/spec
+    cmds:
+      - pnpm exec expo start --web --port 8082
+
   ios:
     desc: モック (Expo のアプリ) を iOS シミュレータで動かす
     dir: apps/mobile

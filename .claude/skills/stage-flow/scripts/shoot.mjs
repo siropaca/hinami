@@ -26,10 +26,12 @@ import { allShots, readStage, stageDir } from './build.mjs'
 /** Screen sizes in points, from docs/adr/0005-devices-and-layouts.md. */
 const DEVICES = {
   phone: { width: 393, height: 852 },
+  pro: { width: 402, height: 874 },
   se: { width: 375, height: 667 },
   max: { width: 440, height: 956 },
   'duo-outer': { width: 466, height: 678 },
   'duo-open': { width: 669, height: 951 },
+  'duo-book': { width: 951, height: 669 },
 }
 const SCALE = 2
 const CHROME =

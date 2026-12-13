@@ -1,0 +1,141 @@
+import type { IconName } from '@hinami/design'
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Pressable, View } from 'react-native'
+import { Glass } from '../components/Glass'
+import { Icon } from '../components/Icon'
+import { copy, type TabKey } from '../copy'
+import { useTheme } from '../theme/theme'
+import { sideTabBarWidth, sideTabHeight, tabBarHeight } from './barLayout'
+
+/** The four tabs in the order of the bar, with their symbols (packages/design icons). */
+export const tabOrder: ReadonlyArray<{
+  readonly key: TabKey
+  readonly icon: IconName
+}> = [
+  { key: 'days', icon: 'days' },
+  { key: 'taste', icon: 'taste' },
+  { key: 'friends', icon: 'friends' },
+  { key: 'search', icon: 'search' },
+]
+
+/** Size of a tab's symbol. */
+const tabIconSize = 24
+
+/** Inset of the tabs inside the capsule across the bottom. */
+const barPadding = 4
+
+/** Inset of the tabs inside the upright capsule. */
+const sidePadding = 3
+
+/** How long the chosen tab's mark slides to its place (quietMotion.slideMs). */
+const slideMs = 240
+
+/** Props of TabBar. */
+export interface TabBarProps {
+  readonly active: TabKey
+  readonly onSelect: (key: TabKey) => void
+  /** Stand upright in the side band (iPhone Duo). */
+  readonly upright?: boolean
+}
+
+/**
+ * The mark behind the chosen tab: slides to it when the tab changes, unless motion is reduced.
+ * @param index - Position of the chosen tab.
+ * @returns The animated position.
+ */
+function useSlide(index: number): Animated.Value {
+  const { reduceMotion } = useTheme()
+  const value = useRef(new Animated.Value(index)).current
+  useEffect(() => {
+    if (reduceMotion) {
+      value.setValue(index)
+      return
+    }
+    Animated.timing(value, {
+      toValue: index,
+      duration: slideMs,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start()
+  }, [index, reduceMotion, value])
+  return value
+}
+
+/**
+ * A stand-in for the iOS 26 tab bar: one glass capsule with the four tabs as symbols only. The
+ * names are what is read out (navigation.md "タブ"). Across the bottom, or standing upright in
+ * the side band where the OS moves it on the iPhone Duo. On iOS the OS draws the real bar.
+ */
+export function TabBar({ active, onSelect, upright = false }: TabBarProps) {
+  const { appearance } = useTheme()
+  const mark =
+    appearance === 'light'
+      ? 'rgba(22, 19, 15, 0.06)'
+      : 'rgba(255, 255, 255, 0.08)'
+  const [length, setLength] = useState(0)
+  const index = Math.max(
+    0,
+    tabOrder.findIndex((t) => t.key === active),
+  )
+  const position = useSlide(index)
+  const pad = upright ? sidePadding : barPadding
+  const step = upright
+    ? sideTabHeight
+    : Math.max(0, (length - pad * 2) / tabOrder.length)
+  const thickness = upright ? sideTabBarWidth : tabBarHeight
+  const offset = Animated.add(Animated.multiply(position, step), pad)
+  return (
+    <Glass
+      accessibilityRole="tablist"
+      onLayout={(e) => setLength(e.nativeEvent.layout.width)}
+      style={{
+        flex: 1,
+        borderRadius: thickness / 2,
+        flexDirection: upright ? 'column' : 'row',
+        padding: pad,
+      }}
+    >
+      {step > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              borderRadius: (thickness - pad * 2) / 2,
+              backgroundColor: mark,
+            },
+            upright
+              ? { left: pad, right: pad, top: offset, height: step }
+              : { top: pad, bottom: pad, left: offset, width: step },
+          ]}
+        />
+      ) : null}
+      {tabOrder.map((t) => {
+        const on = t.key === active
+        return (
+          <Pressable
+            key={t.key}
+            onPress={() => onSelect(t.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={copy.tabs[t.key]}
+            accessibilityState={{ selected: on }}
+            style={{
+              flex: upright ? undefined : 1,
+              height: upright ? sideTabHeight : undefined,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <View>
+              <Icon
+                name={t.icon}
+                size={tabIconSize}
+                color={on ? 'gold' : 'inkSecondary'}
+              />
+            </View>
+          </Pressable>
+        )
+      })}
+    </Glass>
+  )
+}

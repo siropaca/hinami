@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "HINAMI 仕様",
+    "slug": "hinami-spec",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "scheme": "hinami-spec",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.hinami.spec"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": ["expo-router"]
+  }
+}
