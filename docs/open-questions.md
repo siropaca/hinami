@@ -91,9 +91,12 @@
 
 調べるのは段 0。押さえるのは、移す先の法人が決まってから、その法人の名義で (作り手の判断、2026-12-13。[`schedule.md`](schedule.md) の段 0)。
 
-- [ ] 商標: J-PlatPat で称呼検索。区分 9 / 42 / 45、必要なら 43
+調べた結果は [`stages/0/business.md`](stages/0/business.md) (2026-12-13)。
+
+- **作り手に決めてもらうこと**: 同じ「ｈｉｎａｍｉ」が、2026-05-29 に個人から商標に出願され、審査を待っている (商願2026-067160。区分 9・35・38・42・44)。HINAMI が押さえたい区分と中身がほぼ重なり、登録されると、この区分で名前を取れず、アプリの名前に使うと差し止めを求められる恐れがある。名前をどう進めるかを決める
+- [x] 商標: J-PlatPat で称呼検索。区分 9 / 42 / 45、必要なら 43 (上の出願が見つかった。45 には見当たらない)
 - [ ] ロゴの図形 (円と箸) の商標: J-PlatPat で図形を調べる。出願は HINAMI の文字と組み合わせた形を基本にする ([`design/logo/README.md`](design/logo/README.md))
-- [ ] ロゴに添える言葉「味の記録帳」の商標: J-PlatPat で称呼検索。区分 9 / 42 ([`design/logo/README.md`](design/logo/README.md) の「添える言葉」)
-- [ ] App Store / Google Play の同名アプリ
-- [ ] ドメイン
-- [ ] SNS ハンドル
+- [x] ロゴに添える言葉「味の記録帳」の商標: J-PlatPat で称呼検索。区分 9 / 42 ([`design/logo/README.md`](design/logo/README.md) の「添える言葉」)。同じものはない。「記録帳」は中身を言う語なので、それだけでは登録が難しい恐れがある
+- [x] App Store / Google Play の同名アプリ: 食と飲みの記録で同じ名前のものはない
+- [x] ドメイン: hinami.com・.net・.jp は使われている。hinami.app は期限が切れてオークションに出ている。hinami.co.jp は空いている (法人だけ)
+- [ ] SNS ハンドル: hinami はどれも使われている。hinami_app と hinamiapp は空いて見える。Threads はまだ確かめていない
