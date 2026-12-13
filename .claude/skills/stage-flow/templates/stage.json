@@ -22,12 +22,14 @@
     "url": "",
     "commit": "",
     "groups": [],
-    "asks": []
+    "asks": [],
+    "requests": []
   },
   "tech": {
     "status": "todo",
     "ok": "",
-    "asks": []
+    "asks": [],
+    "requests": []
   },
   "impl": {
     "status": "todo",
@@ -35,7 +37,8 @@
     "commit": "",
     "build": "",
     "notes": {},
-    "asks": []
+    "asks": [],
+    "requests": []
   },
   "device": {
     "status": "todo",
@@ -44,6 +47,7 @@
     "installed": "",
     "checks": [],
     "issues": [],
-    "asks": []
+    "asks": [],
+    "requests": []
   }
 }

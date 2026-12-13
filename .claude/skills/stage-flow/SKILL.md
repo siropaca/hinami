@@ -43,8 +43,9 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 | `note`                    | カルテの頭に朱で出す、ひとこと (ふだんは空。工程に戻ったときは、戻った理由)                                                                                  |
 | `artifact`                | 公開したカルテの URL                                                                                                                                         |
 | 各工程の `status` と `ok` | `todo` まだ / `doing` 作っている / `review` 作り手に見せている / `ok` OK。`ok` には OK の日付。実装の `review` は、作り手は見るだけで、PM が見比べている間    |
-| 各工程の `asks`           | 決めてほしいこと: `{ "q": "…？", "options": [{ "key": "a", "text": "…" }], "pick": "a", "answer": "" }`。`pick` は推し、`answer` は作り手の答え。答えのない問いは、カルテの上で選ぶと答えの文ができ、作り手がチャットに貼って返す              |
-| `scope`                   | `do` (やること)、`dont` (`{ "text", "stage" }`)、`swaps` (`{ "stage", "ready", "good", "bad" }`)、`recommend`、`requests` (作り手にお願いすること。文の配列) |
+| 各工程の `asks`           | 決めてほしいこと: `{ "q": "…？", "options": [{ "key": "a", "text": "…" }], "pick": "a", "answer": "" }`。`pick` は推し、`answer` は作り手の答え。答えのない問いは、カルテの上で選ぶと答えの文ができ、作り手がチャットに貼って返す。工程の OK の問い (「範囲はこれでよいですか？」など) は、範囲・モック・技術・実機が `review` の間、カルテが決めてほしいことの頭に出すので、`asks` に書かない |
+| 各工程の `requests`       | 作り手にお願いすること: `{ "text", "done", "ask" }`。作り手にしかできない作業と、作り手に聞きたい事実。`ask: true` は答えの欄を出す。作り手はカルテでチェックを入れ (答えを書くとチェックが入る)、チェックと答えは答えの文と、カルテの db (`requests`) に入る。PM が確かめたら `done: true` |
+| `scope`                   | `do` (やること)、`dont` (`{ "text", "stage" }`。`stage` がいくつもに分かれるときは、`text` に段を添えて `stage` を空に)、`swaps` (`{ "stage", "ready", "good", "bad" }`)、`recommend` |
 | `mock`                    | `base` (撮るときの仕様のモックの URL)、`url` (作り手が開くモックの URL)、`commit`、`groups` (`{ "title", "shots" }`)                                         |
 | shot                      | `{ "id", "caption", "path", "tags", "device", "theme", "wait" }`。`device` は `phone` `se` `max` `duo-outer` `duo-open`、`theme` は `light` `dark`           |
 | `impl`                    | `commit`、`build`、`notes` (`{ "<id>": "ちがい: …" }`)                                                                                                       |
@@ -73,7 +74,7 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 3. 観点の違うエージェント (消費者向けアプリの PM の目) に、抜けと差し替えの見立てをレビューしてもらい、直す
 4. `phase: scope`、`scope.status: review` で公開する (下の「公開」)
 5. チャットで、要点を 3〜5 行、決めてほしいこと (a, b, c と推し)、お願いすること、カルテの URL を送る
-6. 作り手の OK で `scope.status: ok` と日付、`asks[].answer` に答え。schedule.md の「いま」と段の節を合わせる
+6. 作り手の OK で `scope.status: ok` と日付、`asks[].answer` に答え。お願いのチェックと答えは、チャットに貼られた答えの文か、`db_list` (カルテの slug、`requests`) で読み、確かめたものを `done: true` にする。schedule.md の「いま」と段の節を合わせる
 
 ### 2. モック
 
@@ -140,7 +141,7 @@ schedule.md の「段の流れ」の決まりに従う。戻る工程の `status
 
 1. `task stage:build -- <段>`。warning はすべて直す
 2. `build.mjs <段> --manifest` の一覧を、`mcp__claude-artifacts__publish_files` の `files` に渡す
-   - はじめて: `title` は「段 <段> <段の名前>」、`icon` は `clipboard`。返った URL を `stage.json` の `artifact` に書く
+   - はじめて: `title` は「段 <段> <段の名前>」、`icon` は `clipboard`。返った URL を `stage.json` の `artifact` に書く。公開したあとに `declare_capabilities` で `{ "db": {} }` を宣言する (お願いのチェックを、作り手の端末をまたいで持ち、PM が読むため)
    - 2 回目から: `get_artifact` で今の版を取り、`slug` と `base_version` を渡す。使わなくなったスクショは `remove` に
 3. チャットでは、どのタブを見てほしいかと URL を送る (「段 1 のカルテの「モック」を見てください」)
 4. `stage.json` などをコミットする (段の間は、スクショと index.html は入らない)

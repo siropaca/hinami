@@ -62,6 +62,9 @@ label.opt{display:flex;align-items:baseline;gap:8px;padding:6px 0;cursor:pointer
 label.opt input{accent-color:var(--shu);flex:none;transform:translateY(2px)}
 .opt.pick{font-weight:600}
 .memo{display:block;width:100%;margin-top:6px;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
+.reqs{list-style:none;margin:0;padding:0}label.req{display:flex;align-items:baseline;gap:10px;padding:7px 0;font-size:15px;cursor:pointer}
+label.req input{accent-color:var(--shu);flex:none;width:18px;height:18px;transform:translateY(3px)}label.req input:disabled+span{color:var(--ink2)}.reqs .memo{margin:0 0 8px 28px;width:calc(100% - 28px)}
+.hint{font-size:14px;color:var(--ink2);margin:-4px 0 4px}
 .reply{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
 .reply textarea{display:block;width:100%;min-height:7em;font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;resize:vertical}
 .reply .row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
@@ -161,13 +164,41 @@ function status(p) {
   return `<span class="pill ${esc(s)}">${esc(STATUS[s] ?? s)}</span>`
 }
 
+/** The OK question of each phase the maker gives an OK to: question, yes, no. */
+const OKQ = {
+  scope: ['範囲はこれでよいですか？', 'OK', '直してほしい'],
+  mock: ['モックはこれでよいですか？', 'OK', '直してほしい'],
+  tech: ['技術はこれでよいですか？', 'OK', '直してほしい'],
+  device: ['実機で試して、問題はありませんでしたか？', '問題ない', '問題があった'],
+}
+
+/** Returns the requests of a phase as objects. */
+function reqs(key) {
+  return (ph(key).requests ?? []).map((r) => (typeof r === 'string' ? { text: r, done: false } : r))
+}
+
+/** Returns the id of a request, from its phase and text (also its db document id). */
+function reqId(key, text) {
+  let h = 0
+  for (const c of text) h = (Math.imul(h, 31) + c.codePointAt(0)) | 0
+  return `${key}-${(h >>> 0).toString(36)}`
+}
+
 /**
- * Renders the questions for the maker. Unanswered ones can be picked on the page, which
- * builds the reply text to paste into the chat.
+ * Renders what the maker answers in one phase: its OK while it is in review, the
+ * questions, and the requests as a checklist. Picking and checking build the reply text
+ * to paste into the chat.
  */
-function asks(list, key) {
-  if (!list?.length) return ''
+function answers(key) {
+  const p = ph(key)
+  const ok = p.status === 'review' ? OKQ[key] : null
+  const list = p.asks ?? []
+  const rs = reqs(key)
+  if (!ok && !list.length && !rs.length) return ''
   const badge = (a, o) => (a.pick && o.key === a.pick ? '<span class="badge">推し</span>' : '')
+  const okSet = ok
+    ? `<div class="ask"><fieldset class="pickset"><legend class="q">${esc(ok[0])}</legend>${ok.slice(1).map((t) => `<label class="opt"><input type="radio" name="${key}-ok" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}<input class="memo" type="text" data-memo="ok" placeholder="直してほしい所があれば (なくてもよい)" aria-label="${esc(ok[0])} へのひとこと"></fieldset></div>`
+    : ''
   const items = list.map((a, i) => {
     if (a.answer) {
       const opts = (a.options ?? []).map((o) => `<li class="opt${a.pick === o.key ? ' pick' : ''}">${esc(o.key)}. ${esc(o.text)}${badge(a, o)}</li>`).join('')
@@ -176,22 +207,32 @@ function asks(list, key) {
     const name = `${key}-${i}`
     const opts = (a.options ?? []).map((o) => `<label class="opt${a.pick === o.key ? ' pick' : ''}"><input type="radio" name="${name}" value="${esc(o.key)}"><span>${esc(o.key)}. ${esc(o.text)}${badge(a, o)}</span></label>`).join('')
     const memo = `<input class="memo" type="text" data-memo="${i}" placeholder="ひとこと (なくてもよい)" aria-label="${esc(a.q)} へのひとこと">`
-    return `<li class="ask"><fieldset class="pickset" data-q="${i}"><legend class="q">${i + 1}. ${esc(a.q)}</legend>${opts}${memo}</fieldset></li>`
+    return `<li class="ask"><fieldset class="pickset"><legend class="q">${i + 1}. ${esc(a.q)}</legend>${opts}${memo}</fieldset></li>`
   }).join('')
-  const open = list.some((a) => !a.answer)
-  const reply = open
-    ? `<div class="reply"><textarea readonly aria-label="答えの文" placeholder="選ぶと、チャットに貼る答えの文がここにできます。" data-reply></textarea><div class="row"><button type="button" data-copy>答えをコピー</button><span class="done" role="status" data-done></span></div></div>`
+  const decide = ok || list.length ? `<h3>決めてほしいこと</h3>${okSet}${list.length ? `<ol>${items}</ol>` : ''}` : ''
+  const todo = rs.length
+    ? `<h3>お願いすること</h3><p class="hint">済んだものに、チェックを入れてください。</p><ul class="reqs">${rs.map((r) => {
+      const id = esc(reqId(key, r.text))
+      const memo = r.ask && !r.done ? `<input class="memo" type="text" data-req-memo="${id}" placeholder="答え" aria-label="${esc(r.text)} の答え">` : ''
+      return `<li><label class="req"><input type="checkbox" data-req="${id}"${r.done ? ' checked disabled' : ''}><span>${esc(r.text)}</span></label>${memo}</li>`
+    }).join('')}</ul>`
     : ''
-  return `<section class="asks" data-asks="${key}"><h3>決めてほしいこと</h3><ol>${items}</ol>${reply}</section>`
+  const open = ok || list.some((a) => !a.answer) || rs.some((r) => !r.done)
+  const reply = open
+    ? `<div class="reply"><textarea readonly aria-label="答えの文" placeholder="選んだり、チェックを入れたりすると、チャットに貼る答えの文がここにできます。" data-reply></textarea><div class="row"><button type="button" data-copy>答えをコピー</button><span class="done" role="status" data-done></span></div></div>`
+    : ''
+  return `<section class="asks" data-asks="${key}">${decide}${todo}${reply}</section>`
 }
 
-/** Builds the reply text from what is picked in one questions section. */
+/** Builds the reply text from what is picked and checked in one phase. */
 function replyText(sec) {
   const key = sec.dataset.asks
-  const list = ph(key).asks ?? []
   const label = PHASES.find(([k]) => k === key)?.[1] ?? key
   const lines = []
-  list.forEach((a, i) => {
+  const ok = sec.querySelector(`input[name="${key}-ok"]:checked`)?.value
+  const okMemo = sec.querySelector('[data-memo="ok"]')?.value.trim()
+  if (ok || okMemo) lines.push(`${OKQ[key][0]}\n→ ${ok ?? 'ほか'}${okMemo ? `\n  ひとこと: ${okMemo}` : ''}`)
+  ;(ph(key).asks ?? []).forEach((a, i) => {
     if (a.answer) return
     const picked = sec.querySelector(`input[name="${key}-${i}"]:checked`)?.value
     const memo = sec.querySelector(`[data-memo="${i}"]`)?.value.trim()
@@ -199,17 +240,54 @@ function replyText(sec) {
     const opt = (a.options ?? []).find((o) => o.key === picked)
     lines.push(`${i + 1}. ${a.q}\n→ ${opt ? `${opt.key}. ${opt.text}` : 'ほか'}${memo ? `\n  ひとこと: ${memo}` : ''}`)
   })
+  const done = reqs(key).filter((r) => !r.done && sec.querySelector(`[data-req="${reqId(key, r.text)}"]`)?.checked)
+  const answer = (r) => sec.querySelector(`[data-req-memo="${reqId(key, r.text)}"]`)?.value.trim()
+  if (done.length) lines.push(`済んだお願い:\n${done.map((r) => `・${r.text}${answer(r) ? `\n  答え: ${answer(r)}` : ''}`).join('\n')}`)
   if (!lines.length) return ''
   return `段 ${D.stage}「${D.title}」の${NAME}、${label}の答えです。\n${lines.join('\n')}`
 }
 
-/** Refreshes the reply text of the section that holds the changed control. */
-function refreshReply(e) {
-  const sec = e.target.closest('[data-asks]')
-  const box = sec?.querySelector('[data-reply]')
+/** Writes the reply text of one phase section. */
+function fill(sec) {
+  const box = sec.querySelector('[data-reply]')
   if (!box) return
   box.value = replyText(sec)
   sec.querySelector('[data-done]').textContent = ''
+}
+
+/** Refreshes the reply text of the section that holds the changed control. */
+function refreshReply(e) {
+  const memo = e.target.closest('[data-req-memo]')
+  if (memo) main.querySelector(`[data-req="${memo.dataset.reqMemo}"]`).checked = memo.value.trim() !== ''
+  const sec = e.target.closest('[data-asks]')
+  if (sec) fill(sec)
+}
+
+/**
+ * Keeps the request checks in the page's db when the page has one, so a check made on
+ * one device shows on another and the PM can read it. Without a db, checks live in the page.
+ */
+async function syncRequests() {
+  const db = await window.claude?.use?.('db')
+  if (!db) return
+  db.collection('requests').onSnapshot((snap) => {
+    for (const d of snap.docs) {
+      const r = d.data()
+      const id = CSS.escape(String(r.id ?? ''))
+      const box = main.querySelector(`[data-req="${id}"]`)
+      if (box && !box.disabled) box.checked = r.done === true
+      const memo = main.querySelector(`[data-req-memo="${id}"]`)
+      if (memo && memo !== document.activeElement) memo.value = r.answer ?? ''
+    }
+    for (const sec of main.querySelectorAll('[data-asks]')) fill(sec)
+  }, () => {})
+  main.addEventListener('change', (e) => {
+    const id = e.target.dataset.req ?? e.target.dataset.reqMemo
+    if (!id) return
+    const box = main.querySelector(`[data-req="${id}"]`)
+    const answer = main.querySelector(`[data-req-memo="${id}"]`)?.value.trim() ?? ''
+    db.doc(`requests/${id}`).set({ id, text: box.parentElement.textContent, done: box.checked, answer, at: new Date().toISOString() }).catch(() => {})
+  })
 }
 
 /** Copies the reply text of a section to the clipboard. */
@@ -278,29 +356,28 @@ function scope() {
     + `<div class="cols"><div><h3>やること</h3><ul class="plain">${doList}</ul></div><div class="dont"><h3>やらないこと</h3><ul class="plain">${dontList}</ul></div></div>`
     + `<h3>差し替えの候補</h3>${swaps ? `<div class="swaps">${swaps}</div>` : '<p class="empty">差し替えの候補はありません。</p>'}`
     + (p.recommend ? `<p class="rec">${esc(p.recommend)}</p>` : '')
-    + asks(p.asks, 'scope')
-    + (p.requests?.length ? `<section class="asks"><h3>お願いすること</h3><ul class="plain">${p.requests.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : '')
+    + answers('scope')
 }
 
 /** Renders the mock panel. */
 function mock() {
   const p = ph('mock')
   const meta = [p.commit ? `撮ったコミット ${esc(p.commit)}` : '', p.url ? `<a href="${esc(p.url)}">モックを開く</a>` : ''].filter(Boolean).join('</span><span>')
-  return head('mock', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('mock') + asks(p.asks, 'mock')
+  return head('mock', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('mock') + answers('mock')
 }
 
 /** Renders the technical panel from the authored fragment. */
 function tech() {
   const p = ph('tech')
   const html = document.getElementById('tech-html').innerHTML.trim()
-  return head('tech', p) + (html ? `<div class="tech">${html}</div>` : '<p class="empty">まだありません。</p>') + asks(p.asks, 'tech')
+  return head('tech', p) + (html ? `<div class="tech">${html}</div>` : '<p class="empty">まだありません。</p>') + answers('tech')
 }
 
 /** Renders the implementation panel. */
 function impl() {
   const p = ph('impl')
   const meta = [p.commit ? `撮ったコミット ${esc(p.commit)}` : '', p.build ? `版 ${esc(p.build)}` : ''].filter(Boolean).join('</span><span>')
-  return head('impl', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('impl') + asks(p.asks, 'impl')
+  return head('impl', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('impl') + answers('impl')
 }
 
 /** Renders the on-device panel. */
@@ -316,7 +393,7 @@ function device() {
   return head('device', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '')
     + (checks ? `<h3>確かめること</h3><ul class="checks">${checks}</ul>` : '<p class="empty">まだありません。</p>')
     + (issues ? `<h3>見つかったこと</h3><ul class="plain">${issues}</ul>` : '')
-    + asks(p.asks, 'device')
+    + answers('device')
 }
 
 const render = { scope, mock, tech, impl, device }
@@ -377,6 +454,7 @@ main.addEventListener('click', (e) => {
   const c = e.target.closest('[data-copy]')
   if (c) copyReply(c.closest('[data-asks]'))
 })
+syncRequests()
 main.addEventListener('click', (e) => {
   const b = e.target.closest('[data-open]')
   if (!b) return

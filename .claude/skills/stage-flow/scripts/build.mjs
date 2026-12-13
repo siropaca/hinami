@@ -112,6 +112,10 @@ function check(stage, dir) {
       if (a.pick && !keys.includes(a.pick))
         warn.push(`pick "${a.pick}" is not an option of: ${a.q}`)
     }
+    for (const r of stage[key]?.requests ?? []) {
+      const text = typeof r === 'string' ? r : r?.text
+      if (!text) warn.push(`a request in ${key} has no text`)
+    }
   }
   warn.push(...checkPhases(stage))
   if (shown(stage, 'scope')) {
