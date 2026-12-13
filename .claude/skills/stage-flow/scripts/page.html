@@ -65,7 +65,7 @@ label.opt input{accent-color:var(--shu);flex:none;transform:translateY(2px)}
 .opt.pick{font-weight:600}
 .memo{display:block;width:100%;margin-top:6px;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
 .memo[hidden]{display:none}.reqs{list-style:none;margin:0;padding:0}label.req{display:flex;align-items:baseline;gap:10px;padding:7px 0;font-size:15px;cursor:pointer}
-label.req input{accent-color:var(--shu);flex:none;width:18px;height:18px;transform:translateY(3px)}label.req input:disabled+span{color:var(--ink2)}.reqs .memo{margin:0 0 8px 28px;width:calc(100% - 28px)}
+label.req input{accent-color:var(--shu);flex:none;width:18px;height:18px;transform:translateY(3px)}label.req input:disabled+span{color:var(--ink2)}.req-ans{margin:-4px 0 8px 28px}.reqs .memo{margin:0 0 8px 28px;width:calc(100% - 28px)}
 .hint{font-size:14px;color:var(--ink2);margin:-4px 0 4px}
 .reply{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
 .reply textarea{display:block;width:100%;min-height:7em;font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;resize:vertical}
@@ -214,7 +214,8 @@ function answers(key) {
     ? `<h3>お願いすること</h3><p class="hint">済んだものに、チェックを入れてください。</p><ol class="reqs">${rs.map((r, n) => {
       const id = esc(reqId(key, r.text))
       const memo = r.ask && !r.done ? `<input class="memo" type="text" data-req-memo="${id}" placeholder="答え" aria-label="${n + 1} の答え">` : ''
-      return `<li><label class="req"><input type="checkbox" data-req="${id}"${r.done ? ' checked disabled' : ''}><span>${n + 1}. ${esc(r.text)}</span></label>${memo}</li>`
+      const ans = r.done && r.answer ? `<p class="ans req-ans">答え: ${esc(r.answer)}</p>` : ''
+      return `<li><label class="req"><input type="checkbox" data-req="${id}"${r.done ? ' checked disabled' : ''}><span>${n + 1}. ${esc(r.text)}</span></label>${memo}${ans}</li>`
     }).join('')}</ol>`
     : ''
   const open = qs.some((q) => !q.answer) || rs.some((r) => !r.done)

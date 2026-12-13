@@ -2,12 +2,12 @@
   "stage": 0,
   "title": "骨組み",
   "goal": "タブといまの食事の帯が出るだけの殻を、作り手の iPhone 16 Pro と Duo に入れます。これからの段で作った版を、作り手の iPhone に入れて試せるようになります。",
-  "phase": "scope",
+  "phase": "mock",
   "note": "",
   "artifact": "https://claude.ai/artifact/DT1rmXWWUd3aiM5qJa5uGA",
   "scope": {
-    "status": "review",
-    "ok": "",
+    "status": "ok",
+    "ok": "2026-12-13",
     "do": [
       {
         "kinds": ["tech"],
@@ -93,7 +93,7 @@
           }
         ],
         "pick": "a",
-        "answer": ""
+        "answer": "b. 移す先の法人が決まってから、その法人の名義で押さえる"
       }
     ],
     "requests": [
@@ -103,32 +103,24 @@
       },
       {
         "text": "Mac の Xcode を最新にしてください (ダウンロードが大きいです)",
-        "done": false
+        "done": true
       },
       {
         "text": "iPhone 16 Pro と Duo の iOS の版と、家族の iPhone の機種と iOS の版を教えてください (対応する OS の下限を、技術の工程で決めるのに使います)",
-        "done": false,
-        "ask": true
-      },
-      {
-        "text": "種類の判定を試すため、過去の食事の写真を 50〜100 枚ほど渡してください。置き場所と、位置を消して外部の AI に送ってよいかを教えてください",
-        "done": false,
-        "ask": true
+        "done": true,
+        "ask": true,
+        "answer": "家族の iPhone は iPhone 16。iOS の版は、Xcode につないだときに確かめる"
       },
       {
         "text": "店の厚さを試すため、よく行く地域を 3〜5 か所教えてください",
-        "done": false,
-        "ask": true
-      },
-      {
-        "text": "12 月 10 日にお願いした登録と問い合わせ (Foursquare の Places Portal、Anthropic の API、厚労省、NTT タウンページ) の様子を教えてください",
-        "done": false,
-        "ask": true
+        "done": true,
+        "ask": true,
+        "answer": "家と会社のあたりと、埼玉と東京の各所 (地名は PM の手元に控えた)"
       }
     ]
   },
   "mock": {
-    "status": "todo",
+    "status": "doing",
     "ok": "",
     "base": "",
     "url": "",
