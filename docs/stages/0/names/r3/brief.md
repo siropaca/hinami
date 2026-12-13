@@ -43,14 +43,7 @@ HINAMI の由来は「日次 (ひなみ)」。日付順に一皿と一杯が並�
 
 ## 前の回で出した名前 (出さない)
 
-次のファイルに、前の回で出た約 110 案がある。同じ名前と、読みが 1 字違いの名前は出さない。読む必要はなく、最後に自分の案と重ならないかを確かめるのに使う。
-
-- `/private/tmp/claude-501/-Users-ryohei-Programs-personal-hinami/91edab72-8ab2-43d4-ad8b-a510625f58a9/scratchpad/names/a.md`
-- `/private/tmp/claude-501/-Users-ryohei-Programs-personal-hinami/91edab72-8ab2-43d4-ad8b-a510625f58a9/scratchpad/names/b.md`
-- `/private/tmp/claude-501/-Users-ryohei-Programs-personal-hinami/91edab72-8ab2-43d4-ad8b-a510625f58a9/scratchpad/names/c.md`
-- `/private/tmp/claude-501/-Users-ryohei-Programs-personal-hinami/91edab72-8ab2-43d4-ad8b-a510625f58a9/scratchpad/names/r2a.md`
-- `/private/tmp/claude-501/-Users-ryohei-Programs-personal-hinami/91edab72-8ab2-43d4-ad8b-a510625f58a9/scratchpad/names/codex/names.md`
-- `/private/tmp/claude-501/-Users-ryohei-Programs-personal-hinami/91edab72-8ab2-43d4-ad8b-a510625f58a9/scratchpad/names/codex/names2.md`
+前の回で出た約 110 案 (作業用のファイルにあり、リポジトリには入れていない) と、同じ名前と読みが 1 字違いの名前は出さない。
 
 HINAMI、TSUZURI、SHIZUKU も出さない。
 
