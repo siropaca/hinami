@@ -120,11 +120,11 @@
     ]
   },
   "mock": {
-    "status": "doing",
+    "status": "review",
     "ok": "",
     "base": "http://localhost:8082",
     "url": "http://localhost:8082",
-    "commit": "",
+    "commit": "a814232",
     "groups": [
       {
         "title": "起動とアイコン",
