@@ -62,7 +62,7 @@ label.opt{display:flex;align-items:baseline;gap:8px;padding:6px 0;cursor:pointer
 label.opt input{accent-color:var(--shu);flex:none;transform:translateY(2px)}
 .opt.pick{font-weight:600}
 .memo{display:block;width:100%;margin-top:6px;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
-.reqs{list-style:none;margin:0;padding:0}label.req{display:flex;align-items:baseline;gap:10px;padding:7px 0;font-size:15px;cursor:pointer}
+.memo[hidden]{display:none}.reqs{list-style:none;margin:0;padding:0}label.req{display:flex;align-items:baseline;gap:10px;padding:7px 0;font-size:15px;cursor:pointer}
 label.req input{accent-color:var(--shu);flex:none;width:18px;height:18px;transform:translateY(3px)}label.req input:disabled+span{color:var(--ink2)}.reqs .memo{margin:0 0 8px 28px;width:calc(100% - 28px)}
 .hint{font-size:14px;color:var(--ink2);margin:-4px 0 4px}
 .reply{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
@@ -190,38 +190,52 @@ function reqId(key, text) {
  * to paste into the chat.
  */
 function answers(key) {
-  const p = ph(key)
-  const ok = p.status === 'review' ? OKQ[key] : null
-  const list = p.asks ?? []
+  const qs = questions(key)
   const rs = reqs(key)
-  if (!ok && !list.length && !rs.length) return ''
-  const badge = (a, o) => (a.pick && o.key === a.pick ? '<span class="badge">推し</span>' : '')
-  const okSet = ok
-    ? `<div class="ask"><fieldset class="pickset"><legend class="q">${esc(ok[0])}</legend>${ok.slice(1).map((t) => `<label class="opt"><input type="radio" name="${key}-ok" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}<input class="memo" type="text" data-memo="ok" placeholder="直してほしい所があれば (なくてもよい)" aria-label="${esc(ok[0])} へのひとこと"></fieldset></div>`
-    : ''
-  const items = list.map((a, i) => {
-    if (a.answer) {
-      const opts = (a.options ?? []).map((o) => `<li class="opt${a.pick === o.key ? ' pick' : ''}">${esc(o.key)}. ${esc(o.text)}${badge(a, o)}</li>`).join('')
-      return `<li class="ask"><p class="q">${i + 1}. ${esc(a.q)}</p>${opts ? `<ul class="opts">${opts}</ul>` : ''}<p class="ans">答え: ${esc(a.answer)}</p></li>`
+  if (!qs.length && !rs.length) return ''
+  const badge = (q, o) => (q.pick && o.key === q.pick ? '<span class="badge">推し</span>' : '')
+  const items = qs.map((q, n) => {
+    if (q.answer) {
+      const opts = q.options.map((o) => `<li class="opt${q.pick === o.key ? ' pick' : ''}">${esc(o.key)}. ${esc(o.text)}${badge(q, o)}</li>`).join('')
+      return `<li class="ask"><p class="q">${n + 1}. ${esc(q.q)}</p>${opts ? `<ul class="opts">${opts}</ul>` : ''}<p class="ans">答え: ${esc(q.answer)}</p></li>`
     }
-    const name = `${key}-${i}`
-    const opts = (a.options ?? []).map((o) => `<label class="opt${a.pick === o.key ? ' pick' : ''}"><input type="radio" name="${name}" value="${esc(o.key)}"><span>${esc(o.key)}. ${esc(o.text)}${badge(a, o)}</span></label>`).join('')
-    const memo = `<input class="memo" type="text" data-memo="${i}" placeholder="ひとこと (なくてもよい)" aria-label="${esc(a.q)} へのひとこと">`
-    return `<li class="ask"><fieldset class="pickset"><legend class="q">${i + 1}. ${esc(a.q)}</legend>${opts}${memo}</fieldset></li>`
+    const name = `${key}-q-${q.id}`
+    const opts = q.options.map((o) => `<label class="opt${q.pick === o.key ? ' pick' : ''}"><input type="radio" name="${name}" value="${esc(o.key)}"><span>${esc(o.key)}. ${esc(o.text)}${badge(q, o)}</span></label>`).join('')
+    const other = `<label class="opt"><input type="radio" name="${name}" value="other"><span>${otherKey(q)}. その他</span></label><input class="memo" type="text" data-other="${q.id}" placeholder="答えを書いてください" aria-label="${esc(q.q)} のその他の答え" hidden>`
+    const memo = `<input class="memo" type="text" data-memo="${q.id}" placeholder="${esc(q.memo ?? 'ひとこと (なくてもよい)')}" aria-label="${esc(q.q)} へのひとこと">`
+    return `<li class="ask"><fieldset class="pickset"><legend class="q">${n + 1}. ${esc(q.q)}</legend>${opts}${other}${memo}</fieldset></li>`
   }).join('')
-  const decide = ok || list.length ? `<h3>決めてほしいこと</h3>${okSet}${list.length ? `<ol>${items}</ol>` : ''}` : ''
+  const decide = qs.length ? `<h3>決めてほしいこと</h3><ol>${items}</ol>` : ''
   const todo = rs.length
-    ? `<h3>お願いすること</h3><p class="hint">済んだものに、チェックを入れてください。</p><ul class="reqs">${rs.map((r) => {
+    ? `<h3>お願いすること</h3><p class="hint">済んだものに、チェックを入れてください。</p><ol class="reqs">${rs.map((r, n) => {
       const id = esc(reqId(key, r.text))
-      const memo = r.ask && !r.done ? `<input class="memo" type="text" data-req-memo="${id}" placeholder="答え" aria-label="${esc(r.text)} の答え">` : ''
-      return `<li><label class="req"><input type="checkbox" data-req="${id}"${r.done ? ' checked disabled' : ''}><span>${esc(r.text)}</span></label>${memo}</li>`
-    }).join('')}</ul>`
+      const memo = r.ask && !r.done ? `<input class="memo" type="text" data-req-memo="${id}" placeholder="答え" aria-label="${n + 1} の答え">` : ''
+      return `<li><label class="req"><input type="checkbox" data-req="${id}"${r.done ? ' checked disabled' : ''}><span>${n + 1}. ${esc(r.text)}</span></label>${memo}</li>`
+    }).join('')}</ol>`
     : ''
-  const open = ok || list.some((a) => !a.answer) || rs.some((r) => !r.done)
+  const open = qs.some((q) => !q.answer) || rs.some((r) => !r.done)
   const reply = open
     ? `<div class="reply"><textarea readonly aria-label="答えの文" placeholder="選んだり、チェックを入れたりすると、チャットに貼る答えの文がここにできます。" data-reply></textarea><div class="row"><button type="button" data-copy>答えをコピー</button><span class="done" role="status" data-done></span></div></div>`
     : ''
   return `<section class="asks" data-asks="${key}">${decide}${todo}${reply}</section>`
+}
+
+/**
+ * Returns the questions of a phase, numbered in order: its OK while it is in review,
+ * then the questions written in stage.json.
+ */
+function questions(key) {
+  const p = ph(key)
+  const ok = p.status === 'review' && OKQ[key]
+    ? [{ id: 'ok', q: OKQ[key][0], options: [{ key: 'a', text: OKQ[key][1] }, { key: 'b', text: OKQ[key][2] }], memo: '直してほしい所があれば (なくてもよい)' }]
+    : []
+  return ok.concat((p.asks ?? []).map((a, i) => ({ ...a, id: String(i), options: a.options ?? [] })))
+}
+
+/** Returns the key of the "other" choice: the letter after the last option. */
+function otherKey(q) {
+  const last = q.options.at(-1)?.key ?? ''
+  return /^[a-y]$/.test(last) ? String.fromCharCode(last.charCodeAt(0) + 1) : 'その他'
 }
 
 /** Builds the reply text from what is picked and checked in one phase. */
@@ -229,20 +243,20 @@ function replyText(sec) {
   const key = sec.dataset.asks
   const label = PHASES.find(([k]) => k === key)?.[1] ?? key
   const lines = []
-  const ok = sec.querySelector(`input[name="${key}-ok"]:checked`)?.value
-  const okMemo = sec.querySelector('[data-memo="ok"]')?.value.trim()
-  if (ok || okMemo) lines.push(`${OKQ[key][0]}\n→ ${ok ?? 'ほか'}${okMemo ? `\n  ひとこと: ${okMemo}` : ''}`)
-  ;(ph(key).asks ?? []).forEach((a, i) => {
-    if (a.answer) return
-    const picked = sec.querySelector(`input[name="${key}-${i}"]:checked`)?.value
-    const memo = sec.querySelector(`[data-memo="${i}"]`)?.value.trim()
+  questions(key).forEach((q, n) => {
+    if (q.answer) return
+    const picked = sec.querySelector(`input[name="${key}-q-${q.id}"]:checked`)?.value
+    const memo = sec.querySelector(`[data-memo="${q.id}"]`)?.value.trim()
+    const other = sec.querySelector(`[data-other="${q.id}"]`)?.value.trim()
     if (!picked && !memo) return
-    const opt = (a.options ?? []).find((o) => o.key === picked)
-    lines.push(`${i + 1}. ${a.q}\n→ ${opt ? `${opt.key}. ${opt.text}` : 'ほか'}${memo ? `\n  ひとこと: ${memo}` : ''}`)
+    const opt = q.options.find((o) => o.key === picked)
+    const ans = picked === 'other' ? `${otherKey(q)}. その他: ${other || '(まだ書いていません)'}` : opt ? `${opt.key}. ${opt.text}` : 'ほか'
+    lines.push(`${n + 1}. ${q.q}\n→ ${ans}${memo ? `\n  ひとこと: ${memo}` : ''}`)
   })
-  const done = reqs(key).filter((r) => !r.done && sec.querySelector(`[data-req="${reqId(key, r.text)}"]`)?.checked)
+  const rs = reqs(key)
+  const done = rs.map((r, n) => ({ ...r, n })).filter((r) => !r.done && sec.querySelector(`[data-req="${reqId(key, r.text)}"]`)?.checked)
   const answer = (r) => sec.querySelector(`[data-req-memo="${reqId(key, r.text)}"]`)?.value.trim()
-  if (done.length) lines.push(`済んだお願い:\n${done.map((r) => `・${r.text}${answer(r) ? `\n  答え: ${answer(r)}` : ''}`).join('\n')}`)
+  if (done.length) lines.push(`済んだお願い:\n${done.map((r) => `${r.n + 1}. ${r.text}${answer(r) ? `\n  答え: ${answer(r)}` : ''}`).join('\n')}`)
   if (!lines.length) return ''
   return `段 ${D.stage}「${D.title}」の${NAME}、${label}の答えです。\n${lines.join('\n')}`
 }
@@ -257,6 +271,10 @@ function fill(sec) {
 
 /** Refreshes the reply text of the section that holds the changed control. */
 function refreshReply(e) {
+  if (e.target.type === 'radio') {
+    const field = e.target.closest('fieldset').querySelector('[data-other]')
+    if (field) field.hidden = e.target.value !== 'other'
+  }
   const memo = e.target.closest('[data-req-memo]')
   if (memo) main.querySelector(`[data-req="${memo.dataset.reqMemo}"]`).checked = memo.value.trim() !== ''
   const sec = e.target.closest('[data-asks]')
