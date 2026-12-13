@@ -10,6 +10,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+/** What a line of the scope can be about: spec, design, tech, business. */
+const DO_KINDS = ['spec', 'design', 'tech', 'biz']
+
 /** The name of the stage page (段のカルテ), decided by the maker. */
 export const PAGE_NAME = '段のカルテ'
 
@@ -123,6 +126,14 @@ function check(stage, dir) {
     const n = stage.scope?.do?.length ?? 0
     if (n < 1) warn.push('scope.do is empty')
     else if (n > 8) warn.push(`scope.do has ${n} lines (keep it to 5-8)`)
+    for (const d of stage.scope?.do ?? []) {
+      const kinds = typeof d === 'string' ? [] : (d.kinds ?? [])
+      const text = typeof d === 'string' ? d : d.text
+      if (!kinds.length) warn.push(`scope.do has no kinds: ${text}`)
+      for (const k of kinds)
+        if (!DO_KINDS.includes(k))
+          warn.push(`unknown kind "${k}" in scope.do: ${text}`)
+    }
     if ((stage.scope?.swaps?.length ?? 0) > 3)
       warn.push('scope.swaps has more than 3 stages')
     if (!stage.scope?.recommend) warn.push('scope.recommend is empty')

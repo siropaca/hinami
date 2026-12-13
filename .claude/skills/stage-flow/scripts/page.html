@@ -48,6 +48,8 @@ h3{font-size:19px;margin:30px 0 12px}
 ul.plain{margin:0;padding-left:1.2em}ul.plain li{margin:4px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px}
 .dont li span{color:var(--ink2);font-size:14px;margin-left:.4em}
+.kind{display:inline-block;font-size:12px;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-right:5px;white-space:nowrap;vertical-align:1px}
+.legend .lg{display:inline-block;margin:0 14px 4px 0}.kind.spec{color:var(--shu)}.kind.design{color:var(--gold)}.kind.tech{color:var(--ink2)}.kind.biz{color:var(--ink2);border-style:dashed}
 .swaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
 .swap{background:var(--surface);border-radius:10px;padding:14px 16px}
 .swap h4{margin:0 0 6px;font:600 17px/1.3 var(--mincho)}
@@ -146,6 +148,13 @@ const PHASES = [
   ['device', '実機', '作り手の iPhone に入れて試したこと'],
 ]
 const STATUS = { todo: 'まだ', doing: '作っています', review: '確認待ち', ok: 'OK' }
+/** What a line of the scope is about: label and what it covers. */
+const KINDS = {
+  spec: ['仕様', '画面に出すもの、流れ、言葉'],
+  design: ['デザイン', '見た目'],
+  tech: ['技術', '作り方'],
+  biz: ['事業', '名前、お金、届出'],
+}
 
 /** Escapes a value for use inside HTML. */
 function esc(v) {
@@ -367,11 +376,16 @@ function gallery(kind) {
 /** Renders the scope panel. */
 function scope() {
   const p = ph('scope')
-  const doList = (p.do ?? []).map((t) => `<li>${esc(t)}</li>`).join('')
+  const doList = (p.do ?? []).map((t) => {
+    const d = typeof t === 'string' ? { text: t } : t
+    const kinds = (d.kinds ?? []).map((k) => `<span class="kind ${esc(k)}">${esc(KINDS[k]?.[0] ?? k)}</span>`).join('')
+    return `<li>${kinds}${esc(d.text)}</li>`
+  }).join('')
+  const legend = Object.entries(KINDS).map(([k, [l, w]]) => `<span class="lg"><span class="kind ${k}">${l}</span>${w}</span>`).join('')
   const dontList = (p.dont ?? []).map((d) => `<li>${esc(d.text)}${d.stage ? `<span>→ ${esc(d.stage)}</span>` : ''}</li>`).join('')
   const swaps = (p.swaps ?? []).map((s) => `<article class="swap"><h4>${esc(s.stage)}</h4>${s.ready ? `<p><span class="k">始められるか</span>${esc(s.ready)}</p>` : ''}${s.good ? `<p><span class="k">良い所</span>${esc(s.good)}</p>` : ''}${s.bad ? `<p><span class="k">気になる所</span>${esc(s.bad)}</p>` : ''}</article>`).join('')
   return head('scope', p)
-    + `<div class="cols"><div><h3>やること</h3><ul class="plain">${doList}</ul></div><div class="dont"><h3>やらないこと</h3><ul class="plain">${dontList}</ul></div></div>`
+    + `<div class="cols"><div><h3>やること</h3><p class="hint legend">${legend}</p><ul class="plain">${doList}</ul></div><div class="dont"><h3>やらないこと</h3><ul class="plain">${dontList}</ul></div></div>`
     + `<h3>差し替えの候補</h3>${swaps ? `<div class="swaps">${swaps}</div>` : '<p class="empty">差し替えの候補はありません。</p>'}`
     + (p.recommend ? `<p class="rec">${esc(p.recommend)}</p>` : '')
     + answers('scope')
