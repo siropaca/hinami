@@ -120,7 +120,7 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 
 ### 5. 実機
 
-1. ipa を書き出し、作り手の iPhone に入れる (段 0 で決めた道。TestFlight を始めたあとは TestFlight)
+1. ipa を書き出し、作り手の実機の 2 台 (iPhone 16 Pro と iPhone Duo。[`docs/tech/README.md`](../../../docs/tech/README.md) の「そのほかの前提」) に入れる (段 0 で決めた道。TestFlight を始めたあとは TestFlight)
 2. `device.checks` に、`spec.md` の受け入れの確かめから、実機で 10 分で試せるものを 5〜10 行書く。前の版に上書きで入れて記録が欠けないことは、毎回入れる
 3. `phase: device`、`device.status: review` で公開し、試してもらう
 4. 結果を `checks[].result` と `issues` に書く。問題があれば、実装に戻る (仕様が変わるならモックに戻る)
