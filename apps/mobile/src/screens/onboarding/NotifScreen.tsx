@@ -3,7 +3,7 @@ import {
   type IconName,
   palettes,
   screenMargin,
-} from '@hinami/design'
+} from '@honome/design'
 import { Fragment } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

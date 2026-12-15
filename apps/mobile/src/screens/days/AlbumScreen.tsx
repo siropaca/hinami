@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { radius } from '@honome/design'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, PanResponder, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

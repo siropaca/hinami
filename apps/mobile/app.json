@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "HONOME",
-    "slug": "hinami",
+    "slug": "honome",
     "version": "0.0.0",
     "orientation": "portrait",
-    "scheme": "hinami",
+    "scheme": "honome",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.hinami.ios"
+      "bundleIdentifier": "app.honome.ios"
     },
     "web": {
       "output": "single",

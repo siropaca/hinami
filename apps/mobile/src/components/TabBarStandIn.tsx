@@ -1,4 +1,4 @@
-import { bottomEdgeMin, type IconName } from '@hinami/design'
+import { bottomEdgeMin, type IconName } from '@honome/design'
 import { type ReactNode, useState } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 import {

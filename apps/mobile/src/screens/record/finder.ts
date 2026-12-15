@@ -1,4 +1,4 @@
-import { photo as photoRatio } from '@hinami/design'
+import { photo as photoRatio } from '@honome/design'
 import { useMemo, useRef, useState } from 'react'
 import {
   type AccessibilityActionEvent,

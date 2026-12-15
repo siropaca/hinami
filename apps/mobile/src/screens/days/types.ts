@@ -2,7 +2,7 @@
  * View models of 日々's other views (カレンダー, 地図), the pin sheet and the seasonal albums.
  * Screens only draw these; `mock/days.ts` builds them.
  */
-import type { Photo } from '@hinami/domain'
+import type { Photo } from '@honome/domain'
 import type { MealRowVM, ThumbVM } from '../types'
 
 /** One day's sheet, opened from a date on カレンダー. */

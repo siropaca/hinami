@@ -20,10 +20,10 @@ importers:
       '@expo-google-fonts/cormorant-garamond':
         specifier: ^0.4.1
         version: 0.4.1
-      '@hinami/design':
+      '@honome/design':
         specifier: workspace:*
         version: link:../../packages/design
-      '@hinami/domain':
+      '@honome/domain':
         specifier: workspace:*
         version: link:../../packages/domain
       expo:
@@ -90,7 +90,7 @@ importers:
 
   apps/spec:
     dependencies:
-      '@hinami/design':
+      '@honome/design':
         specifier: workspace:*
         version: link:../../packages/design
       expo:

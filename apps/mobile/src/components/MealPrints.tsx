@@ -1,5 +1,5 @@
-import { printGap, screenMargin } from '@hinami/design'
-import type { Photo } from '@hinami/domain'
+import { printGap, screenMargin } from '@honome/design'
+import type { Photo } from '@honome/domain'
 import { ScrollView } from 'react-native'
 import type { MealFocus, ThumbVM } from '../screens/types'
 import { useSpace, useTextScale } from '../theme/theme'

@@ -1,4 +1,4 @@
-import type { Feeling } from '@hinami/domain'
+import type { Feeling } from '@honome/domain'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useFold } from '../../components/PhoneFrame'

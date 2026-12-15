@@ -1,4 +1,4 @@
-import { rankMotion } from '@hinami/design'
+import { rankMotion } from '@honome/design'
 import * as Haptics from 'expo-haptics'
 import { Platform } from 'react-native'
 

@@ -10,7 +10,7 @@ import {
   type StampTextSpec,
   stampGeometry,
   stampStroke,
-} from '@hinami/design'
+} from '@honome/design'
 import Svg, {
   Circle,
   Ellipse,

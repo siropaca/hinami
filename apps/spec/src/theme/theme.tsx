@@ -7,7 +7,7 @@ import {
   paletteFor,
   type SpaceName,
   space,
-} from '@hinami/design'
+} from '@honome/design'
 import {
   createContext,
   type ReactNode,

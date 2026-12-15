@@ -1,4 +1,4 @@
-import { phraseBreak, quietMotion, stampSize, textStyles } from '@hinami/design'
+import { phraseBreak, quietMotion, stampSize, textStyles } from '@honome/design'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FadeIn } from '../../components/Motion'

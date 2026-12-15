@@ -1,5 +1,5 @@
-import { radius } from '@hinami/design'
-import type { Crop, Photo as PhotoData } from '@hinami/domain'
+import { radius } from '@honome/design'
+import type { Crop, Photo as PhotoData } from '@honome/domain'
 import { Image } from 'expo-image'
 import { PixelRatio, View } from 'react-native'
 import { useTheme } from '../theme/theme'

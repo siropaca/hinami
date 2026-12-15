@@ -1,4 +1,4 @@
-import { breakName, printGap, screenMargin, textStyles } from '@hinami/design'
+import { breakName, printGap, screenMargin, textStyles } from '@honome/design'
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

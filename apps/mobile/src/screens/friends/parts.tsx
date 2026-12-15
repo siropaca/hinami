@@ -1,5 +1,5 @@
-import type { IconName } from '@hinami/design'
-import { press, radius, textStyles } from '@hinami/design'
+import type { IconName } from '@honome/design'
+import { press, radius, textStyles } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
 import {
   Animated,

@@ -1,6 +1,6 @@
 /**
  * Reads the logo SVGs in docs/design/logo and writes src/logo.ts, so the app draws the
- * same shapes. Run after rebuilding the logo: `pnpm --filter @hinami/design build:logo`.
+ * same shapes. Run after rebuilding the logo: `pnpm --filter @honome/design build:logo`.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

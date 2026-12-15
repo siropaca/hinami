@@ -2,8 +2,8 @@
  * View models: what each screen receives. Screens only draw these; the mock store (and later
  * the real data layer) builds them.
  */
-import type { StampShape } from '@hinami/design'
-import type { Crop, Feeling, Photo, Rank } from '@hinami/domain'
+import type { StampShape } from '@honome/design'
+import type { Crop, Feeling, Photo, Rank } from '@honome/domain'
 import type { AlbumEntranceVM } from './days/types'
 
 /** A square thumbnail: a photo (or its part), or a slip with the name. */

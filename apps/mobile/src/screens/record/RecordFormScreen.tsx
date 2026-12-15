@@ -1,5 +1,5 @@
-import { screenMargin } from '@hinami/design'
-import type { Photo } from '@hinami/domain'
+import { screenMargin } from '@honome/design'
+import type { Photo } from '@honome/domain'
 import { useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,

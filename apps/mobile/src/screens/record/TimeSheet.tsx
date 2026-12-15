@@ -1,4 +1,4 @@
-import { minuteOfDay } from '@hinami/domain'
+import { minuteOfDay } from '@honome/domain'
 import { useEffect, useRef, useState } from 'react'
 import {
   Pressable,

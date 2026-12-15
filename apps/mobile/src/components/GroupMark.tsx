@@ -1,4 +1,4 @@
-import { groupMarkOf } from '@hinami/design'
+import { groupMarkOf } from '@honome/design'
 import { IconDrawing } from './Icon'
 
 /** Props of GroupMark. */

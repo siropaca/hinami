@@ -1,5 +1,5 @@
-import { printGap } from '@hinami/design'
-import type { Feeling } from '@hinami/domain'
+import { printGap } from '@honome/design'
+import type { Feeling } from '@honome/domain'
 import { useRef, useState } from 'react'
 import { Pressable, type ScrollViewInstance, View } from 'react-native'
 import { TextLink } from '../components/Controls'

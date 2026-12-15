@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "HONOME 仕様",
-    "slug": "hinami-spec",
+    "slug": "honome-spec",
     "version": "0.0.0",
     "orientation": "portrait",
-    "scheme": "hinami-spec",
+    "scheme": "honome-spec",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.hinami.spec"
+      "bundleIdentifier": "app.honome.spec"
     },
     "web": {
       "output": "single",

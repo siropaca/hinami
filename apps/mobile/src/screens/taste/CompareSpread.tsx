@@ -1,4 +1,4 @@
-import { quietMotion, screenMargin } from '@hinami/design'
+import { quietMotion, screenMargin } from '@honome/design'
 import {
   type ReactNode,
   useEffect,

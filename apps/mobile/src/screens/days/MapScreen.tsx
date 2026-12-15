@@ -1,4 +1,4 @@
-import { quietMotion, radius, screenMargin } from '@hinami/design'
+import { quietMotion, radius, screenMargin } from '@honome/design'
 import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, View } from 'react-native'
 import {

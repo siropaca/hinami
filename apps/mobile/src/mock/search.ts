@@ -7,7 +7,7 @@ import {
   type Item,
   type Meal,
   shortDay,
-} from '@hinami/domain'
+} from '@honome/domain'
 import { qty } from '../screens/search/format'
 import type {
   HitRange,

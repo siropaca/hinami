@@ -1,4 +1,4 @@
-import { phraseBreak, quietMotion, stampSize, textStyles } from '@hinami/design'
+import { phraseBreak, quietMotion, stampSize, textStyles } from '@honome/design'
 import { View } from 'react-native'
 import { SectionHeading } from '../../components/Controls'
 import { FadeIn, PressableScale } from '../../components/Motion'

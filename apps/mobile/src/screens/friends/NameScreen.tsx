@@ -1,4 +1,4 @@
-import { radius, textStyles } from '@hinami/design'
+import { radius, textStyles } from '@honome/design'
 import { ScrollView, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { PrimaryButton } from '../../components/Controls'

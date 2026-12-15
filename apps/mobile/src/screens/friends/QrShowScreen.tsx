@@ -1,4 +1,4 @@
-import { paletteFor, radius } from '@hinami/design'
+import { paletteFor, radius } from '@honome/design'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

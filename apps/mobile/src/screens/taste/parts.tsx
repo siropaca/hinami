@@ -1,4 +1,4 @@
-import type { Rank as RankValue } from '@hinami/domain'
+import type { Rank as RankValue } from '@honome/domain'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, View } from 'react-native'
 import { Press } from '../../components/Motion'

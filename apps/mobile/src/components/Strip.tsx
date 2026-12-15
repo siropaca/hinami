@@ -1,4 +1,4 @@
-import { capsuleInset, stampSize } from '@hinami/design'
+import { capsuleInset, stampSize } from '@honome/design'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Animated,

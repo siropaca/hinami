@@ -1,5 +1,5 @@
-import { quietMotion, screenMargin } from '@hinami/design'
-import { type Feeling, feelingLabel, feelingOrder } from '@hinami/domain'
+import { quietMotion, screenMargin } from '@honome/design'
+import { type Feeling, feelingLabel, feelingOrder } from '@honome/domain'
 import type { ReactNode } from 'react'
 import { ScrollView, View } from 'react-native'
 import {

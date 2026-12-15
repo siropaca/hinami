@@ -1,4 +1,4 @@
-import { groupMarks, type IconName, icons, stampSize } from '@hinami/design'
+import { groupMarks, type IconName, icons, stampSize } from '@honome/design'
 import { View } from 'react-native'
 import { FeelingRow, FeelingStamp } from '../../components/FeelingStamp'
 import { Icon } from '../../components/Icon'

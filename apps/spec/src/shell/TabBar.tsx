@@ -1,4 +1,4 @@
-import { type IconName, palettes } from '@hinami/design'
+import { type IconName, palettes } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import { Glass } from '../components/Glass'

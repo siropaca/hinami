@@ -13,7 +13,7 @@ import {
   type Place,
   shortDay,
   weekdayOf,
-} from '@hinami/domain'
+} from '@honome/domain'
 import { fitCamera } from '../screens/days/mapProjection'
 import type {
   AlbumEntranceVM,

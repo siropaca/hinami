@@ -1,4 +1,4 @@
-import { emWidth, type IconName } from '@hinami/design'
+import { emWidth, type IconName } from '@honome/design'
 import { Fragment } from 'react'
 import { Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTheme } from '../theme/theme'

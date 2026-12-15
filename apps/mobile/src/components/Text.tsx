@@ -1,4 +1,4 @@
-import { type ColorName, type TextStyleName, textStyles } from '@hinami/design'
+import { type ColorName, type TextStyleName, textStyles } from '@honome/design'
 import { useContext } from 'react'
 import {
   Text as RNText,

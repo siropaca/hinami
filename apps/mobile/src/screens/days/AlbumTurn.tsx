@@ -1,4 +1,4 @@
-import { paletteFor, quietMotion, radius, withAlpha } from '@hinami/design'
+import { paletteFor, quietMotion, radius, withAlpha } from '@honome/design'
 import { useEffect, useId, useRef } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import Svg, {

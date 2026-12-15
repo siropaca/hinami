@@ -1,4 +1,4 @@
-import type { IconName } from '@hinami/design'
+import type { IconName } from '@honome/design'
 import { Pressable, ScrollView, View } from 'react-native'
 import { TextLink } from '../../components/Controls'
 import { Icon } from '../../components/Icon'

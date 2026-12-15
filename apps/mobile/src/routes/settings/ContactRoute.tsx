@@ -1,4 +1,4 @@
-import type { Photo } from '@hinami/domain'
+import type { Photo } from '@honome/domain'
 import Constants from 'expo-constants'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'

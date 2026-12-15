@@ -1,4 +1,4 @@
-import type { Friend } from '@hinami/domain'
+import type { Friend } from '@honome/domain'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import {

@@ -1,4 +1,4 @@
-import { quietMotion } from '@hinami/design'
+import { quietMotion } from '@honome/design'
 import { Animated, Pressable } from 'react-native'
 import { useAnimatedTo } from '../../components/Motion'
 import { useTheme } from '../../theme/theme'

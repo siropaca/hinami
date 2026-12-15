@@ -1,4 +1,4 @@
-import { press } from '@hinami/design'
+import { press } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
 import {
   AccessibilityInfo,

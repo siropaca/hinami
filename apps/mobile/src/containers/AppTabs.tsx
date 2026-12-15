@@ -1,4 +1,4 @@
-import { icons } from '@hinami/design'
+import { icons } from '@honome/design'
 import {
   NativeTabs,
   type NativeTabsTriggerIconProps,

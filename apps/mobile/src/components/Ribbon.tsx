@@ -1,4 +1,4 @@
-import { screenMargin } from '@hinami/design'
+import { screenMargin } from '@honome/design'
 import { createContext, useContext } from 'react'
 import { View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'

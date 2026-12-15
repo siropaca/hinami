@@ -1,5 +1,5 @@
-import { radius } from '@hinami/design'
-import type { Photo } from '@hinami/domain'
+import { radius } from '@honome/design'
+import type { Photo } from '@honome/domain'
 import { Pressable, TextInput, View } from 'react-native'
 import { PrimaryButton, SecondaryButton } from '../../components/Controls'
 import { Icon } from '../../components/Icon'

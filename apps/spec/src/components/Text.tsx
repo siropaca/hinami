@@ -1,4 +1,4 @@
-import { type ColorName, type TextStyleName, textStyles } from '@hinami/design'
+import { type ColorName, type TextStyleName, textStyles } from '@honome/design'
 import {
   Text as RNText,
   type TextProps as RNTextProps,

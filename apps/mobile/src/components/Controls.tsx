@@ -6,7 +6,7 @@ import {
   iconLabelRatio,
   type TextStyleName,
   textStyles,
-} from '@hinami/design'
+} from '@honome/design'
 import type { ReactNode } from 'react'
 import { Animated, Pressable, View, type ViewStyle } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'

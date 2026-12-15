@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { radius } from '@honome/design'
 import { Fragment } from 'react'
 import { ScrollView, View } from 'react-native'
 import {

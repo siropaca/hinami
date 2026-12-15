@@ -4,8 +4,8 @@ import {
   quietMotion,
   textStyles,
   withAlpha,
-} from '@hinami/design'
-import { type Feeling, feelingLabel, feelingOrder } from '@hinami/domain'
+} from '@honome/design'
+import { type Feeling, feelingLabel, feelingOrder } from '@honome/domain'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import { useSpace, useTextScale, useTheme } from '../theme/theme'

@@ -102,7 +102,7 @@
 3. アプリが描く形を書き出す。このフォルダの SVG を読んで `packages/design/src/logo.ts` を作る。`logo.ts` は手で直さない
 
    ```bash
-   pnpm --filter @hinami/design build:logo
+   pnpm --filter @honome/design build:logo
    ```
 
 ## 決めていないこと

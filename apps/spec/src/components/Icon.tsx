@@ -3,7 +3,7 @@ import {
   type IconName,
   iconStroke,
   icons,
-} from '@hinami/design'
+} from '@honome/design'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
 

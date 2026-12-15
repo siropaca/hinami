@@ -1,4 +1,4 @@
-import { screenMargin } from '@hinami/design'
+import { screenMargin } from '@honome/design'
 import { ScrollView, View } from 'react-native'
 import { tabWordmarkHeight, Wordmark } from '../components/Logo'
 import { ReadOutOnly } from '../components/ReadOutOnly'

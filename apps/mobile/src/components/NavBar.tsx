@@ -1,4 +1,4 @@
-import type { SpaceName } from '@hinami/design'
+import type { SpaceName } from '@honome/design'
 import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Animated,

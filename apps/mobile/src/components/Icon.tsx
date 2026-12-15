@@ -4,7 +4,7 @@ import {
   type IconName,
   iconStroke,
   icons,
-} from '@hinami/design'
+} from '@honome/design'
 import { SymbolView, type SymbolViewProps } from 'expo-symbols'
 import { Platform } from 'react-native'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'

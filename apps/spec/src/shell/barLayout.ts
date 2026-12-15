@@ -1,4 +1,4 @@
-import { bottomEdgeMin } from '@hinami/design'
+import { bottomEdgeMin } from '@honome/design'
 import { compactMaxWidth } from '../frame/devices'
 import { contentWidth, type ScreenLayout, type Span } from '../frame/screen'
 

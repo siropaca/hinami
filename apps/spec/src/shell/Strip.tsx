@@ -1,4 +1,4 @@
-import { capsuleInset } from '@hinami/design'
+import { capsuleInset } from '@honome/design'
 import { Pressable, View } from 'react-native'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'

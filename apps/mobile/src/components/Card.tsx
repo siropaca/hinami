@@ -1,4 +1,4 @@
-import { emWidth, radius } from '@hinami/design'
+import { emWidth, radius } from '@honome/design'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   type AccessibilityActionEvent,

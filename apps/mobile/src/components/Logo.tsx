@@ -3,7 +3,7 @@ import {
   logoSymbol,
   logoSymbolSimple,
   logoWordmark,
-} from '@hinami/design'
+} from '@honome/design'
 import { useId } from 'react'
 import { View } from 'react-native'
 import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg'

@@ -1,4 +1,4 @@
-import { emWidth, textStyles } from '@hinami/design'
+import { emWidth, textStyles } from '@honome/design'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { SecondaryButton } from '../../components/Controls'

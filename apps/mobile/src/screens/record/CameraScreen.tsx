@@ -1,4 +1,4 @@
-import { screenMargin } from '@hinami/design'
+import { screenMargin } from '@honome/design'
 import { Image } from 'expo-image'
 import {
   type ReactNode,

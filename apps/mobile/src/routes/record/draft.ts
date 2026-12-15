@@ -1,4 +1,4 @@
-import type { Meal } from '@hinami/domain'
+import type { Meal } from '@honome/domain'
 import { useSyncExternalStore } from 'react'
 import { initialShareOf } from '../../mock/friends'
 import {

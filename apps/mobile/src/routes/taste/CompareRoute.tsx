@@ -1,4 +1,4 @@
-import type { Feeling, Rank } from '@hinami/domain'
+import type { Feeling, Rank } from '@honome/domain'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { kindName } from '../../mock/selectors'

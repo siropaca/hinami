@@ -1,4 +1,4 @@
-import { brandGold } from '@hinami/design'
+import { brandGold } from '@honome/design'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import {

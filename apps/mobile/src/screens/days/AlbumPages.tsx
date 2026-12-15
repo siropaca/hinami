@@ -1,4 +1,4 @@
-import { breakName, line, radius } from '@hinami/design'
+import { breakName, line, radius } from '@honome/design'
 import { type ReactNode, useEffect, useState } from 'react'
 import {
   type LayoutChangeEvent,

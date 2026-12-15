@@ -1,4 +1,4 @@
-import { stampBurst } from '@hinami/design'
+import { stampBurst } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Text as RNText, View } from 'react-native'
 import { useTheme } from '../../theme/theme'

@@ -6,7 +6,7 @@ import {
   type Place,
   settle,
   type TierRanking,
-} from '@hinami/domain'
+} from '@honome/domain'
 import {
   createContext,
   type ReactNode,

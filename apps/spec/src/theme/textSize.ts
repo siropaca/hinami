@@ -1,4 +1,4 @@
-import type { DynamicTypeStyle, TextStyleToken } from '@hinami/design'
+import type { DynamicTypeStyle, TextStyleToken } from '@honome/design'
 
 /**
  * The iOS text sizes (Dynamic Type categories), from the smallest to the largest accessibility

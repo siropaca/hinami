@@ -8,7 +8,7 @@ import type {
   Meal,
   Place,
   TierRanking,
-} from '@hinami/domain'
+} from '@honome/domain'
 import { seasonItems, seasonMeals } from './days-records'
 
 /**

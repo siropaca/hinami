@@ -47,8 +47,8 @@ tasks:
   test:
     desc: 共有のライブラリのテストを流す
     cmds:
-      - pnpm --filter @hinami/design test
-      - pnpm --filter @hinami/domain test
+      - pnpm --filter @honome/design test
+      - pnpm --filter @honome/domain test
 
   typecheck:
     desc: 型を検査する

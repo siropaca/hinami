@@ -1,4 +1,4 @@
-import { place, quietMotion, stampSize } from '@hinami/design'
+import { place, quietMotion, stampSize } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, View } from 'react-native'
 import type { ThumbVM } from '../screens/types'

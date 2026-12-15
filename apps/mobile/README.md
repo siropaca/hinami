@@ -8,7 +8,7 @@ HONOME のデザインのプロトタイプ (v0.1)。Expo のアプリを web �
 | ---------------------------------------- | ------------------------------------------------------ |
 | `task web`                               | web で動かす (モック)。`/gallery` で全画面の一覧を見る |
 | `task ios`                               | iOS シミュレータで動かす                               |
-| `pnpm --filter @hinami/mobile typecheck` | 型を検査する                                           |
+| `pnpm --filter @honome/mobile typecheck` | 型を検査する                                           |
 
 - 広いブラウザでは、モックを iPhone の枠の中に描く。幅が 560 より狭いブラウザ (スマホ) では、枠を使わずに画面いっぱいに描く
 - スマホでは、ブラウザの共有から「ホーム画面に追加」して開くと、ブラウザのバーが消え、端末と同じ高さ (時計と電池の下から) で見られる。ブラウザのタブのままだと、上下のバーのぶん画面が端末より短い (`public/index.html`、`public/manifest.webmanifest`)
@@ -20,7 +20,7 @@ HONOME のデザインのプロトタイプ (v0.1)。Expo のアプリを web �
 | `src/app/`        | 画面の道筋 (expo-router)。モックの店から画面に渡すだけにする                       |
 | `src/screens/`    | 画面。データを受け取って描くだけの部品。モック、全画面の一覧、本番で同じものを使う |
 | `src/components/` | 画面をまたぐ部品 (文字、写真、印、帯、カード、ガラスなど)                          |
-| `src/theme/`      | 明暗、コントラスト、文字の大きさを決める入れ物。値は `@hinami/design` から読む     |
+| `src/theme/`      | 明暗、コントラスト、文字の大きさを決める入れ物。値は `@honome/design` から読む     |
 | `src/mock/`       | モックのデータと、触って動かすための仮の店                                         |
 
 - 色・文字・余白・印・記号・ロゴの元は [`packages/design`](../../packages/design)、記録の型と決まり (日付、順位) は [`packages/domain`](../../packages/domain)

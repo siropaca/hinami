@@ -1,4 +1,4 @@
-import { paletteFor, quietMotion } from '@hinami/design'
+import { paletteFor, quietMotion } from '@honome/design'
 import { useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'

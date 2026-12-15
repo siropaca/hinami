@@ -4,7 +4,7 @@ import {
   press,
   quietMotion,
   reducedMotionFadeMs,
-} from '@hinami/design'
+} from '@honome/design'
 import { type ReactNode, useEffect, useRef } from 'react'
 import {
   Animated,

@@ -1,5 +1,5 @@
-import { line, rankUnitSize, textStyles, unitGap } from '@hinami/design'
-import type { Rank as RankValue } from '@hinami/domain'
+import { line, rankUnitSize, textStyles, unitGap } from '@honome/design'
+import type { Rank as RankValue } from '@honome/domain'
 import { Text as RNText, type TextStyle, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
 

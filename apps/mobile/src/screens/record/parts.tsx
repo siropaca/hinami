@@ -1,4 +1,4 @@
-import { type IconName, quietMotion, radius } from '@hinami/design'
+import { type IconName, quietMotion, radius } from '@honome/design'
 import { type ReactNode, useEffect, useRef } from 'react'
 import {
   Animated,

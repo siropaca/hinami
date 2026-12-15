@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { radius } from '@honome/design'
 import { Pressable, TextInput, View } from 'react-native'
 import { fontOf, useSpace, useTextScale, useTheme } from '../theme/theme'
 import { Icon } from './Icon'

@@ -1,4 +1,4 @@
-import type { Photo } from '@hinami/domain'
+import type { Photo } from '@honome/domain'
 
 /**
  * Placeholder photos (Unsplash). A mix of composed shots and ordinary snapshots, so the

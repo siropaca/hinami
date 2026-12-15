@@ -1,5 +1,5 @@
-import { quietMotion } from '@hinami/design'
-import type { Feeling } from '@hinami/domain'
+import { quietMotion } from '@honome/design'
+import type { Feeling } from '@honome/domain'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useMockStore } from '../../mock/store'

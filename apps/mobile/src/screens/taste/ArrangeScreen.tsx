@@ -1,4 +1,4 @@
-import { phraseBreak, quietMotion, textStyles } from '@hinami/design'
+import { phraseBreak, quietMotion, textStyles } from '@honome/design'
 import { useRef, useState } from 'react'
 import {
   type AccessibilityActionEvent,

@@ -1,4 +1,4 @@
-import { paletteFor, quietMotion } from '@hinami/design'
+import { paletteFor, quietMotion } from '@honome/design'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native'
 import {

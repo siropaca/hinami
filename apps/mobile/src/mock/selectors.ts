@@ -1,4 +1,4 @@
-import { stampDate, stampTilt } from '@hinami/design'
+import { stampDate, stampTilt } from '@honome/design'
 import {
   type Achievement,
   clockTime,
@@ -22,7 +22,7 @@ import {
   stageStampWords,
   stageWords,
   weekdayOf,
-} from '@hinami/domain'
+} from '@honome/domain'
 import type { PreviousVM } from '../screens/record/types'
 import type {
   AchievementEntryVM,

@@ -1,4 +1,4 @@
-import { quietMotion, textStyles, unitGap } from '@hinami/design'
+import { quietMotion, textStyles, unitGap } from '@honome/design'
 import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { Animated, Easing, PanResponder, Pressable, View } from 'react-native'
 import { GlassIconButton } from '../../components/Controls'

@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { radius } from '@honome/design'
 import { type ReactNode, useState } from 'react'
 import { Pressable, type TextStyle, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

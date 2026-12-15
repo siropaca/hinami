@@ -1,4 +1,4 @@
-import { dayHeading, dayOf, type Photo } from '@hinami/domain'
+import { dayHeading, dayOf, type Photo } from '@honome/domain'
 import type { NotifVM, WelcomeVM } from '../screens/onboarding/types'
 import type {
   AccountVM,

@@ -1,7 +1,7 @@
 /**
  * View models of 検索. Screens only draw these; src/mock/search.ts builds them.
  */
-import type { Photo } from '@hinami/domain'
+import type { Photo } from '@honome/domain'
 import type { ThumbVM } from '../types'
 
 /** The part of a text that matched what was typed (UTF-16 offsets, end exclusive). */

@@ -1,4 +1,4 @@
-import { radius } from '@hinami/design'
+import { radius } from '@honome/design'
 import { TextInput, View } from 'react-native'
 import { Text } from '../../components/Text'
 import { fontOf, useSpace, useTextScale, useTheme } from '../../theme/theme'

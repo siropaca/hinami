@@ -1,4 +1,4 @@
-import type { Photo } from '@hinami/domain'
+import type { Photo } from '@honome/domain'
 import type { ThumbVM } from '../types'
 import type { ReactionStamp } from './reactions'
 

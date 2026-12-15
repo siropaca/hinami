@@ -1,4 +1,4 @@
-import type { Feeling, Item, Meal, Place } from '@hinami/domain'
+import type { Feeling, Item, Meal, Place } from '@honome/domain'
 
 /**
  * Extra mock records for 日々 (カレンダー, 地図) and the seasonal albums: a summer (June to August)

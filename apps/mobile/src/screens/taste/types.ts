@@ -2,7 +2,7 @@
  * View models of the screens behind 好み: しるしの一覧 and its sheets, 比べる, 好みがまだの品,
  * and the shelf order (並べ替え, 自分で並べる).
  */
-import type { Feeling, Rank } from '@hinami/domain'
+import type { Feeling, Rank } from '@honome/domain'
 import type { StampVM, ThumbVM } from '../types'
 
 /** What tapping an achievement opens. */

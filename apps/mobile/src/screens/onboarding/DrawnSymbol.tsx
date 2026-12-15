@@ -1,4 +1,4 @@
-import { logoSymbol } from '@hinami/design'
+import { logoSymbol } from '@honome/design'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Animated, Easing } from 'react-native'
 import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg'

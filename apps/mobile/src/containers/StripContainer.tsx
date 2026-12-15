@@ -2,7 +2,7 @@ import {
   achievementBeatMs,
   achievementMotion,
   keepMotion,
-} from '@hinami/design'
+} from '@honome/design'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { useEffect } from 'react'

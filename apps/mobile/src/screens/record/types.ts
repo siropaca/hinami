@@ -3,8 +3,8 @@
  * the record form (写真を選択 with any number of photos, 写真なしで記録), the sheets that open from them, and the
  * OS surfaces drawn as stand-ins.
  */
-import type { IconName } from '@hinami/design'
-import type { Crop, Photo } from '@hinami/domain'
+import type { IconName } from '@honome/design'
+import type { Crop, Photo } from '@honome/domain'
 import type { ThumbVM } from '../types'
 
 /** One field of the confirm card (種類, 場所, シェア): what is in it, and where it came from. */

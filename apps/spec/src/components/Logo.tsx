@@ -1,4 +1,4 @@
-import { logoWordmark } from '@hinami/design'
+import { logoWordmark } from '@honome/design'
 import Svg, { Path } from 'react-native-svg'
 import { copy } from '../copy'
 import { useTheme } from '../theme/theme'

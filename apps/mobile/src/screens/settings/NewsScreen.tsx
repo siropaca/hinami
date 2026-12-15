@@ -1,4 +1,4 @@
-import { stampSize } from '@hinami/design'
+import { stampSize } from '@honome/design'
 import { Fragment } from 'react'
 import { Pressable, View } from 'react-native'
 import { Icon } from '../../components/Icon'

@@ -1,5 +1,5 @@
-import { stampDate } from '@hinami/design'
-import type { Place } from '@hinami/domain'
+import { stampDate } from '@honome/design'
+import type { Place } from '@honome/domain'
 import { type ReactNode, useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

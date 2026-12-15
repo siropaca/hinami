@@ -1,4 +1,4 @@
-import { quietMotion } from '@hinami/design'
+import { quietMotion } from '@honome/design'
 import { Pressable, View } from 'react-native'
 import {
   GlassIconButton,

@@ -1,4 +1,4 @@
-import type { Item, Meal } from '@hinami/domain'
+import type { Item, Meal } from '@honome/domain'
 import type { ReactNode } from 'react'
 import { Spread } from '../../components/Spread'
 import { selectSearchPage } from '../../mock/search'

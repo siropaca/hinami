@@ -1,4 +1,4 @@
-import { screenMargin } from '@hinami/design'
+import { screenMargin } from '@honome/design'
 import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

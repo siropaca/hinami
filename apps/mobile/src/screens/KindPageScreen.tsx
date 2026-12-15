@@ -1,5 +1,5 @@
-import { radius, stampSize } from '@hinami/design'
-import { feelingLabel } from '@hinami/domain'
+import { radius, stampSize } from '@honome/design'
+import { feelingLabel } from '@honome/domain'
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { SectionHeading, TextLink } from '../components/Controls'

@@ -1,4 +1,4 @@
-import { fitName, radius, textStyles } from '@hinami/design'
+import { fitName, radius, textStyles } from '@honome/design'
 import { Text as RNText, View } from 'react-native'
 import { fontOf, useTheme } from '../theme/theme'
 import { GroupMark } from './GroupMark'

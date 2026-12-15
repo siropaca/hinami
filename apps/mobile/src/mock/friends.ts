@@ -9,7 +9,7 @@ import {
   type FriendMeal,
   type Item,
   shortDay,
-} from '@hinami/domain'
+} from '@honome/domain'
 import { type ReactionStamp, reactionOf } from '../screens/friends/reactions'
 import type {
   FriendFeedDayVM,

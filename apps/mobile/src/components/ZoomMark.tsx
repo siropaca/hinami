@@ -1,4 +1,4 @@
-import { space } from '@hinami/design'
+import { space } from '@honome/design'
 import { View } from 'react-native'
 import { Glass } from './Glass'
 import { Icon } from './Icon'

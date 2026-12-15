@@ -1,4 +1,4 @@
-import { emWidth } from '@hinami/design'
+import { emWidth } from '@honome/design'
 import { type ReactNode, useState } from 'react'
 import { TextInput, type TextInputInstance, View } from 'react-native'
 import { Text } from '../../components/Text'

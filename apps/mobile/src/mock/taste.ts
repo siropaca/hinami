@@ -2,7 +2,7 @@
  * View models behind 好み: しるしの一覧 and its sheets, 比べる (the binary insertion), 好みがまだの品,
  * and the shelf order. Pure functions of MockState; the store and the screens stay untouched.
  */
-import { stampTilt } from '@hinami/design'
+import { stampTilt } from '@honome/design'
 import {
   type Achievement,
   type DayKey,
@@ -21,7 +21,7 @@ import {
   stageStampWords,
   stageWords,
   type TierRanking,
-} from '@hinami/domain'
+} from '@honome/domain'
 import type {
   AchievementListVM,
   AchievementTileVM,

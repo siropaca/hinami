@@ -1,4 +1,4 @@
-import type { Photo } from '@hinami/domain'
+import type { Photo } from '@honome/domain'
 import { Image } from 'expo-image'
 import { useMemo, useRef } from 'react'
 import { Animated, PanResponder, View } from 'react-native'

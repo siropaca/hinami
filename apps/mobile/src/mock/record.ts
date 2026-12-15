@@ -16,7 +16,7 @@ import {
   type Photo,
   type Place,
   shortDay,
-} from '@hinami/domain'
+} from '@honome/domain'
 import type {
   CameraPageVM,
   CameraVM,

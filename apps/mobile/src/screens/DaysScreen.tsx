@@ -4,8 +4,8 @@ import {
   stampSize,
   textStyles,
   unitGap,
-} from '@hinami/design'
-import type { Feeling } from '@hinami/domain'
+} from '@honome/design'
+import type { Feeling } from '@honome/domain'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import {

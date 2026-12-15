@@ -1,4 +1,4 @@
-import { bottomEdgeMin, screenMargin } from '@hinami/design'
+import { bottomEdgeMin, screenMargin } from '@honome/design'
 import {
   Children,
   type ReactNode,

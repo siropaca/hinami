@@ -1,4 +1,4 @@
-import { quietMotion } from '@hinami/design'
+import { quietMotion } from '@honome/design'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import { ButtonStack, PrimaryButton, TextLink } from '../../components/Controls'

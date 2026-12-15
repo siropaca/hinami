@@ -1,4 +1,4 @@
-import { printGap } from '@hinami/design'
+import { printGap } from '@honome/design'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { DestructiveButton, ListRow } from '../../components/Controls'

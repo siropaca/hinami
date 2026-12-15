@@ -1,4 +1,4 @@
-import { radius, screenMargin } from '@hinami/design'
+import { radius, screenMargin } from '@honome/design'
 import { Children, Fragment, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'

@@ -1,4 +1,4 @@
-import { printGap } from '@hinami/design'
+import { printGap } from '@honome/design'
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { PrimaryButton, SecondaryButton } from '../components/Controls'

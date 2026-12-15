@@ -1,4 +1,4 @@
-import { printGap, radius, stampTilt } from '@hinami/design'
+import { printGap, radius, stampTilt } from '@honome/design'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Keyboard,

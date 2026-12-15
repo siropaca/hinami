@@ -1,4 +1,4 @@
-import { radius, stampSize } from '@hinami/design'
+import { radius, stampSize } from '@honome/design'
 import { Pressable, View } from 'react-native'
 import { SectionHeading } from '../components/Controls'
 import { Icon } from '../components/Icon'

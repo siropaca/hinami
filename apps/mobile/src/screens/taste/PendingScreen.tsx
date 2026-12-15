@@ -1,5 +1,5 @@
-import { phraseBreak, quietMotion, textStyles } from '@hinami/design'
-import { type Feeling, feelingLabel } from '@hinami/domain'
+import { phraseBreak, quietMotion, textStyles } from '@honome/design'
+import { type Feeling, feelingLabel } from '@honome/domain'
 import { View } from 'react-native'
 import {
   ButtonStack,
