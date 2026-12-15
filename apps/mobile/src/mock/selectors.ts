@@ -264,7 +264,7 @@ export function allTopCards(state: MockState): TopCardVM[] {
       question: `${name}は、いかがでしたか？`,
       note: `${placeTitle(asked.m)} · ${shortDay(dayOf(new Date(asked.m.at)), t)}`,
       // The first time a feeling is asked, say once that the answers are the person's own:
-      // whoever shares HINAMI with family should not wonder if they read 合わなかった.
+      // whoever shares HONOME with family should not wonder if they read 合わなかった.
       aside: state.items.some((i) => i.feeling)
         ? undefined
         : '回答は、あなたにだけ見えます。',
@@ -439,13 +439,13 @@ export type LateReason = 'added' | 'offline'
 /**
  * The note under しるしを N つ獲得しました, saying why they came now rather than when the
  * records were kept.
- * @param reason - HINAMI added しるし (or kinds) that past records already meet, or records kept
+ * @param reason - HONOME added しるし (or kinds) that past records already meet, or records kept
  *   without a signal were checked later.
  * @returns The note.
  */
 export function lateNote(reason: LateReason): string {
   return reason === 'added'
-    ? 'HINAMI に新しいしるしが加わり、これまでの記録で獲得しました。'
+    ? 'HONOME に新しいしるしが加わり、これまでの記録で獲得しました。'
     : '電波がなかったときの記録を確かめたところ、しるしを獲得していました。'
 }
 

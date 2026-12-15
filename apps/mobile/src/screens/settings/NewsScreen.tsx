@@ -102,14 +102,14 @@ export interface NewsScreenProps {
 }
 
 /**
- * お知らせ: HINAMI's notices, shown once as a card on 日々 and kept here to read again, and the
+ * お知らせ: HONOME's notices, shown once as a card on 日々 and kept here to read again, and the
  * achievements unlocked afterwards, newest first. Friends' activity is not here (it has 友だち).
  */
 export function NewsScreen({ vm, onBack, onClose, onOpen }: NewsScreenProps) {
   return (
     <SettingsPage title="お知らせ" onBack={onBack} onClose={onClose}>
       {vm.entries.length === 0 ? (
-        <EmptyLine text="まだお知らせはありません。HINAMI からのお知らせは、届いたときに日々のいちばん上でお見せし、ここでいつでも読み返せます。" />
+        <EmptyLine text="まだお知らせはありません。HONOME からのお知らせは、届いたときに日々のいちばん上でお見せし、ここでいつでも読み返せます。" />
       ) : (
         <View>
           <Rule />
@@ -135,7 +135,7 @@ export interface NoticeScreenProps {
 }
 
 /**
- * One notice from HINAMI, set like a short letter: the date, the title, the body, and the
+ * One notice from HONOME, set like a short letter: the date, the title, the body, and the
  * logo signed at the foot, as a letter ends with its sender.
  */
 export function NoticeScreen({ vm, onBack }: NoticeScreenProps) {
@@ -154,7 +154,7 @@ export function NoticeScreen({ vm, onBack }: NoticeScreenProps) {
           style={{ gap: s('space4'), paddingTop: s('space2') }}
         >
           <Text variant="footnote" color="inkSecondary">
-            {`${vm.date} · HINAMI から`}
+            {`${vm.date} · HONOME から`}
           </Text>
           <Text
             variant="title"
@@ -167,7 +167,7 @@ export function NoticeScreen({ vm, onBack }: NoticeScreenProps) {
           <Text variant="body">{vm.body}</Text>
           <View
             accessible
-            accessibilityLabel="HINAMI より"
+            accessibilityLabel="HONOME より"
             style={{
               alignSelf: 'flex-end',
               alignItems: 'center',

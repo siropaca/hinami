@@ -226,7 +226,7 @@ function Gutter({
 }
 
 /**
- * The HINAMI cover set as a frontispiece (扉): the symbol, the wordmark and the tagline in the
+ * The HONOME cover set as a frontispiece (扉): the symbol, the wordmark and the tagline in the
  * middle of a blank page. The frontispiece belongs only to the first spread (layouts.md
  * "広い画面"), which draws its own with the symbol drawing itself (WelcomeFrontispiece); this one
  * still stands on the right page of カレンダー and 地図 when there is nothing to open yet.
@@ -238,7 +238,7 @@ export function Frontispiece() {
     <View
       accessible
       accessibilityRole="header"
-      accessibilityLabel={`ひなみ、${tagline}`}
+      accessibilityLabel={`ほのめ、${tagline}`}
       style={{
         flex: 1,
         backgroundColor: colors.paper,

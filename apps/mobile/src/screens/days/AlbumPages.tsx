@@ -910,7 +910,7 @@ function Colophon({
       <FadeIn index={1} style={{ marginTop: s('space8') }}>
         <View
           accessible
-          accessibilityLabel={`${albumTitle}、${page.span}、作成日 ${page.boundOn}。ひなみ`}
+          accessibilityLabel={`${albumTitle}、${page.span}、作成日 ${page.boundOn}。ほのめ`}
           style={{
             borderTopWidth: 1,
             borderBottomWidth: 1,

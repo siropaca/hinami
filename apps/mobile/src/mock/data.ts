@@ -999,7 +999,7 @@ export const friendMeals: readonly FriendMeal[] = [
   },
 ]
 
-/** A notice from HINAMI (shown once as a card on 日々, then kept in settings). */
+/** A notice from HONOME (shown once as a card on 日々, then kept in settings). */
 /** The person keeping this album (the mock's user). */
 export const profile = { name: 'あおい' } as const
 
@@ -1014,7 +1014,7 @@ export const notices = [
   {
     id: 'n-2',
     at: '2026-11-20',
-    title: 'HINAMI をお使いいただき、ありがとうございます',
+    title: 'HONOME をお使いいただき、ありがとうございます',
     body: '気づいたことがあれば、設定の「お問い合わせ」から教えてください。',
     read: true,
   },

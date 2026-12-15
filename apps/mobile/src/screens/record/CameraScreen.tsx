@@ -242,7 +242,7 @@ function CameraDenied({
           カメラを使えません
         </Text>
         <Text variant="subhead" color="inkSecondary" align="center">
-          設定で HINAMI
+          設定で HONOME
           にカメラを許可すると、ここで撮れます。写真の選択と写真なしで記録は、帯の
           ＋ からできます。
         </Text>
@@ -255,7 +255,7 @@ function CameraDenied({
 }
 
 /**
- * HINAMI's camera. Always dark. A 3:4 viewfinder (the ratio it captures), which meal the shot
+ * HONOME's camera. Always dark. A 3:4 viewfinder (the ratio it captures), which meal the shot
  * joins on top, and the shutter: the camera only shoots (写真を選択 and 写真なしで記録 are chosen
  * from the strip's ＋ before it opens). The shutter blinks the frame softly and the preview takes
  * over with the photo where it was (PreviewScreen); 保存 there makes the record. After 撮り直す,
@@ -430,7 +430,7 @@ export interface CameraSpreadProps extends CameraScreenProps {
 }
 
 /**
- * HINAMI's camera across a spread (iPhone Duo, open like a book; layouts.md "全面を覆う画面"):
+ * HONOME's camera across a spread (iPhone Duo, open like a book; layouts.md "全面を覆う画面"):
  * what is shown on the left page, what answers on the right. The 3:4 viewfinder fills the left
  * page (455×607pt at most); the right page is today's meal opened as a page (the day, the place)
  * with the shutter at its bottom right, under the right thumb when the device is held like a

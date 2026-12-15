@@ -38,7 +38,7 @@ export function startRecord(
   else router.push(href)
 }
 
-/** Opens HINAMI's page in the OS settings (permissions live there; settings.md). */
+/** Opens HONOME's page in the OS settings (permissions live there; settings.md). */
 export function openOsSettings() {
   if (Platform.OS === 'web') return
   Linking.openSettings().catch(() => undefined)

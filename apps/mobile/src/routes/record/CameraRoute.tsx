@@ -24,7 +24,7 @@ const shotKey = 'shot'
 const toastMs = 2400
 
 /**
- * HINAMI's camera, opened from 写真を撮る in the strip's ＋ menu (or 品を足す, ここで記録). The
+ * HONOME's camera, opened from 写真を撮る in the strip's ＋ menu (or 品を足す, ここで記録). The
  * shutter shows the preview: the photo, which meal it joins and where. × takes it again (the
  * photo thrown away waits small by the shutter), 変更 chooses the place, and 保存 makes the
  * record and returns to the screen the record was started from. Sending photos to the AI was

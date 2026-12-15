@@ -10,7 +10,7 @@ export interface WordmarkProps {
 }
 
 /**
- * The wordmark HINAMI (docs/design/logo), outlined from Cormorant Garamond Medium so it needs no
+ * The wordmark HONOME (docs/design/logo), outlined from Cormorant Garamond Medium so it needs no
  * font, in the gold of the paper it is on.
  */
 export function Wordmark({ height }: WordmarkProps) {

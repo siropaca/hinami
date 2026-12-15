@@ -54,7 +54,7 @@ function countText(n: number, unit: string): string | undefined {
 
 /**
  * The colophon at the foot of 設定, like the last page of a book: the logo set and the edition
- * (the version, quoted when contacting HINAMI). The tagline is left to ようこそ: here, the app
+ * (the version, quoted when contacting HONOME). The tagline is left to ようこそ: here, the app
  * is already known.
  */
 export function Colophon({ version }: { readonly version: string }) {
@@ -62,7 +62,7 @@ export function Colophon({ version }: { readonly version: string }) {
   return (
     <View
       accessible
-      accessibilityLabel={`ひなみ、バージョン ${version}`}
+      accessibilityLabel={`ほのめ、バージョン ${version}`}
       style={{ alignItems: 'center', gap: s('space3') }}
     >
       <Rule style={{ alignSelf: 'stretch' }} />
@@ -152,7 +152,7 @@ export function SettingsScreen({
         />
         <SwitchRow
           label="判定の改善に使う"
-          note="編集した種類と写真を、HINAMI の判定を良くするのに使います。"
+          note="編集した種類と写真を、HONOME の判定を良くするのに使います。"
           value={vm.improve}
           onChange={(on) => onSwitch?.('improve', on)}
         />
@@ -187,7 +187,7 @@ export function SettingsScreen({
           onPress={() => onOpen?.('account')}
         />
       </SettingsGroup>
-      <SettingsGroup title="HINAMI について">
+      <SettingsGroup title="HONOME について">
         <SettingRow
           id="contact"
           label="お問い合わせ"

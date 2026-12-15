@@ -22,7 +22,7 @@ const symbolRatio = 0.4
 /**
  * An empty place for a photo, shown the way an album keeps it: four small photo corners that
  * wait for a print, and the symbol 皿と箸 faintly in the middle, in the ink of the corners, so the
- * place reads as HINAMI's page waiting for a photo rather than a blank (作り手の指摘、2026-12-10).
+ * place reads as HONOME's page waiting for a photo rather than a blank (作り手の指摘、2026-12-10).
  * A place that holds a hint (the camera, 写真を足す) shows the hint there instead, and a place too
  * small for the symbol keeps the corners alone. Used instead of dashed boxes wherever something
  * will be placed later.

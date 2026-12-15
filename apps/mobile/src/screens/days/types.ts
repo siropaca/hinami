@@ -27,7 +27,7 @@ export interface CalendarDayVM {
   /** "2026-11-29". */
   readonly id: string
   readonly d: number
-  /** The day has records (counts are not shown: HINAMI does not total records). */
+  /** The day has records (counts are not shown: HONOME does not total records). */
   readonly kept: boolean
   /** The day's one print: the last meal's first item photo (or a slip). */
   readonly thumb?: ThumbVM

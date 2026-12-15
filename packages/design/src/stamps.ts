@@ -237,7 +237,7 @@ export function fitStampSubject(
 
 /**
  * Text of the ink date stamp pressed when a record is kept, set as an achievement stamp is: the
- * date in the top field, HINAMI in the band, ひなみ (its reading) in the bottom field.
+ * date in the top field, HONOME in the band, ほのめ (its reading) in the bottom field.
  */
 export const dateStampText = {
   date: achievementStampText.date,
@@ -245,7 +245,7 @@ export const dateStampText = {
   bottom: { font: 'sans', size: 9, weight: '500', letterSpacing: 1 },
 } as const satisfies Record<string, StampTextSpec>
 
-/** Baseline of HINAMI in the band: its capitals (about 0.63 of the size) centered on the middle. */
+/** Baseline of HONOME in the band: its capitals (about 0.63 of the size) centered on the middle. */
 export const dateStampNameY =
   Math.round(dateStampText.name.size * 0.63 * 5) / 10
 

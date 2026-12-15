@@ -1,6 +1,6 @@
 ---
 name: stage-flow
-description: HINAMI の段を始める、進める、閉じるときに使う。段の範囲と差し替えの候補の説明、仕様のモックと全パターンのスクショ、エンジニアに渡す仕様書、技術のすり合わせ、実装のスクショ、作り手の iPhone での実機の確かめ、段のカルテ (段に 1 つのアーティファクト。工程ごとのタブ) を作る、直す、公開するとき。Use when starting, advancing or closing a HINAMI stage (段) or building its 段のカルテ.
+description: HONOME の段を始める、進める、閉じるときに使う。段の範囲と差し替えの候補の説明、仕様のモックと全パターンのスクショ、エンジニアに渡す仕様書、技術のすり合わせ、実装のスクショ、作り手の iPhone での実機の確かめ、段のカルテ (段に 1 つのアーティファクト。工程ごとのタブ) を作る、直す、公開するとき。Use when starting, advancing or closing a HONOME stage (段) or building its 段のカルテ.
 ---
 
 # 段の流れ

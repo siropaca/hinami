@@ -19,8 +19,8 @@ import { DarkTheme } from './parts'
 
 /*
  * Stand-ins for surfaces the OS draws: notifications on the lock screen. Their look belongs to
- * iOS; only what HINAMI puts in them is designed here. The entry from the lock screen, Control
- * Center and the Action button (a control that opens HINAMI's camera) was taken out of the spec
+ * iOS; only what HONOME puts in them is designed here. The entry from the lock screen, Control
+ * Center and the Action button (a control that opens HONOME's camera) was taken out of the spec
  * until after the release (2026-12-12, the maker).
  */
 
@@ -36,7 +36,7 @@ export interface NotificationVM {
 }
 
 /**
- * The HINAMI app icon at notification size: the gold 皿と箸 on sumi.
+ * The HONOME app icon at notification size: the gold 皿と箸 on sumi.
  * @returns Icon.
  */
 function AppIcon({ size = 38 }: { readonly size?: number }) {
@@ -109,7 +109,7 @@ function LockBase({ children }: { readonly children?: ReactNode }) {
 }
 
 /**
- * Notifications from HINAMI on the lock screen. Only things that happen while the app is closed
+ * Notifications from HONOME on the lock screen. Only things that happen while the app is closed
  * are pushed (friends, replies, notices); feelings and achievements are never pushed.
  */
 export function NotificationsStandIn({

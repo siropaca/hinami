@@ -85,7 +85,7 @@ function noise(a: number, b: number): number {
  * the same map from OpenStreetMap tiles with MapLibre, in the same tones and type (ADR-0006).
  * Streets come in a fine mesh; JR lines are drawn as on Japanese paper maps; ward names show
  * from 5 to 30km across and town names at 5km or less; at the widest view only land, sea and
- * the Shinkansen remain. No shop or facility of the base map is named: only HINAMI's pins.
+ * the Shinkansen remain. No shop or facility of the base map is named: only HONOME's pins.
  */
 export function MapStandIn({ camera, width, height }: MapStandInProps) {
   const { colors, platform } = useTheme()

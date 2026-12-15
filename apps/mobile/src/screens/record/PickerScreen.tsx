@@ -23,8 +23,8 @@ export interface PickerScreenProps {
 }
 
 /**
- * A stand-in for the OS photo picker (the layout is the OS's, not HINAMI's): the library by day,
- * several can be chosen, 追加 finishes. Photos already kept in HINAMI are left out so nothing is
+ * A stand-in for the OS photo picker (the layout is the OS's, not HONOME's): the library by day,
+ * several can be chosen, 追加 finishes. Photos already kept in HONOME are left out so nothing is
  * recorded twice; production needs PhotoKit with the person's chosen photos for that, since the
  * system picker (PHPicker) cannot hide photos.
  */

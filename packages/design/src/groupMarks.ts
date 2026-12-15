@@ -1,7 +1,7 @@
 /**
  * Marks of the top kinds (大分類: 麺, 酒, 肉 ... in docs/ux/kinds.md). An item without a photo
  * shows its top kind's mark: faintly behind the name on a slip, and in the frame of a small slip
- * in lists (作り手の指摘、2026-12-10). SF Symbols has no 麺, ご飯 or 餃子, so HINAMI draws these
+ * in lists (作り手の指摘、2026-12-10). SF Symbols has no 麺, ご飯 or 餃子, so HONOME draws these
  * itself, like the stamps and the logo. They are drawn in the manner of the other icons (the 24
  * grid, 1.5 lines, round caps and joins) so they sit with them; on iOS they ship as custom
  * symbols made from these drawings. An item without a kind yet shows a dish under its lid

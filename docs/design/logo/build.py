@@ -1,4 +1,4 @@
-"""Build the HINAMI logo set (plate and chopsticks) as standalone SVGs.
+"""Build the HONOME logo set (plate and chopsticks) as standalone SVGs.
 
 Usage: python build.py <out dir> <CormorantGaramond-Medium.ttf>   (needs fonttools)
 """
@@ -49,10 +49,10 @@ def chopsticks_simple(c):
             + ''.join(f'<path d="{d}" fill="{c}" stroke="{c}" stroke-width="1.6" stroke-linejoin="round"/>' for d in sticks))
 SYMBOLS = {'chopsticks': chopsticks}
 
-# ---------- wordmark: HINAMI in Cormorant Garamond Medium, outlined, tracked, with kerning on N-A and A-M ----------
+# ---------- wordmark: HONOME in Cormorant Garamond Medium, outlined, tracked, with M-E and N-O opened a little ----------
 font = TTFont(FONT); gs = font.getGlyphSet(); cmap = font.getBestCmap(); hmtx = font['hmtx']
-TRACK = 190; KERN = {('N', 'A'): -28, ('A', 'M'): -28}
-def wordmark_paths(text='HINAMI'):
+TRACK = 160; KERN = {('M', 'E'): 22, ('N', 'O'): 8}
+def wordmark_paths(text='HONOME'):
     parts, x = [], 0; xmin = ymin = 10**9; xmax = ymax = -10**9
     for i, ch in enumerate(text):
         g = cmap[ord(ch)]; bp = BoundsPen(gs); gs[g].draw(bp); b = bp.bounds
@@ -65,7 +65,7 @@ def wordmark(c, x, y, h):
     s = h / CAP
     return f'<path transform="translate({x - WM_BOX[0] * s:.3f} {y - WM_BOX[1] * s:.3f}) scale({s:.5f})" d="{WM_D}" fill="{c}"/>'
 def svg(w, h, body):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.2f} {h:.2f}" width="{w:.0f}" height="{h:.0f}" role="img" aria-label="HINAMI"><title>HINAMI</title>{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.2f} {h:.2f}" width="{w:.0f}" height="{h:.0f}" role="img" aria-label="HONOME"><title>HONOME</title>{body}</svg>\n'
 
 for key, fn in SYMBOLS.items():
     d = OUT; os.makedirs(d, exist_ok=True)

@@ -152,7 +152,7 @@ App Store の審査ガイドライン 1.2 は、人が投稿できるアプリ�
 
 ## 決めていないこと
 
-- 絵文字のライブラリ。候補は emojibase (日本語の名前のデータがあり、シートは HINAMI の紙面で描ける)。rn-emoji-keyboard は画面ごと用意されるが、紙面に合わせにくい。入れるときに確かめる ([`../open-questions.md`](../open-questions.md) の「技術」)
+- 絵文字のライブラリ。候補は emojibase (日本語の名前のデータがあり、シートは HONOME の紙面で描ける)。rn-emoji-keyboard は画面ごと用意されるが、紙面に合わせにくい。入れるときに確かめる ([`../open-questions.md`](../open-questions.md) の「技術」)
 - 投稿前に不適切なものを弾く仕組みの中身
 - 友だちの通知を押したときに開く所 ([`settings.md`](settings.md) の「決めていないこと」)
 

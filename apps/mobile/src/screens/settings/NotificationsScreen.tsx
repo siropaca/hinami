@@ -28,7 +28,7 @@ export interface NotificationsScreenProps {
 /**
  * 通知: stop each kind on its own. Someone who chose あとで in the tutorial sees what would
  * arrive and 「受け取る」 (only then does the OS ask). If it was turned off in the iPhone
- * settings, HINAMI cannot ask again, so it shows the way there.
+ * settings, HONOME cannot ask again, so it shows the way there.
  */
 export function NotificationsScreen({
   vm,
@@ -44,7 +44,7 @@ export function NotificationsScreen({
     vm.permission === 'granted'
       ? '種類ごとに止められます。記録をうながす通知は送りません。'
       : vm.permission === 'denied'
-        ? 'iPhone の設定で、HINAMI の通知がオフになっています。受け取るときは、iPhone の設定からオンにしてください。'
+        ? 'iPhone の設定で、HONOME の通知がオフになっています。受け取るときは、iPhone の設定からオンにしてください。'
         : '通知は、まだオフです。オンにすると、次のときにお知らせします。記録をうながす通知は送りません。'
   return (
     <SettingsPage
@@ -54,7 +54,7 @@ export function NotificationsScreen({
       overlay={
         asking ? (
           <OsAlert
-            title="“HINAMI”は通知を送信します。よろしいですか？"
+            title="“HONOME”は通知を送信します。よろしいですか？"
             message="通知方法は、テキスト、サウンド、アイコンバッジが利用できる可能性があります。通知方法は“設定”で設定できます。"
             actions={[
               { label: '許可しない', onPress: () => onAnswer?.(false) },

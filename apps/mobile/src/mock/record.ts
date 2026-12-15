@@ -1095,7 +1095,7 @@ const dogenzaka: Where = { type: 'area', area: '道玄坂' }
 /**
  * The device library the picker shows. A week of a camera roll: shops found from where it was
  * taken, areas with no shop, home, photos with no location (sent by someone), one whose kind cannot
- * be judged, one taken at a meal already recorded, two of the same plate, and one photo HINAMI
+ * be judged, one taken at a meal already recorded, two of the same plate, and one photo HONOME
  * already holds (the OS picker cannot leave it out).
  */
 const library: readonly LibraryPhoto[] = [
@@ -1106,7 +1106,7 @@ const library: readonly LibraryPhoto[] = [
     where: atHome,
     kindId: 'coffee',
   },
-  // Already in HINAMI (喫茶 ゆげ this morning): the picker shows it all the same.
+  // Already in HONOME (喫茶 ゆげ this morning): the picker shows it all the same.
   {
     key: 'coffee3',
     at: '2026-11-29T09:12',
@@ -1220,7 +1220,7 @@ export function closeDialogFor(
 /* ------------------------------------------------------------------ picker */
 
 /**
- * Builds the photo picker stand-in: the library by day. Photos HINAMI already holds are shown too,
+ * Builds the photo picker stand-in: the library by day. Photos HONOME already holds are shown too,
  * as the OS picker shows them (it cannot leave single photos out); the record form tells them.
  * @param state - Mock state.
  * @param selected - Picked photo keys in the order they were tapped.
@@ -1321,7 +1321,7 @@ function recordedPlace(meal: Meal): FieldVM {
 interface FormItem {
   readonly photo: LibraryPhoto
   readonly more: LibraryPhoto[]
-  /** The meal HINAMI already holds the photo in. */
+  /** The meal HONOME already holds the photo in. */
   readonly keptIn?: Meal
 }
 
@@ -1372,7 +1372,7 @@ function placeIs(p: Place, w: Where): boolean {
 }
 
 /**
- * The meal HINAMI already holds a photo in.
+ * The meal HONOME already holds a photo in.
  * @param state - Mock state.
  * @param key - The photo.
  * @returns The meal, or undefined when the photo is not recorded.

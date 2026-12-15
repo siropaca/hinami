@@ -6,7 +6,7 @@ import { useTheme } from '../../theme/theme'
 
 /**
  * Google's "G". Its four colors are Google's brand mark (Google Identity branding guidelines
- * require the standard colored G on sign-in buttons), not HINAMI's paper colors.
+ * require the standard colored G on sign-in buttons), not HONOME's paper colors.
  */
 export function GoogleMark({ size = 18 }: { readonly size?: number }) {
   return (

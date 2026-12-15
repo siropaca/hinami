@@ -71,7 +71,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'notif',
     area: 'onboarding',
     title: '通知のお願い',
-    note: '先に HINAMI の画面で、届く通知の例と4つの種類を見せる。「受け取る」だけ OS の許可へ、「あとで」は何も聞かない。2つのボタンは下に留める',
+    note: '先に HONOME の画面で、届く通知の例と4つの種類を見せる。「受け取る」だけ OS の許可へ、「あとで」は何も聞かない。2つのボタンは下に留める',
     fresh: true,
     wide: () => notifSpread(selectNotif(false, false)),
     render: () => <NotifScreen vm={selectNotif(false, false)} />,

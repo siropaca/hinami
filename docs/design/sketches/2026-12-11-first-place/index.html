@@ -408,7 +408,7 @@ function previewPhone(o) {
  * @returns {string} Phone markup.
  */
 function permissionPhone(o) {
-  return phone(`${previewInner(o)}<div class="scrim"></div><div class="osd"><b>“HINAMI”が写真への追加を求めています</b>
+  return phone(`${previewInner(o)}<div class="scrim"></div><div class="osd"><b>“HONOME”が写真への追加を求めています</b>
     <p>撮った写真を、写真アプリに保存します。</p><div class="ob"><span>許可しない</span><span class="next">許可</span></div></div>`, { cam: true })
 }
 
@@ -419,7 +419,7 @@ function permissionPhone(o) {
  */
 function daysPage(rows) {
   const r = rows ?? '<div class="ghost" style="width:70%"></div><div class="ghost" style="width:45%"></div><div class="ghost" style="width:60%;margin-top:40px"></div>'
-  return `<div class="days"><div class="logo">HINAMI</div><div class="dh"><b>今日</b><span>12月11日 木曜日</span></div>${r}</div>`
+  return `<div class="days"><div class="logo">HONOME</div><div class="dh"><b>今日</b><span>12月11日 木曜日</span></div>${r}</div>`
 }
 
 /**
@@ -865,7 +865,7 @@ const PATTERNS = [
   },
   {
     id: 'library', title: '写真から選ぶ (撮ったあとで記録する)',
-    sit: '昨日の夜、道玄坂のバーで撮った写真を、今朝、帯の ＋ の「写真を選択」から選んで記録する。もう 1 枚は、位置の残っていない写真 (送られてきた写真など)。3 枚目は、昨夜 HINAMI で 2 杯を記録した BAR 灯で、OS のカメラで撮った 3 杯目。',
+    sit: '昨日の夜、道玄坂のバーで撮った写真を、今朝、帯の ＋ の「写真を選択」から選んで記録する。もう 1 枚は、位置の残っていない写真 (送られてきた写真など)。3 枚目は、昨夜 HONOME で 2 杯を記録した BAR 灯で、OS のカメラで撮った 3 杯目。',
     facts: [
       ['出るもの', '撮ったときと同じプレビュー。上の行に撮った日時 (写真から選んだときだけ時刻を出す)、場所の行に写真に残った位置の地名。変更の候補も、その位置で出す'],
       ['違うところ', '左上の × で、写真の選択に戻る (読み上げは「選び直す」)。戻ると、選んだ場所は捨てる (写真が替わると、撮った位置も替わるため)。右上の「…」は出さない (ダウンロードしかなく、もう写真アプリにあるため)'],

@@ -66,7 +66,7 @@ function KindChip({
 }
 
 /**
- * 種類を選ぶ: search the list HINAMI keeps (the middle of its three levels), or pick from the
+ * 種類を選ぶ: search the list HONOME keeps (the middle of its three levels), or pick from the
  * kinds kept most. Fine kinds find their kind (醤油 → ラーメン). What the list does not have goes
  * to the nearest top level's その他; new kinds cannot be made here (kinds.md).
  */

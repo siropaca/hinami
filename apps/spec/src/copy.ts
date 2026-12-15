@@ -24,9 +24,9 @@ export const copy = {
     search: '検索',
   },
   /** The logo at the top left of each tab's first page, as read out (its reading, AGENTS.md). */
-  logo: 'ひなみ',
+  logo: 'ほのめ',
   /** The app's name under its icon on the home screen. For the maker to decide. */
-  appName: 'HINAMI',
+  appName: 'HONOME',
   /** いまの食事の帯 (recording.md "いまの食事の帯 (中身と ＋)"). */
   strip: {
     /**

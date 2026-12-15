@@ -28,7 +28,7 @@ import type { GalleryEntry } from './types'
  * tab's list on the left page and what it opened on the right page, with the selection ribbon at
  * that row. When nothing is chosen, the newest (the top of the list) is open, so no page stands
  * empty; when the list has nothing to open yet, the right page shows what will come (a sample
- * drawn faint), never the HINAMI cover, which stands only on the first-run spread.
+ * drawn faint), never the HONOME cover, which stands only on the first-run spread.
  */
 
 /** Stands in for navigation in the gallery, so the buttons are drawn. */

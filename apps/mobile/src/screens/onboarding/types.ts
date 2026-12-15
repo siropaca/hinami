@@ -17,7 +17,7 @@ export interface WelcomePrintVM {
   readonly a11yLabel: string
 }
 
-/** ようこそ: one screen, what HINAMI does in three lines, and 「Google で続ける」. */
+/** ようこそ: one screen, what HONOME does in three lines, and 「Google で続ける」. */
 export interface WelcomeVM {
   /** The sample page of the album (a heading and three prints, morning to night). */
   readonly page: {
@@ -25,7 +25,7 @@ export interface WelcomeVM {
     readonly note: string
     readonly prints: readonly WelcomePrintVM[]
   }
-  /** What HINAMI does, in three lines. */
+  /** What HONOME does, in three lines. */
   readonly lines: readonly string[]
 }
 
@@ -45,7 +45,7 @@ export interface NotifVM {
   }
   readonly lines: readonly NotifLineVM[]
   /**
-   * The separate consent to notices with promotions (App Store 4.5.4). Shown only if HINAMI's
+   * The separate consent to notices with promotions (App Store 4.5.4). Shown only if HONOME's
    * notices come to include promotions; undefined hides it.
    */
   readonly promo?: boolean

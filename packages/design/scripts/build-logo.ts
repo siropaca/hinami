@@ -104,7 +104,7 @@ export const logoSymbol: LogoSymbol = ${JSON.stringify(symbol, null, 2)}
 /** The simple symbol, for 16 to 32px. */
 export const logoSymbolSimple: LogoSymbol = ${JSON.stringify(simple, null, 2)}
 
-/** The wordmark HINAMI, outlined from Cormorant Garamond Medium. */
+/** The wordmark HONOME, outlined from Cormorant Garamond Medium. */
 export const logoWordmark = ${JSON.stringify(wordmark, null, 2)} as const
 `
 

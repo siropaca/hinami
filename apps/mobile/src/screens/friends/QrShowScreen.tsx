@@ -146,7 +146,7 @@ export function QrShowScreen({
 
 /** How the code is read, said under it (or beside it on a spread). */
 const howToRead =
-  '会っている友だちに、HINAMI で読み取ってもらってください。読み取った人が「友だちになる」を押すと、その場で友だちになります。'
+  '会っている友だちに、HONOME で読み取ってもらってください。読み取った人が「友だちになる」を押すと、その場で友だちになります。'
 
 /**
  * The code, the time left under it, and when it changes. No icon or name over it for now: the

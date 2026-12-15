@@ -77,7 +77,7 @@ export type TopCardVM =
       readonly type: 'lateAchievements'
       readonly id: string
       readonly count: number
-      /** Why they came now (HINAMI added しるし, or records kept without a signal). */
+      /** Why they came now (HONOME added しるし, or records kept without a signal). */
       readonly note: string
       /** The stamp pressed last. */
       readonly stamp: StampVM

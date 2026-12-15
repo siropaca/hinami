@@ -32,7 +32,7 @@ export default function ReportRoute() {
         {vm ? (
           <ReportSheet
             vm={vm}
-            // Production sends the reason and the content to HINAMI's review queue.
+            // Production sends the reason and the content to HONOME's review queue.
             onReport={() => friendsDispatch({ type: 'report', id: target.id })}
             onBlock={() =>
               router.replace({

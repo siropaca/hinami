@@ -24,7 +24,7 @@ function rows(list: readonly LicenseVM[]) {
 }
 
 /**
- * ライセンス (設定 → HINAMI について): the open source software and the fonts in the app, as
+ * ライセンス (設定 → HONOME について): the open source software and the fonts in the app, as
  * their licenses ask the app to show. The list is made from the dependencies when the app is
  * built; each one's full text opens from its row (both are decided in the technical phase).
  */
@@ -32,7 +32,7 @@ export function LicensesScreen({ vm, onBack }: LicensesScreenProps) {
   return (
     <SettingsPage
       title="ライセンス"
-      lead="HINAMI は、次のオープンソースのソフトウェアとフォントを使っています。"
+      lead="HONOME は、次のオープンソースのソフトウェアとフォントを使っています。"
       onBack={onBack}
     >
       <SettingsGroup title="ソフトウェア">{rows(vm.software)}</SettingsGroup>

@@ -56,7 +56,7 @@ export interface NoticeVM {
   readonly body: string
 }
 
-/** What HINAMI may notify about. */
+/** What HONOME may notify about. */
 export type NotifyKind = 'friendAdded' | 'reactions' | 'friendMeals' | 'news'
 
 /** One kind of notification, with its explanation. */
@@ -125,7 +125,7 @@ export interface DeleteAccountVM {
   readonly stays: readonly { readonly label: string; readonly note: string }[]
 }
 
-/** One piece of open source software or a font HINAMI is built with. */
+/** One piece of open source software or a font HONOME is built with. */
 export interface LicenseVM {
   readonly name: string
   /** The name of its license (MIT License, SIL Open Font License 1.1). */
@@ -140,7 +140,7 @@ export interface LicensesVM {
 
 /** お問い合わせ: where the answer goes, and what is sent along with the words. */
 export interface ContactVM {
-  /** The account's email address, where HINAMI answers. */
+  /** The account's email address, where HONOME answers. */
   readonly replyTo: string
   /** The app's version, sent along so a problem can be traced. */
   readonly version: string

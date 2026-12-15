@@ -83,7 +83,7 @@ export interface WordmarkProps {
   readonly color?: string
 }
 
-/** The wordmark HINAMI, outlined from Cormorant Garamond Medium, in gold by default. */
+/** The wordmark HONOME, outlined from Cormorant Garamond Medium, in gold by default. */
 export function Wordmark({ height, color }: WordmarkProps) {
   const { colors } = useTheme()
   const [, , vw, vh] = logoWordmark.viewBox.split(' ').map(Number)
@@ -94,7 +94,7 @@ export function Wordmark({ height, color }: WordmarkProps) {
       height={height}
       viewBox={logoWordmark.viewBox}
       accessibilityRole="image"
-      accessibilityLabel="HINAMI"
+      accessibilityLabel="HONOME"
     >
       <Path
         d={logoWordmark.d}
@@ -136,7 +136,7 @@ export function HorizontalLogo({ cap }: { readonly cap: number }) {
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="HINAMI"
+      accessibilityLabel="HONOME"
       style={{ flexDirection: 'row', alignItems: 'center' }}
     >
       <View
@@ -152,7 +152,7 @@ export function HorizontalLogo({ cap }: { readonly cap: number }) {
   )
 }
 
-/** The words set under the logo: what HINAMI is, in one phrase (味 holds food and drink alike). */
+/** The words set under the logo: what HONOME is, in one phrase (味 holds food and drink alike). */
 export const tagline = '味の記録帳'
 
 /**

@@ -180,7 +180,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'settings',
     area: 'settings',
     title: '設定',
-    note: 'お知らせと通知を先頭に、記録 · 好みと思い出 · 写真と AI · 友だち · アカウント · HINAMI について。灰色の箱にせず、紙の上に節の罫で組む。足もとに奥付 (ロゴとバージョン)',
+    note: 'お知らせと通知を先頭に、記録 · 好みと思い出 · 写真と AI · 友だち · アカウント · HONOME について。灰色の箱にせず、紙の上に節の罫で組む。足もとに奥付 (ロゴとバージョン)',
     tab: 'days',
     wide: (s) => settingsSpread(s, initialSettings),
     render: (s) => (
@@ -314,7 +314,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'settings-notifications-denied',
     area: 'settings',
     title: '通知 (iPhone の設定でオフ)',
-    note: 'HINAMI からは聞き直せないので、iPhone の設定へ案内する',
+    note: 'HONOME からは聞き直せないので、iPhone の設定へ案内する',
     tab: 'days',
     variants: ['light', 'dark'],
     render: () => (
@@ -449,7 +449,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'settings-contact',
     area: 'settings',
     title: 'お問い合わせ',
-    note: '「HINAMI について」の中。種類を選ばせず、1 つの欄に何でも書ける。その下で、画像を 3 枚まで添えられる (OS の写真の選び方で選ぶので、写真へのアクセスは求めない)。お返事の送り先と、一緒に送るもの (バージョン、機種、iOS のバージョン) を下に書く。欄が空のうちは「送る」を押せない',
+    note: '「HONOME について」の中。種類を選ばせず、1 つの欄に何でも書ける。その下で、画像を 3 枚まで添えられる (OS の写真の選び方で選ぶので、写真へのアクセスは求めない)。お返事の送り先と、一緒に送るもの (バージョン、機種、iOS のバージョン) を下に書く。欄が空のうちは「送る」を押せない',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     render: () => (
@@ -512,7 +512,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'settings-licenses',
     area: 'settings',
     title: 'ライセンス',
-    note: '「HINAMI について」の中。使っているオープンソースのソフトウェアとフォントを、ライセンスの名前と並べる。見本で、一覧はビルドのときに依存から作り、行から全文を開く (中身と作り方は技術のフェーズで決める)',
+    note: '「HONOME について」の中。使っているオープンソースのソフトウェアとフォントを、ライセンスの名前と並べる。見本で、一覧はビルドのときに依存から作り、行から全文を開く (中身と作り方は技術のフェーズで決める)',
     tab: 'days',
     variants: ['light', 'dark', 'large'],
     render: () => <LicensesScreen onBack={noop} vm={selectLicenses()} />,

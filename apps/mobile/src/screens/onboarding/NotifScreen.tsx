@@ -147,7 +147,7 @@ export interface NotifScreenProps {
 }
 
 /**
- * 通知のお願い: HINAMI's own page first, showing what arrives and when; the OS asks only
+ * 通知のお願い: HONOME's own page first, showing what arrives and when; the OS asks only
  * after 「受け取る」, since it can ask only once. 「あとで」 asks nothing and can be undone in
  * settings. The two buttons stay pinned at the bottom while the page above scrolls.
  */
@@ -182,7 +182,7 @@ export function NotifScreen({
           color="inkSecondary"
           style={{ marginTop: s('space2') }}
         >
-          HINAMI
+          HONOME
           から通知を送るのは、次のときだけです。記録をうながす通知は送りません。
         </Text>
         {sampleBeside ? null : (
@@ -252,7 +252,7 @@ export function NotifScreen({
       </View>
       {asking ? (
         <OsAlert
-          title="“HINAMI”は通知を送信します。よろしいですか？"
+          title="“HONOME”は通知を送信します。よろしいですか？"
           message="通知方法は、テキスト、サウンド、アイコンバッジが利用できる可能性があります。通知方法は“設定”で設定できます。"
           actions={[
             { label: '許可しない', onPress: () => onAnswer?.(false) },

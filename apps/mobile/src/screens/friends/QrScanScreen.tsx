@@ -380,7 +380,7 @@ function ScanAnswerPage({
           <Text variant="body" color="inkSecondary">
             {locked
               ? '読み取りました。'
-              : '友だちの QR コードを、枠に合わせてください。会っている友だちに、HINAMI で見せてもらいます。'}
+              : '友だちの QR コードを、枠に合わせてください。会っている友だちに、HONOME で見せてもらいます。'}
           </Text>
         </HeadingGroup>
         {locked ? (

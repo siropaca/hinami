@@ -354,7 +354,7 @@ function unreadNotices(settings: SettingsState): string[] {
 }
 
 /**
- * Titles and notes of the kinds of notifications (connect.md 「通知」). HINAMI's own notices come
+ * Titles and notes of the kinds of notifications (connect.md 「通知」). HONOME's own notices come
  * first: they reach everyone, friends or not.
  */
 export const notifyLines: readonly {
@@ -364,7 +364,7 @@ export const notifyLines: readonly {
 }[] = [
   {
     kind: 'news',
-    title: 'HINAMI からのお知らせ',
+    title: 'HONOME からのお知らせ',
     note: '新しい機能や、大切なお知らせをお届けします。',
   },
   {
@@ -430,7 +430,7 @@ export function selectSettings(
 }
 
 /**
- * Builds お知らせ: HINAMI's notices and the achievements unlocked afterwards, newest first.
+ * Builds お知らせ: HONOME's notices and the achievements unlocked afterwards, newest first.
  * @param mock - Mock state.
  * @param settings - Settings.
  * @returns The view model.
@@ -774,7 +774,7 @@ export function selectDeleteAccount(
 }
 
 /**
- * Builds ようこそ: a sample page from morning to night, and what HINAMI does in three lines.
+ * Builds ようこそ: a sample page from morning to night, and what HONOME does in three lines.
  * @returns The view model.
  */
 export function selectWelcome(): WelcomeVM {
@@ -830,7 +830,7 @@ export function selectWelcome(): WelcomeVM {
 }
 
 /**
- * Builds 通知のお願い. The sample is HINAMI's own notice, the one kind that reaches everyone
+ * Builds 通知のお願い. The sample is HONOME's own notice, the one kind that reaches everyone
  * (friends or not), and the first in the list below it.
  * @param withPromo - Show the separate consent to notices with promotions.
  * @param promo - Its current answer.
@@ -839,7 +839,7 @@ export function selectWelcome(): WelcomeVM {
 export function selectNotif(withPromo: boolean, promo: boolean): NotifVM {
   return {
     sample: {
-      title: 'HINAMI からのお知らせ',
+      title: 'HONOME からのお知らせ',
       body: notices[0]?.title ?? '新しい機能をお届けしました',
     },
     lines: notifyLines.map(({ kind, title, note }) => ({ kind, title, note })),

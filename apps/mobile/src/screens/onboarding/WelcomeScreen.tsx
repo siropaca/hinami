@@ -69,7 +69,7 @@ function WelcomeTitle({
     <View
       accessible
       accessibilityRole="header"
-      accessibilityLabel={`ひなみ、${tagline}`}
+      accessibilityLabel={`ほのめ、${tagline}`}
       style={{ alignItems: 'center', gap: s('space4') }}
     >
       <DrawnSymbol size={symbolSize} />
@@ -125,7 +125,7 @@ export interface WelcomeScreenProps {
 /**
  * ようこそ: one quiet page. The symbol draws itself (the plate, then the chopsticks laid
  * across), the name appears, and the first page of an album is ruled and filled with a
- * morning, a noon and a night. Three lines say what HINAMI does. 「Google で続ける」 (PHASE 1
+ * morning, a noon and a night. Three lines say what HONOME does. 「Google で続ける」 (PHASE 1
  * signs in with Google only; Sign in with Apple comes before the App Store) makes the account in
  * one tap. Right under it, continuing is said to agree to the terms, and photos are said to be
  * sent to the AI (App Store 5.1.2(i): told before anything is sent; it can be stopped in 設定).
@@ -257,7 +257,7 @@ export function WelcomeScreen({
       </FadeIn>
       {signingIn ? (
         <OsAlert
-          title="“HINAMI”がサインインのために“google.com”を使用しようとしています"
+          title="“HONOME”がサインインのために“google.com”を使用しようとしています"
           message="これにより、App と Web サイトがあなたに関する情報を共有することを許可します。"
           actions={[
             { label: 'キャンセル', onPress: () => onSignInAnswer?.(false) },

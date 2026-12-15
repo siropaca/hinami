@@ -792,7 +792,7 @@ const keptVariants = (s: MockState): Specimen[] => [
   },
 ]
 
-/** Notifications HINAMI sends (the words are the current draft). */
+/** Notifications HONOME sends (the words are the current draft). */
 const pushes = [
   {
     id: 'friend-meal',
@@ -820,7 +820,7 @@ const pushes = [
   },
   {
     id: 'notice',
-    title: 'HINAMI からのお知らせ',
+    title: 'HONOME からのお知らせ',
     body: '写真のない品が見やすくなりました',
     time: '11月27日',
   },
@@ -844,7 +844,7 @@ const screens: readonly GalleryEntry[] = [
     render: (s) => (
       <StripBoard
         title="いまの食事の帯"
-        note="OS のガラスの帯 (iOS 26 の BottomAccessory)。中身だけを HINAMI が描く"
+        note="OS のガラスの帯 (iOS 26 の BottomAccessory)。中身だけを HONOME が描く"
         list={quietSpecimens(s)}
       />
     ),
@@ -1220,7 +1220,7 @@ const screens: readonly GalleryEntry[] = [
     id: 'picker',
     area: 'record',
     title: '写真の選択 (OS)',
-    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。OS の写真の選択では写真を 1 枚ずつ外して見せられないので、HINAMI で記録した写真も出る (記録の入力で知らせる)。何枚選んでも記録の入力に入る。写真を選び直すときは、記録の入力の写真に印を付けたまま開く',
+    note: 'OS の画面の代わり (ボタンの位置は OS が決める)。OS の写真の選択では写真を 1 枚ずつ外して見せられないので、HONOME で記録した写真も出る (記録の入力で知らせる)。何枚選んでも記録の入力に入る。写真を選び直すときは、記録の入力の写真に印を付けたまま開く',
     variants: ['light', 'dark'],
     wide: (s) => (
       <PickerSpread

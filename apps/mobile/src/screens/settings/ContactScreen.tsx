@@ -119,7 +119,7 @@ function Attachments({
 }
 
 /**
- * お問い合わせ (設定 → HINAMI について): one box for anything, a problem, a wish or a question,
+ * お問い合わせ (設定 → HONOME について): one box for anything, a problem, a wish or a question,
  * with no kind to choose first, so writing is the only step. Where the answer goes and what is
  * sent along are written under it, so nothing leaves unseen. Images (a screenshot of the
  * problem, the photo that was misread) can be added from the OS picker. Where it is sent (a

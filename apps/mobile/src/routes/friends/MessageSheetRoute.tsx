@@ -47,7 +47,7 @@ export default function MessageSheetRoute() {
               router.back()
             }}
             onReportStart={() => setReporting(true)}
-            // Production sends the reason and the message to HINAMI's review queue.
+            // Production sends the reason and the message to HONOME's review queue.
             onReport={() => friendsDispatch({ type: 'report', id })}
             onBlock={() =>
               router.replace({

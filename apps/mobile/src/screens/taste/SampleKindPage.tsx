@@ -7,7 +7,7 @@ import type { KindPageVM } from '../types'
 /**
  * The right page beside 好み before any kind has a page: a kind page as it will read, drawn
  * faint with the same sample as the shelf and melting into the paper (layouts.md "広い画面":
- * an empty page shows what will come, never the HINAMI cover). It cannot be pressed; VoiceOver
+ * an empty page shows what will come, never the HONOME cover). It cannot be pressed; VoiceOver
  * reads it as one sample.
  */
 export function SampleKindPage({

@@ -267,7 +267,7 @@ export interface DateStampProps {
   /** Override the ink (the camera draws on dark). */
   readonly color?: string
   /**
-   * What is set large in the band in place of HINAMI, as an achievement stamp sets what it
+   * What is set large in the band in place of HONOME, as an achievement stamp sets what it
    * counted (友だち on the friends seal).
    */
   readonly band?: string
@@ -275,7 +275,7 @@ export interface DateStampProps {
 
 /**
  * The ink date stamp pressed into the strip when a record is kept: the date in the top field,
- * HINAMI in the band and ひなみ below, as an achievement stamp sets what it counted in the band.
+ * HONOME in the band and ほのめ below, as an achievement stamp sets what it counted in the band.
  * The name is never written in its kanji (most people misread it); the kana teaches its reading.
  */
 export function DateStamp({
@@ -304,11 +304,11 @@ export function DateStamp({
           </Subject>
         ) : (
           <Line y={dateStampNameY} spec={dateStampText.name} color={ink}>
-            HINAMI
+            HONOME
           </Line>
         )}
         <Line y={g.bottomY - 1} spec={dateStampText.bottom} color={ink}>
-          ひなみ
+          ほのめ
         </Line>
       </G>
     </Svg>

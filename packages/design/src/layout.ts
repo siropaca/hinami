@@ -42,7 +42,7 @@ export const line = {
 export const photo = {
   /** Thumbnails everywhere photos are lined up. */
   photoSquare: 1,
-  /** HINAMI's camera captures 3:4 (portrait). */
+  /** HONOME's camera captures 3:4 (portrait). */
   photoCapture: 3 / 4,
 } as const
 

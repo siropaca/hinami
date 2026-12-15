@@ -8,7 +8,7 @@ import type { FriendSealVM } from './types'
 /*
  * The friends seal (a design option to compare with the two marks): before the first friend, the
  * frame it will be pressed in; when a friendship is made, the round date stamp in vermilion, the
- * day the two met in its top field, 友だち in its band and ひなみ below, its two halves (one from
+ * day the two met in its top field, 友だち in its band and ほのめ below, its two halves (one from
  * each person) joining as a 割印. Decoration: the words beside it say what happened.
  */
 
@@ -69,7 +69,7 @@ function SealHalf({
  * The friends seal before the first friend, as the frame it will be pressed in (捺印欄): the outer
  * line and the band in thin rule, 友だち in the band and an empty date row, upright, as a stamp
  * not earned yet is drawn on しるしの一覧. No shu and no date: they are printed when a friendship
- * is made (SealJoin), the day the two met, as every stamp of HINAMI is pressed when it happens.
+ * is made (SealJoin), the day the two met, as every stamp of HONOME is pressed when it happens.
  * @returns The frame, hidden from VoiceOver.
  */
 export function SealFrame({ size }: { readonly size: number }) {

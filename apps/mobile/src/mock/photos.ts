@@ -53,7 +53,7 @@ const list: ReadonlyArray<
   ['laksa', '1617093727343-374698b1b08d', 4, 3],
   ['steak', '1600891964092-4316c288032e', 4, 3],
   ['ramen5', '1591814468924-caf88d1232e1', 3, 4],
-  // The camera roll the picker shows: photos not kept in HINAMI, so none of them is a record's.
+  // The camera roll the picker shows: photos not kept in HONOME, so none of them is a record's.
   ['pickToast', '1525351484163-7529414344d8', 3, 4],
   ['pickCoffee', '1662038271111-5b1c0b4157e8', 3, 4],
   ['pickCurry', '1784955725783-76d170a05619', 4, 3],

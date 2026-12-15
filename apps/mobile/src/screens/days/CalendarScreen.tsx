@@ -155,7 +155,7 @@ const yearSize = { size: 28, lineHeight: 30, cap: 1.2 } as const
 
 /**
  * The month numeral in Cormorant, 月 in small mincho, the year in Cormorant, and the turning
- * buttons. No totals: HINAMI does not count records up.
+ * buttons. No totals: HONOME does not count records up.
  */
 function MonthHeader({
   month,

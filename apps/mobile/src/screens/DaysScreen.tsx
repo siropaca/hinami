@@ -247,7 +247,7 @@ export function TopCard({
   if (card.type === 'notice') {
     return (
       <CardShell
-        head="HINAMI からのお知らせ"
+        head="HONOME からのお知らせ"
         putAway={close('お知らせを閉じる')}
         onOpen={() => onOpen?.(card)}
       >
@@ -674,7 +674,7 @@ export function Colophon({ since }: { readonly since: string }) {
   return (
     <View
       accessible
-      accessibilityLabel={`ひなみ。はじまり、${since}`}
+      accessibilityLabel={`ほのめ。はじまり、${since}`}
       style={{
         alignSelf: 'center',
         width: 232,

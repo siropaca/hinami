@@ -46,7 +46,7 @@ export interface ReportSheetProps {
 
 /**
  * 通報: from a friend's meal (its …) or one of the friend's messages (the … beside it). What is
- * reported disappears from the user's screens and reaches HINAMI, who checks it and acts
+ * reported disappears from the user's screens and reaches HONOME, who checks it and acts
  * (removes it, stops the account). The friend is not told who reported it. App Store Review
  * Guideline 1.2.
  */
@@ -107,7 +107,7 @@ export function ReportSheet({
               ))}
             </View>
             <Text variant="footnote" color="inkSecondary">
-              {`通報した${noun}は、あなたから見えなくなり、HINAMI に届きます。HINAMI が中身を確かめて対応します。${vm.name}さんに、あなたが通報したことは知らせません。`}
+              {`通報した${noun}は、あなたから見えなくなり、HONOME に届きます。HONOME が中身を確かめて対応します。${vm.name}さんに、あなたが通報したことは知らせません。`}
             </Text>
           </FadeIn>
         ) : null}
@@ -115,7 +115,7 @@ export function ReportSheet({
         {step === 'done' ? (
           <FadeIn key="done" style={{ gap: s('space4') }}>
             <Text variant="body" color="inkSecondary">
-              {`知らせてくださって、ありがとうございます。この${noun}は、もう表示しません。HINAMI が中身を確かめて、必要な対応をします。`}
+              {`知らせてくださって、ありがとうございます。この${noun}は、もう表示しません。HONOME が中身を確かめて、必要な対応をします。`}
             </Text>
             <View>
               <Rule />
