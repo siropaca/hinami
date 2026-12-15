@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HONOME のテキストロゴ: 字間 (使い捨て)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #fff;
+        color: #333;
+        font-family: "Hiragino Sans", system-ui, sans-serif;
+      }
+      h1 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 6px;
+      }
+      p.lead {
+        font-size: 13px;
+        margin: 0 0 24px;
+        color: #666;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .cell {
+        padding: 40px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .light {
+        background: #f2ede4;
+      }
+      .dark {
+        background: #16130f;
+      }
+      .cap {
+        font-size: 13px;
+        text-align: center;
+        margin-top: 6px;
+      }
+      .big img {
+        height: 56px;
+      }
+      .tab {
+        justify-content: flex-start;
+        padding: 16px 20px;
+      }
+      .tab img {
+        height: 19px;
+      }
+      .lockup img {
+        height: 150px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>HONOME のテキストロゴ: 字間</h1>
+    <p class="lead">
+      左がまえ (字間 0.19em)、右があと (字間 0.16em。M と E の間を 0.022em、N と O の間を 0.008em 開ける)。
+    </p>
+
+    <div class="row big">
+      <div>
+        <div class="cell light"><img src="wordmark-gold-0.19em.svg" alt="HONOME、まえ" /></div>
+        <div class="cap">まえ</div>
+      </div>
+      <div>
+        <div class="cell light"><img src="wordmark-gold.svg" alt="HONOME、あと" /></div>
+        <div class="cap">あと</div>
+      </div>
+    </div>
+    <div class="row big">
+      <div>
+        <div class="cell dark"><img src="wordmark-gold-dark-0.19em.svg" alt="HONOME、まえ、暗い紙面" /></div>
+        <div class="cap">まえ (暗い紙面)</div>
+      </div>
+      <div>
+        <div class="cell dark"><img src="wordmark-gold-dark.svg" alt="HONOME、あと、暗い紙面" /></div>
+        <div class="cap">あと (暗い紙面)</div>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="cell light tab"><img src="wordmark-gold-0.19em.svg" alt="HONOME、まえ、タブの大きさ" /></div>
+        <div class="cap">まえ (タブの左上の大きさ)</div>
+      </div>
+      <div>
+        <div class="cell light tab"><img src="wordmark-gold.svg" alt="HONOME、あと、タブの大きさ" /></div>
+        <div class="cap">あと (タブの左上の大きさ)</div>
+      </div>
+    </div>
+    <div class="row lockup">
+      <div>
+        <div class="cell light"><img src="lockup-vertical-gold.svg" alt="縦組みのセット、あと" /></div>
+        <div class="cap">あとの縦組み</div>
+      </div>
+      <div>
+        <div class="cell dark"><img src="lockup-vertical-gold-dark.svg" alt="縦組みのセット、あと、暗い紙面" /></div>
+        <div class="cap">あとの縦組み (暗い紙面)</div>
+      </div>
+    </div>
+  </body>
+</html>

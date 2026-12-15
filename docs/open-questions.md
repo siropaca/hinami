@@ -93,10 +93,11 @@
 
 調べた結果は [`stages/0/business.md`](stages/0/business.md) (2026-12-13)。
 
-- **作り手に決めてもらうこと**: 同じ「ｈｉｎａｍｉ」が、2026-05-29 に個人から商標に出願され、審査を待っている (商願2026-067160。区分 9・35・38・42・44)。HINAMI が押さえたい区分と中身がほぼ重なり、登録されると、この区分で名前を取れず、アプリの名前に使うと差し止めを求められる恐れがある。名前をどう進めるかを決める。別の名前を、作り手の条件 (濁音を入れない、読みから意味が推し量れない、言いにくくない) で探し、軽くふるった候補を作り手に見せている ([`stages/0/business.md`](stages/0/business.md) の 1.6)
-- [x] 商標: J-PlatPat で称呼検索。区分 9 / 42 / 45、必要なら 43 (上の出願が見つかった。45 には見当たらない)
-- [ ] ロゴの図形 (円と箸) の商標: J-PlatPat で図形を調べる。出願は HINAMI の文字と組み合わせた形を基本にする ([`design/logo/README.md`](design/logo/README.md))
+- 新しい名前は HONOME (ほのめ) にする (作り手の判断、2026-12-16、「HONOMEで進めます」)。HINAMI は、同じ「ｈｉｎａｍｉ」が 2026-05-29 に個人から商標に出願され (商願2026-067160。区分 9・35・38・42・44)、アプリの区分と中身がほぼ重なるため、使わない。候補と確かめは [`stages/0/business.md`](stages/0/business.md) の 1.6
+- [ ] 商標: 弁理士に HONOME を見てもらう。アプリの区分の近い読みに UNOME (9・43 類。飲食店の予約と注文のアプリ) がある。聞くことは [`stages/0/business.md`](stages/0/business.md) の 4 の 1
+- [x] 商標: J-PlatPat で称呼検索。アプリの区分 (9・38・42) に同じ読みはない。同じ読みの HONOME は 3・25 類 (化粧品、被服) ([`stages/0/names/r12/detail/tm.md`](stages/0/names/r12/detail/tm.md))
+- [ ] ロゴの図形 (円と箸) の商標: J-PlatPat で図形を調べる。出願は HONOME の文字と組み合わせた形を基本にする ([`design/logo/README.md`](design/logo/README.md))
 - [x] ロゴに添える言葉「味の記録帳」の商標: J-PlatPat で称呼検索。区分 9 / 42 ([`design/logo/README.md`](design/logo/README.md) の「添える言葉」)。同じものはない。「記録帳」は中身を言う語なので、それだけでは登録が難しい恐れがある
-- [x] App Store / Google Play の同名アプリ: 食と飲みの記録で同じ名前のものはない
-- [x] ドメイン: hinami.com・.net・.jp は使われている。hinami.app は期限が切れてオークションに出ている。hinami.co.jp は空いている (法人だけ)
-- [ ] SNS ハンドル: hinami はどれも使われている。hinami_app と hinamiapp は空いて見える。Threads はまだ確かめていない
+- [x] App Store / Google Play の同名アプリ: HONOME と同じ名前のものはない
+- [x] ドメイン: honome.app・.jp・.co.jp は空いている。honome.com は売り物と見られる (2026-12-15)
+- [ ] SNS ハンドル: X の honome は個人が使っている。Instagram の honome は、空いているか止められたアカウントかが分からない (2026-12-15)
