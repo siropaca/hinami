@@ -266,6 +266,7 @@ TestFlight と App Store Connect は、法人へ移したあとに法人のチ�
 - ランナーのシミュレータのための手当て。どれも、ランナーで落ちた UI テストの記録 (結果の束のシミュレータの診断) から決めた
   - ランナーのイメージには、tvOS と watchOS のシミュレータが、ディスクイメージと cryptex の 2 通りで入っている。システム (`simdiskimaged`) は 10 分ごとに見直して、選ばなかったほうを外し、そのたびに、どのシミュレータのアプリも起こすプロセス (`SimLaunchHost`) が、外されたイメージから読んでいたファイルを失って落ちた。テストの途中で落ちると「Test crashed with signal term」、起動の途中なら「does not have a process ID」になる。UI テストは iOS だけを使うので、ジョブの初めに iOS のほかのシミュレータを消す
   - 落ちた UI テストは、もう 1 度だけ流す (`-retry-tests-on-failure -test-iterations 2`)。ランナーのシミュレータは、テストと関わりなく起動に失敗することがある。結果の束に、両方の回が残る
+  - UI テストの前に、iPhone と Duo のシミュレータを起動し、起動しきるまで待つ (`simctl bootstatus -b`)。UI テストに起動を任せると、起動したてのシミュレータでは、テストの道具が読み上げの仕組みの読み込み (`loading Accessibility`、70 秒) を待ちきれず、テストを 1 つも流す前に落ちた (「crashed while preparing to run tests」)。シミュレータは、行き先の名前と OS の版で選ぶ。Duo は、ほかの iPhone と別の名前のランタイム (`iOS-27-2-iPhone19-4`) を使うため
   - 読み上げ (`XCUIDevice.voiceOverService`) は、VoiceOver を初めて入れたシミュレータでは声がなく、何も話さない。シミュレータは、VoiceOver を初めて入れたときに話すための模型 (アセット `com.apple.MobileAsset.TTSAXResourceModelAssets`) を落とし、それが入ってから話す。CI のシミュレータは毎回新しいので、読み上げのテストは、最初の声を 5 分まで待つ (ランナーで 2 分ほど、手元の新しいシミュレータで 1 分ほどで入った)。5 分待っても話さないときは、声のない環境 (模型を落とせない) として飛ばす。模型の入ったシミュレータでは、すぐに話すので飛ばない
 - CI では署名せず、作り手の iPhone に入れるビルドは作り手の Mac で作る。Personal Team は Xcode にログインした Mac でしか署名できないため
 - Xcode Cloud は使わない。月 25 時間までの枠があるが ([Apple](https://developer.apple.com/xcode-cloud/get-started/))、申し込みが要り、公開のリポジトリなら GitHub Actions で足りる

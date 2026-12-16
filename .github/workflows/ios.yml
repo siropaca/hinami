@@ -98,6 +98,44 @@ jobs:
       - name: Build the release configurations for the simulator, unsigned
         run: task build:ios CONFIGURATIONS="Release-Development Release-Production"
 
+      # Boots both simulators and waits until each has finished booting. Left to the UI tests, a
+      # simulator of the runner was booted cold right before them and was still starting up: the
+      # test runner gave up waiting for its accessibility ("loading Accessibility", 70 s) and
+      # crashed before any test ran ("crashed while preparing to run tests").
+      - name: Boot the iPhone and the iPhone Duo, and wait until they are ready
+        id: boot
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
+        run: |
+          udids=$(python3 - "$IPHONE" "$DUO" <<'PY'
+          import json, subprocess, sys
+
+          def listed(kind):
+              out = subprocess.check_output(["xcrun", "simctl", "list", "-j", kind])
+              return json.loads(out)[kind]
+
+          versions = {r["identifier"]: r["version"] for r in listed("runtimes")}
+          devices = listed("devices")
+          for destination in sys.argv[1:]:
+              wanted = dict(part.split("=", 1) for part in destination.split(","))
+              found = [
+                  device["udid"]
+                  for runtime, ones in devices.items()
+                  for device in ones
+                  if device["name"] == wanted["name"]
+                  and device.get("isAvailable")
+                  and (versions.get(runtime) == wanted["OS"]
+                       or versions.get(runtime, "").startswith(wanted["OS"] + "."))
+              ]
+              if len(found) != 1:
+                  sys.exit(f"{destination}: {len(found)} simulators match")
+              print(found[0])
+          PY
+          )
+          for udid in $udids; do
+            echo "Booting $udid"
+            xcrun simctl bootstatus "$udid" -b
+          done
+
       # One iPhone and the iPhone Duo, one after the other. A test that fails is run once more:
       # the simulators of the runner have failed on their own (a launch that never came), and the
       # results bundle keeps both tries. Both run once the UI tests are built, whatever came of
