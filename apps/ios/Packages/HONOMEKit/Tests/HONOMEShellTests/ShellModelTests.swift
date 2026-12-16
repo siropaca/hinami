@@ -16,9 +16,8 @@ struct ShellModelTests {
     let model = ShellModel()
     model.selectedTab = .search
     model.path(of: .taste).wrappedValue.append("a page")
-    let data = try #require(model.encoded())
     let restored = ShellModel()
-    restored.restore(from: data)
+    restored.restore(from: model.encoded())
     #expect(restored.selectedTab == .search)
     #expect(restored.path(of: .taste).wrappedValue.count == 1)
     #expect(restored.path(of: .days).wrappedValue.isEmpty)
@@ -29,5 +28,23 @@ struct ShellModelTests {
     let model = ShellModel()
     model.restore(from: Data("not json".utf8))
     #expect(model.selectedTab == .days)
+  }
+
+  /// A page that cannot be written to the scene's storage.
+  private struct UnwritablePage: Hashable {
+    let name: String
+  }
+
+  @Test("a tab whose pages cannot be written loses its pages alone")
+  func unwritablePath() {
+    let model = ShellModel()
+    model.selectedTab = .search
+    model.path(of: .taste).wrappedValue.append(UnwritablePage(name: "a page"))
+    model.path(of: .friends).wrappedValue.append("a page")
+    let restored = ShellModel()
+    restored.restore(from: model.encoded())
+    #expect(restored.selectedTab == .search)
+    #expect(restored.path(of: .taste).wrappedValue.isEmpty)
+    #expect(restored.path(of: .friends).wrappedValue.count == 1)
   }
 }

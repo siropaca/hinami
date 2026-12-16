@@ -40,15 +40,23 @@ public final class ShellModel {
     var paths: [TabKey: NavigationPath.CodableRepresentation]
   }
 
-  /// The state as written to the scene's storage.
-  /// - Returns: The data, or nil when a page in a path cannot be written.
-  public func encoded() -> Data? {
+  /// The state as written to the scene's storage. A tab whose pages cannot be written (a page
+  /// that is not Codable) is written without its pages, alone: the tab chosen and the other tabs'
+  /// pages still come back.
+  /// - Returns: The data.
+  public func encoded() -> Data {
+    let encoder = JSONEncoder()
     var codable: [TabKey: NavigationPath.CodableRepresentation] = [:]
     for (tab, path) in paths where !path.isEmpty {
-      guard let representation = path.codable else { return nil }
+      guard let representation = path.codable, (try? encoder.encode(representation)) != nil
+      else { continue }
       codable[tab] = representation
     }
-    return try? JSONEncoder().encode(Snapshot(selectedTab: selectedTab, paths: codable))
+    if let data = try? encoder.encode(Snapshot(selectedTab: selectedTab, paths: codable)) {
+      return data
+    }
+    // Each path was written alone above, so this is not reached; the tab is still kept.
+    return (try? encoder.encode(Snapshot(selectedTab: selectedTab, paths: [:]))) ?? Data()
   }
 
   /// Takes back the state written by `encoded()`. Data it cannot read (written by another build)
