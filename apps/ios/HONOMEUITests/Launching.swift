@@ -6,7 +6,7 @@ enum HONOMEApp {
   /// The tabs' names, in the order of the bar. The words are the app's own, from its String
   /// Catalog (packages/copy), compiled into the tests too.
   static let tabNames = [
-    String(localized: .tabsDays), String(localized: .tabsTaste),
+    String(localized: .tabsDays), String(localized: .tabsLibrary),
     String(localized: .tabsFriends), String(localized: .tabsSearch),
   ]
 

@@ -21,7 +21,7 @@ export type TextChoice = 'auto' | TextSize
 /**
  * How the mock is shown: on which screen, on which paper, at which text size, with the paper's
  * grain or without. Each is a URL parameter, so a pattern opens from one URL
- * (`/taste?device=se&theme=dark&text=xxxl&grain=0`).
+ * (`/library?device=se&theme=dark&text=xxxl&grain=0`).
  */
 export interface MockSettings {
   readonly device: DeviceKey

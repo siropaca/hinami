@@ -41,22 +41,22 @@ test('every device of the mock has a simulator, and every text size its name', (
 
 test('the shots are taken simulator by simulator, and on the Duo form by form', () => {
   const plan = planShots([
-    shot('taste-default', '/taste'),
-    shot('taste-duo-outer', '/taste?device=duo-outer'),
-    shot('taste-se', '/taste?device=se'),
-    shot('taste-duo-open', '/taste?device=duo-open'),
+    shot('library-default', '/library'),
+    shot('library-duo-outer', '/library?device=duo-outer'),
+    shot('library-se', '/library?device=se'),
+    shot('library-duo-open', '/library?device=duo-open'),
     shot('days-duo-outer', '/?device=duo-outer'),
-    shot('taste-ax-text', '/taste?text=ax3'),
+    shot('library-ax-text', '/library?text=ax3'),
   ])
   assert.deepEqual(
     plan.map((p) => p.shot.id),
     [
-      'taste-default',
-      'taste-ax-text',
-      'taste-duo-outer',
+      'library-default',
+      'library-ax-text',
+      'library-duo-outer',
       'days-duo-outer',
-      'taste-duo-open',
-      'taste-se',
+      'library-duo-open',
+      'library-se',
     ],
   )
   assert.deepEqual(plan[2]?.form, DUO_FORMS['duo-outer'])

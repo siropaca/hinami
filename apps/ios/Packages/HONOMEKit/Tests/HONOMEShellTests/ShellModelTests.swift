@@ -15,11 +15,11 @@ struct ShellModelTests {
   func roundTrip() throws {
     let model = ShellModel()
     model.selectedTab = .search
-    model.path(of: .taste).wrappedValue.append("a page")
+    model.path(of: .library).wrappedValue.append("a page")
     let restored = ShellModel()
     restored.restore(from: model.encoded())
     #expect(restored.selectedTab == .search)
-    #expect(restored.path(of: .taste).wrappedValue.count == 1)
+    #expect(restored.path(of: .library).wrappedValue.count == 1)
     #expect(restored.path(of: .days).wrappedValue.isEmpty)
   }
 
@@ -39,12 +39,12 @@ struct ShellModelTests {
   func unwritablePath() {
     let model = ShellModel()
     model.selectedTab = .search
-    model.path(of: .taste).wrappedValue.append(UnwritablePage(name: "a page"))
+    model.path(of: .library).wrappedValue.append(UnwritablePage(name: "a page"))
     model.path(of: .friends).wrappedValue.append("a page")
     let restored = ShellModel()
     restored.restore(from: model.encoded())
     #expect(restored.selectedTab == .search)
-    #expect(restored.path(of: .taste).wrappedValue.isEmpty)
+    #expect(restored.path(of: .library).wrappedValue.isEmpty)
     #expect(restored.path(of: .friends).wrappedValue.count == 1)
   }
 }

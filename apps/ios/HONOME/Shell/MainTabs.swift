@@ -56,7 +56,7 @@ extension TabKey {
   var name: LocalizedStringResource {
     switch self {
     case .days: .tabsDays
-    case .taste: .tabsTaste
+    case .library: .tabsLibrary
     case .friends: .tabsFriends
     case .search: .tabsSearch
     }
@@ -66,17 +66,17 @@ extension TabKey {
   var pageTitle: LocalizedStringResource {
     switch self {
     case .days: .titlesDays
-    case .taste: .titlesTaste
+    case .library: .titlesLibrary
     case .friends: .titlesFriends
     case .search: .titlesSearch
     }
   }
 
-  /// The tab's symbol: 時計, はんこ, 2 人, 虫めがね (packages/design icons.ts).
+  /// The tab's symbol: 時計, 本の棚, 2 人, 虫めがね (packages/design icons.ts).
   var symbol: CustomSymbol {
     switch self {
     case .days: .tabDays
-    case .taste: .tabTaste
+    case .library: .tabLibrary
     case .friends: .tabFriends
     case .search: .tabSearch
     }

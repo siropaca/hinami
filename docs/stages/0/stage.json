@@ -151,9 +151,9 @@
             "caption": "日々の最初のページ"
           },
           {
-            "id": "taste-default",
-            "path": "/taste",
-            "caption": "好みの最初のページ"
+            "id": "library-default",
+            "path": "/library",
+            "caption": "ライブラリの最初のページ"
           },
           {
             "id": "friends-default",
@@ -171,61 +171,61 @@
         "title": "見え方",
         "shots": [
           {
-            "id": "taste-dark",
-            "path": "/taste?theme=dark",
+            "id": "library-dark",
+            "path": "/library?theme=dark",
             "caption": "暗い紙面",
             "tags": ["暗い"],
             "theme": "dark"
           },
           {
-            "id": "taste-large-text",
-            "path": "/taste?text=xxxl",
+            "id": "library-large-text",
+            "path": "/library?text=xxxl",
             "caption": "文字を大きく (1.35 倍)",
             "tags": ["大きな文字"]
           },
           {
-            "id": "taste-ax-text",
-            "path": "/taste?text=ax3",
+            "id": "library-ax-text",
+            "path": "/library?text=ax3",
             "caption": "さらに大きな文字 (記号の下にタブの名前)",
             "tags": ["大きな文字"]
           },
           {
-            "id": "taste-pro",
-            "path": "/taste?device=pro",
+            "id": "library-pro",
+            "path": "/library?device=pro",
             "caption": "iPhone 16 Pro",
             "tags": ["16 Pro"],
             "device": "pro"
           },
           {
-            "id": "taste-max",
-            "path": "/taste?device=max",
+            "id": "library-max",
+            "path": "/library?device=max",
             "caption": "Pro Max",
             "device": "max"
           },
           {
-            "id": "taste-se",
-            "path": "/taste?device=se",
+            "id": "library-se",
+            "path": "/library?device=se",
             "caption": "SE",
             "tags": ["SE"],
             "device": "se"
           },
           {
-            "id": "taste-se-large-text",
-            "path": "/taste?device=se&text=xxxl",
+            "id": "library-se-large-text",
+            "path": "/library?device=se&text=xxxl",
             "caption": "SE で文字を大きく (1.35 倍)",
             "tags": ["SE", "大きな文字"],
             "device": "se"
           },
           {
-            "id": "taste-duo-outer",
-            "path": "/taste?device=duo-outer",
+            "id": "library-duo-outer",
+            "path": "/library?device=duo-outer",
             "caption": "Duo の閉じた外の画面",
             "tags": ["Duo"],
             "device": "duo-outer"
           },
           {
-            "id": "taste-duo-outer-large-text",
-            "path": "/taste?device=duo-outer&text=xxxl",
+            "id": "library-duo-outer-large-text",
+            "path": "/library?device=duo-outer&text=xxxl",
             "caption": "Duo の外の画面で文字を大きく (1.35 倍)",
             "tags": ["Duo", "大きな文字"],
             "device": "duo-outer"
@@ -238,15 +238,15 @@
             "device": "duo-outer"
           },
           {
-            "id": "taste-duo-open",
-            "path": "/taste?device=duo-open",
+            "id": "library-duo-open",
+            "path": "/library?device=duo-open",
             "caption": "開いた Duo の内の画面 (縦)",
             "tags": ["Duo"],
             "device": "duo-open"
           },
           {
-            "id": "taste-duo-book",
-            "path": "/taste?device=duo-book",
+            "id": "library-duo-book",
+            "path": "/library?device=duo-book",
             "caption": "開いた Duo の内の画面 (横)",
             "tags": ["Duo"],
             "device": "duo-book"
@@ -367,23 +367,23 @@
       "launch": "ちがいなし",
       "app-icon": "ちがい: モックは 4 通りの見本、実装は本物のホーム画面の明と暗。墨の地、金の皿と箸、開発用の版の朱の帯はモックと合う。色付きとクリアは実機で見る",
       "days-default": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
-      "taste-default": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
+      "library-default": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
       "friends-default": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
       "search-default": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
-      "taste-dark": "ちがい: 選んだタブの丸が、モックでは周りより明るく浮き、実装では暗く沈む (iPhone の標準の部品の、暗い画面の出し方)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)",
+      "library-dark": "ちがい: 選んだタブの丸が、モックでは周りより明るく浮き、実装では暗く沈む (iPhone の標準の部品の、暗い画面の出し方)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)",
       "days-no-grain": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
       "days-dark-no-grain": "ちがい: 選んだタブの丸が、モックでは周りより明るく浮き、実装では暗く沈む (iPhone の標準の部品の、暗い画面の出し方)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)",
-      "taste-large-text": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
-      "taste-ax-text": "ちがい: タブの名前がモックより小さく、太字でない (iPhone の標準の部品)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
-      "taste-pro": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
-      "taste-max": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
-      "taste-se": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
-      "taste-se-large-text": "ちがい: 帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
-      "taste-duo-outer": "ちがい: 右上の時刻の下が、モックは電池、実装は Wi-Fi の輪 (iPhone の状態の欄の出し方)。帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)",
-      "taste-duo-outer-large-text": "ちがい: 右上の時刻の下が、モックは電池、実装は Wi-Fi の輪 (iPhone の状態の欄の出し方)。帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)",
+      "library-large-text": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
+      "library-ax-text": "ちがい: タブの名前がモックより小さく、太字でない (iPhone の標準の部品)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
+      "library-pro": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)。帯の文が 1 行に収まる (iPhone の文字は約物を詰めるため)。選んだタブの丸が少し横に長い (iPhone の標準の部品)",
+      "library-max": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
+      "library-se": "ちがい: ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
+      "library-se-large-text": "ちがい: 帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)。ロゴが少し上にある (iPhone がナビの段の真ん中に置く位置)",
+      "library-duo-outer": "ちがい: 右上の時刻の下が、モックは電池、実装は Wi-Fi の輪 (iPhone の状態の欄の出し方)。帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)",
+      "library-duo-outer-large-text": "ちがい: 右上の時刻の下が、モックは電池、実装は Wi-Fi の輪 (iPhone の状態の欄の出し方)。帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)",
       "days-duo-outer": "ちがい: 右上の時刻の下が、モックは電池、実装は Wi-Fi の輪 (iPhone の状態の欄の出し方)。帯の文の折り返す位置が違う (実装のほうが 1 行に多く入る)",
-      "taste-duo-open": "ちがい: 上の状態の欄が、モックは左に時刻と右に電波と電池、実装は右上に時刻と Wi-Fi の輪 (iPhone の状態の欄の出し方)",
-      "taste-duo-book": "ちがい: 右上の状態の欄の形が違う (iPhone の状態の欄の出し方)"
+      "library-duo-open": "ちがい: 上の状態の欄が、モックは左に時刻と右に電波と電池、実装は右上に時刻と Wi-Fi の輪 (iPhone の状態の欄の出し方)",
+      "library-duo-book": "ちがい: 右上の状態の欄の形が違う (iPhone の状態の欄の出し方)"
     },
     "asks": []
   },

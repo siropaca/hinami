@@ -2,13 +2,13 @@ import HONOMEShell
 
 /// Which pattern to open, read from the launch argument `-route "<path>"` of the development build
 /// (docs/stages/0/tech.md "パターンを id で開く方法"). The path is written as in the spec mock and
-/// in `stage.json` (`/taste?grain=0`). Of its query, `grain` is read; `device`, `theme` and
+/// in `stage.json` (`/library?grain=0`). Of its query, `grain` is read; `device`, `theme` and
 /// `text` are read past, as the screenshot tool sets them on the simulator itself; any other key
 /// is refused, so that a misspelt key does not quietly give a screenshot of another pattern.
 public struct LaunchRoute: Equatable, Sendable {
   /// The screen to open.
   public enum Screen: Equatable, Sendable {
-    /// The first page of a tab: `/`, `/taste`, `/friends`, `/search`.
+    /// The first page of a tab: `/`, `/library`, `/friends`, `/search`.
     case tab(TabKey)
     /// The launch screen: `/launch`.
     case launch
@@ -30,7 +30,7 @@ public struct LaunchRoute: Equatable, Sendable {
 
     public var description: String {
       switch self {
-      case .missingPath: "-route needs a path, as in -route /taste"
+      case .missingPath: "-route needs a path, as in -route /library"
       case .unknownPath(let path): "-route \(path) names no screen"
       case .unknownKey(let key):
         "-route: \(key) is not a key of a pattern (device, theme, text, grain)"
@@ -59,7 +59,7 @@ public struct LaunchRoute: Equatable, Sendable {
   /// The paths and the screens they open.
   private static let screens: [String: Screen] = [
     "/": .tab(.days),
-    "/taste": .tab(.taste),
+    "/library": .tab(.library),
     "/friends": .tab(.friends),
     "/search": .tab(.search),
     "/launch": .launch,
@@ -67,7 +67,7 @@ public struct LaunchRoute: Equatable, Sendable {
   ]
 
   /// Reads a path written as in `stage.json`.
-  /// - Parameter text: The path, with its query if any (`/taste?grain=0`).
+  /// - Parameter text: The path, with its query if any (`/library?grain=0`).
   /// - Returns: The route.
   /// - Throws: `ParseError` when the path names no screen, the query has another key, or a value
   ///   is not one it can take.
@@ -103,7 +103,7 @@ public struct LaunchRoute: Equatable, Sendable {
 
   /// Finds the path given to `-route` among the launch arguments, as it is written.
   /// - Parameter arguments: The process's arguments.
-  /// - Returns: The path (`/taste?grain=0`), or nil when there is no `-route`.
+  /// - Returns: The path (`/library?grain=0`), or nil when there is no `-route`.
   /// - Throws: `ParseError.missingPath` when `-route` has no path after it.
   public static func path(in arguments: [String]) throws(ParseError) -> String? {
     guard let index = arguments.firstIndex(of: "-route") else { return nil }

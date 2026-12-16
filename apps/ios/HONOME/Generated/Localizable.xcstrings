@@ -89,6 +89,17 @@
         }
       }
     },
+    "tabs.library" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリ"
+          }
+        }
+      }
+    },
     "tabs.search" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -96,17 +107,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "検索"
-          }
-        }
-      }
-    },
-    "tabs.taste" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好み"
           }
         }
       }
@@ -133,6 +133,17 @@
         }
       }
     },
+    "titles.library" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリ"
+          }
+        }
+      }
+    },
     "titles.search" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -140,17 +151,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "検索"
-          }
-        }
-      }
-    },
-    "titles.taste" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好み"
           }
         }
       }

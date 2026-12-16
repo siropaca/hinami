@@ -8,7 +8,7 @@ struct LaunchRouteTests {
   @Test(
     "the paths of stage.json open their tabs",
     arguments: [
-      ("/", TabKey.days), ("/taste", .taste), ("/friends", .friends), ("/search", .search),
+      ("/", TabKey.days), ("/library", .library), ("/friends", .friends), ("/search", .search),
     ])
   func tabs(path: String, tab: TabKey) throws {
     #expect(try LaunchRoute.parse(path) == LaunchRoute(screen: .tab(tab)))
@@ -22,7 +22,7 @@ struct LaunchRouteTests {
       try LaunchRoute.parse("/?theme=dark&grain=0")
         == LaunchRoute(screen: .tab(.days), showsGrain: false))
     #expect(
-      try LaunchRoute.parse("/taste?device=se&text=xxxl") == LaunchRoute(screen: .tab(.taste)))
+      try LaunchRoute.parse("/library?device=se&text=xxxl") == LaunchRoute(screen: .tab(.library)))
   }
 
   @Test("the launch screen and the development screen")
@@ -43,7 +43,7 @@ struct LaunchRouteTests {
 
   @Test(
     "a key that is neither read nor read past is refused",
-    arguments: ["/?gran=0", "/taste?device=se&size=xxxl", "/?=0"])
+    arguments: ["/?gran=0", "/library?device=se&size=xxxl", "/?=0"])
   func unknownKey(path: String) {
     #expect(throws: LaunchRoute.ParseError.self) { try LaunchRoute.parse(path) }
   }

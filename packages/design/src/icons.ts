@@ -86,20 +86,17 @@ export const icons = {
     elements: [c(12, 12, 8.5), p('M12 6.5v5.5l3.8 2.3')],
   },
   /**
-   * Tab: 好み (a hanko with a knob over a line of paper: the likes stamped with 好みの印 and
-   * the しるし gather here; 作り手の判断、2026-12-16). SF Symbols has no such hanko, so this is
-   * HONOME's own drawing, never filled, even on the chosen tab (作り手の判断).
+   * Tab: ライブラリ (a shelf of books: two standing, one leaning, on a line; 作り手の指摘、
+   * 2026-12-17). A custom symbol like the other three tabs, so that the OS tab bar does not turn
+   * it into a filled form; it has no filled form, and stays in lines on the chosen tab too.
    */
-  taste: {
-    sf: 'honome.tab.taste',
+  library: {
+    sf: 'honome.tab.library',
     elements: [
-      p(
-        'M10.2 12V10.7C10.2 9.65 7.9 9.2 7.9 7.05C7.9 5.15 9.65 3.75 12 3.75C14.35 3.75 16.1 5.15 16.1 7.05C16.1 9.2 13.8 9.65 13.8 10.7V12',
-      ),
-      p(
-        'M10.2 12H5.3Q4.5 12 4.5 12.8V16.7Q4.5 17.5 5.3 17.5H18.7Q19.5 17.5 19.5 16.7V12.8Q19.5 12 18.7 12H13.8',
-      ),
-      p('M3.75 20.25H20.25'),
+      p('M3.5 20.5h17'),
+      r(5, 6, 3.6, 14.5, 0.8),
+      r(10.2, 4, 3.6, 16.5, 0.8),
+      p('m15.6 7.4 3.4-1 3 13.8-3.4.8z'),
     ],
   },
   /** Tab: 友だち. */

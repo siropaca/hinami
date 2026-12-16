@@ -7,7 +7,7 @@ import SwiftUI
 /// (icons.ts, groupMarks.ts). Call a symbol by its case, never by its name written by hand.
 enum CustomSymbol: String, CaseIterable, Sendable {
   case tabDays = "honome.tab.days"
-  case tabTaste = "honome.tab.taste"
+  case tabLibrary = "honome.tab.library"
   case tabFriends = "honome.tab.friends"
   case tabSearch = "honome.tab.search"
   case groupNoodles = "honome.group.noodles"

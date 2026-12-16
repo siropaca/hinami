@@ -8,7 +8,7 @@
 /** One pattern: a screen in one state, opened from one URL. */
 export interface Shot {
   readonly id: string
-  /** The path to open, with its parameters (`/taste?device=se`). */
+  /** The path to open, with its parameters (`/library?device=se`). */
   readonly path: string
   readonly caption: string
   readonly tags: readonly string[]

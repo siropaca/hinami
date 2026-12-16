@@ -13,7 +13,7 @@ export const tabOrder: ReadonlyArray<{
   readonly icon: IconName
 }> = [
   { key: 'days', icon: 'days' },
-  { key: 'taste', icon: 'taste' },
+  { key: 'library', icon: 'library' },
   { key: 'friends', icon: 'friends' },
   { key: 'search', icon: 'search' },
 ]

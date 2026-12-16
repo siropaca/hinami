@@ -3,8 +3,8 @@ import HONOMEShell
 import SwiftUI
 
 /// The first page of a tab (段 0: the shell, with nothing in it yet). The logo stays at the top
-/// left in the row of the buttons, and the large title (好み, 友だち, 検索) is set under it in the
-/// page and moves with it (docs/ux/navigation.md "上の段のボタン"). 日々 shows no title but reads
+/// left in the row of the buttons, and the large title (ライブラリ, 友だち, 検索) is set under it in
+/// the page and moves with it (docs/ux/navigation.md "上の段のボタン"). 日々 shows no title but reads
 /// one out, so that VoiceOver users hear which page they are on.
 ///
 /// The OS's large title is not used: on the iPhone Duo's outer screen it moves into the row of the
@@ -45,7 +45,7 @@ struct TabHomePage: View {
   }
 }
 
-/// The title of a tab's first page: shown on 好み, 友だち and 検索, read out only on 日々.
+/// The title of a tab's first page: shown on ライブラリ, 友だち and 検索, read out only on 日々.
 struct PageTitle: View {
   let tab: TabKey
 
@@ -123,8 +123,8 @@ struct LogoMark: View {
   }
 }
 
-#Preview("The first page of Taste") {
+#Preview("The first page of Library") {
   NavigationStack {
-    TabHomePage(tab: .taste)
+    TabHomePage(tab: .library)
   }
 }

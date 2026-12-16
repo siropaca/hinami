@@ -16,8 +16,8 @@ const topRowHeight = 52
 
 /**
  * The first page of a tab (段 0: the shell, with nothing in it yet). The logo stays at the top
- * left in the row of the buttons, the large title (好み, 友だち, 検索) is set under it and moves
- * with the page (navigation.md "上の段のボタン"). 日々 shows no title, but reads one out, so
+ * left in the row of the buttons, the large title (ライブラリ, 友だち, 検索) is set under it and
+ * moves with the page (navigation.md "上の段のボタン"). 日々 shows no title, but reads one out, so
  * VoiceOver users hear which page they are on as on the other tabs. On the iPhone Duo opened
  * like a book, the page is the left page of the spread; the right page stays empty, since
  * nothing can be opened on it yet.

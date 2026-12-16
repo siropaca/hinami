@@ -12,15 +12,15 @@ import { Bars } from '../../../shell/Bars'
 /** The route group of each tab: the name its trigger is registered by. */
 const groupOf: Record<TabKey, string> = {
   days: '(days)',
-  taste: '(taste)',
+  library: '(library)',
   friends: '(friends)',
   search: '(search)',
 }
 
 /** The first page of each tab. */
-const hrefOf: Record<TabKey, '/' | '/taste' | '/friends' | '/search'> = {
+const hrefOf: Record<TabKey, '/' | '/library' | '/friends' | '/search'> = {
   days: '/',
-  taste: '/taste',
+  library: '/library',
   friends: '/friends',
   search: '/search',
 }
@@ -59,7 +59,7 @@ function TabsBody() {
 }
 
 /**
- * The four tabs: 日々 · 好み · 友だち · 検索. The bar is drawn by Bars; the router's own list of
+ * The four tabs: 日々 · ライブラリ · 友だち · 検索. The bar is drawn by Bars; the router's own list of
  * triggers is kept out of sight.
  */
 export default function TabsLayout() {
@@ -68,7 +68,7 @@ export default function TabsLayout() {
       <TabsBody />
       <TabList style={{ display: 'none' }}>
         <TabTrigger name="(days)" href="/" />
-        <TabTrigger name="(taste)" href="/taste" />
+        <TabTrigger name="(library)" href="/library" />
         <TabTrigger name="(friends)" href="/friends" />
         <TabTrigger name="(search)" href="/search" />
       </TabList>

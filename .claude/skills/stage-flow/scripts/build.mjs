@@ -63,7 +63,7 @@ export function readStage(dir) {
  * A pattern of the mock, as stage.json writes it (mock.groups[].shots[]).
  * @typedef {object} Shot
  * @property {string} id the pattern's id, also the name of its shots
- * @property {string} [path] the path the pattern opens at, with its query (`/taste?theme=dark`)
+ * @property {string} [path] the path the pattern opens at, with its query (`/library?theme=dark`)
  * @property {string} [device] a key of DEVICES
  * @property {string} [theme] light or dark
  * @property {number} [wait] more time to give the screen before it is taken, in milliseconds
@@ -111,7 +111,7 @@ export const THEMES = ['light', 'dark']
  * @typedef {object} ShotSettings
  * @property {string} id the pattern's id
  * @property {string} path the path with its query, opened as it is
- * @property {string} route the path without its query (`/taste`)
+ * @property {string} route the path without its query (`/library`)
  * @property {string} device a key of DEVICES
  * @property {string} theme light or dark
  * @property {string} text a text size of TEXT_SIZES

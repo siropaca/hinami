@@ -8,21 +8,24 @@
  * (`developmentCopy`).
  */
 export const copy = {
-  /** The tabs. The bar shows their symbols only; these names are read out (navigation.md). */
+  /**
+   * The tabs. The bar shows their symbols only; these names are read out, and shown under the
+   * symbols at the accessibility text sizes (navigation.md).
+   */
   tabs: {
     days: '日々',
-    taste: '好み',
+    library: 'ライブラリ',
     friends: '友だち',
     search: '検索',
   },
   /**
-   * The titles of the tabs' first pages: large titles under the logo on 好み, 友だち and 検索.
-   * 日々 shows none (its page opens on the days), but its title is still read out, so VoiceOver
-   * users hear which page they are on.
+   * The titles of the tabs' first pages: large titles under the logo on ライブラリ, 友だち and
+   * 検索. 日々 shows none (its page opens on the days), but its title is still read out, so
+   * VoiceOver users hear which page they are on.
    */
   titles: {
     days: '日々',
-    taste: '好み',
+    library: 'ライブラリ',
     friends: '友だち',
     search: '検索',
   },

@@ -26,7 +26,7 @@ const tabs: ReadonlyArray<{
   icon: IconName
 }> = [
   { key: 'days', label: '日々', icon: 'days' },
-  { key: 'taste', label: '好み', icon: 'taste' },
+  { key: 'taste', label: '好み', icon: 'library' },
   { key: 'friends', label: '友だち', icon: 'friends' },
   { key: 'search', label: '検索', icon: 'search' },
 ]

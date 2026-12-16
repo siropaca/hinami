@@ -35,7 +35,7 @@ final class ReadOutTests: XCTestCase {
   func testEachFirstPageHasItsHeading() {
     let app = HONOMEApp.launch()
     let titles = [
-      String(localized: .titlesDays), String(localized: .titlesTaste),
+      String(localized: .titlesDays), String(localized: .titlesLibrary),
       String(localized: .titlesFriends), String(localized: .titlesSearch),
     ]
     for (name, title) in zip(tabNames, titles) {

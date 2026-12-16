@@ -18,13 +18,13 @@ test('a shot asks for its device, theme and text size by its fields or its query
   assert.deepEqual(
     shotSettings({
       id: 'x',
-      path: '/taste?device=se&theme=dark&text=xxxl&grain=0',
+      path: '/library?device=se&theme=dark&text=xxxl&grain=0',
       wait: 500,
     }),
     {
       id: 'x',
-      path: '/taste?device=se&theme=dark&text=xxxl&grain=0',
-      route: '/taste',
+      path: '/library?device=se&theme=dark&text=xxxl&grain=0',
+      route: '/library',
       device: 'se',
       theme: 'dark',
       text: 'xxxl',
@@ -34,7 +34,7 @@ test('a shot asks for its device, theme and text size by its fields or its query
   // The field alone, as the mock's shooter read it before.
   const fields = shotSettings({
     id: 'x',
-    path: '/taste',
+    path: '/library',
     device: 'duo-open',
     theme: 'dark',
   })
@@ -61,7 +61,7 @@ test('the shots to take are those with a path, all or the ids given, in order', 
     mock: {
       groups: [
         { shots: [{ id: 'a', path: '/' }, { id: 'note' }] },
-        { shots: [{ id: 'b', path: '/taste' }] },
+        { shots: [{ id: 'b', path: '/library' }] },
       ],
     },
   }
@@ -81,9 +81,9 @@ test('the shots to take are those with a path, all or the ids given, in order', 
 })
 
 test('both shooters read their command line the same way', () => {
-  assert.deepEqual(parseShootArgs(['0', 'taste-dark', 'launch']), {
+  assert.deepEqual(parseShootArgs(['0', 'library-dark', 'launch']), {
     stage: '0',
-    ids: ['taste-dark', 'launch'],
+    ids: ['library-dark', 'launch'],
     values: {},
     flags: [],
   })

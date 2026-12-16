@@ -38,7 +38,7 @@ final class DeviceTests: XCTestCase {
     attachScreenshot("opened on its side")
   }
 
-  /// Opens and closes the iPhone Duo with 好み chosen. Held as the outer screen is held, the
+  /// Opens and closes the iPhone Duo with ライブラリ chosen. Held as the outer screen is held, the
   /// opened inner screen is a book (wider than tall); turned on its side, it stands upright.
   func testDuoKeepsTheTabAndTurnsLikeABook() throws {
     try XCTSkipUnless(TestDevice.isDuo, "an iPhone Duo")
@@ -50,24 +50,24 @@ final class DeviceTests: XCTestCase {
     XCUIDevice.shared.orientation = .portrait
     let app = HONOMEApp.launch()
     let window = app.windows.firstMatch
-    let taste = String(localized: .tabsTaste)
-    app.tabButton(taste).tap()
+    let library = String(localized: .tabsLibrary)
+    app.tabButton(library).tap()
     XCTAssertTrue(
       waitFor { window.frame.width > window.frame.height }, "not a book: \(window.frame)")
     attachScreenshot("book")
 
     try Hinge.setAngle(Hinge.closed)
-    XCTAssertTrue(waitFor { app.tabButton(taste).isSelected }, "closed")
+    XCTAssertTrue(waitFor { app.tabButton(library).isSelected }, "closed")
     attachScreenshot("closed")
     try Hinge.setAngle(Hinge.open)
-    XCTAssertTrue(waitFor { app.tabButton(taste).isSelected }, "opened")
+    XCTAssertTrue(waitFor { app.tabButton(library).isSelected }, "opened")
     XCTAssertTrue(
       waitFor { window.frame.width > window.frame.height }, "not a book: \(window.frame)")
 
     XCUIDevice.shared.orientation = .landscapeLeft
     XCTAssertTrue(
       waitFor { window.frame.height > window.frame.width }, "did not stand: \(window.frame)")
-    XCTAssertTrue(app.tabButton(taste).isSelected, "turned")
+    XCTAssertTrue(app.tabButton(library).isSelected, "turned")
     attachScreenshot("open upright")
   }
 
