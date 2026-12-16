@@ -1,0 +1,3 @@
+// The Release configuration for the production destination.
+#include "Release.xcconfig"
+#include "Production.xcconfig"

@@ -1,0 +1,3 @@
+// The Debug configuration for the development destination.
+#include "Debug.xcconfig"
+#include "Development.xcconfig"

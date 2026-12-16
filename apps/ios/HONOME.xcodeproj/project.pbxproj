@@ -1,0 +1,420 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A0B0C0D0E0F000000000074 /* HONOMEDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000071 /* HONOMEDesign */; };
+		1A0B0C0D0E0F000000000075 /* HONOMEDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000072 /* HONOMEDomain */; };
+		1A0B0C0D0E0F000000000076 /* HONOMEShell in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000073 /* HONOMEShell */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1A0B0C0D0E0F000000000040 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0B0C0D0E0F000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0B0C0D0E0F000000000020;
+			remoteInfo = HONOME;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1A0B0C0D0E0F000000000010 /* HONOME.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HONOME.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0B0C0D0E0F000000000011 /* HONOMEUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HONOMEUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0B0C0D0E0F0000000000A0 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A1 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A2 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A3 /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A4 /* Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Production.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A5 /* Debug-Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug-Development.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A6 /* Release-Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release-Development.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A7 /* Debug-Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug-Production.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A8 /* Release-Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release-Production.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000A9 /* HONOME.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = HONOME.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000AA /* HONOMEUITests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = HONOMEUITests.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000AB /* Local.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.example.xcconfig; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000AC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1A0B0C0D0E0F0000000000C0 /* AppNames.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppNames.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		1A0B0C0D0E0F000000000080 /* Exceptions for "HONOME" folder in "HONOMEUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Generated/Localizable.xcstrings,
+			);
+			target = 1A0B0C0D0E0F000000000021 /* HONOMEUITests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1A0B0C0D0E0F000000000005 /* HONOME */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				1A0B0C0D0E0F000000000080 /* Exceptions for "HONOME" folder in "HONOMEUITests" target */,
+			);
+			path = HONOME;
+			sourceTree = "<group>";
+		};
+		1A0B0C0D0E0F000000000006 /* HONOMEUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = HONOMEUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1A0B0C0D0E0F000000000031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0B0C0D0E0F000000000074 /* HONOMEDesign in Frameworks */,
+				1A0B0C0D0E0F000000000075 /* HONOMEDomain in Frameworks */,
+				1A0B0C0D0E0F000000000076 /* HONOMEShell in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0B0C0D0E0F000000000034 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1A0B0C0D0E0F000000000002 = {
+			isa = PBXGroup;
+			children = (
+				1A0B0C0D0E0F000000000005 /* HONOME */,
+				1A0B0C0D0E0F000000000006 /* HONOMEUITests */,
+				1A0B0C0D0E0F000000000004 /* Config */,
+				1A0B0C0D0E0F000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1A0B0C0D0E0F000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1A0B0C0D0E0F000000000010 /* HONOME.app */,
+				1A0B0C0D0E0F000000000011 /* HONOMEUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A0B0C0D0E0F000000000004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				1A0B0C0D0E0F0000000000A0 /* Base.xcconfig */,
+				1A0B0C0D0E0F0000000000A1 /* Debug.xcconfig */,
+				1A0B0C0D0E0F0000000000A2 /* Release.xcconfig */,
+				1A0B0C0D0E0F0000000000A3 /* Development.xcconfig */,
+				1A0B0C0D0E0F0000000000A4 /* Production.xcconfig */,
+				1A0B0C0D0E0F0000000000A5 /* Debug-Development.xcconfig */,
+				1A0B0C0D0E0F0000000000A6 /* Release-Development.xcconfig */,
+				1A0B0C0D0E0F0000000000A7 /* Debug-Production.xcconfig */,
+				1A0B0C0D0E0F0000000000A8 /* Release-Production.xcconfig */,
+				1A0B0C0D0E0F0000000000A9 /* HONOME.xcconfig */,
+				1A0B0C0D0E0F0000000000AA /* HONOMEUITests.xcconfig */,
+				1A0B0C0D0E0F0000000000AB /* Local.example.xcconfig */,
+				1A0B0C0D0E0F0000000000AC /* Info.plist */,
+				1A0B0C0D0E0F000000000081 /* Generated */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		1A0B0C0D0E0F000000000081 /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				1A0B0C0D0E0F0000000000C0 /* AppNames.xcconfig */,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1A0B0C0D0E0F000000000020 /* HONOME */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A0B0C0D0E0F000000000061 /* Build configuration list for PBXNativeTarget "HONOME" */;
+			buildPhases = (
+				1A0B0C0D0E0F000000000030 /* Sources */,
+				1A0B0C0D0E0F000000000031 /* Frameworks */,
+				1A0B0C0D0E0F000000000032 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				1A0B0C0D0E0F000000000005 /* HONOME */,
+			);
+			name = HONOME;
+			packageProductDependencies = (
+				1A0B0C0D0E0F000000000071 /* HONOMEDesign */,
+				1A0B0C0D0E0F000000000072 /* HONOMEDomain */,
+				1A0B0C0D0E0F000000000073 /* HONOMEShell */,
+			);
+			productName = HONOME;
+			productReference = 1A0B0C0D0E0F000000000010 /* HONOME.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1A0B0C0D0E0F000000000021 /* HONOMEUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A0B0C0D0E0F000000000062 /* Build configuration list for PBXNativeTarget "HONOMEUITests" */;
+			buildPhases = (
+				1A0B0C0D0E0F000000000033 /* Sources */,
+				1A0B0C0D0E0F000000000034 /* Frameworks */,
+				1A0B0C0D0E0F000000000035 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1A0B0C0D0E0F000000000041 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1A0B0C0D0E0F000000000006 /* HONOMEUITests */,
+			);
+			name = HONOMEUITests;
+			packageProductDependencies = (
+			);
+			productName = HONOMEUITests;
+			productReference = 1A0B0C0D0E0F000000000011 /* HONOMEUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1A0B0C0D0E0F000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					1A0B0C0D0E0F000000000020 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					1A0B0C0D0E0F000000000021 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 1A0B0C0D0E0F000000000020;
+					};
+				};
+			};
+			buildConfigurationList = 1A0B0C0D0E0F000000000060 /* Build configuration list for PBXProject "HONOME" */;
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				Base,
+			);
+			mainGroup = 1A0B0C0D0E0F000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1A0B0C0D0E0F000000000070 /* XCLocalSwiftPackageReference "Packages/HONOMEKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1A0B0C0D0E0F000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1A0B0C0D0E0F000000000020 /* HONOME */,
+				1A0B0C0D0E0F000000000021 /* HONOMEUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1A0B0C0D0E0F000000000032 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0B0C0D0E0F000000000035 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1A0B0C0D0E0F000000000030 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0B0C0D0E0F000000000033 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1A0B0C0D0E0F000000000041 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A0B0C0D0E0F000000000020 /* HONOME */;
+			targetProxy = 1A0B0C0D0E0F000000000040 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1A0B0C0D0E0F000000000050 /* Debug-Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A5 /* Debug-Development.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug-Development;
+		};
+		1A0B0C0D0E0F000000000051 /* Release-Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A6 /* Release-Development.xcconfig */;
+			buildSettings = {
+			};
+			name = Release-Development;
+		};
+		1A0B0C0D0E0F000000000052 /* Debug-Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A7 /* Debug-Production.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug-Production;
+		};
+		1A0B0C0D0E0F000000000053 /* Release-Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A8 /* Release-Production.xcconfig */;
+			buildSettings = {
+			};
+			name = Release-Production;
+		};
+		1A0B0C0D0E0F000000000054 /* Debug-Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A9 /* HONOME.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug-Development;
+		};
+		1A0B0C0D0E0F000000000055 /* Release-Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A9 /* HONOME.xcconfig */;
+			buildSettings = {
+			};
+			name = Release-Development;
+		};
+		1A0B0C0D0E0F000000000056 /* Debug-Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A9 /* HONOME.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug-Production;
+		};
+		1A0B0C0D0E0F000000000057 /* Release-Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000A9 /* HONOME.xcconfig */;
+			buildSettings = {
+			};
+			name = Release-Production;
+		};
+		1A0B0C0D0E0F000000000058 /* Debug-Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000AA /* HONOMEUITests.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug-Development;
+		};
+		1A0B0C0D0E0F000000000059 /* Release-Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000AA /* HONOMEUITests.xcconfig */;
+			buildSettings = {
+			};
+			name = Release-Development;
+		};
+		1A0B0C0D0E0F00000000005A /* Debug-Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000AA /* HONOMEUITests.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug-Production;
+		};
+		1A0B0C0D0E0F00000000005B /* Release-Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1A0B0C0D0E0F0000000000AA /* HONOMEUITests.xcconfig */;
+			buildSettings = {
+			};
+			name = Release-Production;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1A0B0C0D0E0F000000000060 /* Build configuration list for PBXProject "HONOME" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0B0C0D0E0F000000000050 /* Debug-Development */,
+				1A0B0C0D0E0F000000000051 /* Release-Development */,
+				1A0B0C0D0E0F000000000052 /* Debug-Production */,
+				1A0B0C0D0E0F000000000053 /* Release-Production */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Production";
+		};
+		1A0B0C0D0E0F000000000061 /* Build configuration list for PBXNativeTarget "HONOME" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0B0C0D0E0F000000000054 /* Debug-Development */,
+				1A0B0C0D0E0F000000000055 /* Release-Development */,
+				1A0B0C0D0E0F000000000056 /* Debug-Production */,
+				1A0B0C0D0E0F000000000057 /* Release-Production */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Production";
+		};
+		1A0B0C0D0E0F000000000062 /* Build configuration list for PBXNativeTarget "HONOMEUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0B0C0D0E0F000000000058 /* Debug-Development */,
+				1A0B0C0D0E0F000000000059 /* Release-Development */,
+				1A0B0C0D0E0F00000000005A /* Debug-Production */,
+				1A0B0C0D0E0F00000000005B /* Release-Production */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Production";
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1A0B0C0D0E0F000000000070 /* XCLocalSwiftPackageReference "Packages/HONOMEKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/HONOMEKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1A0B0C0D0E0F000000000071 /* HONOMEDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HONOMEDesign;
+		};
+		1A0B0C0D0E0F000000000072 /* HONOMEDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HONOMEDomain;
+		};
+		1A0B0C0D0E0F000000000073 /* HONOMEShell */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HONOMEShell;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 1A0B0C0D0E0F000000000001 /* Project object */;
+}

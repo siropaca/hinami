@@ -60,8 +60,6 @@ export const copy = {
     open: '開発用の画面',
     /** The title of the development build's screen. */
     title: '開発用の画面',
-    /** Closes the screen. */
-    close: '閉じる',
     /** The section about the build that is running. */
     build: 'この版',
     /** The build number (CFBundleVersion). */

@@ -1,0 +1,56 @@
+// The settings every build of HONOME shares. A build is a configuration (Debug, Release) and a
+// destination (Development, Production): each of the four xcconfigs of a build includes its
+// configuration's and its destination's, and both include this one
+// (docs/stages/0/tech.md "プロジェクトの形"). Settings live here, not in the project file.
+
+// The names under the icons and how they are read out, written from packages/copy.
+#include "Generated/AppNames.xcconfig"
+
+// Signing. The team and the head of the bundle IDs are kept in Local.xcconfig, out of git: the
+// repository is public (Local.example.xcconfig shows how to write it). Without it the app still
+// builds for the simulator, unsigned.
+HONOME_BUNDLE_ID_PREFIX = dev.honome.unsigned
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+#include? "Local.xcconfig"
+
+// The build number (CFBundleVersion) and the commit it is made from (HONOMECommit in the
+// Info.plist). The install tool sets both on the command line: the count of commits on main and
+// the commit's SHA.
+CURRENT_PROJECT_VERSION = 1
+HONOME_COMMIT = unknown
+MARKETING_VERSION = 0.1
+
+// iPhone only, from iOS 27.0.
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+TARGETED_DEVICE_FAMILY = 1
+IPHONEOS_DEPLOYMENT_TARGET = 27.0
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+
+// Swift 6, with the complete check of concurrency.
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(HONOME_CONFIGURATION_CONDITIONS) $(HONOME_DESTINATION_CONDITIONS)
+
+// The Info.plist is made from the settings, with the keys of Config/Info.plist added.
+GENERATE_INFOPLIST_FILE = YES
+
+// Words come only from the String Catalog written from packages/copy: Xcode makes typed names
+// for them (.tabsDays) and does not add strings it finds in the code.
+STRING_CATALOG_GENERATE_SYMBOLS = YES
+SWIFT_EMIT_LOC_STRINGS = NO
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+
+// Colors and images are called by the names Xcode makes for the assets (Color.gold).
+ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = YES
+ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES
+
+ALWAYS_SEARCH_USER_PATHS = NO
+DEAD_CODE_STRIPPING = YES
+ENABLE_STRICT_OBJC_MSGSEND = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+CLANG_ENABLE_MODULES = YES
+CLANG_ENABLE_OBJC_ARC = YES

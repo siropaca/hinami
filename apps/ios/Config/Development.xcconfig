@@ -1,0 +1,11 @@
+// The development destination: the build that sits beside the app of every day on the same
+// phone, with its own bundle ID, a name and an icon that tell it apart, and the INTERNAL flag
+// that brings in -route, the development screen and the way to end the app on purpose. Included
+// by Debug-Development.xcconfig and Release-Development.xcconfig.
+
+HONOME_BUNDLE_ID_SUFFIX = .dev
+HONOME_DISPLAY_NAME = $(HONOME_DISPLAY_NAME_DEVELOPMENT)
+HONOME_SPOKEN_NAME = $(HONOME_SPOKEN_NAME_DEVELOPMENT)
+HONOME_APP_ICON = AppIconDevelopment
+HONOME_OTHER_APP_ICON = AppIcon.icon
+HONOME_DESTINATION_CONDITIONS = INTERNAL

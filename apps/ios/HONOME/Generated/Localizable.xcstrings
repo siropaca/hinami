@@ -67,17 +67,6 @@
         }
       }
     },
-    "development.close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "閉じる"
-          }
-        }
-      }
-    },
     "development.commit" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -1,0 +1,98 @@
+import HONOMEDesign
+import HONOMEShell
+import SwiftUI
+
+/// The four tabs and いまの食事の帯, as the OS draws them (docs/stages/0/tech.md "画面"): the
+/// TabView's bar and its bottom accessory. The OS moves them into the side band of the iPhone
+/// Duo, gives them their glass, and sizes them. The chosen tab takes the paper's gold.
+struct MainTabs: View {
+  @Bindable var model: ShellModel
+
+  var body: some View {
+    TabView(selection: $model.selectedTab) {
+      ForEach(TabKey.allCases, id: \.self) { tab in
+        Tab(value: tab) {
+          NavigationStack(path: model.path(of: tab)) {
+            TabHomePage(tab: tab)
+          }
+        } label: {
+          TabLabel(tab: tab)
+        }
+      }
+    }
+    .tint(.gold)
+    .tabViewBottomAccessory {
+      NowStrip()
+    }
+  }
+}
+
+/// A tab's symbol, and its name, which is read out (docs/ux/navigation.md "タブ"). The bar shows
+/// the symbols alone, except at the accessibility text sizes: there the OS's long press would
+/// show a symbol alone without its name, so the names stand under the symbols instead.
+struct TabLabel: View {
+  let tab: TabKey
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    if dynamicTypeSize.isAccessibilitySize {
+      label
+    } else {
+      label.labelStyle(.iconOnly)
+    }
+  }
+
+  private var label: some View {
+    Label {
+      Text(tab.name)
+    } icon: {
+      Image(tabSymbol: tab.symbol)
+    }
+  }
+}
+
+extension TabKey {
+  /// The tab's name, read out and shown under the symbol at the accessibility text sizes.
+  var name: LocalizedStringResource {
+    switch self {
+    case .days: .tabsDays
+    case .taste: .tabsTaste
+    case .friends: .tabsFriends
+    case .search: .tabsSearch
+    }
+  }
+
+  /// The title of the tab's first page.
+  var pageTitle: LocalizedStringResource {
+    switch self {
+    case .days: .titlesDays
+    case .taste: .titlesTaste
+    case .friends: .titlesFriends
+    case .search: .titlesSearch
+    }
+  }
+
+  /// The tab's symbol: 時計, はんこ, 2 人, 虫めがね (packages/design icons.ts).
+  var symbol: CustomSymbol {
+    switch self {
+    case .days: .tabDays
+    case .taste: .tabTaste
+    case .friends: .tabFriends
+    case .search: .tabSearch
+    }
+  }
+}
+
+extension Image {
+  /// A custom symbol as the tab bar takes it: an image at the Light weight. The bar sizes it
+  /// (18pt, large scale), and draws it in its own colors.
+  /// - Parameter symbol: The symbol.
+  init(tabSymbol symbol: CustomSymbol) {
+    let light = UIImage.SymbolConfiguration(weight: .light)
+    if let image = UIImage(named: symbol.rawValue, in: .main, with: light) {
+      self.init(uiImage: image)
+    } else {
+      self.init(symbol)
+    }
+  }
+}

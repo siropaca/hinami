@@ -1,0 +1,3 @@
+// The Debug configuration for the production destination.
+#include "Debug.xcconfig"
+#include "Production.xcconfig"

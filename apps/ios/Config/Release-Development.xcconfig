@@ -1,0 +1,3 @@
+// The Release configuration for the development destination.
+#include "Release.xcconfig"
+#include "Development.xcconfig"

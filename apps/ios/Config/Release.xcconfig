@@ -1,0 +1,12 @@
+// The Release configuration: the builds installed on the phones. Each keeps its dSYM, to read the
+// reports of its crashes into function names and lines.
+#include "Base.xcconfig"
+
+HONOME_CONFIGURATION_CONDITIONS =
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+GCC_OPTIMIZATION_LEVEL = s
+ENABLE_NS_ASSERTIONS = NO
+MTL_ENABLE_DEBUG_INFO = NO
+VALIDATE_PRODUCT = YES

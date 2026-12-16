@@ -1,0 +1,11 @@
+// How to write Local.xcconfig, the signing settings kept out of git (the repository is
+// public). Copy this file to Local.xcconfig beside it and fill in your own values.
+//
+// The team ID: Xcode → Settings → Apple Accounts → the team, or developer.apple.com → Membership.
+DEVELOPMENT_TEAM = ABCDE12345
+//
+// The head of the bundle IDs. The app of every day takes it as it is, the development build adds
+// .dev (docs/stages/0/tech.md "作り手の iPhone に入れる道" 4):
+//   the free Personal Team: dev.honome.personal
+//   a paid individual team: dev.honome.individual
+HONOME_BUNDLE_ID_PREFIX = dev.honome.personal

@@ -1,0 +1,6 @@
+// The UI tests: they launch the app and read what VoiceOver reads.
+
+PRODUCT_NAME = HONOMEUITests
+PRODUCT_BUNDLE_IDENTIFIER = $(HONOME_BUNDLE_ID_PREFIX).uitests
+TEST_TARGET_NAME = HONOME
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @loader_path/Frameworks
