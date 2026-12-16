@@ -50,7 +50,8 @@ final class ReadOutTests: XCTestCase {
   /// which the ＋'s hint says again (the tests' own queries still find the hidden words, so only
   /// VoiceOver can tell). The heading 日々 is checked on its own line, read with the heading's
   /// trait: the tab of the same name would speak 日々 without it. The speech is attached to the
-  /// result, to read in the test report.
+  /// result, to read in the test report. It is skipped only when the simulator has no voice
+  /// (`firstSpeechLimit`).
   func testVoiceOverSpeech() throws {
     let app = HONOMEApp.launch()
     let voiceOver = XCUIDevice.shared.voiceOverService
@@ -59,7 +60,13 @@ final class ReadOutTests: XCTestCase {
       try? XCUIDevice.shared.voiceOverService.disable()
     }
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
-    let spoken = try Self.speakAll(voiceOver)
+    guard let first = try Self.firstSpeech(voiceOver) else {
+      throw XCTSkip(
+        "VoiceOver spoke nothing in \(Int(Self.firstSpeechLimit)) s: this simulator has no voice."
+          + " It downloads its speech model when VoiceOver is first turned on, which needs the"
+          + " network.")
+    }
+    let spoken = try Self.speakAll(voiceOver, from: first)
     let attachment = XCTAttachment(string: spoken.joined(separator: "\n"))
     attachment.name = "VoiceOver"
     attachment.lifetime = .keepAlways
@@ -90,15 +97,42 @@ final class ReadOutTests: XCTestCase {
     return words.count == 2 && words[0] == name && headingTraits.contains(words[1])
   }
 
+  /// How long VoiceOver may take to speak for the first time, in seconds. On a simulator where
+  /// VoiceOver has never been turned on, such as every simulator on CI, it has no voice: the
+  /// simulator downloads its speech model (the asset com.apple.MobileAsset.TTSAXResourceModelAssets)
+  /// when VoiceOver is first turned on, and VoiceOver speaks once the model is in, about two
+  /// minutes later on CI. Where the model is in, VoiceOver speaks at once.
+  private static let firstSpeechLimit: TimeInterval = 300
+
+  /// What VoiceOver speaks for the element it is on, waiting for its voice to come.
+  /// - Parameter voiceOver: VoiceOver, turned on.
+  /// - Returns: The line it spoke, or nil when it spoke nothing within `firstSpeechLimit`.
+  /// - Throws: When VoiceOver fails for another reason than having spoken nothing.
+  private static func firstSpeech(_ voiceOver: XCUIVoiceOverService) throws -> String? {
+    let deadline = Date.now.addingTimeInterval(firstSpeechLimit)
+    repeat {
+      do {
+        return try voiceOver.currentSpeech().utterance
+      } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
+        RunLoop.current.run(until: .now.addingTimeInterval(1))
+      }
+    } while Date.now < deadline
+    return nil
+  }
+
   /// Everything VoiceOver speaks on the screen, from the first element to the last. VoiceOver
   /// starts wherever it lands (and first says that it is on), so it is moved back to the first
   /// element before it walks forward.
-  /// - Parameter voiceOver: VoiceOver, turned on.
+  /// - Parameters:
+  ///   - voiceOver: VoiceOver, turned on.
+  ///   - first: What it spoke for the element it landed on.
   /// - Returns: The lines it spoke, one for each element.
   /// - Throws: When VoiceOver cannot be moved.
-  private static func speakAll(_ voiceOver: XCUIVoiceOverService) throws -> [String] {
+  private static func speakAll(_ voiceOver: XCUIVoiceOverService, from first: String) throws
+    -> [String]
+  {
     let most = 24
-    var last = try voiceOver.currentSpeech().utterance
+    var last = first
     for _ in 0..<most {
       let output = try voiceOver.moveBackward()
       if output.utterance == last { break }
