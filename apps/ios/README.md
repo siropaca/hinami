@@ -132,7 +132,11 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - 記号は、macOS の版で形が細かく揺れうるので、`gen:ios:check` では書き出し直さない。代わりに、元の線、太さの表、道具のハッシュ (`Symbols.xcassets/inputs.sha256`) を比べる。合わなければ、Mac で `task gen:ios` を流す
 - 欧文の書体 (Cormorant Garamond) は、プロトタイプが読む `@expo-google-fonts/cormorant-garamond` から、使用許諾 (OFL) と一緒に `HONOMEDesign/Generated/Fonts/` にうつす。iOS は `type.ts` の `bundledFonts` の PostScript の名前で呼ぶ (`fontFamilies` の Expo の名前は仕様のモックのもの)。パッケージを上げて書体のファイルが替わると、SHA-256 が合わず落ちる。新しいファイルを見てから、`bundledFonts` の SHA-256 と PostScript の名前を直す
 - 画面に出す言葉と色は、Swift のコードに書かない。言葉は `Localizable.xcstrings` の記号 (`Text(.tabsDays)`)、色はアセットの記号 (`.gold`) で呼ぶ。足りない言葉は `packages/copy` に足して書き出し直す
-- `task check:ios:literals` (`Scripts/check-literals.ts`) が、書き出したフォルダの外の Swift のコードに、言葉の直書き (`Text("…")`、`Text(verbatim: "…")`、`Button("…")`、`.navigationTitle("…")`、`.accessibilityLabel("…")`、`String(localized: "…")` など、文字の引数に書いた文字列) と、色の直書き (`Color(red:…)`、`Color(.sRGB, red:…)`、`UIColor(white:…)`、`#colorLiteral(…)` など、成分から作る色) を見つけたら落とす。コメントと文字列の中は読まない。`Color.clear` や `.black` のような名前の付いた色は見ない
+- `task check:ios:literals` (`Scripts/check-literals.ts`) が、書き出したフォルダの外の Swift のコードに、次の直書きを見つけたら落とす。決まりの全部は道具の頭のコメント
+  - 言葉: アプリのコード (`HONOME/` と `Packages/<パッケージ>/Sources/`) では、かな、漢字、全角の文字を含む文字列は、どこにあっても (変数、三項、既定の引数、`#Preview("…")` も)。アプリは日本語だけを話すので、そうした文字列は人に見せるか読み上げる言葉のため。テストのコードは持ってよい。どのコードでも、言葉を出す部品と修飾子の引数 (`Text("…")`、`Button("…")`、`.navigationTitle("…")`、`.accessibilityLabel("…")`、`String(localized: "…")` など)、`title:` や `message:` のような名前の引数、`label.text =` のような代入に書いた文字列
+  - 色: 成分から作る色 (`Color(red:…)`、`Color(.sRGB, red:…)`、`UIColor(white:…)`、`#colorLiteral(…)` など)。`Color.clear` や `.black` のような名前の付いた色は見ない
+  - アセット: 文字列で名前を呼ぶ色と画像 (`Color("gold")`、`Image("paperGrain")`、`UIImage(named: "…")` など)。Xcode が作る記号 (`Color.gold`、`Image(.paperGrain)`) で呼ぶ。SF Symbols (`Image(systemName:)`) は見ない
+  - コメントと、文字列と正規表現の中は読まない。人が見も聞きもしない文字列は、見つかった行に `// check-literals: allow <理由>` を書くと通る。理由のないものは落とす
 
 ## CI とコミット前のフック
 

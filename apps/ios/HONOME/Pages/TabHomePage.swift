@@ -117,13 +117,13 @@ struct LogoMark: View {
   }
 }
 
-#Preview("日々") {
+#Preview("The first page of Days") {
   NavigationStack {
     TabHomePage(tab: .days)
   }
 }
 
-#Preview("好み") {
+#Preview("The first page of Taste") {
   NavigationStack {
     TabHomePage(tab: .taste)
   }
