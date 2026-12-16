@@ -49,39 +49,39 @@ extension View {
             LabeledContent {
               Text(verbatim: build.number)
             } label: {
-              Text(.developmentBuildNumber)
+              Text(.Development.buildNumber)
             }
             LabeledContent {
               Text(verbatim: build.commit)
                 .monospaced()
                 .textSelection(.enabled)
             } label: {
-              Text(.developmentCommit)
+              Text(.Development.commit)
             }
           } header: {
-            Text(.developmentBuild)
+            Text(.Development.build)
           }
           Section {
             NavigationLink {
               BuildHistoryList()
             } label: {
-              Text(.developmentHistory)
+              Text(.Development.history)
             }
             NavigationLink {
               ReportList()
             } label: {
-              Text(.developmentReports)
+              Text(.Development.reports)
             }
           }
           Section {
             Button(role: .destructive) {
               crashAsked = true
             } label: {
-              Text(.developmentCrash)
+              Text(.Development.crash)
             }
           }
         }
-        .navigationTitle(Text(.developmentTitle))
+        .navigationTitle(Text(.Development.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .topBarTrailing) {
@@ -89,12 +89,12 @@ extension View {
           }
         }
         .confirmationDialog(
-          Text(.developmentCrashQuestion), isPresented: $crashAsked, titleVisibility: .visible
+          Text(.Development.crashQuestion), isPresented: $crashAsked, titleVisibility: .visible
         ) {
           Button(role: .destructive) {
             fatalError("Ended on purpose from the development screen")
           } label: {
-            Text(.developmentCrashConfirm)
+            Text(.Development.crashConfirm)
           }
         }
       }
@@ -111,7 +111,7 @@ extension View {
           LabeledContent {
             Text(history.firstOpened, format: .dateTime)
           } label: {
-            Text(.developmentFirstOpened)
+            Text(.Development.firstOpened)
           }
           ForEach(Array(history.entries.reversed().enumerated()), id: \.offset) { _, entry in
             VStack(alignment: .leading, spacing: Tokens.Space.space1) {
@@ -129,7 +129,7 @@ extension View {
           }
         }
       }
-      .navigationTitle(Text(.developmentHistory))
+      .navigationTitle(Text(.Development.history))
       .task {
         history = try? AppFiles.buildHistory.read()
       }
@@ -143,7 +143,7 @@ extension View {
     var body: some View {
       List {
         if reports.isEmpty {
-          Text(.developmentNoReports)
+          Text(.Development.noReports)
             .foregroundStyle(.inkSecondary)
         }
         ForEach(reports) { report in
@@ -160,7 +160,7 @@ extension View {
           }
         }
       }
-      .navigationTitle(Text(.developmentReports))
+      .navigationTitle(Text(.Development.reports))
       .task {
         reports = AppFiles.diagnostics.reports()
       }

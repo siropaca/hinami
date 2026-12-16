@@ -1,8 +1,12 @@
 /**
- * Words: the String Catalog of the app and the names under its icons, from 言葉の元
- * (packages/copy). Every word goes into Localizable.xcstrings under its fixed id (`tabs.days`),
+ * Words: the String Catalogs of the app and the names under its icons, from 言葉の元
+ * (packages/copy). Every word goes into a String Catalog under its fixed id (`tabs.days`),
  * marked as added by hand, so Xcode makes a typed Swift name for it (`.tabsDays`,
  * STRING_CATALOG_GENERATE_SYMBOLS) and does not take it for a string found in the code.
+ * The app's words go into Localizable.xcstrings; the development build's own words
+ * (`developmentCopy`) into Development.xcstrings, which the production destination leaves out of
+ * its build (Config/Production.xcconfig), so the app of every day carries none of them. Swift
+ * calls them by the table's name (`.Development.title`).
  *
  * The name under the icon and how it is read out differ by destination (HONOME and HONOME 開発),
  * so they go into an xcconfig as build settings that the destination's xcconfig picks from, and
@@ -11,7 +15,7 @@
  */
 
 import { join } from 'node:path'
-import { copyTable } from '@honome/copy'
+import { copyTable, developmentCopyTable } from '@honome/copy'
 import { writeOut } from './output.ts'
 import { type JsonValue, xcodeJson } from './xcode-json.ts'
 
@@ -43,14 +47,16 @@ function catalog(words: Readonly<Record<string, string>>): string {
   return xcodeJson({ sourceLanguage: language, strings, version: '1.0' }, false)
 }
 
+/** The String Catalog of the development build's own words. */
+export const developmentCatalog = 'Development.xcstrings'
+
 /**
- * Writes Localizable.xcstrings.
- * @param folder - Where to put it.
- * @returns The ids of the words.
+ * Writes Localizable.xcstrings and Development.xcstrings.
+ * @param folder - Where to put them.
  */
-export function writeStrings(folder: string): string[] {
+export function writeStrings(folder: string): void {
   writeOut(join(folder, 'Localizable.xcstrings'), catalog(copyTable))
-  return Object.keys(copyTable)
+  writeOut(join(folder, developmentCatalog), catalog(developmentCopyTable))
 }
 
 /**
@@ -80,13 +86,10 @@ export function writeAppNames(folder: string): void {
     '',
     setting('HONOME_DISPLAY_NAME_PRODUCTION', copyTable.appName),
     setting('HONOME_SPOKEN_NAME_PRODUCTION', copyTable.appNameSpoken),
-    setting(
-      'HONOME_DISPLAY_NAME_DEVELOPMENT',
-      copyTable['development.appName'],
-    ),
+    setting('HONOME_DISPLAY_NAME_DEVELOPMENT', developmentCopyTable.appName),
     setting(
       'HONOME_SPOKEN_NAME_DEVELOPMENT',
-      copyTable['development.appNameSpoken'],
+      developmentCopyTable.appNameSpoken,
     ),
     '',
   ]

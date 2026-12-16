@@ -7,3 +7,6 @@ HONOME_SPOKEN_NAME = $(HONOME_SPOKEN_NAME_PRODUCTION)
 HONOME_APP_ICON = AppIcon
 HONOME_OTHER_APP_ICON = AppIconDevelopment.icon
 HONOME_DESTINATION_CONDITIONS =
+// The development build's own words (packages/copy developmentCopy) stay out of the app of every
+// day; the code that shows them is behind INTERNAL.
+HONOME_DEVELOPMENT_ONLY_FILES = Development.xcstrings

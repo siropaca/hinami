@@ -13,7 +13,7 @@
     static func install(on application: UIApplication) {
       application.shortcutItems = [
         UIApplicationShortcutItem(
-          type: developer, localizedTitle: String(localized: .developmentOpen),
+          type: developer, localizedTitle: String(localized: .Development.open),
           localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "hammer"))
       ]
     }

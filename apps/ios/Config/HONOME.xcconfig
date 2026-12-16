@@ -14,9 +14,10 @@ INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES
 // set: with it, the Duo's inner screen shows the app inside black borders.
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 
-// The destination's icon; the other destination's is left out of the build.
+// The destination's icon; the other destination's is left out of the build, and so are the
+// development build's own files in the app of every day.
 ASSETCATALOG_COMPILER_APPICON_NAME = $(HONOME_APP_ICON)
-EXCLUDED_SOURCE_FILE_NAMES = $(HONOME_OTHER_APP_ICON)
+EXCLUDED_SOURCE_FILE_NAMES = $(HONOME_OTHER_APP_ICON) $(HONOME_DEVELOPMENT_ONLY_FILES)
 
 // The app's own code runs on the main actor unless it says otherwise.
 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
