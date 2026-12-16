@@ -326,7 +326,7 @@ export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 export interface WaitTiming {
   /** The time between an ask that gave no answer and the next. */
   readonly every: number
-  /** The time from the start of the wait to its end, an ask that runs then included. */
+  /** The time from the start of the wait until the ask that runs then is told to stop. */
   readonly limit: number
 }
 
@@ -351,28 +351,16 @@ export class TimedOut extends Error {
 }
 
 /**
- * Settles as a promise does, or fails with a signal's reason as soon as the signal aborts,
- * whichever comes first; what the promise does after that is let go.
- * @param promise - The promise.
- * @param signal - The signal.
- * @returns What the promise gives.
- * @throws {unknown} What the promise throws, or the signal's reason.
- */
-function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
-    if (signal.aborted) abort()
-    promise
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener('abort', abort))
-  })
-}
-
-/**
- * Asks again and again until there is an answer, for up to the limit. The limit holds while an
- * ask runs too: the ask's signal aborts then, which stops the commands it runs with the signal
- * (run's `signal`), and the wait fails at once, whether or not the ask has ended.
+ * Asks again and again until there is an answer, for up to the limit. At the limit, the ask that
+ * runs is told to stop (its signal aborts, which stops the commands it runs with the signal, run's
+ * `signal`, within their grace), and the wait fails once the ask has ended: what the ask started
+ * has stopped by then, so that the cleaning up that follows (letting go of a lock) does not run
+ * beside it. An ask that does not listen for the signal (reading a file) ends at once anyway.
+ * - The ask ends with an answer: it is given, even at the limit.
+ * - The ask ends with an error: it is thrown as it is (Interrupted when the tool was asked to
+ *   stop while the ask ran; the TimedOut of the limit when the ask was stopped by it, unless the
+ *   tool was asked to stop too, which comes first).
+ * - The ask ends with no answer at the limit: TimedOut.
  * @param what - What is waited for, for the error when it does not come.
  * @param ask - Gives the answer, or undefined while there is none yet. Its signal aborts at the
  *   limit, with the TimedOut the wait fails with as its reason.
@@ -394,12 +382,16 @@ export async function waitFor<T>(
   )
   try {
     for (;;) {
-      limit.signal.throwIfAborted()
-      const answer = await untilAborted(
-        Promise.resolve().then(() => ask(limit.signal)),
-        limit.signal,
-      )
+      let answer: T | undefined
+      try {
+        answer = await ask(limit.signal)
+      } catch (error) {
+        // A stop the tool was asked for comes before the limit.
+        if (error === limit.signal.reason) throwIfStopped()
+        throw error
+      }
       if (answer !== undefined) return answer
+      // Throws Interrupted, or the TimedOut once the limit has come.
       await sleep(timing.every, limit.signal)
     }
   } finally {

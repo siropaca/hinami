@@ -25,11 +25,13 @@
  *   matches the apps installed on it (APPS_IN_STEP). Right after a boot, simctl answers for some
  *   20 to 45 s from the list as it was before the last installs and removals made just before
  *   the simulator was shut down, as this tool's putting back does: the build to keep would be
- *   looked for in a folder that is gone, or not seen and written over. A `listapps` that does
- *   not answer by the limit is stopped. The folder of the installed apps is read as it is: one
- *   that is there but cannot be read stops the run, as it does not tell that none is installed.
- * - Every wait of the tool holds its limit while it asks too, and stops then the command it asks
- *   with (the list of apps, a still screen), so that the tool goes on to put things back.
+ *   looked for in a folder that is gone, or not seen and written over. Getting and reading the
+ *   list (`listapps`, `plutil`) that has not ended by the limit is stopped. The folder of the
+ *   installed apps is read as it is: one that is there but cannot be read stops the run, as it
+ *   does not tell that none is installed.
+ * - At the limit of a wait, the command it asks with (the list of apps, a still screen) is stopped
+ *   (killed when it has not ended in STOP_GRACE), and the wait fails once it has ended, so that
+ *   it is gone before the tool puts things back and lets go of the lock.
  * - The iPhone Duo is folded by a UI test (ScreenshotTools.testSetPosture), as `simctl` has no
  *   command for it: closed for duo-outer (the outer screen), open on its side for duo-open,
  *   open as a book for duo-book (the inner screen).
@@ -690,8 +692,8 @@ export function installedBundles(dataPath: string): string[] {
  * @param listApps - Lists its apps, as `simctl listapps` writes them (installedApps); what it
  *   runs is to stop when the signal aborts, at the limit.
  * @param timing - How often to compare, and for how long.
- * @throws {Error} When the list still differs at the limit, or is being read again and does not
- *   come by it.
+ * @throws {Error} When the list still differs at the limit, or getting and reading it does not
+ *   end by then.
  * @throws {Interrupted} When the tool was asked to stop.
  * @throws {unknown} What listing the apps or reading their folder throws, as it throws it.
  */
@@ -705,8 +707,8 @@ export async function waitForAppsInStep(
   /** What differed when the list was last compared; undefined while none was. */
   let differs: string | undefined
   /**
-   * Whether the list is being read: the limit that comes then tells that it did not come, though
-   * an earlier list differed.
+   * Whether the list is being got and read (simctl listapps, plutil): the limit that comes then
+   * tells that it did not come by then, not that an earlier list differed.
    */
   let listing = false
   let told = false
@@ -734,7 +736,7 @@ export async function waitForAppsInStep(
     throw new Error(
       `${
         listing
-          ? `${sim.name} did not list its apps in ${seconds} s (simctl listapps did not answer${differs === undefined ? '' : `; the list before differed: ${differs}`})`
+          ? `${sim.name}: getting and reading its list of apps did not end in ${seconds} s${differs === undefined ? '' : ` (the list before differed: ${differs})`}`
           : `${sim.name} still lists its apps otherwise than they are installed after ${seconds} s (${differs})`
       }, so the builds on it cannot be kept and put back. Open it in Simulator, wait until its home screen shows, and run again`,
       { cause: error },

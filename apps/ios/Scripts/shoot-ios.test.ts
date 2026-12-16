@@ -17,7 +17,9 @@ import {
   shotSettings,
   TEXT_SIZES,
 } from '../../../.claude/skills/stage-flow/scripts/build.mjs'
-import { CommandFailed } from './lib/run.ts'
+import { CommandFailed, run, TimedOut, waitFor } from './lib/run.ts'
+import { HOLDS_ON_TERM, killLeft, readPid } from './lib/test-processes.ts'
+import { isAlive } from './lib/xcrun.ts'
 import {
   appsOutOfStep,
   CONTENT_SIZES,
@@ -255,7 +257,7 @@ test('a list of apps that does not come in time is stopped, and told as not comi
         ),
       { every: 1, limit: 100 },
     ),
-    /HONOME iPhone 16 did not list its apps in 0\.1 s/,
+    /HONOME iPhone 16: getting and reading its list of apps did not end in 0\.1 s, so/,
   )
   const ms = Date.now() - start
   assert.ok(ms < 2000, `took ${ms} ms`)
@@ -282,8 +284,40 @@ test('a list of apps that stops coming after one that did not match is told as n
     ),
     (error: unknown) =>
       error instanceof Error &&
-      /HONOME iPhone 16 did not list its apps in 0\.1 s/.test(error.message) &&
+      /HONOME iPhone 16: getting and reading its list of apps did not end in 0\.1 s \(the list before differed: .*AAAA\/HONOME\.app is not listed\)/.test(
+        error.message,
+      ) &&
       !/still lists/.test(error.message),
   )
   assert.equal(asked, 2)
+})
+
+test('the lock is let go only once the command a wait stopped at its limit has ended', {
+  timeout: 10_000,
+}, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'shoot-ios-test-'))
+  const lock = join(folder, 'lock')
+  const pidFile = join(folder, 'pid')
+  t.after(() => {
+    killLeft(pidFile)
+    rmSync(folder, { recursive: true, force: true })
+  })
+  // As the run does (main): a wait whose command does not stop on SIGTERM runs out while the
+  // lock is held, and the lock is let go on the way out.
+  let runningAtRelease: boolean | undefined
+  takeLock(lock)
+  try {
+    await waitFor(
+      'a still screen',
+      (signal) =>
+        run('sh', ['-c', HOLDS_ON_TERM, 'sh', pidFile], { signal, grace: 300 }),
+      { every: 10, limit: 200 },
+    )
+  } catch (error) {
+    assert.ok(error instanceof TimedOut, String(error))
+  } finally {
+    runningAtRelease = isAlive(readPid(pidFile))
+    releaseLock(lock)
+  }
+  assert.equal(runningAtRelease, false)
 })
