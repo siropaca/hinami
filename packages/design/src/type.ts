@@ -179,6 +179,14 @@ export const textStyles: Readonly<Record<TextStyleName, TextStyleToken>> = {
 }
 
 /**
+ * The OS fixes the height of いまの食事の帯 (the strip above the tab bar), so its words grow only
+ * this far with the text size, on top of their token's own cap (navigation.md "いまの食事の帯":
+ * 帯の中の文字の拡大には上限をかけ). Without it, the words broke onto a second line at the larger
+ * text sizes and were cut with "…" at AX5 (stage 0 tech).
+ */
+export const stripTextCap = 1.25
+
+/**
  * Size of the small 位 next to a rank numeral (about 30% of the numeral).
  * @param numeralSize - Font size of the numeral.
  * @returns Font size of 位.

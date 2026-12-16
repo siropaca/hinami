@@ -169,6 +169,29 @@ export const noGroupMark: GroupMark = [
 ]
 
 /**
+ * The custom symbol each mark ships as on iOS (custom symbols start with customSymbolPrefix in
+ * icons.ts), by the top kind's name, and `none` for noGroupMark. Symbol names are ASCII, so they
+ * name what each mark shows. apps/ios/Scripts/gen-ios.ts writes one symbol for every name here.
+ */
+export const groupMarkSymbols: Readonly<Record<string, string>> = {
+  麺: 'honome.group.noodles',
+  ご飯: 'honome.group.rice',
+  肉: 'honome.group.meat',
+  魚: 'honome.group.fish',
+  卵: 'honome.group.egg',
+  汁: 'honome.group.soup',
+  粉もの: 'honome.group.konamono',
+  洋食: 'honome.group.western',
+  中華: 'honome.group.chinese',
+  'パン・菓子': 'honome.group.bakery',
+  酒: 'honome.group.alcohol',
+  飲み物: 'honome.group.drinks',
+}
+
+/** The custom symbol of noGroupMark: a dish under its lid. */
+export const noGroupMarkSymbol = 'honome.group.none'
+
+/**
  * The mark of a top kind.
  * @param group - The top kind's name (Kind.group), if the item has a kind.
  * @returns Its mark, or the dish under its lid when there is no kind yet (or no mark for it).

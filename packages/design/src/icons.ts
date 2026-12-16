@@ -1,8 +1,14 @@
 /**
- * Icon symbols. On iOS the app draws the SF Symbol named in `sf` (Light weight, per docs/design/tokens.md).
- * On web and Android it draws the SVG below, drawn on a 24 x 24 grid in the same thin manner.
- * HONOME does not invent its own icons (stamps, the logo, the hanko of the 好み tab and the
- * marks of the top kinds in groupMarks.ts are the exception; their `sf` names a custom symbol).
+ * Icon symbols. On iOS the app draws the symbol named in `sf` (Light weight, per
+ * docs/design/tokens.md "アイコン (記号)"). On web and Android it draws the SVG below, drawn on a
+ * 24 x 24 grid in the same thin manner.
+ *
+ * A name that starts with `honome.` is a custom symbol: apps/ios/Scripts/gen-ios.ts writes it
+ * from the drawing below, and no SF Symbol of that name exists. Any other name is an SF Symbol.
+ * This list is the only list of the names. HONOME does not invent its own icons; the exceptions
+ * are the four tabs (the OS tab bar turns the SF Symbols of the clock and the two people into
+ * their filled forms, so all four are custom symbols drawn in lines: stage 0 tech), the stamps,
+ * the logo, and the marks of the top kinds in groupMarks.ts.
  */
 
 /** One drawing element of an icon. Strokes use round caps and joins. */
@@ -38,6 +44,12 @@ export interface IconDef {
   readonly elements: readonly IconElement[]
 }
 
+/**
+ * Names of custom symbols start with this; every other `sf` name is an SF Symbol. The marks of
+ * groupMarks.ts are custom symbols too, under groupMarkSymbols.
+ */
+export const customSymbolPrefix = 'honome.'
+
 /** Default stroke width of icon lines on the 24 grid. */
 export const iconStroke = 1.5
 
@@ -70,16 +82,16 @@ const r = (
 export const icons = {
   /** Tab: 日々 (a clock: the meals run back in time from today). */
   days: {
-    sf: 'clock',
+    sf: 'honome.tab.days',
     elements: [c(12, 12, 8.5), p('M12 6.5v5.5l3.8 2.3')],
   },
   /**
    * Tab: 好み (a hanko with a knob over a line of paper: the likes stamped with 好みの印 and
    * the しるし gather here; 作り手の判断、2026-12-16). SF Symbols has no such hanko, so this is
-   * HONOME's own drawing; on iOS it ships as a custom symbol made from it, like groupMarks.ts.
+   * HONOME's own drawing, never filled, even on the chosen tab (作り手の判断).
    */
   taste: {
-    sf: 'honome.hanko',
+    sf: 'honome.tab.taste',
     elements: [
       p(
         'M10.2 12V10.7C10.2 9.65 7.9 9.2 7.9 7.05C7.9 5.15 9.65 3.75 12 3.75C14.35 3.75 16.1 5.15 16.1 7.05C16.1 9.2 13.8 9.65 13.8 10.7V12',
@@ -92,7 +104,7 @@ export const icons = {
   },
   /** Tab: 友だち. */
   friends: {
-    sf: 'person.2',
+    sf: 'honome.tab.friends',
     elements: [
       c(9, 9, 3.2),
       p('M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5'),
@@ -102,7 +114,7 @@ export const icons = {
   },
   /** Tab: 検索. */
   search: {
-    sf: 'magnifyingglass',
+    sf: 'honome.tab.search',
     elements: [c(10.5, 10.5, 6, 1.8), p('m15 15 5 5', 1.8)],
   },
   /**

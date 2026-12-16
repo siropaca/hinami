@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { groupMarks, noGroupMark } from './groupMarks.ts'
-import { type IconElement, iconStroke } from './icons.ts'
+import {
+  groupMarkSymbols,
+  groupMarks,
+  noGroupMark,
+  noGroupMarkSymbol,
+} from './groupMarks.ts'
+import {
+  customSymbolPrefix,
+  type IconElement,
+  iconStroke,
+  icons,
+} from './icons.ts'
 
 type Point = readonly [number, number]
 type Bounds = { x0: number; y0: number; x1: number; y1: number }
@@ -272,4 +282,19 @@ test('every mark is drawn at the centre of the grid', () => {
       `${name}: top ${b.y0.toFixed(2)}, bottom ${(24 - b.y1).toFixed(2)}`,
     )
   }
+})
+
+test('every mark ships as its own custom symbol', () => {
+  assert.deepEqual(
+    Object.keys(groupMarkSymbols).sort(),
+    Object.keys(groupMarks).sort(),
+  )
+  const names = [
+    ...Object.values(groupMarkSymbols),
+    noGroupMarkSymbol,
+    ...Object.values(icons).map((icon) => icon.sf),
+  ]
+  const custom = names.filter((n) => n.startsWith(customSymbolPrefix))
+  assert.equal(new Set(custom).size, custom.length, 'a name is used twice')
+  for (const name of custom) assert.match(name, /^[a-z0-9.]+$/, name)
 })

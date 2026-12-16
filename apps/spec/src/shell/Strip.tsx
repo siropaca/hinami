@@ -1,5 +1,5 @@
 import { copy } from '@honome/copy'
-import { capsuleInset } from '@honome/design'
+import { capsuleInset, stripTextCap } from '@honome/design'
 import { Pressable, View } from 'react-native'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'
@@ -14,12 +14,6 @@ const minTarget = 44
 
 /** Gap between the words and the ＋. */
 const wordsGap = 10
-
-/**
- * The OS fixes the strip's height, so its words grow only this far with the text size
- * (navigation.md "いまの食事の帯": 帯の中の文字の拡大には上限をかけ).
- */
-const stripTextCap = 1.25
 
 /**
  * Leading of the strip's words. Where they take two lines (a narrow strip, larger text), the
