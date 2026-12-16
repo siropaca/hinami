@@ -78,4 +78,13 @@ struct LaunchRouteTests {
       try LaunchRoute.find(in: ["HONOME", "-route"])
     }
   }
+
+  @Test("the path is found as it is written, for the mark of the pattern shown")
+  func path() throws {
+    #expect(try LaunchRoute.path(in: ["HONOME"]) == nil)
+    #expect(try LaunchRoute.path(in: ["HONOME", "-route", "/?grain=0"]) == "/?grain=0")
+    #expect(throws: LaunchRoute.ParseError.missingPath) {
+      try LaunchRoute.path(in: ["HONOME", "-route"])
+    }
+  }
 }

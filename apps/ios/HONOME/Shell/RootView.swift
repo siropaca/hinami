@@ -40,6 +40,7 @@ struct RootView: View {
     .onChange(of: horizontalSizeClass, initial: true) { Orientation.update() }
     .onChange(of: verticalSizeClass, initial: true) { Orientation.update() }
     .developerScreen(shownAtLaunch: start.showsDeveloperScreen)
+    .marksPatternShown()
   }
 
   /// Takes back the place the window was in, unless it starts on a pattern.

@@ -24,4 +24,10 @@ enum LaunchOptions {
       return .asLeft
     #endif
   }()
+
+  #if INTERNAL
+    /// The path given to `-route`, as it is written, or nil: the mark of the pattern shown holds
+    /// it (PatternMarker).
+    static let routePath: String? = try? LaunchRoute.path(in: ProcessInfo.processInfo.arguments)
+  #endif
 }

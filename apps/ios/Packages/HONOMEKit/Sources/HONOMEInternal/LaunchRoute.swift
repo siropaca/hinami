@@ -97,10 +97,19 @@ public struct LaunchRoute: Equatable, Sendable {
   /// - Returns: The route, or nil when there is no `-route`.
   /// - Throws: `ParseError` when the route cannot be read.
   public static func find(in arguments: [String]) throws(ParseError) -> LaunchRoute? {
+    guard let path = try path(in: arguments) else { return nil }
+    return try parse(path)
+  }
+
+  /// Finds the path given to `-route` among the launch arguments, as it is written.
+  /// - Parameter arguments: The process's arguments.
+  /// - Returns: The path (`/taste?grain=0`), or nil when there is no `-route`.
+  /// - Throws: `ParseError.missingPath` when `-route` has no path after it.
+  public static func path(in arguments: [String]) throws(ParseError) -> String? {
     guard let index = arguments.firstIndex(of: "-route") else { return nil }
     let next = arguments.index(after: index)
     guard next < arguments.endIndex else { throw .missingPath }
-    return try parse(arguments[next])
+    return arguments[next]
   }
 
   /// How the window starts on this route.
