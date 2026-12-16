@@ -7,7 +7,7 @@
     "gen": "node Scripts/gen-ios.ts",
     "gen:check": "node Scripts/gen-ios.ts --check",
     "check:literals": "node Scripts/check-literals.ts",
-    "test": "node --test Scripts/*.test.ts",
+    "test": "node --test 'Scripts/**/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

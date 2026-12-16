@@ -1,41 +1,63 @@
 /**
- * Makes a build of the iOS app from a commit and installs it on the maker's iPhone
+ * Makes a build of the iOS app from a commit and installs it on the maker's iPhones
  * (docs/stages/0/tech.md "版を作って入れる道具"). Runs on Node's own type stripping, with no
  * dependencies; needs a Mac with Xcode.
  *
- *   node apps/ios/Scripts/install-ios.ts <daily | dev> <device> [--commit <ref>]
- *   node apps/ios/Scripts/install-ios.ts <daily | dev> --simulator <name | udid> [--commit <ref>]
+ *   node apps/ios/Scripts/install-ios.ts <daily | dev> <device> [<device> ...] [--commit <ref>]
+ *   node apps/ios/Scripts/install-ios.ts <daily | dev> --simulator <name | udid> [...] [--commit <ref>]
  *
  * - daily is the app of every day (Release × Production), dev the development build
  *   (Release × Development). Both sit side by side on one iPhone.
- * - The build is made from a commit (main's tip unless --commit says another) checked out with
- *   `git worktree` into a folder of its own outside the repository, so that changes in the
+ * - The commit is main's tip unless --commit names another, which must be on main (an ancestor
+ *   of main's tip). The build number (CFBundleVersion) is the count of commits up to it, and its
+ *   SHA goes into the Info.plist (HONOMECommit). The number only goes up: the tool stops, before
+ *   it builds, when the number is lower than that of a build of the kind already kept, and when
+ *   the number is kept for another commit (whose crash reports that build's dSYM reads).
+ * - A build is made once and installed on every device given. It is archived (`xcodebuild
+ *   archive`: the app stripped, with its dSYM, ready for an ipa) from the commit, checked out
+ *   with `git worktree` into a folder of its own outside the repository, so that changes in the
  *   working tree, which other sessions share, never get into a build. The folder is removed
- *   afterwards.
- * - The build number (CFBundleVersion) is the count of commits up to the commit, and the
- *   commit's SHA goes into the Info.plist (HONOMECommit).
- * - The .app and its dSYM are kept in ~/Library/Developer/HONOME/builds/<number>/<kind>/, with
- *   build.json, to read the reports of the build's crashes.
+ *   afterwards, also when the tool is stopped (Ctrl-C); folders a killed run left are removed
+ *   when the tool starts.
+ * - Builds are kept in ~/Library/Developer/HONOME/builds/<number>/<kind>/ (<kind>-simulator for
+ *   the simulator): each archive in a folder named by the UUID of its binary, which MetricKit's
+ *   reports carry (binaryUUID), with its build.json; the kind's own build.json is that of the
+ *   archive installed last. A build kept for the same number, kind and commit, made with the
+ *   same signing settings, is installed again without building, while its signing lasts (a
+ *   Personal Team signs for 7 days); otherwise it is made again, and the earlier archives stay,
+ *   as their dSYMs read the reports of the builds already installed.
  * - The device is the iPhone's name, UDID or another identifier `xcrun devicectl` takes
  *   (`xcrun devicectl list devices` lists them). The build is signed with the team of
  *   apps/ios/Config/Local.xcconfig, which git does not hold: it is copied from this checkout or
  *   the main one.
- * - --simulator builds for the simulator, unsigned, installs it there, opens it and reads the
- *   build history the app writes: a check of the tool without an iPhone.
+ * - --simulator builds for the simulator, unsigned, installs it there, opens it, and waits until
+ *   the app has written this build as the last of its build history: a check of the tool
+ *   without an iPhone.
  */
-import { spawnSync } from 'node:child_process'
 import {
   copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
+import {
+  exitCode,
+  Interrupted,
+  run,
+  runToCleanUp,
+  runTool,
+  waitFor,
+} from './lib/run.ts'
+import { binaryUuids, infoValue, isAlive, simctl } from './lib/xcrun.ts'
 
 /** The root of this checkout. */
 const repoRoot = resolve(import.meta.dirname, '../../..')
@@ -52,16 +74,25 @@ export const kinds = {
 /** A kind of build. */
 export type Kind = keyof typeof kinds
 
-/** Where the build goes: the maker's iPhone or a simulator. */
-export type Target =
-  | { readonly type: 'device'; readonly device: string }
-  | { readonly type: 'simulator'; readonly simulator: string }
+/** Where a build runs: the iPhone, or the simulator. */
+export type Platform = 'iphoneos' | 'iphonesimulator'
+
+/** How long a kept build's signing must still last for it to be installed again. */
+export const signingMargin = 24 * 60 * 60 * 1000
 
 /** What the command line asks for. */
 export interface Request {
   readonly kind: Kind
-  readonly target: Target
+  readonly platform: Platform
+  /** The iPhones, or the simulators, to install on. */
+  readonly targets: readonly string[]
   readonly commit: string
+}
+
+/** The settings of Local.xcconfig that a build is signed and named with. */
+export interface Signing {
+  readonly team?: string
+  readonly bundleIdPrefix?: string
 }
 
 /** What is written beside each kept build, to match it with its crash reports. */
@@ -70,46 +101,64 @@ export interface BuildRecord {
   readonly commit: string
   readonly kind: Kind
   readonly configuration: string
-  readonly platform: 'iphoneos' | 'iphonesimulator'
+  readonly platform: Platform
   readonly bundleId: string
+  /** When it was made. */
   readonly built: string
+  /** The UUIDs of the app's binary by architecture, as its dSYM has them (binaryUUID). */
+  readonly uuids?: Readonly<Record<string, string>>
+  /** The archive, from the folder of the build's kind (`<UUID>/HONOME.xcarchive`). */
+  readonly archive?: string
+  /** Until when its signing lasts (the provisioning profile's ExpirationDate), on the iPhone. */
+  readonly signedUntil?: string
+  /** The settings of Local.xcconfig it was made with. Kept on this Mac only, never in git. */
+  readonly signing?: Signing
+}
+
+/** A build that is asked for. */
+export interface Wanted {
+  readonly number: string
+  readonly commit: string
+  readonly kind: Kind
+  readonly platform: Platform
+  readonly signing: Signing
 }
 
 /**
  * Reads the command line.
  * @param args - The arguments.
  * @returns What it asks for.
- * @throws When it cannot be read.
+ * @throws {Error} When it cannot be read.
  */
 export function parseArgs(args: readonly string[]): Request {
   const usage =
-    'usage: install-ios.ts <daily | dev> (<device> | --simulator <name | udid>) [--commit <ref>]'
+    'usage: install-ios.ts <daily | dev> (<device> ... | --simulator <name | udid> ...) [--commit <ref>]'
   const rest = [...args]
   let commit = 'main'
-  let simulator: string | undefined
+  let simulator = false
   const words: string[] = []
   while (rest.length > 0) {
     const arg = rest.shift() ?? ''
-    if (arg === '--commit' || arg === '--simulator') {
+    if (arg === '--commit') {
       const value = rest.shift()
-      if (!value) throw new Error(`${arg} needs a value\n${usage}`)
-      if (arg === '--commit') commit = value
-      else simulator = value
-    } else if (arg.startsWith('--')) {
+      if (!value || value.startsWith('-'))
+        throw new Error(`--commit needs a value\n${usage}`)
+      commit = value
+    } else if (arg === '--simulator') {
+      simulator = true
+    } else if (arg.startsWith('-')) {
       throw new Error(`unknown option ${arg}\n${usage}`)
     } else {
       words.push(arg)
     }
   }
-  const [kind, device, ...extra] = words
-  if (kind !== 'daily' && kind !== 'dev') throw new Error(usage)
-  if (extra.length > 0 || (device && simulator) || (!device && !simulator))
+  const [kind, ...targets] = words
+  if ((kind !== 'daily' && kind !== 'dev') || targets.length === 0)
     throw new Error(usage)
   return {
     kind,
-    target: simulator
-      ? { type: 'simulator', simulator }
-      : { type: 'device', device: device ?? '' },
+    platform: simulator ? 'iphonesimulator' : 'iphoneos',
+    targets: [...new Set(targets)],
     commit,
   }
 }
@@ -118,12 +167,36 @@ export function parseArgs(args: readonly string[]): Request {
  * The folder a build is kept in.
  * @param number - The build number.
  * @param kind - The kind of build.
- * @param target - Where it goes.
+ * @param platform - Where it runs.
+ * @param root - The folder of the kept builds.
  * @returns The folder.
  */
-export function keptFolder(number: string, kind: Kind, target: Target): string {
-  const name = target.type === 'device' ? kind : `${kind}-simulator`
-  return join(buildsFolder, number, name)
+export function keptFolder(
+  number: string,
+  kind: Kind,
+  platform: Platform,
+  root: string = buildsFolder,
+): string {
+  const name = platform === 'iphoneos' ? kind : `${kind}-simulator`
+  return join(root, number, name)
+}
+
+/**
+ * Reads the settings of an xcconfig file as Xcode does: `//` starts a comment to the end of the
+ * line, and a later setting of a key wins. Settings with a condition (`KEY[sdk=…]`) and
+ * includes are left out.
+ * @param text - The file's text.
+ * @returns The settings.
+ */
+export function xcconfigSettings(text: string): Map<string, string> {
+  const settings = new Map<string, string>()
+  for (const line of text.split('\n')) {
+    const match = /^\s*([A-Za-z_]\w*)\s*=(.*)$/.exec(
+      line.replace(/\/\/.*$/, ''),
+    )
+    if (match?.[1]) settings.set(match[1], (match[2] ?? '').trim())
+  }
+  return settings
 }
 
 /**
@@ -132,54 +205,283 @@ export function keptFolder(number: string, kind: Kind, target: Target): string {
  * @returns What is wrong, or undefined.
  */
 export function signingProblem(text: string): string | undefined {
-  const team = /^\s*DEVELOPMENT_TEAM\s*=\s*(\S*)\s*$/m.exec(text)?.[1]
+  const settings = xcconfigSettings(text)
+  const team = settings.get('DEVELOPMENT_TEAM')
   if (!team) return 'DEVELOPMENT_TEAM is not set'
   if (team === 'ABCDE12345')
     return 'DEVELOPMENT_TEAM is still the example of Local.example.xcconfig'
-  if (!/^\s*HONOME_BUNDLE_ID_PREFIX\s*=\s*\S+/m.test(text))
+  if (!settings.get('HONOME_BUNDLE_ID_PREFIX'))
     return 'HONOME_BUNDLE_ID_PREFIX is not set'
   return undefined
 }
 
 /**
- * Runs a command; throws with the end of what it said when it fails.
- * @param command - The command.
- * @param args - Its arguments.
- * @param cwd - The folder to run it in.
- * @param show - Whether to show what it says as it runs (the build).
- * @returns Its standard output, when it is not shown.
+ * The signing settings of Local.xcconfig.
+ * @param text - Its text, or undefined when there is none.
+ * @returns The settings.
  */
-function run(
-  command: string,
-  args: readonly string[],
-  cwd = repoRoot,
-  show = false,
-): string {
-  const result = spawnSync(command, args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: show ? 'inherit' : 'pipe',
-    maxBuffer: 256 * 1024 * 1024,
-  })
-  if (result.status !== 0) {
-    const said = `${result.stdout ?? ''}${result.stderr ?? ''}`
-      .trim()
-      .split('\n')
-      .slice(-30)
-    throw new Error(`${command} ${args.join(' ')} failed\n${said.join('\n')}`)
+export function signingOf(text: string | undefined): Signing {
+  const settings = xcconfigSettings(text ?? '')
+  const signing: { team?: string; bundleIdPrefix?: string } = {}
+  const team = settings.get('DEVELOPMENT_TEAM')
+  const bundleIdPrefix = settings.get('HONOME_BUNDLE_ID_PREFIX')
+  if (team) signing.team = team
+  if (bundleIdPrefix) signing.bundleIdPrefix = bundleIdPrefix
+  return signing
+}
+
+/**
+ * What stops a build from being made, read from the builds kept: its number kept for another
+ * commit, whose crash reports that build's dSYM reads; or a number lower than that of a build of
+ * the same kind already kept, as the number only goes up.
+ * @param kept - The records of the kept builds.
+ * @param wanted - The build asked for.
+ * @returns What stops it, or undefined.
+ */
+export function keptProblem(
+  kept: readonly BuildRecord[],
+  wanted: Wanted,
+): string | undefined {
+  const other = kept.find(
+    (r) => r.number === wanted.number && r.commit !== wanted.commit,
+  )
+  if (other)
+    return (
+      `build ${wanted.number} is kept for ${other.commit} (${other.kind}, ${other.platform}), not for ${wanted.commit}. ` +
+      'Its dSYM reads that commit’s crash reports: move it away by hand if it is not needed'
+    )
+  const highest = Math.max(
+    0,
+    ...kept
+      .filter((r) => r.kind === wanted.kind && r.platform === wanted.platform)
+      .map((r) => Number(r.number)),
+  )
+  if (highest > Number(wanted.number))
+    return (
+      `build ${highest} of ${wanted.kind} is kept, and ${wanted.number} (${wanted.commit}) would take the number back. ` +
+      'Install main’s tip, or a commit after that build'
+    )
+  return undefined
+}
+
+/**
+ * Why a kept build cannot be installed again as it is, and must be made again.
+ * @param record - The kept build of the number and kind, if any.
+ * @param wanted - The build asked for.
+ * @param now - The time.
+ * @returns Why not, or undefined when it can be installed again.
+ */
+export function whyNotReuse(
+  record: BuildRecord | undefined,
+  wanted: Wanted,
+  now: Date,
+): string | undefined {
+  if (!record) return 'none is kept'
+  if (
+    record.commit !== wanted.commit ||
+    record.kind !== wanted.kind ||
+    record.platform !== wanted.platform
+  )
+    return 'the kept build is of another commit, kind or platform'
+  if (!record.archive || !record.uuids)
+    return 'the kept build was made before builds were archived'
+  if (
+    record.signing?.team !== wanted.signing.team ||
+    record.signing?.bundleIdPrefix !== wanted.signing.bundleIdPrefix
+  )
+    return 'Local.xcconfig has changed since it was made'
+  if (wanted.platform === 'iphoneos') {
+    const until = Date.parse(record.signedUntil ?? '')
+    if (Number.isNaN(until)) return 'when its signing ends is not known'
+    if (until - now.getTime() < signingMargin)
+      return `its signing ends ${record.signedUntil}`
   }
-  return result.stdout ?? ''
+  return undefined
+}
+
+/**
+ * The UUID a kept archive's folder is named by: that of the arm64 binary, which the iPhones run.
+ * @param uuids - The UUIDs by architecture.
+ * @returns The UUID.
+ * @throws {Error} When there is none.
+ */
+export function archiveUuid(uuids: Readonly<Record<string, string>>): string {
+  const uuid = uuids.arm64 ?? Object.values(uuids)[0]
+  if (!uuid) throw new Error('the build has no UUID')
+  return uuid
+}
+
+/**
+ * Writes a record as JSON.
+ * @param file - The file.
+ * @param record - The record.
+ */
+function writeRecord(file: string, record: BuildRecord): void {
+  writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`)
+}
+
+/**
+ * Reads a record.
+ * @param file - The file.
+ * @returns The record, or undefined when there is none or it cannot be read.
+ */
+export function readRecord(file: string): BuildRecord | undefined {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as BuildRecord
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Reads the records of every kept build: each kind's, and each archive's.
+ * @param root - The folder of the kept builds.
+ * @returns The records.
+ */
+export function keptRecords(root: string = buildsFolder): BuildRecord[] {
+  /**
+   * The folders in a folder.
+   * @param folder - The folder.
+   * @returns Their paths.
+   */
+  const folders = (folder: string) =>
+    existsSync(folder)
+      ? readdirSync(folder, { withFileTypes: true })
+          .filter((e) => e.isDirectory())
+          .map((e) => join(folder, e.name))
+      : []
+  return folders(root)
+    .flatMap(folders)
+    .flatMap((kind) => [
+      join(kind, 'build.json'),
+      ...folders(kind).map((archive) => join(archive, 'build.json')),
+    ])
+    .map(readRecord)
+    .filter((r) => r !== undefined)
+}
+
+/**
+ * Moves a folder; copies it and removes the original when it is on another volume.
+ * @param from - The folder.
+ * @param to - Where to.
+ */
+function moveFolder(from: string, to: string): void {
+  try {
+    renameSync(from, to)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EXDEV') throw error
+    cpSync(from, to, { recursive: true, verbatimSymlinks: true })
+    rmSync(from, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Keeps an archive in its build's folder, in a folder named by the UUID of its binary, with its
+ * record, and makes its record the build's own (the build installed last). The earlier archives
+ * stay: their dSYMs read the reports of the builds made from them. An archive of the same UUID
+ * is the same binary, and is replaced.
+ * @param archive - The archive made; it is moved.
+ * @param folder - The build's folder (keptFolder).
+ * @param record - The build's record, with its UUIDs.
+ * @returns The kept record, which names the archive.
+ */
+export function keepArchive(
+  archive: string,
+  folder: string,
+  record: BuildRecord & { readonly uuids: Readonly<Record<string, string>> },
+): BuildRecord {
+  const uuid = archiveUuid(record.uuids)
+  const home = join(folder, uuid)
+  rmSync(home, { recursive: true, force: true })
+  mkdirSync(home, { recursive: true })
+  moveFolder(archive, join(home, 'HONOME.xcarchive'))
+  const kept: BuildRecord = { ...record, archive: `${uuid}/HONOME.xcarchive` }
+  writeRecord(join(home, 'build.json'), kept)
+  writeRecord(join(folder, 'build.json'), kept)
+  return kept
+}
+
+/**
+ * The checkouts this tool made with `git worktree`, from `git worktree list --porcelain`.
+ * @param porcelain - What git wrote.
+ * @returns Their paths.
+ */
+export function installCheckouts(porcelain: string): string[] {
+  return porcelain
+    .split('\n')
+    .filter((line) => line.startsWith('worktree '))
+    .map((line) => line.slice('worktree '.length))
+    .filter(
+      (path) =>
+        basename(path) === 'checkout' &&
+        basename(dirname(path)).startsWith('honome-install-'),
+    )
+}
+
+/**
+ * Whether a work folder of the tool was left by a run that has ended: the run it names no longer
+ * runs. A folder without a run's name is taken as left once it is an hour old.
+ * @param work - The work folder.
+ * @param alive - Whether a process runs.
+ * @param now - The time, in milliseconds.
+ * @returns Whether it was left.
+ */
+export function leftBehind(
+  work: string,
+  alive: (pid: number) => boolean = isAlive,
+  now: number = Date.now(),
+): boolean {
+  try {
+    const pid = Number.parseInt(readFileSync(join(work, 'pid'), 'utf8'), 10)
+    if (!Number.isNaN(pid)) return !alive(pid)
+  } catch {
+    // No run's name: an older tool's folder, or one not written yet.
+  }
+  try {
+    return now - statSync(work).mtimeMs > 60 * 60 * 1000
+  } catch {
+    return true
+  }
+}
+
+/**
+ * Removes the checkouts and the work folders a run of the tool left when it was killed. They
+ * hold a git worktree registered in the shared repository, and the signing settings.
+ */
+async function removeLeftovers(): Promise<void> {
+  const listed = await run('git', ['worktree', 'list', '--porcelain'], {
+    cwd: repoRoot,
+  })
+  for (const checkout of installCheckouts(listed)) {
+    const work = dirname(checkout)
+    if (!leftBehind(work)) continue
+    console.log(`removing ${work}, left by a run that ended`)
+    await runToCleanUp('git', ['worktree', 'remove', '--force', checkout], {
+      cwd: repoRoot,
+    })
+    rmSync(work, { recursive: true, force: true })
+  }
+  for (const name of readdirSync(tmpdir())) {
+    const work = join(tmpdir(), name)
+    if (name.startsWith('honome-install-') && leftBehind(work)) {
+      console.log(`removing ${work}, left by a run that ended`)
+      rmSync(work, { recursive: true, force: true })
+    }
+  }
+  await runToCleanUp('git', ['worktree', 'prune'], { cwd: repoRoot })
 }
 
 /**
  * Finds Local.xcconfig in this checkout, or in the main checkout when this is a worktree.
  * @returns Its path, or undefined.
  */
-function findLocalConfig(): string | undefined {
+async function findLocalConfig(): Promise<string | undefined> {
   const relativePath = 'apps/ios/Config/Local.xcconfig'
   const common = resolve(
     repoRoot,
-    run('git', ['rev-parse', '--git-common-dir']).trim(),
+    (
+      await run('git', ['rev-parse', '--git-common-dir'], { cwd: repoRoot })
+    ).trim(),
   )
   return [
     join(repoRoot, relativePath),
@@ -188,137 +490,62 @@ function findLocalConfig(): string | undefined {
 }
 
 /**
- * Reads a key of a built app's Info.plist.
- * @param app - The .app folder.
- * @param key - The key.
- * @returns Its value.
- */
-function infoValue(app: string, key: string): string {
-  return run('plutil', [
-    '-extract',
-    key,
-    'raw',
-    '-o',
-    '-',
-    join(app, 'Info.plist'),
-  ]).trim()
-}
-
-/**
- * Keeps the .app and its dSYM, with a record of the build.
- * @param products - The folder the build wrote them to.
- * @param folder - Where to keep them.
- * @param record - The record of the build.
- * @returns The kept .app.
- * @throws When the folder holds a build of another commit under the same number.
- */
-function keep(products: string, folder: string, record: BuildRecord): string {
-  const recordFile = join(folder, 'build.json')
-  if (existsSync(recordFile)) {
-    const before = JSON.parse(readFileSync(recordFile, 'utf8')) as BuildRecord
-    if (before.commit !== record.commit) {
-      throw new Error(
-        `${folder} keeps build ${record.number} of ${before.commit}, not of ${record.commit}. ` +
-          'Its dSYM reads that commit’s crash reports: move it away by hand if it is not needed',
-      )
-    }
-  }
-  rmSync(folder, { recursive: true, force: true })
-  mkdirSync(folder, { recursive: true })
-  for (const name of ['HONOME.app', 'HONOME.app.dSYM']) {
-    const from = join(products, name)
-    if (!existsSync(from)) throw new Error(`the build made no ${name}`)
-    cpSync(from, join(folder, name), {
-      recursive: true,
-      verbatimSymlinks: true,
-    })
-  }
-  writeFileSync(recordFile, `${JSON.stringify(record, null, 2)}\n`)
-  return join(folder, 'HONOME.app')
-}
-
-/**
- * Installs the build on a simulator, opens it, and reads back the build it wrote in its history.
+ * Until when a signed app's signing lasts: its provisioning profile's ExpirationDate.
  * @param app - The .app.
- * @param simulator - The simulator's name or UDID.
- * @returns The last entry of the build history.
+ * @returns The time, as ISO 8601.
  */
-function installOnSimulator(app: string, simulator: string): string {
-  const bundleId = infoValue(app, 'CFBundleIdentifier')
-  spawnSync('xcrun', ['simctl', 'boot', simulator])
-  run('xcrun', ['simctl', 'bootstatus', simulator, '-b'])
-  run('xcrun', ['simctl', 'install', simulator, app])
-  run('xcrun', [
-    'simctl',
-    'launch',
-    '--terminate-running-process',
-    simulator,
-    bundleId,
+async function signedUntil(app: string): Promise<string> {
+  const profile = await run('security', [
+    'cms',
+    '-D',
+    '-i',
+    join(app, 'embedded.mobileprovision'),
   ])
-  const data = run('xcrun', [
-    'simctl',
-    'get_app_container',
-    simulator,
-    bundleId,
-    'data',
-  ]).trim()
-  const history = join(
-    data,
-    'Library/Application Support/HONOME/BuildHistory.json',
+  const date = await run(
+    'plutil',
+    ['-extract', 'ExpirationDate', 'raw', '-o', '-', '-'],
+    { input: profile },
   )
-  for (let i = 0; i < 50 && !existsSync(history); i++) {
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200)
-  }
-  if (!existsSync(history))
-    throw new Error('the app did not write its build history')
-  return readFileSync(history, 'utf8')
+  return new Date(date.trim()).toISOString()
 }
 
 /**
- * Runs the tool.
- * @param args - The command line arguments.
- * @returns The exit code.
+ * Makes a build: archives the commit in a git worktree of its own, checks what the build says
+ * of itself, and keeps the archive.
+ * @param wanted - The build asked for.
+ * @param folder - The build's folder.
+ * @param localConfig - Local.xcconfig, if there is one.
+ * @returns The kept record.
+ * @throws {Error} When the build does not carry its number and commit, or its dSYM is not its
+ *   binary's.
  */
-function main(args: readonly string[]): number {
-  const request = parseArgs(args)
-  const { scheme, configuration } = kinds[request.kind]
-  const onDevice = request.target.type === 'device'
-  const commit = run('git', [
-    'rev-parse',
-    '--verify',
-    `${request.commit}^{commit}`,
-  ]).trim()
-  const number = run('git', ['rev-list', '--count', commit]).trim()
-
-  const localConfig = findLocalConfig()
-  if (onDevice) {
-    const problem = localConfig
-      ? signingProblem(readFileSync(localConfig, 'utf8'))
-      : 'apps/ios/Config/Local.xcconfig is missing'
-    if (problem) {
-      console.error(
-        `${problem}. Copy apps/ios/Config/Local.example.xcconfig to Local.xcconfig and write the team and the head of the bundle IDs:\n\n${readFileSync(join(repoRoot, 'apps/ios/Config/Local.example.xcconfig'), 'utf8')}`,
-      )
-      return 1
-    }
-  }
-
-  const work = mkdtempSync(join(tmpdir(), `honome-install-${number}-`))
+async function makeBuild(
+  wanted: Wanted,
+  folder: string,
+  localConfig: string | undefined,
+): Promise<BuildRecord> {
+  const { scheme, configuration } = kinds[wanted.kind]
+  const onDevice = wanted.platform === 'iphoneos'
+  const work = mkdtempSync(join(tmpdir(), `honome-install-${wanted.number}-`))
+  writeFileSync(join(work, 'pid'), `${process.pid}\n`)
   const checkout = join(work, 'checkout')
-  console.log(`build ${number} (${commit}) of ${request.kind}, in ${checkout}`)
+  console.log(
+    `building ${wanted.number} (${wanted.commit}) of ${wanted.kind}, in ${checkout}`,
+  )
   try {
-    run('git', ['worktree', 'add', '--detach', checkout, commit])
+    await run('git', ['worktree', 'add', '--detach', checkout, wanted.commit], {
+      cwd: repoRoot,
+    })
     if (localConfig)
       copyFileSync(
         localConfig,
         join(checkout, 'apps/ios/Config/Local.xcconfig'),
       )
-    const platform = onDevice ? 'iphoneos' : 'iphonesimulator'
-    const derived = join(work, 'DerivedData')
-    run(
+    const archive = join(work, 'HONOME.xcarchive')
+    await run(
       'xcodebuild',
       [
-        'build',
+        'archive',
         '-quiet',
         '-project',
         'HONOME.xcodeproj',
@@ -328,83 +555,232 @@ function main(args: readonly string[]): number {
         configuration,
         '-destination',
         onDevice ? 'generic/platform=iOS' : 'generic/platform=iOS Simulator',
+        '-archivePath',
+        archive,
         '-derivedDataPath',
-        derived,
+        join(work, 'DerivedData'),
         ...(onDevice
           ? ['-allowProvisioningUpdates']
           : ['CODE_SIGNING_ALLOWED=NO']),
-        `CURRENT_PROJECT_VERSION=${number}`,
-        `HONOME_COMMIT=${commit}`,
+        `CURRENT_PROJECT_VERSION=${wanted.number}`,
+        `HONOME_COMMIT=${wanted.commit}`,
       ],
-      join(checkout, 'apps/ios'),
-      true,
+      { cwd: join(checkout, 'apps/ios'), show: true },
     )
-    const products = join(
-      derived,
-      'Build/Products',
-      `${configuration}-${platform}`,
-    )
-    const built = join(products, 'HONOME.app')
-    const record: BuildRecord = {
-      number,
-      commit,
-      kind: request.kind,
-      configuration,
-      platform,
-      bundleId: infoValue(built, 'CFBundleIdentifier'),
-      built: new Date().toISOString(),
-    }
+    const app = join(archive, 'Products/Applications/HONOME.app')
     if (
-      infoValue(built, 'CFBundleVersion') !== number ||
-      infoValue(built, 'HONOMECommit') !== commit
+      (await infoValue(app, 'CFBundleVersion')) !== wanted.number ||
+      (await infoValue(app, 'HONOMECommit')) !== wanted.commit
     )
       throw new Error('the build does not carry its number and commit')
-    const folder = keptFolder(number, request.kind, request.target)
-    const app = keep(products, folder, record)
-    console.log(`kept ${folder} (${record.bundleId})`)
-
-    if (request.target.type === 'device') {
-      run(
-        'xcrun',
-        [
-          'devicectl',
-          'device',
-          'install',
-          'app',
-          '--device',
-          request.target.device,
-          app,
-        ],
-        repoRoot,
-        true,
+    const uuids = await binaryUuids(
+      join(app, await infoValue(app, 'CFBundleExecutable')),
+    )
+    const dsymUuids = await binaryUuids(join(archive, 'dSYMs/HONOME.app.dSYM'))
+    if (JSON.stringify(uuids) !== JSON.stringify(dsymUuids))
+      throw new Error(
+        `the dSYM (${JSON.stringify(dsymUuids)}) is not of the app's binary (${JSON.stringify(uuids)})`,
       )
-      console.log(
-        `installed on ${request.target.device}. The first time, trust the developer on the iPhone: Settings → General → VPN & Device Management`,
-      )
-    } else {
-      const history = installOnSimulator(app, request.target.simulator)
-      console.log(
-        `installed and opened on ${request.target.simulator}; its build history:\n${history}`,
-      )
+    const record: BuildRecord & { uuids: Record<string, string> } = {
+      number: wanted.number,
+      commit: wanted.commit,
+      kind: wanted.kind,
+      configuration,
+      platform: wanted.platform,
+      bundleId: await infoValue(app, 'CFBundleIdentifier'),
+      built: new Date().toISOString(),
+      uuids,
+      ...(onDevice ? { signedUntil: await signedUntil(app) } : {}),
+      signing: wanted.signing,
     }
-    return 0
+    return keepArchive(archive, folder, record)
   } finally {
-    spawnSync('git', ['worktree', 'remove', '--force', checkout], {
+    await runToCleanUp('git', ['worktree', 'remove', '--force', checkout], {
       cwd: repoRoot,
     })
-    spawnSync('git', ['worktree', 'prune'], { cwd: repoRoot })
+    await runToCleanUp('git', ['worktree', 'prune'], { cwd: repoRoot })
     rmSync(work, { recursive: true, force: true })
   }
+}
+
+/**
+ * Whether the last build of a build history is the one given.
+ * @param text - The history's JSON (BuildHistory.json).
+ * @param number - The build number.
+ * @param commit - The commit.
+ * @returns Whether it is; false also when the file cannot be read (half written).
+ */
+export function lastBuildIs(
+  text: string,
+  number: string,
+  commit: string,
+): boolean {
+  try {
+    const history = JSON.parse(text) as {
+      entries?: { build?: { number?: string; commit?: string } }[]
+    }
+    const last = history.entries?.at(-1)?.build
+    return last?.number === number && last.commit === commit
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Installs a build on a simulator, opens it, and waits until the app has written the build as
+ * the last of its build history. The history of a build installed over another is there from the
+ * start, so only a file written since the app was opened is read.
+ * @param app - The .app.
+ * @param simulator - The simulator's name or UDID.
+ * @param record - The build.
+ * @returns The build history.
+ */
+async function installOnSimulator(
+  app: string,
+  simulator: string,
+  record: BuildRecord,
+): Promise<string> {
+  // Booting one that runs already fails, and is no matter.
+  await exitCode('xcrun', ['simctl', 'boot', simulator])
+  await simctl(['bootstatus', simulator, '-b'])
+  await simctl(['install', simulator, app])
+  const data = (
+    await simctl(['get_app_container', simulator, record.bundleId, 'data'])
+  ).trim()
+  const history = join(
+    data,
+    'Library/Application Support/HONOME/BuildHistory.json',
+  )
+  const opened = Date.now()
+  await simctl([
+    'launch',
+    '--terminate-running-process',
+    simulator,
+    record.bundleId,
+  ])
+  return waitFor(
+    `build ${record.number} as the last of the build history`,
+    () => {
+      if (!existsSync(history) || statSync(history).mtimeMs < opened)
+        return undefined
+      const text = readFileSync(history, 'utf8')
+      return lastBuildIs(text, record.number, record.commit) ? text : undefined
+    },
+    { every: 200, limit: 20_000 },
+  )
+}
+
+/**
+ * Runs the tool.
+ * @param args - The command line arguments.
+ * @returns The exit code.
+ */
+async function main(args: readonly string[]): Promise<number> {
+  const request = parseArgs(args)
+  const onDevice = request.platform === 'iphoneos'
+  await removeLeftovers()
+  const git = async (...gitArgs: string[]) =>
+    (await run('git', gitArgs, { cwd: repoRoot })).trim()
+  const commit = await git(
+    'rev-parse',
+    '--verify',
+    `${request.commit}^{commit}`,
+  )
+  if (
+    (await exitCode('git', ['merge-base', '--is-ancestor', commit, 'main'], {
+      cwd: repoRoot,
+    })) !== 0
+  )
+    throw new Error(
+      `${request.commit} (${commit}) is not on main. Builds are made from main’s commits, so that their numbers (the count of commits) only go up`,
+    )
+  const number = await git('rev-list', '--count', commit)
+
+  const localConfig = await findLocalConfig()
+  const localText = localConfig ? readFileSync(localConfig, 'utf8') : undefined
+  if (onDevice) {
+    const problem = localText
+      ? signingProblem(localText)
+      : 'apps/ios/Config/Local.xcconfig is missing'
+    if (problem) {
+      console.error(
+        `${problem}. Copy apps/ios/Config/Local.example.xcconfig to Local.xcconfig and write the team and the head of the bundle IDs:\n\n${readFileSync(join(repoRoot, 'apps/ios/Config/Local.example.xcconfig'), 'utf8')}`,
+      )
+      return 1
+    }
+  }
+  const wanted: Wanted = {
+    number,
+    commit,
+    kind: request.kind,
+    platform: request.platform,
+    signing: signingOf(localText),
+  }
+  const problem = keptProblem(keptRecords(), wanted)
+  if (problem) throw new Error(problem)
+
+  const folder = keptFolder(number, request.kind, request.platform)
+  const kept = readRecord(join(folder, 'build.json'))
+  /**
+   * The app of a kept build.
+   * @param build - The build.
+   * @returns The .app in its archive.
+   */
+  const appOf = (build: BuildRecord) =>
+    join(folder, build.archive ?? '', 'Products/Applications/HONOME.app')
+  let why = whyNotReuse(kept, wanted, new Date())
+  if (kept && !why && !existsSync(appOf(kept))) why = 'its archive is missing'
+  let record: BuildRecord
+  if (kept && !why) {
+    record = kept
+    console.log(
+      `installing build ${number} (${commit}) of ${request.kind} made ${kept.built}, kept in ${folder}`,
+    )
+  } else {
+    if (kept) console.log(`making build ${number} again: ${why}`)
+    record = await makeBuild(wanted, folder, localConfig)
+    console.log(
+      `kept ${join(folder, record.archive ?? '')} (${record.bundleId})`,
+    )
+  }
+  const app = appOf(record)
+
+  const failed: string[] = []
+  for (const target of request.targets) {
+    try {
+      if (onDevice) {
+        await run(
+          'xcrun',
+          ['devicectl', 'device', 'install', 'app', '--device', target, app],
+          { show: true },
+        )
+        console.log(`installed on ${target}`)
+      } else {
+        const history = await installOnSimulator(app, target, record)
+        console.log(
+          `installed and opened on ${target}; its build history:\n${history}`,
+        )
+      }
+    } catch (error) {
+      if (error instanceof Interrupted) throw error
+      failed.push(
+        `${target}: ${error instanceof Error ? error.message : error}`,
+      )
+    }
+  }
+  if (onDevice && failed.length < request.targets.length)
+    console.log(
+      'The first time, trust the developer on the iPhone: Settings → General → VPN & Device Management',
+    )
+  if (failed.length) {
+    console.error(`could not install on\n${failed.join('\n')}`)
+    return 1
+  }
+  return 0
 }
 
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === resolve(import.meta.filename)
-) {
-  try {
-    process.exitCode = main(process.argv.slice(2))
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error)
-    process.exitCode = 1
-  }
-}
+)
+  runTool(() => main(process.argv.slice(2)))

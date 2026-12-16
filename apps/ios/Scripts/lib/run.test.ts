@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import {
+  CommandFailed,
+  exitCode,
+  exitCodeOf,
+  Interrupted,
+  run,
+  waitFor,
+} from './run.ts'
+
+test('a command gives what it writes, or fails with the end of it', async () => {
+  assert.equal(await run('sh', ['-c', 'echo out']), 'out\n')
+  assert.equal(await run('cat', [], { input: 'in' }), 'in')
+  await assert.rejects(
+    run('sh', ['-c', 'echo said; echo wrong >&2; exit 3']),
+    (error: unknown) =>
+      error instanceof CommandFailed &&
+      error.code === 3 &&
+      /said\nwrong/.test(error.message),
+  )
+  assert.equal(await exitCode('sh', ['-c', 'exit 1']), 1)
+  assert.equal(await exitCode('true', []), 0)
+})
+
+test('a wait ends with the answer, or fails in time', async () => {
+  let asked = 0
+  assert.equal(
+    await waitFor('three', () => (++asked === 3 ? 'yes' : undefined), {
+      every: 1,
+      limit: 1000,
+    }),
+    'yes',
+  )
+  await assert.rejects(
+    waitFor('nothing', () => undefined, { every: 1, limit: 20 }),
+    /nothing did not come/,
+  )
+})
+
+test('a stopped tool exits as a shell reports a signal', () => {
+  assert.equal(exitCodeOf(new Interrupted('SIGINT')), 130)
+  assert.equal(exitCodeOf(new Interrupted('SIGTERM')), 143)
+  assert.equal(exitCodeOf(new Error('x')), 1)
+})
+
+/**
+ * Runs a tool that holds on a command or a wait, stops it with SIGTERM once it holds, and tells
+ * how it ended.
+ * @param folder - A folder for the tool and what its cleaning up writes.
+ * @param holding - The code that holds (run with `run` and `sleep` in scope).
+ * @returns Its exit code, what its cleaning up wrote, and how long it took to end.
+ */
+async function stopped(
+  folder: string,
+  holding: string,
+): Promise<{ code: number | null; cleaned: string; ms: number }> {
+  const tool = join(folder, 'tool.ts')
+  const cleaned = join(folder, 'cleaned')
+  writeFileSync(
+    tool,
+    [
+      `import { run, runTool, runToCleanUp, sleep } from ${JSON.stringify(join(import.meta.dirname, 'run.ts'))}`,
+      'runTool(async () => {',
+      '  try {',
+      "    process.stdout.write('holding\\n')",
+      `    ${holding}`,
+      '    return 0',
+      '  } finally {',
+      `    await runToCleanUp('sh', ['-c', ${JSON.stringify(`echo cleaned > '${cleaned}'`)}])`,
+      '  }',
+      '})',
+    ].join('\n'),
+  )
+  const child = spawn(process.execPath, [tool], {
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+  await new Promise<void>((resolve) =>
+    child.stdout.on('data', (chunk: Buffer) => {
+      if (chunk.toString().includes('holding')) resolve()
+    }),
+  )
+  // Lets the command start.
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  const start = Date.now()
+  child.kill('SIGTERM')
+  const code = await new Promise<number | null>((resolve) =>
+    child.on('exit', resolve),
+  )
+  let wrote = ''
+  try {
+    wrote = readFileSync(cleaned, 'utf8')
+  } catch {
+    // Nothing was written.
+  }
+  return { code, cleaned: wrote, ms: Date.now() - start }
+}
+
+test('a signal stops the command that runs, and the cleaning up still runs', async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const result = await stopped(folder, "await run('sleep', ['30'])")
+  assert.equal(result.code, 143)
+  assert.equal(result.cleaned, 'cleaned\n')
+  assert.ok(result.ms < 5000, `took ${result.ms} ms`)
+})
+
+test('a signal ends a wait, and the cleaning up still runs', async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const result = await stopped(folder, 'await sleep(30_000)')
+  assert.equal(result.code, 143)
+  assert.equal(result.cleaned, 'cleaned\n')
+  assert.ok(result.ms < 5000, `took ${result.ms} ms`)
+})
