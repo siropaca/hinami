@@ -39,6 +39,18 @@ export function spaceGrowthFactor(bodyRatio: number): number {
   )
 }
 
+/**
+ * A spacing step grown with the text size and rounded to a whole point, as the spec mock lays
+ * it out (`useSpace`) and the iOS app does (`Tokens.Space.scaled`). Shared cases:
+ * packages/design/cases/scaledSpace.json.
+ * @param space - The step at the default text size, in points.
+ * @param bodyRatio - How much body text grows against the default text size (1 at the default).
+ * @returns The step in points.
+ */
+export function scaledSpace(space: number, bodyRatio: number): number {
+  return Math.round(space * spaceGrowthFactor(bodyRatio))
+}
+
 /** Corner radii of the paper layer. The control layer (glass) is left to the OS. */
 export const radius = {
   /** Photos keep near-square corners, like a printed photo. */

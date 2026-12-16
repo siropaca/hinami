@@ -1,8 +1,9 @@
 /**
- * Runs the shared cases (packages/<package>/cases/<function>.json), the cases the TypeScript,
- * Swift and Kotlin implementations of a rule all pass (docs/stages/0/tech.md "テスト"). Every
- * file in every package's cases folder is read, and a file whose function has no reader here
- * fails the test, so cases added for one language cannot go unrun in another.
+ * Runs this package's shared cases (packages/domain/cases/<function>.json), the cases the
+ * TypeScript, Swift and Kotlin implementations of a rule all pass (docs/stages/0/tech.md
+ * "テスト"). Every file in the folder is read, and a file whose function has no reader here fails
+ * the test, so cases added for one language cannot go unrun in another. Each package runs its
+ * own folder, as no package reads another (packages/design/src/cases.test.ts runs design's).
  */
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -74,19 +75,11 @@ function asCaseFile(path: string, data: unknown): CaseFile {
   return file as CaseFile
 }
 
-const packagesDir = resolve(import.meta.dirname, '../..')
-const caseFiles = readdirSync(packagesDir, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
-  .flatMap((d) => {
-    const dir = join(packagesDir, d.name, 'cases')
-    let names: string[] = []
-    try {
-      names = readdirSync(dir).filter((n) => n.endsWith('.json'))
-    } catch {
-      return []
-    }
-    return names.sort().map((n) => join(dir, n))
-  })
+const casesDir = resolve(import.meta.dirname, '../cases')
+const caseFiles = readdirSync(casesDir)
+  .filter((n) => n.endsWith('.json'))
+  .sort()
+  .map((n) => join(casesDir, n))
 
 test('there are shared cases to run', () => {
   assert.ok(caseFiles.length > 0)

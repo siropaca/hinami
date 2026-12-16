@@ -6,8 +6,8 @@ import {
   type Palette,
   paletteFor,
   type SpaceName,
+  scaledSpace,
   space,
-  spaceGrowthFactor,
 } from '@honome/design'
 import {
   createContext,
@@ -173,8 +173,8 @@ export function useTheme(): Theme {
  */
 export function useSpace(): (s: SpaceName | number) => number {
   const { textSize } = useTheme()
-  const grow = spaceGrowthFactor(dynamicTypeRatio('body', textSize))
-  return (s) => Math.round((typeof s === 'number' ? s : space[s]) * grow)
+  const bodyRatio = dynamicTypeRatio('body', textSize)
+  return (s) => scaledSpace(typeof s === 'number' ? s : space[s], bodyRatio)
 }
 
 /**

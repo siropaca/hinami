@@ -1,0 +1,40 @@
+{
+  "function": "scaledSpace",
+  "cases": [
+    {
+      "name": "the default text size leaves a space as it is",
+      "input": { "space": 16, "body": 17, "defaultBody": 17 },
+      "expected": 16
+    },
+    {
+      "name": "smaller text leaves a space as it is",
+      "input": { "space": 16, "body": 14, "defaultBody": 17 },
+      "expected": 16
+    },
+    {
+      "name": "xxxL grows a space half as fast as body text",
+      "input": { "space": 16, "body": 23, "defaultBody": 17 },
+      "expected": 19
+    },
+    {
+      "name": "AX3 grows a space half as fast as body text",
+      "input": { "space": 16, "body": 40, "defaultBody": 17 },
+      "expected": 27
+    },
+    {
+      "name": "a small space is rounded to a whole point",
+      "input": { "space": 8, "body": 23, "defaultBody": 17 },
+      "expected": 9
+    },
+    {
+      "name": "three times body's default doubles a space",
+      "input": { "space": 16, "body": 51, "defaultBody": 17 },
+      "expected": 32
+    },
+    {
+      "name": "AX5 grows no further than three times body's default",
+      "input": { "space": 16, "body": 53, "defaultBody": 17 },
+      "expected": 32
+    }
+  ]
+}

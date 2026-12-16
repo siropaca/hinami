@@ -7,8 +7,9 @@ import PackageDescription
 /// - HONOMEDesign: the design tokens of packages/design, written by apps/ios/Scripts/gen-ios.ts
 ///   into Sources/HONOMEDesign/Generated, the fonts the app bundles (Generated/Fonts, with their
 ///   license), and the small code that applies them.
-/// - HONOMEDomain: the rules (決まりの処理). packages/domain is their source of truth, and the
-///   tests run the same shared cases (packages/*/cases) as the TypeScript side.
+/// - HONOMEDomain: the rules (決まりの処理). packages/domain is their source of truth.
+/// - HONOMESharedCaseTests run the shared cases of every package (packages/*/cases), the same
+///   files the TypeScript side runs, against HONOMEDomain and HONOMEDesign.
 /// - HONOMEShell: the frame of the app around its screens: the tabs, the state a window keeps,
 ///   how a window starts, and the ways it may turn.
 /// - HONOMEInternal: what only the development build uses: the launch route (`-route`). The app
@@ -33,7 +34,7 @@ let package = Package(
     .target(name: "HONOMEDiagnostics"),
     .target(name: "HONOMEInternal", dependencies: ["HONOMEShell"]),
     .testTarget(name: "HONOMEDesignTests", dependencies: ["HONOMEDesign"]),
-    .testTarget(name: "HONOMEDomainTests", dependencies: ["HONOMEDomain"]),
+    .testTarget(name: "HONOMESharedCaseTests", dependencies: ["HONOMEDomain", "HONOMEDesign"]),
     .testTarget(name: "HONOMEShellTests", dependencies: ["HONOMEShell"]),
     .testTarget(name: "HONOMEDiagnosticsTests", dependencies: ["HONOMEDiagnostics"]),
     .testTarget(name: "HONOMEInternalTests", dependencies: ["HONOMEInternal", "HONOMEShell"]),

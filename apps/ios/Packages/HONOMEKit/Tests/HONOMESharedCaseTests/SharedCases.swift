@@ -41,6 +41,15 @@ enum JSONValue: Sendable, Equatable, Decodable, CustomStringConvertible {
     }
   }
 
+  /// Reads a number of an object.
+  /// - Parameter key: The name of the number.
+  /// - Returns: The number.
+  func number(_ key: String) throws -> Double {
+    guard case .object(let entries) = self, case .number(let value)? = entries[key]
+    else { throw SharedCaseError.notANumber(key) }
+    return value
+  }
+
   /// Reads a whole number of an object.
   /// - Parameter key: The name of the number.
   /// - Returns: The number.
@@ -69,7 +78,7 @@ enum SharedCaseError: Error, CustomStringConvertible {
 
   var description: String {
     switch self {
-    case .notANumber(let key): "input.\(key) is not a whole number"
+    case .notANumber(let key): "input.\(key) is not a number of the kind asked for"
     case .noWorkspace: "no folder with pnpm-workspace.yaml above \(#filePath)"
     }
   }
