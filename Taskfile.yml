@@ -57,6 +57,42 @@ tasks:
     cmds:
       - swift test
 
+  build:ios:
+    desc: 本番の iOS のアプリを、構成 × 行き先の 4 つでシミュレータ向けに署名なしでビルドする (Mac と Xcode が要る)
+    dir: apps/ios
+    cmds:
+      - for:
+          - Debug-Development
+          - Release-Development
+          - Debug-Production
+          - Release-Production
+        cmd: >-
+          xcodebuild build -quiet -project HONOME.xcodeproj -scheme HONOME
+          -configuration {{.ITEM}} -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+
+  test:ios:ui:
+    desc: 本番の iOS のアプリの UI テスト (読み上げ、向き、Duo の開け閉め) をシミュレータで流す (例 task test:ios:ui SIM="iPhone Duo")
+    dir: apps/ios
+    vars:
+      SIM: '{{.SIM | default "iPhone 17"}}'
+    cmds:
+      - >-
+        xcodebuild test -project HONOME.xcodeproj -scheme "HONOME Dev"
+        -destination 'platform=iOS Simulator,name={{.SIM}}' CODE_SIGNING_ALLOWED=NO
+
+  check:ios:
+    desc: iOS の Swift のコードを swift-format で検査する
+    dir: apps/ios
+    cmds:
+      - swift format lint --strict --recursive HONOME HONOMEUITests Packages/HONOMEKit
+
+  fix:ios:
+    desc: iOS の Swift のコードを swift-format で整える
+    dir: apps/ios
+    cmds:
+      - swift format format --in-place --recursive HONOME HONOMEUITests Packages/HONOMEKit
+
   gen:ios:
     desc: packages から iOS のアプリのファイル (色、言葉、記号、ロゴ、肌理、トークン) を書き出す (記号は Mac と Xcode が要る)
     cmds:
