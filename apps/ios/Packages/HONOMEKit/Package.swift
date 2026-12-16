@@ -1,17 +1,31 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-/// HONOME's local packages. HONOMEDesign holds the design tokens of packages/design, written by
-/// apps/ios/Scripts/gen-ios.ts into Sources/HONOMEDesign/Generated, and the small code that
-/// applies them. macOS is listed only so that `swift test` runs on the Mac.
+/// HONOME's local packages, kept out of the app so that `swift test` runs them on the Mac without
+/// a simulator (docs/stages/0/tech.md "プロジェクトの形"). macOS is listed only for that.
+///
+/// - HONOMEDesign: the design tokens of packages/design, written by apps/ios/Scripts/gen-ios.ts
+///   into Sources/HONOMEDesign/Generated, and the small code that applies them.
+/// - HONOMEDomain: the rules (決まりの処理). packages/domain is their source of truth, and the
+///   tests run the same shared cases (packages/*/cases) as the TypeScript side.
+/// - HONOMEShell: the frame of the app around its screens: the tabs, the state a window keeps,
+///   the launch route of the development build, the build history and the reports kept on the
+///   device.
 let package = Package(
   name: "HONOMEKit",
   platforms: [.iOS("27.0"), .macOS("15.0")],
   products: [
-    .library(name: "HONOMEDesign", targets: ["HONOMEDesign"])
+    .library(name: "HONOMEDesign", targets: ["HONOMEDesign"]),
+    .library(name: "HONOMEDomain", targets: ["HONOMEDomain"]),
+    .library(name: "HONOMEShell", targets: ["HONOMEShell"]),
   ],
   targets: [
     .target(name: "HONOMEDesign"),
+    .target(name: "HONOMEDomain"),
+    .target(name: "HONOMEShell"),
     .testTarget(name: "HONOMEDesignTests", dependencies: ["HONOMEDesign"]),
-  ]
+    .testTarget(name: "HONOMEDomainTests", dependencies: ["HONOMEDomain"]),
+    .testTarget(name: "HONOMEShellTests", dependencies: ["HONOMEShell"]),
+  ],
+  swiftLanguageModes: [.v6]
 )
