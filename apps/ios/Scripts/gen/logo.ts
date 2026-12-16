@@ -1,18 +1,23 @@
 /**
  * The logo, from packages/design logo.ts (itself written from docs/design/logo): the wordmark
- * HONOME as a vector image the app tints with the gold of the paper, and the three layers of
- * the app icon (墨の地, 皿, 箸) for Icon Composer.
+ * HONOME as a vector image the app tints with the gold of the paper, the horizontal lockup the
+ * launch screen shows, and the three layers of the app icon (墨の地, 皿, 箸) for Icon Composer.
  */
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  type LogoPlacement,
   type LogoRing,
   logoAppIcon,
+  logoLockupHorizontal,
+  logoPlatePieces,
   logoSymbol,
   logoWordmark,
   palettes,
+  wordmarkHeight,
 } from '@honome/design'
+import { paletteVariants } from './colors.ts'
 import { num, writeOut } from './output.ts'
 import { parsePath, pathData, transformSegments } from './svg-path.ts'
 import { contentsJson } from './xcode-json.ts'
@@ -43,6 +48,92 @@ export function writeWordmark(catalog: string): void {
         'preserves-vector-representation': true,
         'template-rendering-intent': 'template',
       },
+    }),
+  )
+}
+
+/** The asset name of the lockup. Info.plist's UILaunchScreen names it; Swift calls it `.logoLockup`. */
+export const lockupAsset = 'logoLockup'
+
+/** The file names of the lockup, by palette, in the order of paletteVariants. */
+const lockupFiles = ['', '-dark', '-high-contrast', '-dark-high-contrast'].map(
+  (suffix) => `${lockupAsset}${suffix}.svg`,
+)
+
+/**
+ * Path data moved by a placement, then scaled to points.
+ * @param d - The path data.
+ * @param placement - Where it sits in the lockup.
+ * @param points - Points per unit of the lockup.
+ * @returns The path data in points, with the arcs as curves.
+ */
+function inPoints(d: string, placement: LogoPlacement, points: number): string {
+  const segments = transformSegments(
+    parsePath(d),
+    placement.scale * points,
+    placement.translateX * points,
+    placement.translateY * points,
+  )
+  return pathData(segments, num)
+}
+
+/**
+ * Writes the horizontal lockup (logo.ts \`logoLockupHorizontal\`) for the launch screen. The system
+ * shows a launch image at its own size, centred on the whole screen, so the image is sized in
+ * points: its wordmark is \`wordmarkHeight\` tall, as at the top left of the tabs' first pages, and
+ * the logo keeps its size as the first page comes. The launch screen cannot tint an image, so
+ * there is one file per palette (light and dark paper, each with and without Increase Contrast),
+ * each in its gold, as the app's own logo takes \`Color.gold\`. Every shape is a plain filled path
+ * in points, without transforms or masks: the plate is drawn from shapes with the gap already cut
+ * (logoPlatePieces), as the asset catalog draws an SVG mask at a coarse resolution and blurs the
+ * cut.
+ * @param catalog - The asset catalog folder.
+ */
+export function writeLockup(catalog: string): void {
+  const lockup = logoLockupHorizontal
+  const [, , , boxHeight = '1'] = logoWordmark.viewBox.split(' ')
+  const points = wordmarkHeight / (Number(boxHeight) * lockup.wordmark.scale)
+  // The wordmark's letters sit in its box by their own move and scale, and the box in the lockup.
+  const letters: LogoPlacement = {
+    translateX:
+      lockup.wordmark.translateX +
+      lockup.wordmark.scale * logoWordmark.translateX,
+    translateY:
+      lockup.wordmark.translateY +
+      lockup.wordmark.scale * logoWordmark.translateY,
+    scale: lockup.wordmark.scale * logoWordmark.scale,
+  }
+  const shapes = [
+    ...[...logoPlatePieces(logoSymbol), ...logoSymbol.sticks].map((d) =>
+      inPoints(d, lockup.symbol, points),
+    ),
+    inPoints(logoWordmark.d, letters, points),
+  ]
+  const width = num(lockup.width * points)
+  const height = num(lockup.height * points)
+  const folder = join(catalog, `${lockupAsset}.imageset`)
+  const images = paletteVariants.map(({ appearances, palette }, i) => {
+    const filename = lockupFiles[i] as string
+    writeOut(
+      join(folder, filename),
+      [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+        ...shapes.map((d) => `<path d="${d}" fill="${palette.gold}"/>`),
+        '</svg>',
+        '',
+      ].join('\n'),
+    )
+    return {
+      ...(appearances.length > 0 ? { appearances } : {}),
+      filename,
+      idiom: 'universal',
+    }
+  })
+  writeOut(
+    join(folder, 'Contents.json'),
+    contentsJson({
+      images,
+      properties: { 'preserves-vector-representation': true },
     }),
   )
 }

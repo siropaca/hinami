@@ -1,8 +1,8 @@
 import HONOMEShell
 import SwiftUI
 
-/// A window of the app: the tabs, or the paper alone when the development build is launched to
-/// show the launch screen. Each window keeps its own place (ShellModel) and writes it to the
+/// A window of the app: the tabs, or the launch screen when the development build is launched to
+/// show it. Each window keeps its own place (ShellModel) and writes it to the
 /// scene's storage, so that it comes back after the system ends the app in the background.
 struct RootView: View {
   /// How the window starts. A window that starts on a pattern (the development build's `-route`)
@@ -22,8 +22,8 @@ struct RootView: View {
 
   var body: some View {
     Group {
-      if start.screen == .launchPaper {
-        LaunchPaper()
+      if start.screen == .launchScreen {
+        LaunchScreen()
       } else {
         MainTabs(model: model)
       }

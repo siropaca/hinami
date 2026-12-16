@@ -30,7 +30,7 @@ function srgb(hex: string): JsonValue {
 }
 
 /** The appearances of the four palettes, in the order Xcode lists them. */
-const variants = [
+export const paletteVariants = [
   { appearances: [], palette: palettes.light.standard },
   {
     appearances: [{ appearance: 'luminosity', value: 'dark' }],
@@ -59,7 +59,7 @@ export function writeColors(catalog: string): ColorName[] {
   writeOut(join(folder, 'Contents.json'), contentsJson())
   const names = Object.keys(palettes.light.standard) as ColorName[]
   for (const name of names) {
-    const colors = variants.map(({ appearances, palette }) => ({
+    const colors = paletteVariants.map(({ appearances, palette }) => ({
       ...(appearances.length > 0 ? { appearances } : {}),
       color: srgb(palette[name]),
       idiom: 'universal',

@@ -6,8 +6,9 @@ public struct WindowStart: Equatable, Sendable {
   public enum Screen: Equatable, Sendable {
     /// The tabs, with one chosen.
     case tab(TabKey)
-    /// The paper alone, as the launch screen shows it.
-    case launchPaper
+    /// The launch screen: the lockup of the logo on the paper, as the system shows it while
+    /// the app starts.
+    case launchScreen
   }
 
   /// What to show, or nil to take back the place the window was in.

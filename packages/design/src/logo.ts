@@ -85,3 +85,42 @@ export const logoAppIcon = {
   scale: 7.5776,
   color: '#B8995F',
 } as const
+
+/**
+ * Where a part of a lockup sits: its own box moved by `translateX`, `translateY` and scaled
+ * by `scale`.
+ */
+export interface LogoPlacement {
+  readonly translateX: number
+  readonly translateY: number
+  readonly scale: number
+}
+
+/** A lockup of the symbol and the wordmark, in a box from (0, 0) the size of the drawing. */
+export interface LogoLockup {
+  readonly width: number
+  readonly height: number
+  /** Where the full symbol's 100 x 100 box sits. */
+  readonly symbol: LogoPlacement
+  /** Where the wordmark's box (`logoWordmark.viewBox`) sits. */
+  readonly wordmark: LogoPlacement
+}
+
+/**
+ * The horizontal lockup (lockup-horizontal-*.svg): the full symbol at the left and the wordmark
+ * at the right, the plate's centre on the middle of the letters.
+ */
+export const logoLockupHorizontal: LogoLockup = {
+  width: 1040.91,
+  height: 154.44,
+  symbol: {
+    translateX: -30.8,
+    translateY: -32.78,
+    scale: 2.2,
+  },
+  wordmark: {
+    translateX: 249.4,
+    translateY: 27.22,
+    scale: 1,
+  },
+}

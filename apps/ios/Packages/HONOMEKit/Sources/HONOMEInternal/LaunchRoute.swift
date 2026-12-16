@@ -10,7 +10,7 @@ public struct LaunchRoute: Equatable, Sendable {
   public enum Screen: Equatable, Sendable {
     /// The first page of a tab: `/`, `/taste`, `/friends`, `/search`.
     case tab(TabKey)
-    /// The paper alone, as the launch screen shows it: `/launch`.
+    /// The launch screen: `/launch`.
     case launch
     /// The development screen over the first page of 日々: `/developer`. Not a pattern of a
     /// stage; it lets an agent open the screen on the simulator without the icon's quick action.
@@ -116,7 +116,7 @@ public struct LaunchRoute: Equatable, Sendable {
   public var windowStart: WindowStart {
     switch screen {
     case .tab(let tab): WindowStart(screen: .tab(tab), showsGrain: showsGrain)
-    case .launch: WindowStart(screen: .launchPaper, showsGrain: showsGrain)
+    case .launch: WindowStart(screen: .launchScreen, showsGrain: showsGrain)
     case .developer:
       WindowStart(screen: .tab(.days), showsGrain: showsGrain, showsDeveloperScreen: true)
     }

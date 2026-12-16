@@ -120,3 +120,11 @@ export const bottomEdgeMin = space.space3
  * `regular` is the strip above the tab bar, `inline` the strip folded into the tab bar.
  */
 export const capsuleInset = { regular: 18, inline: 12 } as const
+
+/**
+ * Height of the wordmark HONOME at the top left of each tab's first page, in points: the height
+ * of the box of logo.ts `logoWordmark`. The lockup on the launch screen sets its wordmark at this
+ * height too, so that the logo keeps its size as the launch screen gives way to the first page.
+ * The same on every device, and it does not grow with the text.
+ */
+export const wordmarkHeight = 19

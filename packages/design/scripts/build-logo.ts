@@ -72,6 +72,60 @@ function parseWordmark(svg: string) {
 }
 
 /**
+ * Rounds a value read from the SVGs, so that sums of their decimals do not carry float noise.
+ * @param v - The value.
+ * @returns The value to 3 decimals.
+ */
+function round3(v: number): number {
+  return Math.round(v * 1000) / 1000
+}
+
+/**
+ * Extracts where the full symbol and the wordmark sit in a lockup, and checks that they are the
+ * same shapes as symbol-gold.svg and wordmark-gold.svg.
+ * @param svg - SVG source of the lockup.
+ * @param symbol - The full symbol, from symbol-gold.svg.
+ * @param wordmark - The wordmark, from wordmark-gold.svg.
+ * @returns The lockup's box, and the move and scale of the symbol's 100 x 100 box and of the
+ *   wordmark's box in it.
+ */
+function parseLockup(
+  svg: string,
+  symbol: ReturnType<typeof parseSymbol>,
+  wordmark: ReturnType<typeof parseWordmark>,
+) {
+  const box = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
+  const g = svg.match(
+    /<g transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)">/,
+  )
+  const w = svg.match(
+    /<path transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)" d="([^"]+)"/,
+  )
+  if (!box || !g || !w) throw new Error('lockup not understood')
+  if (JSON.stringify(parseSymbol(svg)) !== JSON.stringify(symbol))
+    throw new Error('the lockup draws another symbol than symbol-gold.svg')
+  if (w[4] !== wordmark.d)
+    throw new Error('the lockup draws another wordmark than wordmark-gold.svg')
+  // The lockup draws the letters at translate(tL) scale(sL); the wordmark's own box draws them
+  // at translate(tW) scale(sW). So the box sits at tL - (sL / sW) tW, scaled by sL / sW.
+  const scale = Number(w[3]) / wordmark.scale
+  return {
+    width: Number(box[1]),
+    height: Number(box[2]),
+    symbol: {
+      translateX: Number(g[1]),
+      translateY: Number(g[2]),
+      scale: Number(g[3]),
+    },
+    wordmark: {
+      translateX: round3(Number(w[1]) - scale * wordmark.translateX),
+      translateY: round3(Number(w[2]) - scale * wordmark.translateY),
+      scale: round3(scale),
+    },
+  }
+}
+
+/**
  * Extracts where the symbol sits on the app icon, and its colors.
  * @param svg - SVG source of the app icon.
  * @returns The icon's size, its ground, and the move, scale and color of the symbol on it.
@@ -99,6 +153,11 @@ const symbol = parseSymbol(read('symbol-gold.svg'))
 const simple = parseSymbol(read('symbol-simple-gold.svg'))
 const wordmark = parseWordmark(read('wordmark-gold.svg'))
 const appIcon = parseAppIcon(read('app-icon.svg'))
+const lockupHorizontal = parseLockup(
+  read('lockup-horizontal-gold.svg'),
+  symbol,
+  wordmark,
+)
 
 const body = `/**
  * Logo shapes, generated from docs/design/logo by scripts/build-logo.ts. Do not edit by hand.
@@ -138,6 +197,32 @@ export const logoWordmark = ${JSON.stringify(wordmark, null, 2)} as const
  * the plate's centre is the icon's centre.
  */
 export const logoAppIcon = ${JSON.stringify(appIcon, null, 2)} as const
+
+/**
+ * Where a part of a lockup sits: its own box moved by \`translateX\`, \`translateY\` and scaled
+ * by \`scale\`.
+ */
+export interface LogoPlacement {
+  readonly translateX: number
+  readonly translateY: number
+  readonly scale: number
+}
+
+/** A lockup of the symbol and the wordmark, in a box from (0, 0) the size of the drawing. */
+export interface LogoLockup {
+  readonly width: number
+  readonly height: number
+  /** Where the full symbol's 100 x 100 box sits. */
+  readonly symbol: LogoPlacement
+  /** Where the wordmark's box (\`logoWordmark.viewBox\`) sits. */
+  readonly wordmark: LogoPlacement
+}
+
+/**
+ * The horizontal lockup (lockup-horizontal-*.svg): the full symbol at the left and the wordmark
+ * at the right, the plate's centre on the middle of the letters.
+ */
+export const logoLockupHorizontal: LogoLockup = ${JSON.stringify(lockupHorizontal, null, 2)}
 `
 
 writeFileSync(out, body)

@@ -60,7 +60,7 @@ struct LaunchRouteTests {
     #expect(
       try LaunchRoute.parse("/friends?grain=0").windowStart
         == WindowStart(screen: .tab(.friends), showsGrain: false))
-    #expect(try LaunchRoute.parse("/launch").windowStart == WindowStart(screen: .launchPaper))
+    #expect(try LaunchRoute.parse("/launch").windowStart == WindowStart(screen: .launchScreen))
     let developer = try LaunchRoute.parse("/developer").windowStart
     #expect(developer == WindowStart(screen: .tab(.days), showsDeveloperScreen: true))
     #expect(developer.isPattern)

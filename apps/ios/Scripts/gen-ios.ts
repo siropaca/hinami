@@ -42,7 +42,12 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { writeColors } from './gen/colors.ts'
 import { fontProblems, fontsFolder, writeFonts } from './gen/fonts.ts'
 import { writeGrain } from './gen/grain.ts'
-import { iconFillProblem, writeIconLayers, writeWordmark } from './gen/logo.ts'
+import {
+  iconFillProblem,
+  writeIconLayers,
+  writeLockup,
+  writeWordmark,
+} from './gen/logo.ts'
 import {
   appIcons,
   emptyFolder,
@@ -74,6 +79,7 @@ function writePlain(out: Outputs): void {
   writeOut(join(assets, 'Contents.json'), contentsJson())
   writeColors(assets)
   writeWordmark(assets)
+  writeLockup(assets)
   writeGrain(assets)
   writeStrings(out.appGenerated)
   writeAppNames(out.configGenerated)

@@ -73,9 +73,9 @@ struct PageTitle: View {
 /// difference. It moves by an offset, which leaves the item's size alone: a padding would change
 /// the size, the bar would lay the item out again, and the measuring would not settle.
 struct LogoMark: View {
-  /// The height of the wordmark's box; its capitals are about 60% of it (the spec mock's
-  /// `tabWordmarkHeight`).
-  static let height: CGFloat = 19
+  /// The height of the wordmark's box, which the letters fill (layout.ts `wordmarkHeight`, as
+  /// the spec mock's).
+  static let height = Tokens.Layout.wordmarkHeight
   /// Width over height of the wordmark's drawing.
   private static let aspect: CGFloat = {
     let size = UIImage(resource: .logoWordmark).size

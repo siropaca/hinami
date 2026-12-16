@@ -57,6 +57,7 @@ public enum Tokens {
       public static let regular: CGFloat = 18
       public static let inline: CGFloat = 12
     }
+    public static let wordmarkHeight: CGFloat = 19
   }
 
   /// The type scale (type.ts `textStyles`); sizes in points at the default text size.

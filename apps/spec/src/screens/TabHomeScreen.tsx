@@ -1,7 +1,7 @@
 import { copy, type TabKey } from '@honome/copy'
 import { screenMargin } from '@honome/design'
 import { ScrollView, View } from 'react-native'
-import { tabWordmarkHeight, Wordmark } from '../components/Logo'
+import { Wordmark } from '../components/Logo'
 import { ReadOutOnly } from '../components/ReadOutOnly'
 import { Text } from '../components/Text'
 import { listPage, useScreen } from '../frame/screen'
@@ -62,7 +62,7 @@ export function TabHomeScreen({ tab }: { readonly tab: TabKey }) {
           justifyContent: 'center',
         }}
       >
-        <Wordmark height={tabWordmarkHeight} />
+        <Wordmark />
       </View>
     </View>
   )

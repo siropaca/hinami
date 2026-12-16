@@ -27,8 +27,9 @@
  * - The app opened by `-route` does not move, and writes the mark of the pattern shown
  *   (PatternShown.txt) after its first frame. The tool removes the mark before it opens the
  *   app, waits for it, and then for three screenshots in a row to be the same: the launch
- *   screen shows the paper alone, as `/launch` does, and cannot be told from the pattern by its
- *   pixels. Neither coming within 20 s fails the run, as does the app ending.
+ *   screen shows the lockup of the logo on the paper, as `/launch` does, and cannot be told
+ *   from the pattern by its pixels. Neither coming within 20 s fails the run, as does the app
+ *   ending.
  * - The path /app-icon is the home screen, in light above and dark below: both builds are put on
  *   it (other builds of the app, under other bundle IDs, are taken off first, so that there is
  *   one icon of each name), a UI test (ScreenshotTools.testShowHomeIcon) pages to their icons,

@@ -32,16 +32,6 @@ struct PaperBackground: View {
   }
 }
 
-/// The paper alone, as the launch screen shows it (Info.plist UILaunchScreen): the development
-/// build shows it for `-route /launch`, so that the launch screen can be taken as a pattern.
-struct LaunchPaper: View {
-  var body: some View {
-    Color.paper
-      .ignoresSafeArea()
-      .accessibilityHidden(true)
-  }
-}
-
 #Preview("The paper") {
   PaperBackground()
 }
@@ -49,8 +39,4 @@ struct LaunchPaper: View {
 #Preview("The paper without its grain") {
   PaperBackground()
     .environment(\.showsPaperGrain, false)
-}
-
-#Preview("The launch screen") {
-  LaunchPaper()
 }

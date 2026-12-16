@@ -35,6 +35,7 @@ import {
   stripTextCap,
   type TextStyleToken,
   textStyles,
+  wordmarkHeight,
 } from '@honome/design'
 import { num, swiftHeader, writeOut } from './output.ts'
 
@@ -151,6 +152,7 @@ export function tokensSwift(): string {
     screenMargin,
     bottomEdgeMin,
     capsuleInset,
+    wordmarkHeight,
   }
   const motion: ValueTree = {
     keepMotion: { ...keepMotion },
