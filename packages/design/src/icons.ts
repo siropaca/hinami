@@ -1,8 +1,8 @@
 /**
  * Icon symbols. On iOS the app draws the SF Symbol named in `sf` (Light weight, per docs/design/tokens.md).
  * On web and Android it draws the SVG below, drawn on a 24 x 24 grid in the same thin manner.
- * HONOME does not invent its own icons (stamps, the logo and the marks of the top kinds in
- * groupMarks.ts are the exception).
+ * HONOME does not invent its own icons (stamps, the logo, the hanko of the 好み tab and the
+ * marks of the top kinds in groupMarks.ts are the exception; their `sf` names a custom symbol).
  */
 
 /** One drawing element of an icon. Strokes use round caps and joins. */
@@ -73,13 +73,21 @@ export const icons = {
     sf: 'clock',
     elements: [c(12, 12, 8.5), p('M12 6.5v5.5l3.8 2.3')],
   },
-  /** Tab: 好み (a star: one's own ranks and likes gather here). */
+  /**
+   * Tab: 好み (a hanko with a knob over a line of paper: the likes stamped with 好みの印 and
+   * the しるし gather here; 作り手の判断、2026-12-16). SF Symbols has no such hanko, so this is
+   * HONOME's own drawing; on iOS it ships as a custom symbol made from it, like groupMarks.ts.
+   */
   taste: {
-    sf: 'star',
+    sf: 'honome.hanko',
     elements: [
       p(
-        'M12 3.2 14.7 8.8 20.9 9.7 16.4 14.1 17.5 20.3 12 17.4 6.5 20.3 7.6 14.1 3.1 9.7 9.3 8.8Z',
+        'M10.2 12V10.7C10.2 9.65 7.9 9.2 7.9 7.05C7.9 5.15 9.65 3.75 12 3.75C14.35 3.75 16.1 5.15 16.1 7.05C16.1 9.2 13.8 9.65 13.8 10.7V12',
       ),
+      p(
+        'M10.2 12H5.3Q4.5 12 4.5 12.8V16.7Q4.5 17.5 5.3 17.5H18.7Q19.5 17.5 19.5 16.7V12.8Q19.5 12 18.7 12H13.8',
+      ),
+      p('M3.75 20.25H20.25'),
     ],
   },
   /** Tab: 友だち. */
