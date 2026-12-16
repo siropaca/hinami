@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.honome.spec"
+      "bundleIdentifier": "dev.honome.spec"
     },
     "web": {
       "output": "single",
