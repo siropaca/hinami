@@ -1,0 +1,838 @@
+<!--
+  カルテの「技術」のタブの中身。エンジニアが tech.md の要点を、平易に書く。
+  - 最初の <p class="lead"> に結論を 1〜2 文で書く
+  - 要点ごとに <section> を 1 つ。見出し (h2) で要点を言い切る (「写真は、まず端末に置いてから送る」)
+  - 図は inline SVG を <figure> に入れ、<figcaption> に図が言っていることを 1 文で書く
+    スマホで読むので、幅 360 の viewBox で描き、流れは上から下へ並べる。文字は 14〜16 で、1 つの箱に 3〜8 字
+    線と文字は currentColor。目立たせる 1 か所だけ class="accent" (朱になる)。<svg> に role="img" と aria-label
+    矢印に意味があるときは、矢印の横に短い言葉を書く (「電波があるとき」)。marker の id は図ごとに変える (arrow-1, arrow-2)
+  - 専門の言葉は、使うならその場で言い換えを添える
+  - 決めてほしいことは stage.json の tech.asks に書き、ここには書かない
+  - このコメントは書き出すときに消える
+-->
+<p class="lead">
+  骨組みは iPhone の標準の部品で作り、Duo を開け閉めしたときの組み替えは OS
+  (iPhone の基本のソフト) に任せる。Apple の開発者の会員に申し込む前でも、Mac
+  から直接入れる無料の道で、段 0 の実機まで進められる。
+</p>
+
+<section>
+  <h2>
+    タブバーと帯は iPhone の標準の部品で作り、高さは OS の決まりに合わせる
+  </h2>
+  <figure>
+    <svg
+      viewBox="0 0 360 310"
+      role="img"
+      aria-label="モックは下の余白 22、タブバー 54、間 12、帯 54 で、画面の下の端から帯の上まで 142。標準の部品は下の余白 21、タブバー 62、間 8、帯 48 で 139"
+    >
+      <text
+        x="95"
+        y="30"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        モック
+      </text>
+      <text
+        class="accent"
+        x="265"
+        y="30"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        標準の部品
+      </text>
+      <rect
+        x="25"
+        y="60"
+        width="140"
+        height="65"
+        rx="16"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="95"
+        y="97"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        帯 54
+      </text>
+      <rect
+        x="25"
+        y="139"
+        width="140"
+        height="65"
+        rx="16"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="95"
+        y="176"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        タブバー 54
+      </text>
+      <text
+        x="95"
+        y="222"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        余白 22
+      </text>
+      <rect
+        x="195"
+        y="63"
+        width="140"
+        height="58"
+        rx="16"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="265"
+        y="97"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        帯 48
+      </text>
+      <rect
+        x="195"
+        y="130"
+        width="140"
+        height="75"
+        rx="20"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="265"
+        y="172"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        タブバー 62
+      </text>
+      <text
+        x="265"
+        y="222"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        余白 21
+      </text>
+      <line
+        x1="15"
+        y1="230"
+        x2="345"
+        y2="230"
+        stroke="currentColor"
+        stroke-dasharray="4 4"
+      />
+      <text
+        x="180"
+        y="250"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        画面の下の端
+      </text>
+      <text
+        x="95"
+        y="278"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        帯の上まで 142
+      </text>
+      <text
+        x="95"
+        y="300"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        (間 12 を含む)
+      </text>
+      <text
+        x="265"
+        y="278"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        帯の上まで 139
+      </text>
+      <text
+        x="265"
+        y="300"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        (間 8 を含む)
+      </text>
+    </svg>
+    <figcaption>
+      標準の部品では 2
+      つの高さがそろわないが、画面の下の端から帯の上までの高さは、モックとほとんど変わらない。
+    </figcaption>
+  </figure>
+  <p>
+    下のタブバーと、その上の「いまの食事の帯」は、iPhone
+    に用意された部品で作る。こうすると、Duo
+    で右の縦の帯へ移すこと、選んだタブの印が滑ること、文字をとても大きくしている人がタブを長押しすると大きく出すことを、OS
+    が受け持つ。
+  </p>
+  <p>
+    代わりに、高さはモックの 54pt (pt は画面の長さの単位で、54pt は約 9mm)
+    にそろわない。シミュレータ (Mac の上で iPhone をまねて動かす道具)
+    で測ると、タブバーは記号だけでも名前を添えても 62pt (約 10mm)、帯は 48pt (約
+    8mm) だった。タブバーの高さを変える手段は、Apple
+    の部品に用意されていない。図の数は、iPhone 16 Pro と同じ大きさの画面での高さ
+    (pt) で、写真が見える広さはほとんど変わらない。帯の ＋ は 36pt に小さくなり
+    (押せる広さは 44pt に広げる)、左右の余白は 16pt から 21pt に広がる。
+  </p>
+  <p>
+    標準の部品なので、OS
+    の更新でガラスの見た目や寸法が変わることがある。そのときは、モックのほうを
+    OS に合わせる。
+  </p>
+  <p>
+    タブはどの端末でも記号だけにする。ただし、文字を「さらに大きな文字」にしている人がタブを長押ししても、記号だけのタブでは名前が出なかった。そこで、その大きさのときだけ、記号の下に名前を出す。
+  </p>
+</section>
+
+<section>
+  <h2>Duo を開け閉めしても、選んだタブと読んでいた所はそのまま残る</h2>
+  <figure>
+    <svg
+      viewBox="0 0 360 260"
+      role="img"
+      aria-label="開いた画面で検索のタブを読み、閉じると、外の画面でも同じタブの同じ所が出る。タブバーは右へ移り、ロゴは左上に残る"
+    >
+      <defs>
+        <marker
+          id="arrow-1"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+        </marker>
+      </defs>
+      <rect
+        x="70"
+        y="10"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="34"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        開いた画面
+      </text>
+      <text
+        x="180"
+        y="55"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        検索を下まで読む
+      </text>
+      <line
+        x1="180"
+        y1="66"
+        x2="180"
+        y2="100"
+        stroke="currentColor"
+        marker-end="url(#arrow-1)"
+      />
+      <text x="192" y="88" font-size="14" fill="currentColor">閉じる</text>
+      <rect
+        class="accent"
+        x="70"
+        y="102"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <text
+        class="accent"
+        x="180"
+        y="126"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        外の画面
+      </text>
+      <text
+        class="accent"
+        x="180"
+        y="147"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        同じタブの同じ所
+      </text>
+      <line
+        x1="180"
+        y1="158"
+        x2="180"
+        y2="192"
+        stroke="currentColor"
+        marker-end="url(#arrow-1)"
+      />
+      <text x="192" y="180" font-size="14" fill="currentColor">
+        OS が組み替える
+      </text>
+      <rect
+        x="70"
+        y="194"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="218"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        タブバーは右へ
+      </text>
+      <text
+        x="180"
+        y="239"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        ロゴは左上のまま
+      </text>
+    </svg>
+    <figcaption>
+      Duo を閉じても、同じタブの同じ所から読み続けられる。
+    </figcaption>
+  </figure>
+  <p>
+    シミュレータで、開いた Duo
+    で検索のタブを下までスクロールしてから閉じると、外の画面でも検索のタブの同じ所が出た。タブバーと帯は
+    OS
+    が右の縦の帯と下へ移し、モックとほぼ同じ所に出た。ロゴは、開いた縦、横、閉じた外の画面のどれでも左上に残り、右の帯へは移らなかった。
+  </p>
+  <p>
+    閉じた外の画面では、下へスクロールすると、OS
+    がロゴの段を上へ隠し、上へ戻すと出した。iPhone では隠れない。段 0
+    のページは空でスクロールしないので、中身が入って流れる段 4 で、作り手の Duo
+    で見てから、OS に任せるかを決める。外の画面の時刻はカメラの穴の下 (上から約
+    90pt)
+    に出て、モックとほぼ合う。横にした本の形では、時刻は帯の上の端に出て、モックより上になる。時刻の場所は、段
+    0 の実機で、作り手の Duo で確かめる。
+  </p>
+</section>
+
+<section>
+  <h2>タブの記号、色、言葉は、モックと同じ元から作る</h2>
+  <figure>
+    <svg
+      viewBox="0 0 360 260"
+      role="img"
+      aria-label="モックと同じ元から、記号と色と言葉をアプリの部品に書き出す。変更のたびに CI が書き出し直し、違えば止める"
+    >
+      <defs>
+        <marker
+          id="arrow-2"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+        </marker>
+      </defs>
+      <rect
+        x="70"
+        y="10"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="34"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        モックと同じ元
+      </text>
+      <text
+        x="180"
+        y="55"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        記号・色・言葉
+      </text>
+      <line
+        x1="180"
+        y1="66"
+        x2="180"
+        y2="100"
+        stroke="currentColor"
+        marker-end="url(#arrow-2)"
+      />
+      <text x="192" y="88" font-size="14" fill="currentColor">書き出す</text>
+      <rect
+        x="70"
+        y="102"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="126"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        アプリの部品
+      </text>
+      <text
+        x="180"
+        y="147"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        専用の記号など
+      </text>
+      <line
+        x1="180"
+        y1="158"
+        x2="180"
+        y2="192"
+        stroke="currentColor"
+        marker-end="url(#arrow-2)"
+      />
+      <text x="192" y="180" font-size="14" fill="currentColor">変更のたび</text>
+      <rect
+        class="accent"
+        x="70"
+        y="194"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <text
+        class="accent"
+        x="180"
+        y="218"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        CI が確かめる
+      </text>
+      <text
+        class="accent"
+        x="180"
+        y="239"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        違えば止める
+      </text>
+    </svg>
+    <figcaption>元を 1 つにし、アプリの側がずれたら自動で気づく。</figcaption>
+  </figure>
+  <p>
+    iPhone のタブバーは、標準の記号の時計と 2 人を、塗りつぶした形に替えてしまう
+    (虫めがねは塗りの形がないので線のまま)。塗らない指定を 2
+    か所で試しても変わらず、線のはんこと虫めがねに、塗りの時計と 2
+    人が並んでしまう。そこで 4
+    つとも、モックと同じ線の形から専用の記号を作る。作った記号は、タブバーでも線のままモックと同じ形で並び、選んだタブでもはんこは塗られない。大分類の記号も同じ道で作る。
+  </p>
+  <p>
+    色と言葉も、モックと同じ元から書き出す。言葉の元は、仕様のモックの中から、モックと本番の両方が読む共有の置き場へ移す。CI
+    (変更のたびに自動でビルドとテストを流す仕組み)
+    が書き出し直し、手で直した所や書き出し忘れがあれば止める。CI は GitHub
+    の仕組みを使い、リポジトリ (コードの置き場) が公開なので費用はかからない。
+  </p>
+</section>
+
+<section>
+  <h2>申し込みの前は、Mac から直接、作り手の iPhone と Duo に入れる</h2>
+  <figure>
+    <svg
+      viewBox="0 0 360 260"
+      role="img"
+      aria-label="作り手の Mac の Xcode から、ケーブルか同じ Wi-Fi で iPhone 16 Pro と Duo に入れる。7 日たつと開かなくなり、入れ直せば戻る"
+    >
+      <defs>
+        <marker
+          id="arrow-3"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+        </marker>
+      </defs>
+      <rect
+        x="70"
+        y="10"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="34"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        作り手の Mac
+      </text>
+      <text
+        x="180"
+        y="55"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        Xcode
+      </text>
+      <line
+        x1="180"
+        y1="66"
+        x2="180"
+        y2="100"
+        stroke="currentColor"
+        marker-end="url(#arrow-3)"
+      />
+      <text x="192" y="88" font-size="14" fill="currentColor">
+        ケーブルか同じ Wi-Fi
+      </text>
+      <rect
+        x="70"
+        y="102"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="126"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        iPhone 16 Pro
+      </text>
+      <text
+        x="180"
+        y="147"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        と Duo
+      </text>
+      <line
+        x1="180"
+        y1="158"
+        x2="180"
+        y2="192"
+        stroke="currentColor"
+        marker-end="url(#arrow-3)"
+      />
+      <text x="192" y="180" font-size="14" fill="currentColor">7 日たつと</text>
+      <rect
+        class="accent"
+        x="70"
+        y="194"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <text
+        class="accent"
+        x="180"
+        y="218"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        開かなくなる
+      </text>
+      <text
+        class="accent"
+        x="180"
+        y="239"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        入れ直せば戻る
+      </text>
+    </svg>
+    <figcaption>無料の道では、7 日ごとに Mac から入れ直す。</figcaption>
+  </figure>
+  <p>
+    Apple の開発者の会員 (年 99 米ドル) に申し込む前でも、作り手の Apple ID
+    で使える無料の開発者の枠 (Personal Team) で、Mac の Xcode (Apple
+    のアプリを作る道具) から作り手の iPhone に入れられる。最初の 1 回だけ Mac
+    につなぎ、そのあとは同じ Wi-Fi にいれば入れられる見込みで、段 0
+    の実機で確かめる。
+  </p>
+  <p>
+    作り手が決めた進め方は「ipa (iPhone に入れるアプリの包み)
+    を直接入れる」だが、申し込みの前は ipa に書き出せないので、Mac
+    から直接入れる。TestFlight を通さずに作り手の iPhone
+    に入れる点は同じで、申し込んだあとは ipa の道に戻せる。
+  </p>
+  <p>
+    無料の道では、署名 (誰が作ったアプリかを iPhone が確かめる印) が 7
+    日で切れ、アプリが開かなくなる。Mac から入れ直せば、中のデータのまま開く。段
+    0 は記録がないので、これで足りる。段 2
+    から毎日の記録に使うと、署名が切れてから入れ直すまではアプリが開かず、その間の食事を記録できない。
+  </p>
+  <p>
+    無料の道では、1 台に入れられるアプリは 3
+    つまでなので、毎日使う版、開発用の版
+    (確かめのための機能を足した版。別のアプリとして並ぶので、入れ直しても毎日使う版の中身は残る)、試しのアプリの
+    3
+    つにする。版は、ほかの作業の途中の変更が混ざらないよう、保存した状態から作る。
+  </p>
+  <p>
+    申し込みが要るのは、7 日ごとの入れ直しをなくしたいとき、ipa
+    で入れたいとき、通知や購入のように会員だけの機能を使う段の実機の前になる。家族の
+    iPhone 16 は、家族に配る段 18 の前に iOS 27 にしてもらう。アプリは iOS 27
+    から動かすため。
+  </p>
+</section>
+
+<section>
+  <h2>本番のアプリの ID は、法人のチームで初めて登録する</h2>
+  <figure>
+    <svg
+      viewBox="0 0 360 260"
+      role="img"
+      aria-label="無料の道では仮の ID、有料の個人の会員では別の仮の ID を使い、本番の ID は法人のチームで初めて登録する"
+    >
+      <defs>
+        <marker
+          id="arrow-4"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+        </marker>
+      </defs>
+      <rect
+        x="70"
+        y="10"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="34"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        無料の道
+      </text>
+      <text
+        x="180"
+        y="55"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        仮の ID
+      </text>
+      <line
+        x1="180"
+        y1="66"
+        x2="180"
+        y2="100"
+        stroke="currentColor"
+        marker-end="url(#arrow-4)"
+      />
+      <text x="192" y="88" font-size="14" fill="currentColor">
+        申し込んだら
+      </text>
+      <rect
+        x="70"
+        y="102"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+      />
+      <text
+        x="180"
+        y="126"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        有料の個人
+      </text>
+      <text
+        x="180"
+        y="147"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        別の仮の ID
+      </text>
+      <line
+        x1="180"
+        y1="158"
+        x2="180"
+        y2="192"
+        stroke="currentColor"
+        marker-end="url(#arrow-4)"
+      />
+      <text x="192" y="180" font-size="14" fill="currentColor">
+        法人へ移すとき
+      </text>
+      <rect
+        class="accent"
+        x="70"
+        y="194"
+        width="220"
+        height="56"
+        rx="10"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <text
+        class="accent"
+        x="180"
+        y="218"
+        text-anchor="middle"
+        font-size="15"
+        fill="currentColor"
+      >
+        法人のチーム
+      </text>
+      <text
+        class="accent"
+        x="180"
+        y="239"
+        text-anchor="middle"
+        font-size="14"
+        fill="currentColor"
+      >
+        本番の ID
+      </text>
+    </svg>
+    <figcaption>
+      本番の ID は、個人の側で一度も使わずに、法人のチームで初めて登録する。
+    </figcaption>
+  </figure>
+  <p>
+    iPhone は、アプリを Bundle ID (アプリを見分ける ID) で見分け、ID は Apple
+    の開発者の登録の単位 (チーム) ごとに持つ。有料の個人の会員で登録した ID
+    は、期限で切れず、公開する前は法人のチームへ移せない。無料の道で使った ID
+    も、無料の枠からは消せず、使っているあいだはほかのチームから使えない。7
+    日で切れるとされているが、そのあと必ず空くとは言い切られていない。
+  </p>
+  <p>
+    そこで、個人の側では仮の ID だけを使い、本番の ID
+    は法人のチームで初めて登録する。チームが替わるたびに、iPhone
+    では別のアプリとして入り、ログインし直す。記録はサーバーにあるので、ログインし直せば戻る。送れていない記録や写真が
+    iPhone に残っているあいだは、替えない。
+  </p>
+</section>
+
+<section>
+  <h2>落ちたときの記録は、外の会社に送らず、iPhone の中で集める</h2>
+  <p>
+    アプリが落ちたときの記録は、iPhone に入っている仕組み (MetricKit)
+    で受け取り、外の会社の道具は入れない。記録は外の会社に渡さないという、データの決まりのとおりにする。版ごとに、落ちた所をコードの行に読み解く表を
+    Mac に残し、記録に入った版の番号でつなぐ。
+  </p>
+  <p>
+    段 0 にはサーバーがないので、記録は iPhone の中に書き、Mac
+    につないだときに取り出す。段 1
+    からは、自分たちのサーバーに送る。直接入れた版にもこの記録が届くかは文書に書かれていないので、段
+    0
+    の実機で、開発用の版だけにある「わざと落とす」操作で落とし、ホーム画面から開き直して確かめる。届かなければ、Mac
+    につないだときに iPhone の記録を読む。
+  </p>
+</section>
