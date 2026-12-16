@@ -9,7 +9,7 @@ import PackageDescription
 /// - HONOMEDomain: the rules (決まりの処理). packages/domain is their source of truth, and the
 ///   tests run the same shared cases (packages/*/cases) as the TypeScript side.
 /// - HONOMEShell: the frame of the app around its screens: the tabs, the state a window keeps,
-///   and how a window starts.
+///   how a window starts, and the ways it may turn.
 /// - HONOMEInternal: what only the development build uses: the launch route (`-route`). The app
 ///   of every day does not call it (the app reads it behind INTERNAL).
 /// - HONOMEDiagnostics: what the app keeps on the phone about itself: the builds opened on it and

@@ -35,8 +35,10 @@ struct RootView: View {
     .onAppear(perform: restore)
     .onChange(of: model.selectedTab) { save() }
     .onChange(of: model.paths) { save() }
-    .onChange(of: horizontalSizeClass) { Orientation.update() }
-    .onChange(of: verticalSizeClass) { Orientation.update() }
+    // Read once the window is first laid out too: a phone held on its side as the app opens has
+    // no size class to change from, and would otherwise open on its side.
+    .onChange(of: horizontalSizeClass, initial: true) { Orientation.update() }
+    .onChange(of: verticalSizeClass, initial: true) { Orientation.update() }
     .developerScreen(shownAtLaunch: start.showsDeveloperScreen)
   }
 
