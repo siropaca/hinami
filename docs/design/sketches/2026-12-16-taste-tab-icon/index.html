@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>好みのタブの記号 (使い捨て)</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #fff; color: #333; font-family: "Hiragino Sans", system-ui, sans-serif; }
+      h1 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+      p.lead { font-size: 13px; color: #666; margin: 0 0 20px; max-width: 760px; line-height: 1.6; }
+      .row { display: grid; grid-template-columns: 150px 120px 400px; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid #eee; }
+      .name { font-size: 15px; font-weight: 600; }
+      .idea { font-size: 12px; color: #666; margin-top: 4px; line-height: 1.5; }
+      .big { width: 96px; height: 96px; color: #5e574e; background: #f3eee6; padding: 12px; }
+      .small { display: flex; gap: 10px; align-items: center; margin-top: 6px; color: #5e574e; font-size: 11px; }
+      .bars { width: 400px; }
+      .half { position: relative; width: 400px; height: 98px; }
+      .half.light { background: #f3eee6; }
+      .half.dark { background: #1c1916; }
+      .cap { position: absolute; left: 20px; top: 22px; width: 360px; height: 54px; border-radius: 27px; }
+      .light .cap { background: #faf7f1; box-shadow: 0 1px 3px rgba(22, 19, 15, 0.06); }
+      .dark .cap { background: #2a2622; }
+      .pill { position: absolute; left: 9px; top: 5px; width: 72px; height: 44px; border-radius: 22px; }
+      .light .pill { background: #e8e5e0; }
+      .dark .pill { background: #3f3c38; }
+      .tab { position: absolute; top: 15px; width: 24px; height: 24px; }
+      .light .tab { color: #5e574e; }
+      .dark .tab { color: #9a9287; }
+      .light .tab.on { color: #8c7330; }
+      .dark .tab.on { color: #c9a961; }
+      body.one { padding: 0; }
+      .num { font-size: 22px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const data = [{"id": "star", "idea": "星 (いまのモック)", "elements": [{"el": "path", "d": "M12 3.2 14.7 8.8 20.9 9.7 16.4 14.1 17.5 20.3 12 17.4 6.5 20.3 7.6 14.1 3.1 9.7 9.3 8.8Z"}]}, {"id": "heart", "idea": "ハート", "elements": [{"el": "path", "d": "M12 20.3C12 20.3 3 15 3 9.2A4.7 4.7 0 0 1 12 6.9 4.7 4.7 0 0 1 21 9.2C21 15 12 20.3 12 20.3Z"}]}, {"id": "books", "idea": "本が並んだ棚、1 冊が傾いた形 (前の記号、books.vertical)", "elements": [{"el": "path", "d": "M3.5 20.5h17"}, {"el": "rect", "x": 5, "y": 6, "width": 3.6, "height": 14.5, "rx": 0.8}, {"el": "rect", "x": 10.2, "y": 4, "width": 3.6, "height": 16.5, "rx": 0.8}, {"el": "path", "d": "m15.6 7.4 3.4-1 3 13.8-3.4.8z"}]}, {"id": "f1-a", "idea": "横に広い低い丸のつまみを、短い首と薄い印面のある角形の台につないだ正面のスタンプ。", "elements": [{"el": "path", "d": "M10.2 14.5V11.8C10.2 10.95 9.6 10.65 8.8 10.05C8.15 9.55 7.85 8.9 7.85 7.6C7.85 5.25 9.75 4 12 4C14.25 4 16.15 5.25 16.15 7.6C16.15 8.9 15.85 9.55 15.2 10.05C14.4 10.65 13.8 10.95 13.8 11.8V14.5", "w": 1.5}, {"el": "path", "d": "M10.2 14.5H4.8Q4 14.5 4 15.3V19.2Q4 20 4.8 20H19.2Q20 20 20 19.2V15.3Q20 14.5 19.2 14.5H13.8", "w": 1.5}, {"el": "path", "d": "M4 17.5H20", "w": 1.0}]}, {"id": "f1-b", "idea": "少し高さのある丸いつまみを、同じ首・台・印面につないで握りの見え方を比べる正面のスタンプ。", "elements": [{"el": "path", "d": "M10.2 14.5V12.5C10.2 11.4 7.85 10.4 7.85 7.9C7.85 5.65 9.55 4 12 4C14.45 4 16.15 5.65 16.15 7.9C16.15 10.4 13.8 11.4 13.8 12.5V14.5", "w": 1.5}, {"el": "path", "d": "M10.2 14.5H4.8Q4 14.5 4 15.3V19.2Q4 20 4.8 20H19.2Q20 20 20 19.2V15.3Q20 14.5 19.2 14.5H13.8", "w": 1.5}, {"el": "path", "d": "M4 17.5H20", "w": 1.0}]}, {"id": "f2-a", "idea": "低く丸い握りと短い首のスタンプに、帯を入れず、離した紙の線を添えた形。", "elements": [{"el": "path", "d": "M10.2 12V10.7C10.2 9.65 7.9 9.2 7.9 7.05C7.9 5.15 9.65 3.75 12 3.75C14.35 3.75 16.1 5.15 16.1 7.05C16.1 9.2 13.8 9.65 13.8 10.7V12", "w": 1.5}, {"el": "path", "d": "M10.2 12H5.3Q4.5 12 4.5 12.8V16.7Q4.5 17.5 5.3 17.5H18.7Q19.5 17.5 19.5 16.7V12.8Q19.5 12 18.7 12H13.8", "w": 1.5}, {"el": "path", "d": "M3.75 20.25H20.25", "w": 1.5}]}, {"id": "f2-b", "idea": "同じ正面のスタンプに細い印面の帯を加え、下に離した紙の線を添えた形。", "elements": [{"el": "path", "d": "M10.2 12V10.7C10.2 9.65 7.9 9.2 7.9 7.05C7.9 5.15 9.65 3.75 12 3.75C14.35 3.75 16.1 5.15 16.1 7.05C16.1 9.2 13.8 9.65 13.8 10.7V12", "w": 1.5}, {"el": "path", "d": "M10.2 12H5.3Q4.5 12 4.5 12.8V16.7Q4.5 17.5 5.3 17.5H18.7Q19.5 17.5 19.5 16.7V12.8Q19.5 12 18.7 12H13.8", "w": 1.5}, {"el": "path", "d": "M4.5 15.1H19.5", "w": 1.0}, {"el": "path", "d": "M3.75 20.25H20.25", "w": 1.5}]}, {"id": "hanko-a", "idea": "丸い頭の細長い柄を傾け、手前に楕円の印面を見せた丸印。", "elements": [{"el": "path", "d": "M 9.9373 19.2379 L 5.1152 9.3511 C 3.3617 5.7559 12.3497 1.3722 14.1031 4.9674 L 18.9252 14.8541", "w": 1.5}, {"el": "path", "d": "M 9.9373 19.2379 C 8.3592 16.0022 17.3471 11.6185 18.9252 14.8541 C 20.5034 18.0898 11.5154 22.4735 9.9373 19.2379 Z ", "w": 1.5}], "shown": false}, {"id": "hanko-b", "idea": "平らな頭の木の柄と、厚みのある四角い印面を描いた角印。", "elements": [{"el": "path", "d": "M 5.4418 13.5735 L 9.5625 3.3745 Q 9.9371 2.4473 10.8643 2.8219 L 19.2089 6.1933 Q 20.1361 6.5679 19.7615 7.4951 L 15.6408 17.6942", "w": 1.5}, {"el": "path", "d": "M 5.4418 13.5735 L 12.2177 14.1541 L 15.6408 17.6942 L 8.4903 18.0408 Z ", "w": 1.5}, {"el": "path", "d": "M 5.4418 13.5735 L 4.1307 16.8186 L 7.1792 21.2859 L 14.3297 20.9393 L 15.6408 17.6942", "w": 1.5}, {"el": "path", "d": "M 8.4903 18.0408 L 7.1792 21.2859", "w": 1.5}], "shown": false}, {"id": "hanko-c", "idea": "丸い頭の柄を立て、楕円の印面に短い刻線を添えた丸印。", "elements": [{"el": "path", "d": "M 6 17.4988 L 6 5.9987 Q 6 2.9987 9 2.9987 L 15 2.9987 Q 18 2.9987 18 5.9987 L 18 17.4988", "w": 1.5}, {"el": "path", "d": "M 6 17.4988 C 6 12.8287 18 12.8287 18 17.4988 C 18 22.1688 6 22.1688 6 17.4988 Z ", "w": 1.5}, {"el": "path", "d": "M 11.5 17 L 12.5 18", "w": 1.2}], "shown": false}, {"id": "hanko-d", "idea": "斜めに持ち上げた小さな角印に、押したあとを表す四角い印影を添えた形。", "elements": [{"el": "path", "d": "M 7.6667 11.8333 L 11.6667 2.8333 Q 12.1667 1.8333 13.1667 2.3333 L 17.6667 4.3333 Q 18.6667 4.8333 18.1667 5.8333 L 14.1667 14.8333", "w": 1.5}, {"el": "path", "d": "M 7.6667 11.8333 L 11.6667 10.8333 L 15.6667 12.8333 L 14.1667 14.8333 Z ", "w": 1.5}, {"el": "path", "d": "M 5.6667 18.8333 L 11.6667 18.8333 L 11.6667 21.8333 L 5.6667 21.8333 Z ", "w": 1.5}], "shown": false}, {"id": "imprint-a", "idea": "正方形の角印に、向かい合う二つの折れ線を刻んだ印影。", "elements": [{"el": "rect", "x": 4, "y": 4, "width": 16, "height": 16, "rx": 0.6}, {"el": "path", "d": "M8 8h3v8", "w": 1.5}, {"el": "path", "d": "M16 8v8h-2", "w": 1.5}], "shown": false}, {"id": "imprint-b", "idea": "横長の角印に、左右で折れる二本の線を刻んだ印影。", "elements": [{"el": "rect", "x": 3, "y": 5, "width": 18, "height": 14, "rx": 0.5}, {"el": "path", "d": "M7 9v6h3", "w": 1.5}, {"el": "path", "d": "M13 9h4v6", "w": 1.5}], "shown": false}, {"id": "imprint-c", "idea": "縦長の小判形に、一本線と鉤形の線を収めた印影。", "elements": [{"el": "path", "d": "M12 3C7.5 3 5 6.5 5 12S7.5 21 12 21s7-3.5 7-9-2.5-9-7-9Z", "w": 1.5}, {"el": "path", "d": "M9 8v8", "w": 1.5}, {"el": "path", "d": "M12.5 8H15v8h-2.5", "w": 1.5}], "shown": false}, {"id": "imprint-d", "idea": "正方形の角印に、段状の線と下側の折れ線を刻んだ印影。", "elements": [{"el": "rect", "x": 4, "y": 4, "width": 16, "height": 16, "rx": 0.4}, {"el": "path", "d": "M8 8h8v3h-4", "w": 1.5}, {"el": "path", "d": "M8 12v4h8", "w": 1.5}], "shown": false}, {"id": "press-a", "idea": "円筒の印鑑を紙にまっすぐ押し付け、接地した縁を見せた形。", "elements": [{"el": "path", "d": "M7 5 Q7 3 10 3 Q13 3 13 5 L13 17 Q10 19 7 17 Z", "w": 1.5}, {"el": "path", "d": "M7 6 Q10 8 13 6", "w": 1.5}, {"el": "path", "d": "M7 14 Q10 16 13 14", "w": 1.5}, {"el": "path", "d": "M3 17 L7 17 M13 17 L21 17 L21 21 L3 21 L3 17", "w": 1.5}], "shown": false}, {"id": "press-b", "idea": "斜めに持ち上げた丸い印鑑と、押したばかりの角印を並べた形。", "elements": [{"el": "path", "d": "M3.1667 6.6667 Q2.1667 4.6667 4.1667 3.6667 Q6.1667 2.6667 7.1667 4.6667 L12.1667 13.6667 Q13.1667 15.6667 11.1667 16.6667 Q9.1667 17.6667 8.1667 15.6667 Z", "w": 1.5}, {"el": "path", "d": "M3.1667 6.6667 Q5.1667 7.6667 7.1667 4.6667", "w": 1.5}, {"el": "path", "d": "M6.6667 12.9667 Q8.6667 13.9667 10.6667 10.9667", "w": 1.5}, {"el": "path", "d": "M16.1667 13.6667 L21.1667 13.6667 L21.1667 20.6667 L14.1667 20.6667 L14.1667 18.6667", "w": 1.5}, {"el": "path", "d": "M17.1667 16.6667 L18.1667 17.6667", "w": 1.5}], "shown": false}, {"id": "press-c", "idea": "紙の上の角印の隣に、押し終えて立てた円筒の印鑑を描いた形。", "elements": [{"el": "path", "d": "M2.5 4.5 Q2.5 2.5 5.5 2.5 Q8.5 2.5 8.5 4.5 L8.5 15.5 Q5.5 17.5 2.5 15.5 Z", "w": 1.5}, {"el": "path", "d": "M2.5 5.5 Q5.5 7.5 8.5 5.5", "w": 1.5}, {"el": "path", "d": "M2.5 12.5 Q5.5 14.5 8.5 12.5", "w": 1.5}, {"el": "path", "d": "M12.5 11.5 L19.5 11.5 L19.5 18.5 L12.5 18.5 Z", "w": 1.5}, {"el": "path", "d": "M15.5 14.5 L16.5 15.5", "w": 1.5}, {"el": "path", "d": "M2.5 21.5 L21.5 21.5", "w": 1.5}], "shown": false}, {"id": "press-d", "idea": "印鑑を斜めに紙へ押し、印面が紙に触れる瞬間を描いた形。", "elements": [{"el": "path", "d": "M9.5 4.5 Q11.5 2.5 13.5 4.5 Q15.5 6.5 13.5 8.5 L7.5 14.5 Q5.5 16.5 3.5 14.5 Q1.5 12.5 3.5 10.5 Z", "w": 1.5}, {"el": "path", "d": "M9.5 4.5 Q9.5 8.5 13.5 8.5", "w": 1.5}, {"el": "path", "d": "M5.5 8.5 Q5.5 12.5 9.5 12.5", "w": 1.5}, {"el": "path", "d": "M3.5 14.5 L3.5 20.5 L21.5 20.5 L21.5 14.5 L12.5 14.5", "w": 1.5}, {"el": "path", "d": "M13.5 17.5 L17.5 17.5", "w": 1.5}], "shown": false}, {"id": "front-a", "idea": "丸い握りと短い首を、角のある横長の台につないだ基本形。", "elements": [{"el": "path", "d": "M9.5 14V12C9.5 10.6 8 10 8 7.5C8 5.29 9.79 3.5 12 3.5C14.21 3.5 16 5.29 16 7.5C16 10 14.5 10.6 14.5 12V14", "w": 1.5}, {"el": "path", "d": "M9.5 14H4.2Q3.5 14 3.5 14.7V19.8Q3.5 20.5 4.2 20.5H19.8Q20.5 20.5 20.5 19.8V14.7Q20.5 14 19.8 14H14.5", "w": 1.5}, {"el": "path", "d": "M3.5 18H20.5", "w": 1.5}], "shown": false}, {"id": "front-b", "idea": "縦に丸い握りと太い首に、浅い角丸の台と印面の帯を合わせた形。", "elements": [{"el": "path", "d": "M9.5 14V12.1C9.5 10.6 8.5 10 8.5 7.4C8.5 5.05 9.95 3.5 12 3.5C14.05 3.5 15.5 5.05 15.5 7.4C15.5 10 14.5 10.6 14.5 12.1V14", "w": 1.5}, {"el": "path", "d": "M9.5 14H4.2Q3.5 14 3.5 14.7V19.8Q3.5 20.5 4.2 20.5H19.8Q20.5 20.5 20.5 19.8V14.7Q20.5 14 19.8 14H14.5", "w": 1.5}, {"el": "path", "d": "M3.5 18H20.5", "w": 1.5}], "shown": false}, {"id": "front-c", "idea": "横にふくらむ丸い握りと短い首で、幅広い台を支える形。", "elements": [{"el": "path", "d": "M9.3 14V11.7C9.3 10.4 7.5 10 7.5 7.3C7.5 5.1 9.5 3.5 12 3.5C14.5 3.5 16.5 5.1 16.5 7.3C16.5 10 14.7 10.4 14.7 11.7V14", "w": 1.5}, {"el": "path", "d": "M9.3 14H4.2Q3.5 14 3.5 14.7V19.8Q3.5 20.5 4.2 20.5H19.8Q20.5 20.5 20.5 19.8V14.7Q20.5 14 19.8 14H14.7", "w": 1.5}, {"el": "path", "d": "M3.5 18H20.5", "w": 1.5}], "shown": false}, {"id": "front-d", "idea": "小ぶりな丸い握りと台の上の短い受けで、事務用スタンプの形を強めた形。", "elements": [{"el": "path", "d": "M9.6 13V11.6C9.6 10.3 8.4 9.7 8.4 7.2C8.4 5.16 10.01 3.5 12 3.5C13.99 3.5 15.6 5.16 15.6 7.2C15.6 9.7 14.4 10.3 14.4 11.6V13L15.5 14H8.5Z", "w": 1.5}, {"el": "path", "d": "M8.5 14H4.2Q3.5 14 3.5 14.7V19.8Q3.5 20.5 4.2 20.5H19.8Q20.5 20.5 20.5 19.8V14.7Q20.5 14 19.8 14H15.5", "w": 1.5}, {"el": "path", "d": "M3.5 18H20.5", "w": 1.5}], "shown": false}, {"id": "tilted-a", "idea": "右へ25度傾けた卵形の握りに、短い首と角ばった台、印面の帯をつないだ案。", "elements": [{"el": "path", "d": "M10.54462 11.24238 C11.65763 9.94032 12.53814 9.13686 12.44339 7.17044 C12.34215 1.96353 15.71569 2.32259 17.37771 3.09760 C19.03972 3.87261 21.48325 6.22609 17.42945 9.49547 C15.86218 10.68688 15.81267 11.87784 15.53067 13.56741", "w": 1.5}, {"el": "path", "d": "M6.38957 9.30485 L19.68571 15.50494 L17.74818 19.65998 L4.45204 13.45989 Z", "w": 1.5}, {"el": "path", "d": "M5.28305 13.84740 L4.31429 15.92492 L15.94841 21.35000 L16.91717 19.27248", "w": 1.5}], "shown": false}, {"id": "tilted-b", "idea": "左へ28度傾けた丸く幅のある握りで、押し込む直前の姿勢を表した案。", "elements": [{"el": "path", "d": "M8.37867 13.61288 C8.41893 11.91421 8.21920 10.55280 6.88051 10.00664 C2.48373 8.04646 3.64222 4.70492 6.33912 3.27095 C9.03603 1.83698 12.45411 2.74511 11.62053 7.48633 C11.32473 8.90156 12.34170 9.82843 13.77248 10.74494", "w": 1.5}, {"el": "path", "d": "M4.53762 15.65520 L17.61353 8.70262 L19.78621 12.78884 L6.71030 19.74143 Z", "w": 1.5}, {"el": "path", "d": "M7.52754 19.30689 L8.61389 21.35000 L20.05531 15.26649 L18.96896 13.22338", "w": 1.5}], "shown": false}, {"id": "tilted-c", "idea": "右へ33度傾けた球形の握りと太めの首で、押した後に持ち上げる動きを表した案。", "elements": [{"el": "path", "d": "M10.71895 10.25673 L13.05604 8.39339 C14.07015 7.69953 12.97173 5.74648 14.10427 4.00252 C16.31788 0.59386 22.02541 4.30037 19.81180 7.70903 C18.67925 9.45299 16.44829 9.24391 16.22689 10.45256 L15.47522 13.34549", "w": 1.5}, {"el": "path", "d": "M6.75539 7.68277 L19.43878 15.91946 L16.86482 19.88301 L4.18143 11.64633 Z", "w": 1.5}, {"el": "path", "d": "M4.97414 12.16112 L3.68716 14.14290 L14.78512 21.35000 L16.07210 19.36822", "w": 1.5}], "shown": false}, {"id": "tilted-d", "idea": "左へ22度傾けた縦長の握りに広い台を合わせ、構えた姿を表した案。", "elements": [{"el": "path", "d": "M8.36833 13.77972 C8.54603 11.55412 8.71097 10.50848 6.88494 8.89664 C3.26688 5.75712 5.24938 3.87923 7.26926 3.06315 C9.28915 2.24706 12.01972 2.22074 11.59800 6.99244 C11.40415 9.42037 12.24916 10.05796 13.92302 11.53548", "w": 1.5}, {"el": "path", "d": "M4.41272 15.37789 L17.87863 9.93731 L19.57881 14.14541 L6.11290 19.58599 Z", "w": 1.5}, {"el": "path", "d": "M6.95452 19.24595 L7.80461 21.35000 L19.58728 16.58949 L18.73719 14.48545", "w": 1.5}], "shown": false}, {"id": "ato-a", "idea": "正面のスタンプの下に短い横線を添え、押した跡を最少の線で表す。", "elements": [{"el": "path", "d": "M9.5 12 L10 9 C10 8 8.5 7.5 8.5 6 C8.5 2 15.5 2 15.5 6 C15.5 7.5 14 8 14 9 L14.5 12", "w": 1.5}, {"el": "path", "d": "M5 12 H19 Q20 12 20 13 V17.5 H4 V13 Q4 12 5 12 Z", "w": 1.5}, {"el": "path", "d": "M4 15.0 H20", "w": 1.5}, {"el": "path", "d": "M8 21 H16", "w": 1.5}], "shown": false}, {"id": "ato-b", "idea": "スタンプの下に左右の小さな角を添え、横長の押した跡を示す。", "elements": [{"el": "path", "d": "M9.5 12 L10 9 C10 8 8.5 7.5 8.5 6 C8.5 2 15.5 2 15.5 6 C15.5 7.5 14 8 14 9 L14.5 12", "w": 1.5}, {"el": "path", "d": "M5 12 H19 Q20 12 20 13 V17.5 H4 V13 Q4 12 5 12 Z", "w": 1.5}, {"el": "path", "d": "M4 15.0 H20", "w": 1.5}, {"el": "path", "d": "M4 20 V21 H7 M17 21 H20 V20", "w": 1.5}], "shown": false}, {"id": "ato-c", "idea": "スタンプの右下に一つの角を置き、隣に押された印の端を見せる。", "elements": [{"el": "path", "d": "M6.5 12 L7 9 C7 8 5.5 7.5 5.5 6 C5.5 2 12.5 2 12.5 6 C12.5 7.5 11 8 11 9 L11.5 12", "w": 1.5}, {"el": "path", "d": "M4 12 H14 Q15 12 15 13 V18 H3 V13 Q3 12 4 12 Z", "w": 1.5}, {"el": "path", "d": "M3 15.5 H15", "w": 1.5}, {"el": "path", "d": "M18 21 H21 V18", "w": 1.5}], "shown": false}, {"id": "ato-d", "idea": "横に長い紙の線の上へスタンプを構え、押す動作を表す。", "elements": [{"el": "path", "d": "M9.5 12 L10 9 C10 8 8.5 7.5 8.5 6 C8.5 2 15.5 2 15.5 6 C15.5 7.5 14 8 14 9 L14.5 12", "w": 1.5}, {"el": "path", "d": "M5 12 H19 Q20 12 20 13 V18.5 H4 V13 Q4 12 5 12 Z", "w": 1.5}, {"el": "path", "d": "M4 16.0 H20", "w": 1.5}, {"el": "path", "d": "M3 21 H21", "w": 1.5}], "shown": false}];
+      const fixed = {
+        days: [{ el: "circle", cx: 12, cy: 12, r: 8.5 }, { el: "path", d: "M12 6.5v5.5l3.8 2.3" }],
+        friends: [
+          { el: "circle", cx: 9, cy: 9, r: 3.2 },
+          { el: "path", d: "M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" },
+          { el: "circle", cx: 16.5, cy: 9.5, r: 2.6, w: 1.4 },
+          { el: "path", d: "M16 14.2c2.4 0 4 1.5 4.6 4.3", w: 1.4 },
+        ],
+        search: [
+          { el: "circle", cx: 10.5, cy: 10.5, r: 6, w: 1.8 },
+          { el: "path", d: "m15 15 5 5", w: 1.8 },
+        ],
+      };
+      function svg(elements, size) {
+        const parts = elements.map((e) => {
+          const w = e.w ?? 1.5;
+          const paint = e.fill
+            ? 'fill="currentColor" stroke="none"'
+            : 'fill="none" stroke="currentColor" stroke-width="' + w + '"';
+          if (e.el === "circle") return '<circle cx="' + e.cx + '" cy="' + e.cy + '" r="' + e.r + '" ' + paint + "/>";
+          if (e.el === "rect")
+            return '<rect x="' + e.x + '" y="' + e.y + '" width="' + e.width + '" height="' + e.height + '" rx="' + (e.rx ?? 0) + '" ' + paint + "/>";
+          return '<path d="' + e.d + '" ' + paint + "/>";
+        });
+        return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" stroke-linecap="round" stroke-linejoin="round">' + parts.join("") + "</svg>";
+      }
+      function half(theme, taste) {
+        const icons = [fixed.days, taste, fixed.friends, fixed.search];
+        const tabs = icons
+          .map((els, i) => '<div class="tab' + (i === 0 ? " on" : "") + '" style="left:' + (33 + i * 90) + 'px">' + svg(els, 24) + "</div>")
+          .join("");
+        return '<div class="half ' + theme + '"><div class="cap"><div class="pill"></div>' + tabs + "</div></div>";
+      }
+      function bars(c) {
+        return '<div class="bars">' + half("light", c.elements) + half("dark", c.elements) + "</div>";
+      }
+      const find = (id) => data.find((c) => c.id === id);
+      const q = new URLSearchParams(location.search);
+      const root = document.getElementById("root");
+      if (q.get("one")) {
+        document.body.className = "one";
+        root.innerHTML = bars(find(q.get("one")));
+      } else if (q.get("test")) {
+        root.innerHTML = q
+          .get("test")
+          .split(",")
+          .map((id, i) => '<div class="row" style="grid-template-columns:60px 400px"><div class="num">' + (i + 1) + "</div>" + bars(find(id)) + "</div>")
+          .join("");
+      } else {
+        const show = (q.get("ids") ?? data.filter((c) => c.shown !== false).map((c) => c.id).join(",")).split(",");
+        root.innerHTML =
+          '<h1>好みのタブの記号</h1><p class="lead">タブバーの左から 2 番目 (好み) の記号の候補。いまのモックの星、ハート、前の記号の本の棚と、握りのあるスタンプ (はんこ) の仕上げの案を並べる。スタンプは Codex が描き、観点の違うデザイナー 2 人のレビューを受けて仕上げた。タブバーは見本どおり 24pt で、上が明るい紙面、下が暗い紙面。</p>' +
+          show
+            .map((id) => {
+              const c = find(id);
+              return (
+                '<div class="row"><div><div class="name">' + (c.label ?? c.id) + '</div><div class="idea">' + c.idea + "</div></div>" +
+                '<div><div class="big">' + svg(c.elements, 96) + '</div><div class="small">17pt ' + svg(c.elements, 17) + "</div></div>" +
+                bars(c) + "</div>"
+              );
+            })
+            .join("");
+      }
+    </script>
+  </body>
+</html>
