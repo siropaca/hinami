@@ -1,3 +1,4 @@
+import { copy } from '@honome/copy'
 import { Fragment } from 'react'
 import {
   Image,
@@ -14,7 +15,6 @@ import Svg, {
   Stop,
   Image as SvgImage,
 } from 'react-native-svg'
-import { copy } from '../copy'
 import { labels } from '../frame/labels'
 import { useScreen } from '../frame/screen'
 import { useStatusBarStyle } from '../frame/statusBar'

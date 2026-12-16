@@ -1,9 +1,9 @@
+import { copy } from '@honome/copy'
 import { capsuleInset } from '@honome/design'
 import { Pressable, View } from 'react-native'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'
 import { Text } from '../components/Text'
-import { copy } from '../copy'
 import { useTheme } from '../theme/theme'
 
 /** How much shorter the gold ＋ is than the strip it sits in: it keeps 6pt to the strip's edge. */

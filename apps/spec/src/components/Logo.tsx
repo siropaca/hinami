@@ -1,6 +1,6 @@
+import { copy } from '@honome/copy'
 import { logoWordmark } from '@honome/design'
 import Svg, { Path } from 'react-native-svg'
-import { copy } from '../copy'
 import { useTheme } from '../theme/theme'
 
 /** Props of Wordmark. */

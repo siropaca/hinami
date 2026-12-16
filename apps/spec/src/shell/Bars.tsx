@@ -1,5 +1,5 @@
+import type { TabKey } from '@honome/copy'
 import { View } from 'react-native'
-import type { TabKey } from '../copy'
 import { useScreen } from '../frame/screen'
 import { type BarFrame, stripFrame, tabBarFrame } from './barLayout'
 import { Strip } from './Strip'

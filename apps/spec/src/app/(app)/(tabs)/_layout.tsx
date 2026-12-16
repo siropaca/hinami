@@ -1,3 +1,4 @@
+import type { TabKey } from '@honome/copy'
 import { useRouter, useSegments } from 'expo-router'
 import {
   TabList,
@@ -6,7 +7,6 @@ import {
   TabTrigger,
   useTabTrigger,
 } from 'expo-router/ui'
-import type { TabKey } from '../../../copy'
 import { Bars } from '../../../shell/Bars'
 
 /** The route group of each tab: the name its trigger is registered by. */

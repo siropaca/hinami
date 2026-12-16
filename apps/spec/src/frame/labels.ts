@@ -4,7 +4,7 @@ import type { TextChoice, ThemeChoice } from './settings'
 
 /**
  * Words of the mock's own tools: the switches of the desk view and the gallery. They are not
- * the app's words (copy.ts) and are not handed to the iOS app.
+ * the app's words (@honome/copy) and are not handed to the iOS app.
  */
 export const labels = {
   device: '端末',

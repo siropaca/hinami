@@ -1,9 +1,9 @@
+import { copy, type TabKey } from '@honome/copy'
 import { type IconName, palettes } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'
-import { copy, type TabKey } from '../copy'
 import { useTheme } from '../theme/theme'
 import { sideTabBarWidth, sideTabHeight, tabBarHeight } from './barLayout'
 
