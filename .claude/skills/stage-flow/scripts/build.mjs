@@ -60,12 +60,183 @@ export function readStage(dir) {
 }
 
 /**
+ * A pattern of the mock, as stage.json writes it (mock.groups[].shots[]).
+ * @typedef {object} Shot
+ * @property {string} id the pattern's id, also the name of its shots
+ * @property {string} [path] the path the pattern opens at, with its query (`/taste?theme=dark`)
+ * @property {string} [device] a key of DEVICES
+ * @property {string} [theme] light or dark
+ * @property {number} [wait] more time to give the screen before it is taken, in milliseconds
+ * @property {string} [caption] one line shown under the shots
+ */
+
+/**
+ * Screen sizes in points, from docs/adr/0005-devices-and-layouts.md. Both shooters take their
+ * shots at SCALE times these: shoot.mjs from the spec mock, apps/ios/Scripts/shoot-ios.ts from
+ * the iOS app.
+ * @type {Readonly<Record<string, { readonly width: number, readonly height: number }>>}
+ */
+export const DEVICES = {
+  phone: { width: 393, height: 852 },
+  pro: { width: 402, height: 874 },
+  se: { width: 375, height: 667 },
+  max: { width: 440, height: 956 },
+  'duo-outer': { width: 466, height: 678 },
+  'duo-open': { width: 669, height: 951 },
+  'duo-book': { width: 951, height: 669 },
+}
+/** How many pixels a shot has for each point of its device. */
+export const SCALE = 2
+/** The text sizes of the spec mock (apps/spec/src/theme/textSize.ts); `l` is the default. */
+export const TEXT_SIZES = [
+  'xs',
+  's',
+  'm',
+  'l',
+  'xl',
+  'xxl',
+  'xxxl',
+  'ax1',
+  'ax2',
+  'ax3',
+  'ax4',
+  'ax5',
+]
+/** The themes a shot can ask for; light is the default. */
+export const THEMES = ['light', 'dark']
+
+/**
+ * What a shot asks of the screen it is taken on. Read in one place (shotSettings) for both
+ * shooters, so that the mock and the iOS app are taken the same way.
+ * @typedef {object} ShotSettings
+ * @property {string} id the pattern's id
+ * @property {string} path the path with its query, opened as it is
+ * @property {string} route the path without its query (`/taste`)
+ * @property {string} device a key of DEVICES
+ * @property {string} theme light or dark
+ * @property {string} text a text size of TEXT_SIZES
+ * @property {number | undefined} wait the time to give the screen before it is taken, in
+ *   milliseconds, when the shot sets it
+ */
+
+/**
+ * Reads what a shot asks of the screen: its device, theme and text size. The device and the
+ * theme may be written as the shot's field, in the path's query, or both (stage.json writes
+ * both, so that the mock page and the shooter agree); when both are written they must agree.
+ * The text size is read from the query alone (`text=xxxl`).
+ * @param {Shot} shot a shot of stage.json, with a path
+ * @returns {ShotSettings} the settings
+ * @throws {Error} when a value is unknown, or the field and the query disagree
+ */
+export function shotSettings(shot) {
+  if (!shot.path) throw new Error(`${shot.id}: no path`)
+  const mark = shot.path.indexOf('?')
+  const route = mark < 0 ? shot.path : shot.path.slice(0, mark)
+  const query = new URLSearchParams(mark < 0 ? '' : shot.path.slice(mark + 1))
+  /**
+   * Reads a setting written as a field, in the query, or both.
+   * @param {'device' | 'theme'} key the setting
+   * @param {string} fallback the value when neither writes it
+   * @returns {string} the value
+   */
+  const either = (key, fallback) => {
+    const field = shot[key]
+    const queried = query.get(key) ?? undefined
+    if (field !== undefined && queried !== undefined && field !== queried)
+      throw new Error(
+        `${shot.id}: ${key} is "${field}" but the path says ${key}=${queried}`,
+      )
+    return field ?? queried ?? fallback
+  }
+  const device = either('device', 'phone')
+  if (!Object.hasOwn(DEVICES, device))
+    throw new Error(`${shot.id}: unknown device "${device}"`)
+  const theme = either('theme', 'light')
+  if (!THEMES.includes(theme))
+    throw new Error(`${shot.id}: unknown theme "${theme}"`)
+  const text = query.get('text') ?? 'l'
+  if (!TEXT_SIZES.includes(text))
+    throw new Error(`${shot.id}: unknown text size "${text}"`)
+  return {
+    id: shot.id,
+    path: shot.path,
+    route,
+    device,
+    theme,
+    text,
+    wait: shot.wait,
+  }
+}
+
+/**
  * Lists every shot of the mock in order.
  * @param {Record<string, any>} stage stage data
- * @returns {Array<Record<string, any>>} shots
+ * @returns {Shot[]} shots
  */
 export function allShots(stage) {
   return (stage.mock?.groups ?? []).flatMap((g) => g.shots ?? [])
+}
+
+/**
+ * The shots to take, in the order of stage.json: every shot with a path, or only those of the
+ * ids given.
+ * @param {Record<string, any>} stage stage data
+ * @param {readonly string[]} ids the ids to take; none takes every shot
+ * @returns {ShotSettings[]} the shots and what they ask of the screen
+ * @throws {Error} when an id names no shot with a path, a shot's settings cannot be read, or
+ *   there is nothing to take
+ */
+export function pickShots(stage, ids) {
+  const shots = allShots(stage).filter((s) => s.path)
+  const missing = ids.filter((id) => !shots.some((s) => s.id === id))
+  if (missing.length)
+    throw new Error(`no shot with a path named ${missing.join(', ')}`)
+  const picked = shots
+    .filter((s) => ids.length === 0 || ids.includes(s.id))
+    .map(shotSettings)
+  if (!picked.length) throw new Error('no shots with a path in stage.json')
+  return picked
+}
+
+/**
+ * Reads a shooter's command line: the stage (its number or folder), then the ids of the shots
+ * to take (none takes them all), and the options. Both shooters read it the same way
+ * (`<stage> [id ...]`). An option the shooter does not know is refused, so that a misspelt one
+ * does not quietly take every shot.
+ * @param {readonly string[]} args the arguments
+ * @param {{ values?: readonly string[], flags?: readonly string[] }} [known] the options that
+ *   take a value (`--base <url>`), and those that do not (`--no-build`)
+ * @returns {{ stage: string, ids: string[], values: Record<string, string>, flags: string[] }}
+ *   what it asks for
+ * @throws {Error} when the stage is missing, an option is unknown, or a value is missing
+ */
+export function parseShootArgs(args, known = {}) {
+  const values = known.values ?? []
+  const flags = known.flags ?? []
+  const options = [...values, ...flags]
+  const usage = `usage: <stage> [id ...]${options.map((o) => ` [${o}${values.includes(o) ? ' <value>' : ''}]`).join('')}`
+  /** @type {{ stage: string, ids: string[], values: Record<string, string>, flags: string[] }} */
+  const read = { stage: '', ids: [], values: {}, flags: [] }
+  const rest = [...args]
+  while (rest.length) {
+    const arg = rest.shift() ?? ''
+    if (values.includes(arg)) {
+      const value = rest.shift()
+      if (value === undefined || value.startsWith('--'))
+        throw new Error(`${arg} needs a value\n${usage}`)
+      read.values[arg] = value
+    } else if (flags.includes(arg)) {
+      read.flags.push(arg)
+    } else if (arg.startsWith('-')) {
+      throw new Error(`unknown option ${arg}\n${usage}`)
+    } else if (!read.stage) {
+      read.stage = arg
+    } else {
+      read.ids.push(arg)
+    }
+  }
+  if (!read.stage) throw new Error(usage)
+  return read
 }
 
 /**
@@ -87,6 +258,13 @@ function check(stage, dir) {
   }
   const seen = new Set()
   for (const shot of allShots(stage)) {
+    if (shot.path) {
+      try {
+        shotSettings(shot)
+      } catch (error) {
+        warn.push(error instanceof Error ? error.message : String(error))
+      }
+    }
     if (!/^[a-z0-9-]+$/.test(shot.id ?? ''))
       warn.push(
         `shot id "${shot.id}" must be lowercase letters, digits and hyphens`,

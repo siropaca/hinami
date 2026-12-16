@@ -18,8 +18,8 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `task check:ios`                        | 下の 2 つを流す                                                                                                                                                                                               |
 | `task check:ios:format`、`task fix:ios` | Swift のコードを swift-format (`.swift-format`) で検査する、整える                                                                                                                                            |
 | `task check:ios:literals`               | 言葉と色の直書きがないかを確かめる (下の「書き出す」)                                                                                                                                                         |
-| `task ios:install -- <版の種類> <端末>` | 版を作って作り手の iPhone に入れる (下の「作り手の iPhone に入れる」)                                                                                                                                         |
-| `task stage:shoot-ios -- <段>`          | 段のパターンのスクショを、このアプリからシミュレータで撮る (下の「段のスクショを撮る」)                                                                                                                       |
+| `task ios:install -- <版の種類> <端末>` | 版を作って作り手の iPhone に入れる。端末は並べられる (下の「作り手の iPhone に入れる」)                                                                                                                       |
+| `task stage:shoot-ios -- <段> [id ...]` | 段のパターンのスクショを、このアプリからシミュレータで撮る (下の「段のスクショを撮る」)                                                                                                                       |
 
 ## 構成と行き先
 
@@ -76,11 +76,11 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 ## 段のスクショを撮る
 
-`task stage:shoot-ios -- <段> [id ...]` で、段のパターン (`docs/stages/<段>/stage.json`) を、このアプリからシミュレータで撮り、`docs/stages/<段>/shots/impl/<id>.jpg` に置く。道具は `.claude/skills/stage-flow/scripts/shoot-ios.mjs`、撮り方はスキル `stage-flow` の「置き場と道具」。
+`task stage:shoot-ios -- <段> [id ...]` で、段のパターン (`docs/stages/<段>/stage.json`) を、このアプリからシミュレータで撮り、`docs/stages/<段>/shots/impl/<id>.jpg` に置く。道具は `Scripts/shoot-ios.ts`、撮り方はスキル `stage-flow` の「置き場と道具」、決まりと理由は [`docs/stages/0/tech.md`](../../docs/stages/0/tech.md) の「パターンを id で開く方法」。数分かかる。
 
-- 開発用の版を Release でビルドし (`--no-build` で前のビルドを使う)、パターンの道筋を `-route` で開く
-- iPhone Duo の閉じ方と開き方、ホーム画面のアプリのアイコンへの移り方は、`simctl` でできないので、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で行う。この 2 つのテストは、道具が環境の値を渡したときだけ動き、ふだんの UI テストでは飛ばす
-- 名前に HONOME の付いたシミュレータ (`HONOME iPhone 16` など、iOS 27.3) を使い、ないときは作る。撮る間は、ほかのセッションで同じシミュレータを使わない
+- 開発用の版を Release でビルドし (`--no-build` で前のビルドを使う)、パターンの道筋を `-route` で開く。アプリがパターンを出したことの印 (`PatternShown.txt`) を書き、続けて撮った 3 枚が同じになってから撮る
+- iPhone Duo の閉じ方と開き方、ホーム画面のアプリのアイコンへの移り方は、`simctl` でできないので、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で行う。これらのテストは、道具が環境の値を渡したときだけ動き、ふだんの UI テストでは飛ばす
+- 名前に HONOME の付いたシミュレータ (`HONOME iPhone 16` など。iOS は選んでいる Xcode のシミュレータの SDK の版) を使い、ないときは作る。同時に 1 つだけ動き、ほかのセッションの道具が動いている間は始めない。撮り終えたら、止められたときも、シミュレータを見つけたときの形に戻す
 
 ## 開発用の版でだけ使えるもの
 
@@ -168,6 +168,8 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `HONOME/Internal`                                         | 開発用の版だけのもの (`-route`、アイコンの長押し、開発用の画面)                                                                                                                                                                                                                                                                        |
 | `HONOMEUITests`                                           | UI テスト。読み上げは、言葉の元と同じ `Localizable.xcstrings` の記号で確かめる。`ScreenshotTools.swift` は段のスクショの道具が使う                                                                                                                                                                                                     |
 | `Scripts/install-ios.ts`                                  | 版を作って入れる道具                                                                                                                                                                                                                                                                                                                   |
+| `Scripts/shoot-ios.ts`、`Scripts/shoot-ios-image.swift`   | 段のスクショの道具と、撮った画像をモックの大きさの JPEG にする所 (Apple の標準の枠組みだけ)                                                                                                                                                                                                                                            |
+| `Scripts/lib/`                                            | 道具が共に使う所。コマンドの実行と、止められたときの片付け (`run.ts`)、Xcode のコマンドの読み方 (`xcrun.ts`)                                                                                                                                                                                                                           |
 | `Scripts/check-literals.ts`                               | 言葉と色の直書きの検査                                                                                                                                                                                                                                                                                                                 |
 | `Packages/HONOMEKit`                                      | Swift のパッケージ。`HONOMEDesign` (トークン、書体、文字と余白の拡大)、`HONOMEDomain` (決まりの処理)、`HONOMEShell` (居場所、窓の始まり、向きの決まり)、`HONOMEDiagnostics` (版の履歴、落ちたときの記録の保存)、`HONOMEInternal` (`-route` の読み方。開発用の版だけが使う)。`HONOMESharedCaseTests` が `packages/*/cases` の事例を流す |
 | `Scripts/gen-ios.ts`、`Scripts/gen/`                      | 書き出しの道具 (`@honome/ios`)                                                                                                                                                                                                                                                                                                         |

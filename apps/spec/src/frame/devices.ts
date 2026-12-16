@@ -1,7 +1,8 @@
 /**
  * The screens the spec mock is drawn on, in points (ADR-0005, docs/design/layouts.md).
- * Keys follow the device names of the stage-flow shooter (.claude/skills/stage-flow/scripts/
- * shoot.mjs): a pattern opened at its device's size fills the viewport exactly.
+ * Keys follow the device names of the stage-flow tools (DEVICES in .claude/skills/stage-flow/
+ * scripts/build.mjs, which both shooters read): a pattern opened at its device's size fills the
+ * viewport exactly.
  */
 
 /**

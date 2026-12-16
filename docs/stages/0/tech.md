@@ -63,12 +63,15 @@
 ### パターンを id で開く方法
 
 - パターンの id と開く道 (`path`) は、モックと同じく `stage.json` の `mock.groups` を正にする。iOS の側に別の一覧を持たない
-- 開発用の版 (下の「行き先」が開発。`INTERNAL` の旗) だけ、起動の引数 `-route "<path>"` を読む。`#if DEBUG` では分けない。撮るときもリリースの構成で組めるようにするため。道はモックと同じ書き方 (`/taste?grain=0`) で、`/` と `/taste` `/friends` `/search` でタブを選び、`/launch` で起動の画面、`/developer` で開発用の画面を開き、`grain=0` で肌理を消す。問い (`?` のあと) のキーは `device`、`theme`、`text`、`grain` の 4 つだけを受ける。はじめの 3 つは撮る道具がシミュレータの側で整えるので、アプリは読み飛ばす。ほかのキーがあれば起動を止める。綴りを違えて、気づかずに別のパターンを撮らないため。`-route` で開いたときは、`@SceneStorage` から戻した状態を読まず、書きもせず、動きを止め、画面が落ち着いてから撮れるようにする
+- 開発用の版 (下の「行き先」が開発。`INTERNAL` の旗) だけ、起動の引数 `-route "<path>"` を読む。`#if DEBUG` では分けない。撮るときもリリースの構成で組めるようにするため。道はモックと同じ書き方 (`/taste?grain=0`) で、`/` と `/taste` `/friends` `/search` でタブを選び、`/launch` で起動の画面、`/developer` で開発用の画面を開き、`grain=0` で肌理を消す。問い (`?` のあと) のキーは `device`、`theme`、`text`、`grain` の 4 つだけを受ける。はじめの 3 つは撮る道具がシミュレータの側で整えるので、アプリは読み飛ばす。ほかのキーがあれば起動を止める。綴りを違えて、気づかずに別のパターンを撮らないため。`-route` で開いたときは、`@SceneStorage` から戻した状態を読まず、書きもせず、動きを止め、画面が落ち着いてから撮れるようにする。最初の描画のあとに、出したことの印 (アプリのコンテナの `Library/Application Support/HONOME/PatternShown.txt` に道筋) を書く。起動の画面は紙の色だけで、`/launch` のパターンと画素では見分けられないため、撮る道具はこの印で、パターンが出たことを知る
 - 道の読み方は、パッケージの `HONOMEInternal` (`LaunchRoute`) に置いてテストし、窓の始まり (`HONOMEShell` の `WindowStart`。選ぶタブ、肌理、起動の画面、開発用の画面) を返す。アプリは `INTERNAL` の旗の中でだけ呼び、毎日使う版はいつも前の居場所から始める。パッケージの product はどの構成にもリンクされ、Swift の型の情報は外されないので、`LaunchRoute` の文字列は毎日使う版のバイナリにも残る (呼ばれないので動きはしない)
-- 撮る道具は `.claude/skills/stage-flow/scripts/shoot-ios.mjs` (Node だけで、依存を足さない) と `task stage:shoot-ios -- <段> [id ...]`。`stage.json` の shot ごとに、次をする
-  - `device` からシミュレータを選ぶ (なければ作る): `phone` は iPhone 16、`pro` は iPhone 16 Pro、`se` は iPhone SE (第 3 世代)、`max` は iPhone 16 Pro Max、`duo-*` は iPhone Duo。どれも iOS 27.3 のシミュレータで動いた。状態の段は 9:41、電池は満タンに固定する (`simctl status_bar`)
-  - `theme` で明暗 (`simctl ui appearance`)、`text=xxxl` で文字の大きさ (`simctl ui content_size extra-extra-extra-large`) を OS の設定として変える。アプリの中で上書きするより、OS の部品 (タブバー、状態の段) まで本物と同じに出るため
-  - 起動の引数 `-route` で開き、`simctl io screenshot` で撮り、モックと同じ倍率 (2 倍) の JPEG にして `shots/impl/<id>.jpg` に置く
+- 撮る道具は `apps/ios/Scripts/shoot-ios.ts` (Node の型の取り除きで動き、依存を足さない) と `task stage:shoot-ios -- <段> [id ...]`。数分かかるので、エージェントは裏で流す。`stage.json` の shot ごとに、次をする
+  - shot の `device`、`theme`、`text` (欄か、`path` の問い) は、モックの撮る道具と同じ読み方 (`.claude/skills/stage-flow/scripts/build.mjs` の `shotSettings`) で読む。欄と問いが食い違えば止まる
+  - `device` からシミュレータを選ぶ (なければ作り、消さない): `phone` は iPhone 16、`pro` は iPhone 16 Pro、`se` は iPhone SE (第 3 世代)、`max` は iPhone 16 Pro Max、`duo-*` は iPhone Duo。名前に HONOME を付け、iOS は選んでいる Xcode のシミュレータの SDK の版にする。状態の段は 9:41、電池は満タンに固定する (`simctl status_bar`)
+  - `theme` で明暗 (`simctl ui appearance`)、`text` で文字の大きさ (`simctl ui content_size`。`xxxl` は `extra-extra-extra-large`、`ax3` は `accessibility-extra-large`) を OS の設定として変える。アプリの中で上書きするより、OS の部品 (タブバー、状態の段) まで本物と同じに出るため
+  - 起動の引数 `-route` で開き、出したことの印 (上) を待ち、続けて撮った 3 枚が同じになるのを待ってから、`simctl io screenshot` で撮り、モックと同じ倍率 (2 倍) の JPEG にして `shots/impl/<id>.jpg` に置く。印か同じ 3 枚が 20 秒で来ないとき、アプリが落ちたときは、撮らずに止まる。落ち着く前の画面を撮らないため
+- シミュレータはどのチェックアウトとセッションにも 1 つなので、撮る道具は一時のフォルダ (`honome-shoot-ios/lock`) に、動いている道具のプロセスの番号を書いて場所を取り、ほかの道具が動いている間は始めない。書いた道具が死んでいれば、場所を取り直す
+- 撮り終えたら、止められたとき (Ctrl-C) も、シミュレータを見つけたときの形に戻す。明暗と文字の大きさ、状態の段、ホーム画面の最初のページ、Duo は閉じる、道具が入れたアプリと UI テストのランナーは外す、道具が起こしたシミュレータは止める
 - Duo の閉じる・開く・横にするは、`simctl` ではできなかった (命令がない)。撮る道具は、UI テストの `HONOMEUITests/ScreenshotTools.swift` を流して形を替える。縦に立ててから開き具合 (`XCUIDevice.hinge`、Xcode 27.3 から。閉じて 0、開いて π のラジアン) を替え、本の形はそのあと横にする。替えたあと、画面の形 (本の形は横長、外の画面は幅が 560pt より狭い) になるのを待ってから撮る。外の画面は `--display=1`、内の画面は `--display=3` で撮れた
 - `app-icon` はホーム画面を明暗で撮り、色付きとクリアのアイコンは実機で見る。`launch` は `-route /launch` で、起動の画面と同じ紙面だけの画面を出して撮る
 

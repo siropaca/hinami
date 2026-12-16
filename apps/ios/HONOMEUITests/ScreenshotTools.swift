@@ -1,8 +1,8 @@
 import XCTest
 
-/// What the screenshot tool (.claude/skills/stage-flow/scripts/shoot-ios.mjs) cannot do with
-/// `simctl`: fold the iPhone Duo, and bring the home screen's page with the app's icons into
-/// view. The tool runs one of these tests alone with an environment value set
+/// What the screenshot tool (apps/ios/Scripts/shoot-ios.ts) cannot do with `simctl`: fold the
+/// iPhone Duo, bring the home screen's page with the app's icons into view, and go back to the
+/// first page afterwards. The tool runs one of these tests alone with an environment value set
 /// (`TEST_RUNNER_HONOME_…` on the command line), and what it leaves stays after it ends. Run any
 /// other way, they are skipped.
 @MainActor
@@ -58,11 +58,7 @@ final class ScreenshotTools: XCTestCase {
     let name = ProcessInfo.processInfo.environment["HONOME_HOME_ICON"]
     try XCTSkipIf(name == nil, "run by the screenshot tool with HONOME_HOME_ICON")
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    // The first press leaves any app; the second goes to the first page.
-    XCUIDevice.shared.press(.home)
-    RunLoop.current.run(until: .now.addingTimeInterval(1))
-    XCUIDevice.shared.press(.home)
-    RunLoop.current.run(until: .now.addingTimeInterval(1))
+    goToFirstHomePage()
     let icon = springboard.icons[name ?? ""]
     XCTAssertTrue(icon.waitForExistence(timeout: 10), "no icon named \(name ?? "")")
     for _ in 0..<10 where !icon.isHittable {
@@ -70,5 +66,22 @@ final class ScreenshotTools: XCTestCase {
       RunLoop.current.run(until: .now.addingTimeInterval(1))
     }
     XCTAssertTrue(icon.isHittable, "the icon \(name ?? "") is on no page")
+  }
+
+  /// Goes back to the first page of the home screen, as the tool found it, when
+  /// `HONOME_FIRST_HOME_PAGE` is set.
+  func testShowFirstHomePage() throws {
+    let asked = ProcessInfo.processInfo.environment["HONOME_FIRST_HOME_PAGE"]
+    try XCTSkipIf(asked == nil, "run by the screenshot tool with HONOME_FIRST_HOME_PAGE")
+    goToFirstHomePage()
+  }
+
+  /// Goes to the first page of the home screen: the first press of the home button leaves any
+  /// app, the second goes to the first page.
+  private func goToFirstHomePage() {
+    for _ in 0..<2 {
+      XCUIDevice.shared.press(.home)
+      RunLoop.current.run(until: .now.addingTimeInterval(1))
+    }
   }
 }

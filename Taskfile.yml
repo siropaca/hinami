@@ -45,12 +45,13 @@ tasks:
       - pnpm exec expo start --ios
 
   test:
-    desc: 共有のライブラリと、iOS の側の Node の道具のテストを流す
+    desc: 共有のライブラリ、iOS の側の Node の道具、段の道具 (stage-flow) のテストを流す
     cmds:
       - pnpm --filter @honome/copy test
       - pnpm --filter @honome/design test
       - pnpm --filter @honome/domain test
       - pnpm --filter @honome/ios test
+      - node --test .claude/skills/stage-flow/scripts/*.test.mjs
 
   test:ios:
     desc: iOS の側の Swift のパッケージのテストを流す (Mac と Xcode が要る)
@@ -149,14 +150,14 @@ tasks:
       - pnpm -r typecheck
 
   stage:shoot:
-    desc: 段のパターンのスクショを、仕様のモックから撮る (例 task stage:shoot -- 1)
+    desc: 段のパターンのスクショを、仕様のモックから撮る (例 task stage:shoot -- 1、id を足すとその id だけ)
     cmds:
       - node .claude/skills/stage-flow/scripts/shoot.mjs {{.CLI_ARGS}}
 
   stage:shoot-ios:
-    desc: 段のパターンのスクショを、iOS のアプリからシミュレータで撮る (例 task stage:shoot-ios -- 0、id を足すとその id だけ)
+    desc: 段のパターンのスクショを、iOS のアプリからシミュレータで撮る (例 task stage:shoot-ios -- 0、id を足すとその id だけ。数分かかる)
     cmds:
-      - node .claude/skills/stage-flow/scripts/shoot-ios.mjs {{.CLI_ARGS}}
+      - node apps/ios/Scripts/shoot-ios.ts {{.CLI_ARGS}}
 
   stage:build:
     desc: 段のカルテを書き出す (例 task stage:build -- 1)

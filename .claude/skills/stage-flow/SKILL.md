@@ -28,26 +28,29 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 | ------------------------ | -------------------------------------------------------------------------------------------------- |
 | 段のフォルダを作る       | `mkdir -p docs/stages/<段> && cp .claude/skills/stage-flow/templates/stage.json docs/stages/<段>/` |
 | 工程のテンプレートを足す | `cp .claude/skills/stage-flow/templates/<spec.md \| tech.md \| tech.html> docs/stages/<段>/`       |
-| モックのスクショを撮る   | `task stage:shoot -- <段>` (仕様のモックを web で動かしてから)                                     |
+| モックのスクショを撮る   | `task stage:shoot -- <段> [id ...]` (仕様のモックを web で動かしてから)                            |
 | 実装のスクショを撮る     | `task stage:shoot-ios -- <段> [id ...]` (Xcode のある Mac で。いまのチェックアウトからビルドする)  |
-| 作り手の iPhone に入れる | `task ios:install -- <daily \| dev> <端末>` (使い方は `apps/ios/README.md`)                        |
+| 作り手の iPhone に入れる | `task ios:install -- <daily \| dev> <端末> [<端末> ...]` (使い方は `apps/ios/README.md`)           |
 | カルテを書き出す         | `task stage:build -- <段>`                                                                         |
 | 公開するファイルの一覧   | `node .claude/skills/stage-flow/scripts/build.mjs <段> --manifest`                                 |
 | 書き出したカルテを見る   | `.claude/launch.json` の `docs` (4176) で `/stages/<段>/index.html` を開く                         |
 | 段を閉じる               | `task stage:close -- <段>` (記録へ移し、スクショを縮め、カルテを書き出し直す)                      |
 
+どちらの撮る道具も、`<段> [id ...]` を取り、id を並べるとその id だけを撮る。知らない引数があれば止まる。shot の端末、明暗、文字の大きさは、`build.mjs` の `shotSettings` で同じに読み、欄と `path` の問いが食い違う shot は、撮らずに止まる (カルテを書き出すときは warning)。
+
 `shoot.mjs` はヘッドレスの Chrome で、仕様のモックのパターンを 1 つずつ開いて撮る (追加の依存はない)。
 
-`shoot-ios.mjs` は、同じパターンを iOS のアプリから、シミュレータで撮る (追加の依存はなく、Xcode と Node だけを使う)。
+`apps/ios/Scripts/shoot-ios.ts` は、同じパターンを iOS のアプリから、シミュレータで撮る (追加の依存はなく、Xcode と Node だけを使う)。数分かかるので、Bash の裏の実行 (`run_in_background`) で流し、終わりの知らせを待つ。
 
-- アプリは、開発用の版を Release でビルドし、パターンの `path` を起動の引数 (`-route`) で開く
-- 端末 (`device`) で、名前に HONOME の付いたシミュレータを選ぶ。ないときは作り、消さない
+- アプリは、開発用の版を Release でビルドし (`--no-build` で、このチェックアウトの前のビルドを使う)、パターンの `path` を起動の引数 (`-route`) で開く
+- 端末 (`device`) で、名前に HONOME の付いたシミュレータを選ぶ。iOS は選んでいる Xcode のシミュレータの SDK の版。ないときは作り、消さない
 - 明暗と文字の大きさは、シミュレータの設定で替える
 - iPhone Duo の閉じ方と開き方は、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で替える
 - 状態の欄は、9:41、充電していない満タンの電池、通信会社の名前なしにそろえる
-- 画面が止まってから撮り、モックと同じ大きさの JPEG にする
+- アプリがパターンを出したことの印を書くのを待ち、続けて撮った 3 枚が同じになってから撮り、モックと同じ大きさの JPEG にする。20 秒で落ち着かなければ、撮らずに止まる
 - `/app-icon` は、ホーム画面のアプリのアイコンを、明るい画面と暗い画面の上半分ずつで撮る。色付きとクリアのアイコンは実機で見る
-- 同じシミュレータで、2 つのセッションが同時に撮らない
+- 同時に 1 つだけ動く。シミュレータはどのセッションにも共有なので、ほかのセッションの道具が動いている間は、始めずに止まる
+- 撮り終えたら、止められたときも、シミュレータを見つけたときの形 (明暗、文字の大きさ、状態の欄、ホーム画面、Duo の閉じ方、入れたアプリ、起こしたかどうか) に戻す
 
 ## stage.json
 

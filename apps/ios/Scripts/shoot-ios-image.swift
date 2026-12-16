@@ -1,5 +1,5 @@
 // Turns the simulator's screenshots into a shot of a stage: the size of the spec mock's shot
-// (twice its points), as a JPEG of the same quality. Used by shoot-ios.mjs, which compiles it
+// (twice its points), as a JPEG of the same quality. Used by shoot-ios.ts, which compiles it
 // with swiftc; Apple's own frameworks only.
 //
 //   shoot-ios-image <out.jpg> <width> <height> <in.png> [<in.png> ...]

@@ -2,13 +2,16 @@
 // Chrome over the DevTools protocol. Needs no extra packages: Node's fetch and WebSocket only.
 //
 // Usage:
-//   node .claude/skills/stage-flow/scripts/shoot.mjs <stage number | stage folder> [--base <url>] [--only <id,id>]
+//   node .claude/skills/stage-flow/scripts/shoot.mjs <stage number | stage folder> [id ...] [--base <url>]
 //
-// Each shot in stage.json mock.groups[].shots[] is opened at <base><shot.path> and saved as
-// shots/mock/<id>.jpg. A shot may set device (see DEVICES), theme (light | dark) and wait (ms).
+// Each shot in stage.json mock.groups[].shots[] (or only the ids given) is opened at
+// <base><shot.path> and saved as shots/mock/<id>.jpg. What a shot asks of the screen (device,
+// theme, text size) is read by build.mjs's shotSettings, as the iOS shooter reads it; wait (ms)
+// gives the page more time.
 // The base is --base, else mock.base in stage.json. There is no default: the v0.1 prototype
 // also runs on 8081, and shooting it by mistake is easy.
-// Screenshots of the iOS app (shots/impl) are taken by shoot-ios.mjs, at the same sizes.
+// Screenshots of the iOS app (shots/impl) are taken by apps/ios/Scripts/shoot-ios.ts, at the
+// same sizes.
 
 import { spawn } from 'node:child_process'
 import {
@@ -22,22 +25,15 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { allShots, readStage, stageDir } from './build.mjs'
+import {
+  DEVICES,
+  parseShootArgs,
+  pickShots,
+  readStage,
+  SCALE,
+  stageDir,
+} from './build.mjs'
 
-/**
- * Screen sizes in points, from docs/adr/0005-devices-and-layouts.md. The shots are twice these
- * (SCALE); shoot-ios.mjs makes the iOS app's shots the same size.
- */
-export const DEVICES = {
-  phone: { width: 393, height: 852 },
-  pro: { width: 402, height: 874 },
-  se: { width: 375, height: 667 },
-  max: { width: 440, height: 956 },
-  'duo-outer': { width: 466, height: 678 },
-  'duo-open': { width: 669, height: 951 },
-  'duo-book': { width: 951, height: 669 },
-}
-export const SCALE = 2
 const CHROME =
   process.env.CHROME ??
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -169,13 +165,12 @@ async function networkIdle(inflight, quiet = 600, limit = 20000) {
  * @param {Awaited<ReturnType<typeof connect>>} cdp client
  * @param {Set<string>} inflight request ids in flight
  * @param {string} url page to open
- * @param {Record<string, any>} shot shot data
+ * @param {import('./build.mjs').ShotSettings} shot what the shot asks of the screen
  * @param {string} out output file
  * @returns {Promise<void>} resolves when saved
  */
 async function shootOne(cdp, inflight, url, shot, out) {
-  const device = DEVICES[shot.device ?? 'phone']
-  if (!device) throw new Error(`unknown device "${shot.device}" for ${shot.id}`)
+  const device = DEVICES[shot.device]
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     ...device,
     deviceScaleFactor: SCALE,
@@ -183,7 +178,7 @@ async function shootOne(cdp, inflight, url, shot, out) {
   })
   await cdp.send('Emulation.setEmulatedMedia', {
     features: [
-      { name: 'prefers-color-scheme', value: shot.theme ?? 'light' },
+      { name: 'prefers-color-scheme', value: shot.theme },
       // Motion is turned down so that every shot shows the settled screen.
       { name: 'prefers-reduced-motion', value: 'reduce' },
     ],
@@ -211,25 +206,18 @@ async function shootOne(cdp, inflight, url, shot, out) {
 
 /** Runs the command line. */
 async function main() {
-  const args = process.argv.slice(2)
-  const flag = (name) => {
-    const i = args.indexOf(name)
-    return i >= 0 ? args[i + 1] : undefined
-  }
-  const dir = stageDir(
-    args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--')),
-  )
+  const args = parseShootArgs(process.argv.slice(2), { values: ['--base'] })
+  const dir = stageDir(args.stage)
   const stage = readStage(dir)
-  const base = (flag('--base') || stage.mock?.base || '').replace(/\/$/, '')
+  const base = (args.values['--base'] || stage.mock?.base || '').replace(
+    /\/$/,
+    '',
+  )
   if (!base)
     throw new Error(
       'set mock.base in stage.json (the spec mock URL) or pass --base',
     )
-  const only = flag('--only')?.split(',')
-  const shots = allShots(stage).filter(
-    (s) => s.path && (!only || only.includes(s.id)),
-  )
-  if (!shots.length) throw new Error('no shots with a path in stage.json')
+  const shots = pickShots(stage, args.ids)
   const outDir = path.join(dir, 'shots', 'mock')
   mkdirSync(outDir, { recursive: true })
 

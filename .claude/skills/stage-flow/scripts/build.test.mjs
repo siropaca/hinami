@@ -1,0 +1,114 @@
+// Tests of what both shooters read from stage.json and their command lines (build.mjs).
+// Run with `node --test .claude/skills/stage-flow/scripts/*.test.mjs` (task test).
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { parseShootArgs, pickShots, shotSettings } from './build.mjs'
+
+test('a shot asks for its device, theme and text size by its fields or its query', () => {
+  assert.deepEqual(shotSettings({ id: 'days', path: '/' }), {
+    id: 'days',
+    path: '/',
+    route: '/',
+    device: 'phone',
+    theme: 'light',
+    text: 'l',
+    wait: undefined,
+  })
+  assert.deepEqual(
+    shotSettings({
+      id: 'x',
+      path: '/taste?device=se&theme=dark&text=xxxl&grain=0',
+      wait: 500,
+    }),
+    {
+      id: 'x',
+      path: '/taste?device=se&theme=dark&text=xxxl&grain=0',
+      route: '/taste',
+      device: 'se',
+      theme: 'dark',
+      text: 'xxxl',
+      wait: 500,
+    },
+  )
+  // The field alone, as the mock's shooter read it before.
+  const fields = shotSettings({
+    id: 'x',
+    path: '/taste',
+    device: 'duo-open',
+    theme: 'dark',
+  })
+  assert.equal(fields.device, 'duo-open')
+  assert.equal(fields.theme, 'dark')
+})
+
+test('a shot whose field and query disagree, or with an unknown value, is refused', () => {
+  assert.throws(
+    () => shotSettings({ id: 'x', path: '/?device=se', device: 'pro' }),
+    /device is "pro" but the path says device=se/,
+  )
+  assert.throws(
+    () => shotSettings({ id: 'x', path: '/?theme=dark', theme: 'light' }),
+    /theme/,
+  )
+  assert.throws(() => shotSettings({ id: 'x', path: '/?device=ipad' }), /ipad/)
+  assert.throws(() => shotSettings({ id: 'x', path: '/?theme=sepia' }), /sepia/)
+  assert.throws(() => shotSettings({ id: 'x', path: '/?text=huge' }), /huge/)
+})
+
+test('the shots to take are those with a path, all or the ids given, in order', () => {
+  const stage = {
+    mock: {
+      groups: [
+        { shots: [{ id: 'a', path: '/' }, { id: 'note' }] },
+        { shots: [{ id: 'b', path: '/taste' }] },
+      ],
+    },
+  }
+  assert.deepEqual(
+    pickShots(stage, []).map((s) => s.id),
+    ['a', 'b'],
+  )
+  assert.deepEqual(
+    pickShots(stage, ['b', 'a']).map((s) => s.id),
+    ['a', 'b'],
+  )
+  assert.throws(
+    () => pickShots(stage, ['note']),
+    /no shot with a path named note/,
+  )
+  assert.throws(() => pickShots({}, []), /no shots/)
+})
+
+test('both shooters read their command line the same way', () => {
+  assert.deepEqual(parseShootArgs(['0', 'taste-dark', 'launch']), {
+    stage: '0',
+    ids: ['taste-dark', 'launch'],
+    values: {},
+    flags: [],
+  })
+  assert.deepEqual(
+    parseShootArgs(['0', '--base', 'http://localhost:8082', 'a'], {
+      values: ['--base'],
+    }),
+    {
+      stage: '0',
+      ids: ['a'],
+      values: { '--base': 'http://localhost:8082' },
+      flags: [],
+    },
+  )
+  assert.deepEqual(
+    parseShootArgs(['--no-build', '0'], { flags: ['--no-build'] }).flags,
+    ['--no-build'],
+  )
+  assert.throws(
+    () => parseShootArgs(['0', '--only', 'a,b']),
+    /unknown option --only/,
+  )
+  assert.throws(
+    () => parseShootArgs(['0', '--base'], { values: ['--base'] }),
+    /needs a value/,
+  )
+  assert.throws(() => parseShootArgs([]), /usage/)
+})
