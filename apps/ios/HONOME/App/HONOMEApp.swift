@@ -11,7 +11,7 @@ struct HONOMEApp: App {
   init() {
     diagnostics = DiagnosticReceiver(store: AppFiles.diagnostics)
     BuildRecorder.recordOpening()
-    if LaunchOptions.route != nil {
+    if LaunchOptions.start.isPattern {
       // A pattern opened for a screenshot settles at once (docs/stages/0/tech.md).
       UIView.setAnimationsEnabled(false)
     }
@@ -19,7 +19,7 @@ struct HONOMEApp: App {
 
   var body: some Scene {
     WindowGroup {
-      RootView(route: LaunchOptions.route)
+      RootView(start: LaunchOptions.start)
     }
   }
 }

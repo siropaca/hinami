@@ -11,6 +11,7 @@
 		1A0B0C0D0E0F000000000075 /* HONOMEDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000072 /* HONOMEDomain */; };
 		1A0B0C0D0E0F000000000076 /* HONOMEShell in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000073 /* HONOMEShell */; };
 		1A0B0C0D0E0F000000000078 /* HONOMEDiagnostics in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000077 /* HONOMEDiagnostics */; };
+		1A0B0C0D0E0F00000000007A /* HONOMEInternal in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0B0C0D0E0F000000000079 /* HONOMEInternal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +78,7 @@
 				1A0B0C0D0E0F000000000075 /* HONOMEDomain in Frameworks */,
 				1A0B0C0D0E0F000000000076 /* HONOMEShell in Frameworks */,
 				1A0B0C0D0E0F000000000078 /* HONOMEDiagnostics in Frameworks */,
+				1A0B0C0D0E0F00000000007A /* HONOMEInternal in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -162,6 +164,7 @@
 				1A0B0C0D0E0F000000000072 /* HONOMEDomain */,
 				1A0B0C0D0E0F000000000073 /* HONOMEShell */,
 				1A0B0C0D0E0F000000000077 /* HONOMEDiagnostics */,
+				1A0B0C0D0E0F000000000079 /* HONOMEInternal */,
 			);
 			productName = HONOME;
 			productReference = 1A0B0C0D0E0F000000000010 /* HONOME.app */;
@@ -420,6 +423,10 @@
 		1A0B0C0D0E0F000000000077 /* HONOMEDiagnostics */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = HONOMEDiagnostics;
+		};
+		1A0B0C0D0E0F000000000079 /* HONOMEInternal */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HONOMEInternal;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

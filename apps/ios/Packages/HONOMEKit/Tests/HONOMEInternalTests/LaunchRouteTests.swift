@@ -1,6 +1,7 @@
+import HONOMEShell
 import Testing
 
-@testable import HONOMEShell
+@testable import HONOMEInternal
 
 @Suite("Launch route")
 struct LaunchRouteTests {
@@ -38,6 +39,33 @@ struct LaunchRouteTests {
     #expect(throws: LaunchRoute.ParseError.badValue(key: "grain", value: "no")) {
       try LaunchRoute.parse("/?grain=no")
     }
+  }
+
+  @Test(
+    "a key that is neither read nor read past is refused",
+    arguments: ["/?gran=0", "/taste?device=se&size=xxxl", "/?=0"])
+  func unknownKey(path: String) {
+    #expect(throws: LaunchRoute.ParseError.self) { try LaunchRoute.parse(path) }
+  }
+
+  @Test("an unknown key is named in the error")
+  func unknownKeyNamed() {
+    #expect(throws: LaunchRoute.ParseError.unknownKey("gran")) {
+      try LaunchRoute.parse("/?gran=0")
+    }
+  }
+
+  @Test("each route starts its window on its pattern")
+  func windowStart() throws {
+    #expect(
+      try LaunchRoute.parse("/friends?grain=0").windowStart
+        == WindowStart(screen: .tab(.friends), showsGrain: false))
+    #expect(try LaunchRoute.parse("/launch").windowStart == WindowStart(screen: .launchPaper))
+    let developer = try LaunchRoute.parse("/developer").windowStart
+    #expect(developer == WindowStart(screen: .tab(.days), showsDeveloperScreen: true))
+    #expect(developer.isPattern)
+    #expect(!WindowStart.asLeft.isPattern)
+    #expect(WindowStart.asLeft.tab == .days)
   }
 
   @Test("the route is found among the launch arguments")
