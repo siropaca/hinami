@@ -392,11 +392,13 @@ function notesAndGuides(name: string, at: readonly Placement[]): string[] {
  * @param symbol - The symbol.
  * @param at - The placements.
  * @param outlines - The outline of each variant, by job key.
+ * @param catalog - The catalog to write it into.
  */
 function writeSymbol(
   symbol: CustomSymbolDef,
   at: readonly Placement[],
   outlines: ReadonlyMap<string, readonly Segment[]>,
+  catalog: string,
 ): void {
   const variants = at.map((p) => {
     const segments = outlines.get(`${symbol.name}/${p.weight}-${p.scale}`)
@@ -420,7 +422,7 @@ function writeSymbol(
     '</svg>',
     '',
   ].join('\n')
-  const folder = join(symbolsCatalog, `${symbol.name}.symbolset`)
+  const folder = join(catalog, `${symbol.name}.symbolset`)
   writeOut(join(folder, `${symbol.name}.svg`), svg)
   writeOut(
     join(folder, 'Contents.json'),
@@ -447,17 +449,21 @@ function outline(jobs: readonly Job[]): Map<string, readonly Segment[]> {
 }
 
 /**
- * Writes every custom symbol into the symbols catalog, with the hash of its inputs.
+ * Writes every custom symbol into a symbols catalog, with the hash of its inputs.
  * @param symbols - The symbols.
+ * @param catalog - The catalog: the app's, or one a run writes before it puts it in place.
  */
-export function writeSymbols(symbols: readonly CustomSymbolDef[]): void {
+export function writeSymbols(
+  symbols: readonly CustomSymbolDef[],
+  catalog: string = symbolsCatalog,
+): void {
   const weights = readWeights()
   const jobs = jobsOf(symbols, weights)
   const outlines = outline(jobs)
   const at = placements(weights)
-  writeOut(join(symbolsCatalog, 'Contents.json'), contentsJson())
-  for (const symbol of symbols) writeSymbol(symbol, at, outlines)
-  writeOut(inputsHashFile, `${inputsHash(jobs)}\n`)
+  writeOut(join(catalog, 'Contents.json'), contentsJson())
+  for (const symbol of symbols) writeSymbol(symbol, at, outlines, catalog)
+  writeOut(join(catalog, 'inputs.sha256'), `${inputsHash(jobs)}\n`)
 }
 
 /**

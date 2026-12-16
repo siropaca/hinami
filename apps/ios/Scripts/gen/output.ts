@@ -1,7 +1,7 @@
 /**
  * Where the generator writes, and how it writes numbers. Everything it writes goes under a few
- * folders of its own, which it empties before each run, so nothing of a source that is gone is
- * left behind.
+ * folders of its own, which a run writes anew and puts in place whole, so nothing of a source
+ * that is gone is left behind.
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -12,47 +12,97 @@ export const repoRoot = resolve(import.meta.dirname, '../../../..')
 /** apps/ios. */
 export const iosRoot = join(repoRoot, 'apps/ios')
 
-/** The generated files of the app target (asset catalogs, String Catalogs, Swift). */
-export const appGenerated = join(iosRoot, 'HONOME/Generated')
-
-/** The custom symbols, inside appGenerated; only a run on a Mac with Swift writes them again. */
-export const symbolsCatalog = join(appGenerated, 'Symbols.xcassets')
-
-/** The generated Swift of the HONOMEDesign module of the local Swift package. */
-export const packageGenerated = join(
-  iosRoot,
-  'Packages/HONOMEKit/Sources/HONOMEDesign/Generated',
-)
+/**
+ * The folders the generator writes, under a folder that stands for the root of the repository:
+ * the repository itself, or a folder that a run writes into before it replaces the repository's
+ * own (gen-ios.ts).
+ */
+export interface Outputs {
+  /** The generated files of the app target (asset catalogs, String Catalogs, Swift). */
+  readonly appGenerated: string
+  /** The custom symbols, inside appGenerated; only a run on a Mac with Swift writes them again. */
+  readonly symbolsCatalog: string
+  /** The generated Swift and fonts of the HONOMEDesign module of the local Swift package. */
+  readonly packageGenerated: string
+  /**
+   * The build settings written from packages/ (the names under the icons), outside the app's
+   * folder so that Xcode does not copy them into the app.
+   */
+  readonly configGenerated: string
+  /**
+   * The layer images of each app icon. Icon Composer keeps each `.icon` with its own layer
+   * images in its Assets folder, beside the icon.json made in Icon Composer, so these folders
+   * sit outside Generated: AppIcon for the app of every day, and AppIconDevelopment, with a
+   * band, for the development build (Config/Development.xcconfig).
+   */
+  readonly iconAssets: {
+    readonly production: string
+    readonly development: string
+  }
+}
 
 /**
- * The app icons, as Icon Composer keeps them: AppIcon for the app of every day, and
- * AppIconDevelopment, with a band, for the development build (Config/Development.xcconfig).
- * Each `.icon` holds its own layer images in its Assets folder, beside the icon.json made in
- * Icon Composer, so these folders sit outside Generated.
+ * The folders the generator writes, under a root.
+ * @param root - The folder that stands for the root of the repository.
+ * @returns The folders.
  */
+export function outputsUnder(root: string): Outputs {
+  const ios = join(root, 'apps/ios')
+  const app = join(ios, 'HONOME/Generated')
+  return {
+    appGenerated: app,
+    symbolsCatalog: join(app, 'Symbols.xcassets'),
+    packageGenerated: join(
+      ios,
+      'Packages/HONOMEKit/Sources/HONOMEDesign/Generated',
+    ),
+    configGenerated: join(ios, 'Config/Generated'),
+    iconAssets: {
+      production: join(ios, 'HONOME/AppIcon.icon/Assets'),
+      development: join(ios, 'HONOME/AppIconDevelopment.icon/Assets'),
+    },
+  }
+}
+
+/**
+ * Every folder the generator owns among the outputs, each once (the symbols are inside
+ * appGenerated).
+ * @param outputs - The outputs.
+ * @returns The folders.
+ */
+export function ownedFolders(outputs: Outputs): string[] {
+  return [
+    outputs.appGenerated,
+    outputs.packageGenerated,
+    outputs.configGenerated,
+    outputs.iconAssets.production,
+    outputs.iconAssets.development,
+  ]
+}
+
+/** The folders the generator writes in the repository. */
+export const outputs = outputsUnder(repoRoot)
+
+/** The generated files of the app target. */
+export const appGenerated = outputs.appGenerated
+
+/** The custom symbols of the app target. */
+export const symbolsCatalog = outputs.symbolsCatalog
+
+/** The generated Swift of the HONOMEDesign module. */
+export const packageGenerated = outputs.packageGenerated
+
+/** The generated build settings. */
+export const configGenerated = outputs.configGenerated
+
+/** The app icons, as Icon Composer keeps them (their icon.json is made by hand). */
 export const appIcons = {
   production: join(iosRoot, 'HONOME/AppIcon.icon'),
   development: join(iosRoot, 'HONOME/AppIconDevelopment.icon'),
 } as const
 
-/** The layer images of each app icon, written by the generator. */
-export const iconAssets = Object.values(appIcons).map((icon) =>
-  join(icon, 'Assets'),
-)
-
-/**
- * The build settings written from packages/ (the names under the icons), outside the app's
- * folder so that Xcode does not copy them into the app.
- */
-export const configGenerated = join(iosRoot, 'Config/Generated')
-
-/** Every folder the generator owns, for the drift check and .gitattributes. */
-export const generatedFolders = [
-  appGenerated,
-  packageGenerated,
-  configGenerated,
-  ...iconAssets,
-]
+/** Every folder the generator owns in the repository, for the drift check and .gitattributes. */
+export const generatedFolders = ownedFolders(outputs)
 
 /** The header of every generated Swift file. */
 export const swiftHeader =
