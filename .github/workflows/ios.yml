@@ -1,7 +1,7 @@
 # The iOS app (docs/stages/0/tech.md "CI"): the files written from packages/, the words and
-# colors written into the Swift code, swift format, the Swift package's tests, the four builds,
-# and the UI tests on iOS 27 simulators. Nothing is signed: the builds for the maker's iPhone
-# are made on the maker's Mac (`task ios:install`).
+# colors written into the Swift code, swift format, the Swift package's tests, the UI tests'
+# build, the release builds, and the UI tests on iOS 27 simulators. Nothing is signed: the
+# builds for the maker's iPhone are made on the maker's Mac (`task ios:install`).
 name: iOS
 
 on:
@@ -14,6 +14,10 @@ on:
       - .github/workflows/ios.yml
       - Taskfile.yml
       - mise.toml
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - "!**/*.md"
   pull_request:
     paths:
       - apps/ios/**
@@ -22,11 +26,19 @@ on:
       - .github/workflows/ios.yml
       - Taskfile.yml
       - mise.toml
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - "!**/*.md"
 
-# A newer run on the same branch stops the older one.
+permissions:
+  contents: read
+
+# A newer run of a pull request stops its older run. Every push to main runs to the end, in a
+# group of its own commit, so that each commit on main has its result.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ios:
@@ -34,14 +46,14 @@ jobs:
     # macOS 27 on Apple silicon, with Xcode 27.0 to 27.2 (the runner image's readme:
     # https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md).
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       # The simulators of the runner image for the Xcode of .xcode-version. Their names differ
       # from the maker's Mac, which has iOS 27.3 and the HONOME simulators.
       IPHONE: platform=iOS Simulator,name=iPhone 17,OS=27.2
       DUO: platform=iOS Simulator,name=iPhone Duo,OS=27.2
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Select the Xcode of .xcode-version
         run: |
@@ -49,7 +61,25 @@ jobs:
           xcodebuild -version
           swift format --version
 
-      - uses: jdx/mise-action@v5
+      # The runner image has the tvOS and watchOS simulators twice, as disk images and as
+      # cryptexes. Every ten minutes the system unmounts the copies it does not prefer, and the
+      # process that launches the apps of every simulator (SimLaunchHost) has crashed on it in
+      # the middle of the UI tests ("Test crashed with signal term", "does not have a process
+      # ID"). Only the iOS simulators are used here.
+      - name: Delete the simulator runtimes other than iOS
+        run: |
+          xcrun simctl runtime list -j | python3 -c '
+          import json, sys
+          for key, runtime in json.load(sys.stdin).items():
+              if runtime.get("platformIdentifier") != "com.apple.platform.iphonesimulator":
+                  print(key)
+          ' | while read -r runtime; do
+            xcrun simctl runtime delete "$runtime" ||
+              echo "::warning::The simulator runtime $runtime could not be deleted"
+          done
+          xcrun simctl runtime list
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: pnpm install --frozen-lockfile --filter "@honome/ios..."
 
       - name: The generated files match packages/ (symbols by their input hash)
@@ -60,22 +90,47 @@ jobs:
         run: task check:ios:format
       - name: Tests of the Swift package (HONOMEKit)
         run: task test:ios
-      - name: Build the four configurations for the simulator, unsigned
-        run: task build:ios
+      # The Debug configurations of both schemes, with the UI tests, which run below without
+      # building again.
+      - name: Build the UI tests of both schemes for the simulator, unsigned
+        id: build-tests
+        run: task build:ios:tests
+      - name: Build the release configurations for the simulator, unsigned
+        run: task build:ios CONFIGURATIONS="Release-Development Release-Production"
 
-      - name: UI tests on the iPhone and the iPhone Duo
+      # One iPhone and the iPhone Duo, one after the other. A test that fails is run once more:
+      # the simulators of the runner have failed on their own (a launch that never came), and the
+      # results bundle keeps both tries. Both run once the UI tests are built, whatever came of
+      # the steps between.
+      - name: UI tests of the development build on the iPhone and the iPhone Duo
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: apps/ios
         run: >-
-          xcodebuild test -project HONOME.xcodeproj -scheme "HONOME Dev"
+          xcodebuild test-without-building -project HONOME.xcodeproj -scheme "HONOME Dev"
           -destination "$IPHONE" -destination "$DUO"
           -maximum-concurrent-test-simulator-destinations 1
-          -resultBundlePath "$RUNNER_TEMP/ui-tests.xcresult"
+          -retry-tests-on-failure -test-iterations 2
+          -resultBundlePath "$RUNNER_TEMP/ui-tests-dev.xcresult"
+          CODE_SIGNING_ALLOWED=NO
+      - name: The place coming back in the app of every day on the iPhone and the iPhone Duo
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
+        working-directory: apps/ios
+        run: >-
+          xcodebuild test-without-building -project HONOME.xcodeproj -scheme HONOME
+          -destination "$IPHONE" -destination "$DUO"
+          -maximum-concurrent-test-simulator-destinations 1
+          -only-testing:HONOMEUITests/PlaceTests
+          -retry-tests-on-failure -test-iterations 2
+          -resultBundlePath "$RUNNER_TEMP/ui-tests-daily.xcresult"
           CODE_SIGNING_ALLOWED=NO
 
       - name: Keep the UI tests' results (screenshots and logs) when they fail
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-tests
-          path: ${{ runner.temp }}/ui-tests.xcresult
+          path: |
+            ${{ runner.temp }}/ui-tests-dev.xcresult
+            ${{ runner.temp }}/ui-tests-daily.xcresult
           if-no-files-found: ignore
+          retention-days: 14

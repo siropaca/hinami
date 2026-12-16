@@ -251,16 +251,22 @@ TestFlight と App Store Connect は、法人へ移したあとに法人のチ�
 ### CI
 
 - GitHub Actions で、push と pull request のたびに流す
-  - TypeScript: `task check`、`task typecheck`、`task test` (共有の事例を含む)
-  - iOS (`runs-on: xcode-27`、macOS 27 の Apple シリコン): 書き出し直して差分がないか (記号は入力のハッシュ)、Swift のコードの直書きの検査、`swift format lint`、`swift test` (決まりの処理のパッケージ)、iOS 27 のシミュレータでアプリのビルドとテスト
+  - TypeScript (`ci.yml`): `task check`、`task typecheck`、`task test` (共有の事例、iOS の Node の道具、段のカルテの道具を含む)
+  - iOS (`ios.yml`、`runs-on: xcode-27`、macOS 27 の Apple シリコン): 書き出し直して差分がないか (記号は入力のハッシュ)、Swift のコードの直書きの検査、`swift format lint`、`swift test` (決まりの処理のパッケージ)、UI テストまでのビルド (`task build:ios:tests`。両方のスキームの Debug)、Release の 2 つの構成のビルド、UI テスト。UI テストはビルドし直さず (`test-without-building`)、開発用の版ですべてを、毎日使う版で居場所の復元 (`PlaceTests`) を、iPhone と Duo で 1 台ずつ流す。Debug は UI テストのビルドで組まれるので、構成 × 行き先の 4 つを組み直さない
+- ワークフローは、読むだけの権限 (`permissions: contents: read`) で流す。外のアクションは、タグでなくコミットの SHA で留め、版をコメントに書く。タグは後から別のコミットに付け替えられるため。UI テストが落ちたときの結果 (スクショとログ) は、成果物に 14 日だけ残す
 - Xcode の版は、リポジトリの `.xcode-version` の 1 か所で決め、CI は `xcode-select` でその版を明示して選ぶ。ランナーの既定は 27.1 で、入っているのは 27.0〜27.2、手元は 27.3 ([ランナーの告知](https://blog.github.com/changelog/2026-10-16-xcode-27-runner-image-generally-available/)、[入っている版](https://raw.githubusercontent.com/actions/runner-images/main/images/macos/xcode-27-arm64-Readme.md))。いまは 27.2 にし、ランナーに 27.3 が入ったら合わせる
-- iOS のジョブは、`paths:` で `apps/ios/**`、`packages/**`、`.xcode-version`、ワークフローの変更のときだけ流す。`concurrency` で、同じブランチの古い実行を止める
-- 手元と CI の分け方: コミットの前のフック (lefthook) では、Biome、`swift format lint`、書き出しのずれの確かめを流し、書き直しはしない。CI はすべてを流す。`swift format` は Xcode に入っていて (Xcode 27.3 で 6.4.4)、依存を足さない ([`open-questions.md`](../../open-questions.md) の「整形と lint」)
+- iOS のジョブは、`paths:` で `apps/ios/**`、`packages/**`、`.xcode-version`、`.github/workflows/ios.yml`、`Taskfile.yml`、`mise.toml`、`package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml` が変わったときだけ流し、Markdown (`**/*.md`) だけの変更では流さない
+- `concurrency` で、pull request の古い実行を止める。main への push は、コミットごとに別の組にして止めない。main のどのコミットにも結果を残すため
+- 手元と CI の分け方: コミットの前のフック (lefthook) では、Biome、`swift format lint`、直書きの検査 (stage した Swift のファイルだけ)、書き出しのずれの確かめ (書き出しの元か道具、書き出したファイルを stage したとき) を流し、書き直しはしない。CI はすべてを流す。`swift format` は Xcode に入っていて (Xcode 27.3 で 6.4.4)、依存を足さない ([`open-questions.md`](../../open-questions.md) の「整形と lint」)
 - UI テストは、CI では `.xcode-version` の Xcode (いまは 27.2) で、iPhone と Duo のシミュレータで流す。Duo の開け閉め (`XCUIDevice.hinge`) は Xcode 27.3 の XCUIAutomation から入ったので、ヒンジを使うコードは `#if canImport(XCUIAutomation, _version: 25517)` (27.3 のモジュールの版) の中だけで組む。版が足りないと、ヒンジのテストは「needs Xcode 27.3 or later」で飛ばし、ほかの UI テスト (読み上げ、居場所の復元、iPhone の向き) は Duo でも流す
   - この形にしたのは、要るモジュールの版を「以上」で見られるため。ランナーが 27.3 になれば、手を入れずにヒンジのテストも流れる。`#if compiler(>=)` では分けられない (27.2 と 27.3 の Swift はどちらも 6.4.4)。Xcode の版 (`XCODE_VERSION_ACTUAL`) はビルドの設定で、Swift の条件には使えない
   - Duo かどうかは、シミュレータの機種 (`SIMULATOR_MODEL_IDENTIFIER` が `iPhone19,4`) で見る
   - 手元の Xcode (27.3) では、CI の Xcode でのコンパイルの誤りに気づけない。`task build:ios:tests` で、`.xcode-version` の Xcode (`/Applications/Xcode_<版>.app`) で UI テストまで組む。その Xcode が手元になければ、いまの Xcode で組み、その旨を出す。ヒンジのない側が組めることは、条件の版を上げて組み、Duo でヒンジのテストが飛ばされることで確かめた
-  - 手元の `task test:ios:ui` は、居場所の復元 (`PlaceTests`) を毎日使う版 (スキーム `HONOME`) でも流す。CI のワークフローは開発用の版で流す
+  - 手元の `task test:ios:ui` も、居場所の復元 (`PlaceTests`) を毎日使う版 (スキーム `HONOME`) でも流す
+- ランナーのシミュレータのための手当て。どれも、ランナーで落ちた UI テストの記録 (結果の束のシミュレータの診断) から決めた
+  - ランナーのイメージには、tvOS と watchOS のシミュレータが、ディスクイメージと cryptex の 2 通りで入っている。システム (`simdiskimaged`) は 10 分ごとに見直して、選ばなかったほうを外し、そのたびに、どのシミュレータのアプリも起こすプロセス (`SimLaunchHost`) が、外されたイメージから読んでいたファイルを失って落ちた。テストの途中で落ちると「Test crashed with signal term」、起動の途中なら「does not have a process ID」になる。UI テストは iOS だけを使うので、ジョブの初めに iOS のほかのシミュレータを消す
+  - 落ちた UI テストは、もう 1 度だけ流す (`-retry-tests-on-failure -test-iterations 2`)。ランナーのシミュレータは、テストと関わりなく起動に失敗することがある。結果の束に、両方の回が残る
+  - 読み上げ (`XCUIDevice.voiceOverService`) は、VoiceOver を初めて入れたシミュレータでは声がなく、何も話さない。シミュレータは、VoiceOver を初めて入れたときに話すための模型 (アセット `com.apple.MobileAsset.TTSAXResourceModelAssets`) を落とし、それが入ってから話す。CI のシミュレータは毎回新しいので、読み上げのテストは、最初の声を 5 分まで待つ (ランナーで 2 分ほど、手元の新しいシミュレータで 1 分ほどで入った)。5 分待っても話さないときは、声のない環境 (模型を落とせない) として飛ばす。模型の入ったシミュレータでは、すぐに話すので飛ばない
 - CI では署名せず、作り手の iPhone に入れるビルドは作り手の Mac で作る。Personal Team は Xcode にログインした Mac でしか署名できないため
 - Xcode Cloud は使わない。月 25 時間までの枠があるが ([Apple](https://developer.apple.com/xcode-cloud/get-started/))、申し込みが要り、公開のリポジトリなら GitHub Actions で足りる
 

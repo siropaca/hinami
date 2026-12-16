@@ -60,14 +60,13 @@ tasks:
       - swift test
 
   build:ios:
-    desc: 本番の iOS のアプリを、構成 × 行き先の 4 つでシミュレータ向けに署名なしでビルドする (Mac と Xcode が要る)
+    desc: 本番の iOS のアプリを、構成 × 行き先の 4 つでシミュレータ向けに署名なしでビルドする (Mac と Xcode が要る。CONFIGURATIONS="Release-Development Release-Production" で構成を絞る)
     dir: apps/ios
+    vars:
+      CONFIGURATIONS: '{{.CONFIGURATIONS | default "Debug-Development Release-Development Debug-Production Release-Production"}}'
     cmds:
       - for:
-          - Debug-Development
-          - Release-Development
-          - Debug-Production
-          - Release-Production
+          var: CONFIGURATIONS
         cmd: >-
           xcodebuild build -quiet -project HONOME.xcodeproj -scheme HONOME
           -configuration {{.ITEM}} -destination 'generic/platform=iOS Simulator'
@@ -78,17 +77,21 @@ tasks:
     dir: apps/ios
     vars:
       SIM: '{{.SIM | default "iPhone 17"}}'
+    # The name goes through the environment, not into the command's text: a name with a quote
+    # would break the command.
+    env:
+      HONOME_SIMULATOR: "{{.SIM}}"
     cmds:
       - >-
         xcodebuild test -project HONOME.xcodeproj -scheme "HONOME Dev"
-        -destination 'platform=iOS Simulator,name={{.SIM}}' CODE_SIGNING_ALLOWED=NO
+        -destination "platform=iOS Simulator,name=${HONOME_SIMULATOR}" CODE_SIGNING_ALLOWED=NO
       - >-
         xcodebuild test -project HONOME.xcodeproj -scheme HONOME
-        -destination 'platform=iOS Simulator,name={{.SIM}}'
+        -destination "platform=iOS Simulator,name=${HONOME_SIMULATOR}"
         -only-testing:HONOMEUITests/PlaceTests CODE_SIGNING_ALLOWED=NO
 
   build:ios:tests:
-    desc: UI テストのターゲットまでを、.xcode-version の Xcode (/Applications/Xcode_<版>.app) で組む (流さない)。手元と CI の Xcode のずれで、テストのコンパイルの誤りに CI で初めて気づかないため。その Xcode が手元になければ、いまの Xcode で組み、その旨を出す
+    desc: UI テストのターゲットまでを、開発用の版と毎日使う版のスキームで、.xcode-version の Xcode (/Applications/Xcode_<版>.app) で組む (流さない。CI はこのあと test-without-building で流す)。手元と CI の Xcode のずれで、テストのコンパイルの誤りに CI で初めて気づかないため。その Xcode が手元になければ、いまの Xcode で組み、その旨を出す
     dir: apps/ios
     cmds:
       - |
@@ -99,7 +102,9 @@ tasks:
         else
           echo "Xcode ${version} (${xcode}) is not on this Mac; building with $(xcodebuild -version | head -n 1)"
         fi
-        xcodebuild build-for-testing -quiet -project HONOME.xcodeproj -scheme "HONOME Dev" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+        for scheme in "HONOME Dev" HONOME; do
+          xcodebuild build-for-testing -quiet -project HONOME.xcodeproj -scheme "$scheme" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO || exit 1
+        done
 
   ios:install:
     desc: 版を作って作り手の iPhone に入れる (例 task ios:install -- daily "<端末の名前>" "<端末の名前>"。版の種類は daily (毎日使う版) か dev (開発用の版)。版は 1 回だけ作り、並べた端末のすべてに入れる。--simulator で名前をシミュレータとして読み、入れて開く。--commit <ref> で main のほかのコミット)

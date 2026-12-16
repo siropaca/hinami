@@ -4,7 +4,7 @@
 pre-commit:
   commands:
     biome:
-      glob: "*.{js,jsx,ts,tsx,json,jsonc,css,md}"
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,md}"
       run: pnpm biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
     # task check:ios:format と同じフォルダの Swift (Scripts/ の道具は外す)
     swift-format:
@@ -13,11 +13,24 @@ pre-commit:
         - "apps/ios/HONOMEUITests/**.swift"
         - "apps/ios/Packages/**.swift"
       run: swift format lint --strict {staged_files}
-    # packages/ か書き出しの道具を変えたのに書き出し直していない、書き出したファイルを手で直した
+    # task check:ios:literals と同じ検査を、変えた Swift のファイルだけに (書き出したフォルダは道具の側で外す)
+    swift-literals:
+      glob:
+        - "apps/ios/HONOME/**.swift"
+        - "apps/ios/HONOMEUITests/**.swift"
+        - "apps/ios/Packages/**.swift"
+      run: node apps/ios/Scripts/check-literals.ts {staged_files}
+    # 書き出しの元 (packages/copy と packages/design。書体はその依存のパッケージ) か書き出しの道具を
+    # 変えたのに書き出し直していない、書き出したファイルを手で直した
     gen-ios:
       glob:
-        - "packages/**"
-        - "apps/ios/Scripts/**"
+        - "packages/copy/**"
+        - "packages/design/**"
+        - "pnpm-lock.yaml"
+        - "apps/ios/Scripts/gen-ios.ts"
+        - "apps/ios/Scripts/gen/**"
+        - "apps/ios/Scripts/symbols.swift"
+        - "apps/ios/Scripts/symbol-weights.json"
         - "apps/ios/**/Generated/**"
         - "apps/ios/HONOME/*.icon/**"
       run: node apps/ios/Scripts/gen-ios.ts --check

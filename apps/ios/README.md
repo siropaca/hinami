@@ -11,7 +11,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 | コマンド                                | 内容                                                                                                                                                                                                          |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `task build:ios`                        | 構成 × 行き先の 4 つを、シミュレータ向けに署名なしでビルドする                                                                                                                                                |
+| `task build:ios`                        | 構成 × 行き先の 4 つを、シミュレータ向けに署名なしでビルドする。`CONFIGURATIONS="Release-Development Release-Production"` で構成を絞る                                                                        |
 | `task test:ios`                         | Swift のパッケージのテストを流す (共有の事例、居場所、窓の始まりと向き、`-route`、版の履歴と落ちたときの記録、書体、文字の拡大)                                                                               |
 | `task test:ios:ui SIM="<端末の名前>"`   | UI テストをシミュレータで流す (読み上げ、iPhone の向き、Duo の開け閉め、居場所の復元)。開発用の版ですべてを、毎日使う版で居場所の復元を流す。既定は `iPhone 17`                                               |
 | `task build:ios:tests`                  | UI テストまでを、`.xcode-version` の Xcode (`/Applications/Xcode_<版>.app`) で組む (流さない)。CI の Xcode でのコンパイルの誤りに、手元で気づくため。その Xcode がなければ、いまの Xcode で組み、その旨を出す |
@@ -142,12 +142,13 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 ## CI とコミット前のフック
 
-- CI (`.github/workflows/ios.yml`) は、`apps/ios/`、`packages/`、`.xcode-version`、`Taskfile.yml`、`mise.toml`、ワークフローが変わったときに、GitHub Actions の macOS (`runs-on: xcode-27`) で流す。同じブランチの古い実行は止める。署名はしない
+- CI (`.github/workflows/ios.yml`) は、`apps/ios/`、`packages/`、`.xcode-version`、`Taskfile.yml`、`mise.toml`、ワークスペースの `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、ワークフローが変わったときに (Markdown だけの変更は除く)、GitHub Actions の macOS (`runs-on: xcode-27`) で流す。pull request の古い実行は止め、main への push はどれも最後まで流す。読むだけの権限で流し、外のアクションはコミットの SHA で留める。署名はしない
   - Xcode は `.xcode-version` の版を `xcode-select` で選ぶ。ランナーに入っている版に合わせるので、手元 (27.3) より古いことがある。その版で組めない書き方をしたら、CI だけ落ちる
-  - 流すもの: 書き出しのずれ (`task gen:ios:check`)、直書きの検査 (`task check:ios:literals`)、`task check:ios:format`、`task test:ios`、`task build:ios`、UI テスト (ランナーの iOS 27.2 の `iPhone 17` と `iPhone Duo`)。UI テストが落ちたら、結果 (スクショとログ) を `ui-tests` の成果物に残す
+  - 流すもの: 書き出しのずれ (`task gen:ios:check`)、直書きの検査 (`task check:ios:literals`)、`task check:ios:format`、`task test:ios`、UI テストまでのビルド (`task build:ios:tests`)、Release の 2 つの構成のビルド、UI テスト (ランナーの iOS 27.2 の `iPhone 17` と `iPhone Duo`。ビルドし直さず、開発用の版ですべてを、毎日使う版で居場所の復元を流す)。UI テストが落ちたら、結果 (スクショとログ) を `ui-tests` の成果物に 14 日残す
+  - ランナーのシミュレータのための手当て (iOS のほかのシミュレータを消す、落ちたテストをもう 1 度流す、読み上げの声を待つ) と理由は、[`docs/stages/0/tech.md`](../../docs/stages/0/tech.md) の「CI」
   - Duo の開け閉め (`XCUIDevice.hinge`) は Xcode 27.3 からなので、ヒンジを使うコードは `#if canImport(XCUIAutomation, _version: 25517)` の中だけで組む (`HONOMEUITests/Hinge.swift`)。27.2 の CI では、ヒンジのテストは「needs Xcode 27.3 or later」で飛ばし、ほかの UI テストは Duo でも流す。ランナーが 27.3 になれば、手を入れずに流れる
   - TypeScript の側 (`.github/workflows/ci.yml`) は、push と pull request のたびに `task check`、`task typecheck`、`task test` を流す
-- コミット前のフック (`lefthook.yml`) は、stage した Swift のファイル (`HONOME/`、`HONOMEUITests/`、`Packages/`) を `swift format lint --strict` で、`packages/`、`Scripts/`、書き出したフォルダ、アイコンを stage したときは書き出しのずれ (`gen-ios.ts --check`) を確かめる。どちらも書き直さず、落とすだけ。書き出しのずれで落ちたら、`task gen:ios` で書き出し直し、書き出したものを stage する
+- コミット前のフック (`lefthook.yml`) は、stage した Swift のファイル (`HONOME/`、`HONOMEUITests/`、`Packages/`) を `swift format lint --strict` と直書きの検査で、書き出しの元 (`packages/copy`、`packages/design`、`pnpm-lock.yaml`)、書き出しの道具 (`Scripts/gen-ios.ts`、`Scripts/gen/`、`Scripts/symbols.swift`、`Scripts/symbol-weights.json`)、書き出したフォルダ、アイコンを stage したときは書き出しのずれ (`gen-ios.ts --check`) を確かめる。どれも書き直さず、落とすだけ。書き出しのずれで落ちたら、`task gen:ios` で書き出し直し、書き出したものを stage する
 
 ## UI テスト
 
