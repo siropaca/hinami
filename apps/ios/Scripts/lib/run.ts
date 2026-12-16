@@ -127,13 +127,26 @@ export function run(
 ): Promise<string> {
   if (!options.cleanup) throwIfStopped()
   return new Promise((resolve, reject) => {
+    // Standard input is a pipe only when there is something to give: a command that ends before
+    // it reads its input closes the pipe, and writing to it then fails with EPIPE (at once on
+    // Linux), which would end the tool as an uncaught error.
+    const stdin = options.input === undefined ? 'ignore' : 'pipe'
     const child = spawn(command, args, {
       cwd: options.cwd,
       env: { ...process.env, ...options.env },
-      stdio: options.show ? ['ignore', 'inherit', 'inherit'] : 'pipe',
+      stdio: options.show
+        ? [stdin, 'inherit', 'inherit']
+        : [stdin, 'pipe', 'pipe'],
     })
     running.add(child)
-    child.stdin?.end(options.input ?? '')
+    if (child.stdin) {
+      // A command that does not read all it is given is not a failure of the tool: its exit code
+      // tells whether it worked.
+      child.stdin.on('error', (error: NodeJS.ErrnoException) => {
+        if (error.code !== 'EPIPE') reject(error)
+      })
+      child.stdin.end(options.input)
+    }
     const out: Buffer[] = []
     const err: Buffer[] = []
     child.stdout?.on('data', (chunk: Buffer) => out.push(chunk))
