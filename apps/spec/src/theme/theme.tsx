@@ -7,6 +7,7 @@ import {
   paletteFor,
   type SpaceName,
   space,
+  spaceGrowthFactor,
 } from '@honome/design'
 import {
   createContext,
@@ -166,14 +167,13 @@ export function useTheme(): Theme {
 }
 
 /**
- * Spacing that grows with the text size, so large text keeps its breathing room: half as fast
- * as body text, and no further than at twice its size.
+ * Spacing that grows with the text size, so large text keeps its breathing room. How fast and
+ * how far it grows is `spaceGrowth` of packages/design, which the iOS app reads too.
  * @returns A function from a spacing name (or a raw number) to points.
  */
 export function useSpace(): (s: SpaceName | number) => number {
   const { textSize } = useTheme()
-  const grow =
-    1 + Math.min(Math.max(dynamicTypeRatio('body', textSize) - 1, 0), 2) * 0.5
+  const grow = spaceGrowthFactor(dynamicTypeRatio('body', textSize))
   return (s) => Math.round((typeof s === 'number' ? s : space[s]) * grow)
 }
 

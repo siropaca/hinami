@@ -18,6 +18,27 @@ export const space = {
 /** Names of the spacing steps. */
 export type SpaceName = keyof typeof space
 
+/**
+ * How the spacing steps grow when the text is made larger, so that large text keeps its air
+ * (docs/design/tokens.md "余白"). For each step body text grows past its default size, the
+ * spaces grow by `rate` of it (half as fast, so the page is not pushed apart), and they stop
+ * growing `limit` steps past the default (from three times body's default size, where they are
+ * twice their default). Smaller text than the default leaves them as they are.
+ */
+export const spaceGrowth = { limit: 2, rate: 0.5 } as const
+
+/**
+ * The multiplier of a spacing step at a text size (the rule of `spaceGrowth`).
+ * @param bodyRatio - How much body text grows against the default text size (1 at the default).
+ * @returns The multiplier, 1 at the default size and below.
+ */
+export function spaceGrowthFactor(bodyRatio: number): number {
+  return (
+    1 +
+    Math.min(Math.max(bodyRatio - 1, 0), spaceGrowth.limit) * spaceGrowth.rate
+  )
+}
+
 /** Corner radii of the paper layer. The control layer (glass) is left to the OS. */
 export const radius = {
   /** Photos keep near-square corners, like a printed photo. */

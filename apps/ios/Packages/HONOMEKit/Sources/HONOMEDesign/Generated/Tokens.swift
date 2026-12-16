@@ -18,6 +18,12 @@ public enum Tokens {
     public static let space10: CGFloat = 40
   }
 
+  /// How the spacing steps grow with the text size (layout.ts `spaceGrowth`); the rule is SpaceScaling.swift.
+  public enum SpaceGrowth {
+    public static let limit: CGFloat = 2
+    public static let rate: CGFloat = 0.5
+  }
+
   /// Corner radii of the paper layer (layout.ts `radius`).
   public enum Radius {
     public static let radiusPhoto: CGFloat = 3
