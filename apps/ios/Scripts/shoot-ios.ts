@@ -21,6 +21,11 @@
  *   is made when missing, and none is deleted. The theme and the text size are set on the
  *   simulator itself (`simctl ui`), so that the OS's parts follow them too. The status bar shows
  *   9:41, a full battery not charging, and no carrier name.
+ * - Before it reads which builds are on a simulator, the tool waits until `simctl listapps`
+ *   matches the apps installed on it (APPS_IN_STEP). Right after a boot, simctl answers for some
+ *   20 to 45 s from the list as it was before the last installs and removals made just before
+ *   the simulator was shut down, as this tool's putting back does: the build to keep would be
+ *   looked for in a folder that is gone, or not seen and written over.
  * - The iPhone Duo is folded by a UI test (ScreenshotTools.testSetPosture), as `simctl` has no
  *   command for it: closed for duo-outer (the outer screen), open on its side for duo-open,
  *   open as a book for duo-book (the inner screen).
@@ -63,7 +68,14 @@ import {
   type ShotSettings,
   stageDir,
 } from '../../../.claude/skills/stage-flow/scripts/build.mjs'
-import { run, runToCleanUp, runTool, sleep, waitFor } from './lib/run.ts'
+import {
+  Interrupted,
+  run,
+  runToCleanUp,
+  runTool,
+  sleep,
+  waitFor,
+} from './lib/run.ts'
 import { infoValue, isAlive, sdkVersion, simctl } from './lib/xcrun.ts'
 
 /** The root of this checkout. */
@@ -142,6 +154,13 @@ export const SETTLE = { every: 300, limit: 20_000, same: 3 } as const
 
 /** How often the mark of the pattern shown is looked for, and for how long. */
 const MARK = { every: 100, limit: 20_000 } as const
+
+/**
+ * How often a simulator's list of apps is compared with the apps installed on it, and for how
+ * long, before its builds are read (appsOutOfStep). The list was seen to lag for up to 45 s
+ * after a boot.
+ */
+const APPS_IN_STEP = { every: 1000, limit: 120_000 } as const
 
 /**
  * The mark of the pattern shown, in the app's data container (PatternMark in HONOMEInternal,
@@ -454,6 +473,8 @@ interface Device {
   readonly state: string
   readonly isAvailable: boolean
   readonly deviceTypeIdentifier?: string
+  /** Its data folder, which holds the installed apps' bundles (Containers/Bundle/Application). */
+  readonly dataPath: string
 }
 
 /**
@@ -484,10 +505,7 @@ async function findSimulator(
     throw new Error(
       `no iOS ${ios} simulator runtime for ${wanted.type} (Xcode → Settings → Components)`,
     )
-  const { devices } = JSON.parse(await simctl(['list', 'devices', '-j'])) as {
-    devices: Record<string, Device[]>
-  }
-  const found = (devices[runtime.identifier] ?? []).find(
+  const found = (await listedDevices(runtime.identifier)).find(
     (d) =>
       d.name === wanted.name &&
       d.isAvailable &&
@@ -498,7 +516,23 @@ async function findSimulator(
   const udid = (
     await simctl(['create', wanted.name, type, runtime.identifier])
   ).trim()
-  return { udid, name: wanted.name, state: 'Shutdown', isAvailable: true }
+  const made = (await listedDevices(runtime.identifier)).find(
+    (d) => d.udid === udid,
+  )
+  if (!made) throw new Error(`the simulator ${wanted.name} made is not listed`)
+  return made
+}
+
+/**
+ * The simulators of a runtime.
+ * @param runtime - The runtime's identifier.
+ * @returns Its simulators, as `simctl list devices -j` writes them.
+ */
+async function listedDevices(runtime: string): Promise<Device[]> {
+  const { devices } = JSON.parse(await simctl(['list', 'devices', '-j'])) as {
+    devices: Record<string, Device[]>
+  }
+  return devices[runtime] ?? []
 }
 
 /** A build of the app that was on a simulator before the run wrote over it or took it off. */
@@ -519,6 +553,8 @@ interface Simulator {
   readonly kind: SimulatorKind
   readonly udid: string
   readonly name: string
+  /** Its data folder (Device.dataPath). */
+  readonly dataPath: string
   /** Whether the run booted it. */
   readonly booted: boolean
   /** The theme and the text size it had, as `simctl ui` reads them. */
@@ -547,9 +583,13 @@ interface Run {
 }
 
 /** An app on a simulator, as `simctl listapps` writes it. */
-interface ListedApp {
+export interface ListedApp {
   readonly CFBundleName?: string
   readonly CFBundleDisplayName?: string
+  /** `User` for an installed app; the OS's own are `System`. */
+  readonly ApplicationType?: string
+  /** Its .app. */
+  readonly Path?: string
 }
 
 /**
@@ -564,6 +604,88 @@ async function installedApps(udid: string): Promise<Record<string, ListedApp>> {
       input: listed,
     }),
   ) as Record<string, ListedApp>
+}
+
+/**
+ * Tells how a simulator's list of apps differs from the apps installed on it. Right after a
+ * boot, `simctl listapps` and `simctl get_app_container` answer from the list as it was before
+ * the last installs and removals made just before the simulator was shut down, until the
+ * simulator has looked at its apps again (some 20 to 45 s): a build written over is listed in
+ * its old folder, which is gone; a build taken off is still listed; a build put on is not listed
+ * yet.
+ * @param listed - The apps, as `simctl listapps` writes them.
+ * @param installed - The .app of each installed app, in the simulator's
+ *   Containers/Bundle/Application (installedBundles).
+ * @returns What differs, or undefined when the list matches.
+ */
+export function appsOutOfStep(
+  listed: Readonly<Record<string, ListedApp>>,
+  installed: readonly string[],
+): string | undefined {
+  const there = new Set(installed.map((app) => resolve(app)))
+  const listedPaths = new Set<string>()
+  for (const [id, app] of Object.entries(listed)) {
+    if (app.ApplicationType !== 'User' || !app.Path) continue
+    const path = resolve(app.Path)
+    listedPaths.add(path)
+    if (!there.has(path))
+      return `${id} is listed at ${path}, which is not there`
+  }
+  const unlisted = [...there].find((app) => !listedPaths.has(app))
+  return unlisted === undefined ? undefined : `${unlisted} is not listed`
+}
+
+/**
+ * The .app of each app installed on a simulator, from its folder of the installed apps' bundles.
+ * @param dataPath - The simulator's data folder.
+ * @returns The .app paths.
+ */
+function installedBundles(dataPath: string): string[] {
+  const folder = join(dataPath, 'Containers/Bundle/Application')
+  if (!existsSync(folder)) return []
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) =>
+      readdirSync(join(folder, entry.name))
+        .filter((name) => name.endsWith('.app'))
+        .map((name) => join(folder, entry.name, name)),
+    )
+}
+
+/**
+ * Waits until a simulator lists its apps as they are installed (appsOutOfStep), so that what the
+ * run reads of its builds is so.
+ * @param sim - The simulator.
+ * @throws {Error} When the list still differs after APPS_IN_STEP's limit.
+ * @throws {Interrupted} When the tool was asked to stop.
+ */
+async function waitForAppsInStep(sim: Simulator): Promise<void> {
+  let differs: string | undefined
+  let told = false
+  try {
+    await waitFor(
+      `${sim.name} listing its apps as they are`,
+      async () => {
+        differs = appsOutOfStep(
+          await installedApps(sim.udid),
+          installedBundles(sim.dataPath),
+        )
+        if (differs === undefined) return true
+        if (!told)
+          console.log(
+            `waiting for ${sim.name} to list its apps as they are (${differs})`,
+          )
+        told = true
+        return undefined
+      },
+      APPS_IN_STEP,
+    )
+  } catch (error) {
+    if (error instanceof Interrupted) throw error
+    throw new Error(
+      `${sim.name} still lists its apps otherwise than they are installed after ${APPS_IN_STEP.limit / 1000} s (${differs}), so the builds on it cannot be kept and put back. Open it in Simulator, wait until its home screen shows, and run again`,
+    )
+  }
 }
 
 /**
@@ -582,6 +704,7 @@ async function prepare(state: Run, kind: SimulatorKind): Promise<Simulator> {
     kind,
     udid: found.udid,
     name: found.name,
+    dataPath: found.dataPath,
     booted,
     kept: [],
     installed: new Set(),
@@ -596,6 +719,7 @@ async function prepare(state: Run, kind: SimulatorKind): Promise<Simulator> {
     await simctl(['boot', sim.udid])
   }
   await simctl(['bootstatus', sim.udid, '-b'])
+  await waitForAppsInStep(sim)
   sim.appearance = (await simctl(['ui', sim.udid, 'appearance'])).trim()
   sim.contentSize = (await simctl(['ui', sim.udid, 'content_size'])).trim()
   sim.statusBarSet = true

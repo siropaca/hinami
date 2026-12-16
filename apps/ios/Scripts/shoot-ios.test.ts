@@ -10,9 +10,11 @@ import {
   TEXT_SIZES,
 } from '../../../.claude/skills/stage-flow/scripts/build.mjs'
 import {
+  appsOutOfStep,
   CONTENT_SIZES,
   DUO_FORMS,
   hasSettled,
+  type ListedApp,
   planShots,
   releaseLock,
   simulatorKind,
@@ -102,4 +104,35 @@ test('one run at a time holds the lock of the simulators', (t) => {
   releaseLock(lock, 200)
   assert.ok(!existsSync(lock))
   assert.ok(!existsSync(`${lock}.200`))
+})
+
+test('a simulator lists its apps as they are only when every listed build is there and every build there is listed', () => {
+  const folder = '/sim/data/Containers/Bundle/Application'
+  const before = `${folder}/AAAA/HONOME.app`
+  const after = `${folder}/BBBB/HONOME.app`
+  /**
+   * The list of apps of a simulator with the OS's own apps and, if given, the build.
+   * @param path - The build's .app, if it is listed.
+   * @returns The list, as `simctl listapps` writes it.
+   */
+  const listing = (path?: string): Record<string, ListedApp> => ({
+    'com.apple.mobilesafari': {
+      ApplicationType: 'System',
+      Path: '/runtime/Applications/MobileSafari.app',
+    },
+    ...(path
+      ? { 'dev.honome.unsigned.dev': { ApplicationType: 'User', Path: path } }
+      : {}),
+  })
+  assert.equal(appsOutOfStep(listing(after), [after]), undefined)
+  assert.equal(appsOutOfStep(listing(), []), undefined)
+  // Written over just before the shutdown: listed in the folder of the build before, now gone.
+  assert.match(
+    appsOutOfStep(listing(before), [after]) ?? '',
+    /dev\.honome\.unsigned\.dev is listed at .*AAAA.*not there/,
+  )
+  // Taken off just before the shutdown: still listed.
+  assert.match(appsOutOfStep(listing(before), []) ?? '', /AAAA.*not there/)
+  // Put on just before the shutdown: not listed yet, so it would be written over unkept.
+  assert.match(appsOutOfStep(listing(), [after]) ?? '', /BBBB.*not listed/)
 })
