@@ -183,13 +183,13 @@ schedule.md の「段の流れ」の決まりに従う。戻る工程の `status
 | イラスト、記号                        | Codex               | PM                                                                                                       |
 | Claude が書いたコード (PM の直しなど) | Claude              | Codex のコードのレビュー                                                                                 |
 
-**モデル**: Codex は、いちばん力のある `gpt-6.3-astra` を、考える深さ `xhigh` で使う。作るときも確かめるときも同じ。いくら直しても解けない不具合だけ、`max` で頼み直す。`ultra` は使わない (Codex が自分で手分けを始め、同じ worktree やシミュレータを並んで触るおそれがあるため)。ふだんの Codex の設定 (`~/.codex/config.toml`) は変えず、呼ぶたびに渡す。Claude のエージェントは、PM と同じモデルのまま
+**モデル**: Codex は、いちばん力のある `gpt-6.3-astra` を、考える深さ `xhigh` で使う。ただし、コードを書く仕事 (iOS の実装、道具、CI) は、試しに `gpt-6.2-sol` を `high` で使う (作り手の判断、2026-12-17)。試した感想は、段 1 の実装を終えたところで作り手に伝え、続けるかを決める (schedule.md の段 1 の「決めること」)。技術仕様とレビューは `gpt-6.3-astra` のまま。いくら直しても解けない不具合だけ、`max` で頼み直す。`ultra` は使わない (Codex が自分で手分けを始め、同じ worktree やシミュレータを並んで触るおそれがあるため)。ふだんの Codex の設定 (`~/.codex/config.toml`) は変えず、呼ぶたびに渡す。Claude のエージェントは、PM と同じモデルのまま
 
 **Codex のエンジニアに頼む**
 
 1. PM が worktree を作る: `git worktree add .claude/worktrees/codex-<名前> -b codex/<名前> main`
 2. 頼む文 (下の「頼む文」) をスクラッチパッドのファイルに書き、標準入力で渡す。裏で走らせ、終わりの知らせを待つ:
-   `codex exec -C .claude/worktrees/codex-<名前> -m gpt-6.3-astra -c model_reasoning_effort=xhigh -s danger-full-access -o <結果のファイル> - < <頼む文のファイル>`
+   `codex exec -C .claude/worktrees/codex-<名前> -m <モデル> -c model_reasoning_effort=<深さ> -s danger-full-access -o <結果のファイル> - < <頼む文のファイル>`
    - ビルドとシミュレータが worktree の外 (`~/Library/Developer`) に書くので、Mac の全体に書ける権限で動かす (Claude のエンジニアと同じ扱い)
    - 頭に出る `session id` を控える。直してほしいことは `codex exec resume <session id> - < <頼む文>` で続けて頼む
 3. 差分を確かめ、main に rebase して fast-forward で取り込み、push する。worktree とブランチを片付ける
