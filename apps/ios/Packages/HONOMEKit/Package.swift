@@ -5,7 +5,8 @@ import PackageDescription
 /// a simulator (docs/stages/0/tech.md "プロジェクトの形"). macOS is listed only for that.
 ///
 /// - HONOMEDesign: the design tokens of packages/design, written by apps/ios/Scripts/gen-ios.ts
-///   into Sources/HONOMEDesign/Generated, and the small code that applies them.
+///   into Sources/HONOMEDesign/Generated, the fonts the app bundles (Generated/Fonts, with their
+///   license), and the small code that applies them.
 /// - HONOMEDomain: the rules (決まりの処理). packages/domain is their source of truth, and the
 ///   tests run the same shared cases (packages/*/cases) as the TypeScript side.
 /// - HONOMEShell: the frame of the app around its screens: the tabs, the state a window keeps,
@@ -26,7 +27,7 @@ let package = Package(
     .library(name: "HONOMEInternal", targets: ["HONOMEInternal"]),
   ],
   targets: [
-    .target(name: "HONOMEDesign"),
+    .target(name: "HONOMEDesign", resources: [.copy("Generated/Fonts")]),
     .target(name: "HONOMEDomain"),
     .target(name: "HONOMEShell"),
     .target(name: "HONOMEDiagnostics"),

@@ -3,11 +3,12 @@
 
   extension FontRole {
     /// The font at a size already scaled for the text size: fixed, so that SwiftUI does not
-    /// scale it a second time.
+    /// scale it a second time. The bundled fonts are registered first (BundledFonts).
     /// - Parameter size: The size in points.
     /// - Returns: The font.
     public func font(size: CGFloat) -> Font {
-      fontName.map { Font.custom($0, fixedSize: size) } ?? .system(size: size)
+      BundledFonts.register()
+      return fontName.map { Font.custom($0, fixedSize: size) } ?? .system(size: size)
     }
   }
 

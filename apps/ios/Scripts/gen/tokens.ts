@@ -10,8 +10,10 @@ import {
   achievementBeatMs,
   achievementMotion,
   bottomEdgeMin,
+  bundledFonts,
   buttonStackGap,
   capsuleInset,
+  type FontRole,
   fontFamilies,
   iconLabelGap,
   iconLabelRatio,
@@ -130,9 +132,11 @@ function textStyle(token: TextStyleToken): string {
  * @returns The file's text.
  */
 export function tokensSwift(): string {
-  const roles = Object.keys(fontFamilies.ios)
+  const roles = Object.keys(fontFamilies.ios) as FontRole[]
   const fontNames = roles.map((role) => {
-    const name = fontFamilies.ios[role as keyof typeof fontFamilies.ios]
+    // A bundled font is found by its PostScript name; the Expo name of fontFamilies is the
+    // name expo-font registers it under, which iOS does not know.
+    const name = bundledFonts[role]?.postScriptName ?? fontFamilies.ios[role]
     return `case .${role}: ${name === undefined ? 'nil' : JSON.stringify(name)}`
   })
   const styles = Object.entries(textStyles).flatMap(([name, token]) => {
@@ -241,7 +245,9 @@ export function tokensSwift(): string {
     ...indent(roles.map((r) => `case ${r}`)),
     '',
     ...indent([
-      '/// The font name on iOS (type.ts `fontFamilies.ios`); nil for the system font.',
+      '/// The font name on iOS: the PostScript name of a bundled font (type.ts `bundledFonts`,',
+      '/// registered by `BundledFonts`), or a font built into iOS (`fontFamilies.ios`); nil for the',
+      '/// system font.',
       'public var fontName: String? {',
       '  switch self {',
       ...indent(fontNames, 1),

@@ -11,8 +11,10 @@ export type FontRole = 'mincho' | 'minchoBold' | 'latin' | 'latinBold' | 'sans'
 export type FontPlatform = 'ios' | 'android' | 'web'
 
 /**
- * Font family names per platform. Hiragino is built into iOS and macOS and is not bundled.
- * Cormorant Garamond is bundled (expo-font registers it under these names).
+ * Font family names per platform, as the Expo apps (the spec mock and the prototype) name them.
+ * Hiragino is built into iOS and macOS and is not bundled. Cormorant Garamond is bundled
+ * (expo-font registers it under these names). The native apps find a bundled font by its
+ * PostScript name instead (`bundledFonts`).
  */
 export const fontFamilies: Readonly<
   Record<FontPlatform, Readonly<Record<FontRole, string | undefined>>>
@@ -39,6 +41,44 @@ export const fontFamilies: Readonly<
     latin: 'CormorantGaramond_500Medium, "Cormorant Garamond", serif',
     latinBold: 'CormorantGaramond_600SemiBold, "Cormorant Garamond", serif',
     sans: '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif',
+  },
+}
+
+/** A typeface the native apps carry in their bundle, and where its file comes from. */
+export interface BundledFont {
+  /** The npm package that holds the file, installed in the workspace. */
+  readonly package: string
+  /** The file, from the package's folder. */
+  readonly file: string
+  /** The font's license, from the package's folder: it goes into the app with the font. */
+  readonly license: string
+  /** The name the native apps find the font by (its PostScript name). */
+  readonly postScriptName: string
+  /** The SHA-256 of the file, so that a change of the package's file is noticed. */
+  readonly sha256: string
+}
+
+/** The package of Cormorant Garamond, as the Expo apps load it. */
+const cormorant = '@expo-google-fonts/cormorant-garamond'
+
+/**
+ * The typefaces the native apps bundle, by role (apps/ios/Scripts/gen-ios.ts copies them into
+ * the app). The other roles use fonts built into the system.
+ */
+export const bundledFonts: Readonly<Partial<Record<FontRole, BundledFont>>> = {
+  latin: {
+    package: cormorant,
+    file: '500Medium/CormorantGaramond_500Medium.ttf',
+    license: 'LICENSE_FONT',
+    postScriptName: 'CormorantGaramond-Medium',
+    sha256: 'ba0bb9115906ba3e3f14c44a8508a69c2cc2c8dd20713e5586a6ccde97039507',
+  },
+  latinBold: {
+    package: cormorant,
+    file: '600SemiBold/CormorantGaramond_600SemiBold.ttf',
+    license: 'LICENSE_FONT',
+    postScriptName: 'CormorantGaramond-SemiBold',
+    sha256: 'c26e0547fc712fa60d1b0842cbc20801bd54144a31e2ad28001c65479b662b7f',
   },
 }
 

@@ -239,13 +239,15 @@ public enum FontRole: String, Sendable, CaseIterable {
   case latinBold
   case sans
 
-  /// The font name on iOS (type.ts `fontFamilies.ios`); nil for the system font.
+  /// The font name on iOS: the PostScript name of a bundled font (type.ts `bundledFonts`,
+  /// registered by `BundledFonts`), or a font built into iOS (`fontFamilies.ios`); nil for the
+  /// system font.
   public var fontName: String? {
     switch self {
     case .mincho: "HiraMinProN-W3"
     case .minchoBold: "HiraMinProN-W6"
-    case .latin: "CormorantGaramond_500Medium"
-    case .latinBold: "CormorantGaramond_600SemiBold"
+    case .latin: "CormorantGaramond-Medium"
+    case .latinBold: "CormorantGaramond-SemiBold"
     case .sans: nil
     }
   }

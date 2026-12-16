@@ -1,7 +1,7 @@
 /**
  * Writes the iOS app's files from the shared libraries (packages/): colors, tokens, words, the
- * names under the icons, custom symbols, the logo, the layers of the app icons and the paper's
- * grain. packages/ hands out plain data; turning it into what Xcode reads happens here, on the
+ * names under the icons, custom symbols, the logo, the layers of the app icons, the paper's grain
+ * and the bundled fonts. packages/ hands out plain data; turning it into what Xcode reads happens here, on the
  * side of the app that uses it (docs/stages/0/tech.md "packages から Swift へ"). The written
  * files are committed, so building the app needs no Node. Runs on Node's own type stripping,
  * with no dependencies.
@@ -18,7 +18,8 @@
  *                                               of its own (git checkout-index), runs this tool
  *                                               there, and compares what it writes with the
  *                                               index. The custom symbols are checked by their
- *                                               input hash. Writes nothing in the working tree,
+ *                                               input hash, the fonts by their declared hash.
+ *                                               Writes nothing in the working tree,
  *                                               and reads none of its unstaged changes.
  *   node apps/ios/Scripts/gen-ios.ts --measure  Measures SF Symbols' `circle` again into
  *                                               symbol-weights.json (`task gen:ios:measure`).
@@ -39,6 +40,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { writeColors } from './gen/colors.ts'
+import { fontProblems, fontsFolder, writeFonts } from './gen/fonts.ts'
 import { writeGrain } from './gen/grain.ts'
 import { iconFillProblem, writeIconLayers, writeWordmark } from './gen/logo.ts'
 import {
@@ -102,6 +104,7 @@ function writeAll(): void {
   try {
     const staged = outputsUnder(stage)
     writePlain(staged)
+    writeFonts(staged.packageGenerated)
     writeSymbols(customSymbols(), staged.symbolsCatalog)
     const from = ownedFolders(staged)
     const to = ownedFolders(outputs)
@@ -115,34 +118,38 @@ function writeAll(): void {
 }
 
 /**
- * Writes the plain files again where this copy of the tool stands, keeping the custom symbols,
- * and reports what is wrong with the hand-made parts and the symbols. Run by `--check` in the
- * staged copy of the repository, never in the working tree.
+ * Writes the plain files again where this copy of the tool stands, keeping the custom symbols
+ * and the fonts, and reports what is wrong with the hand-made parts, the symbols and the fonts.
+ * Run by `--check` in the staged copy of the repository, never in the working tree.
  * @returns The problems.
  */
 function writeInPlace(): string[] {
   emptyFolder(outputs.appGenerated, [
     relative(outputs.appGenerated, outputs.symbolsCatalog),
   ])
-  for (const folder of ownedFolders(outputs).slice(1)) emptyFolder(folder)
+  emptyFolder(outputs.packageGenerated, [fontsFolder])
+  for (const folder of ownedFolders(outputs).slice(2)) emptyFolder(folder)
   writePlain(outputs)
   const problems = handMadeProblems()
   const symbols = checkSymbols(customSymbols())
   if (symbols) problems.push(symbols)
+  problems.push(...fontProblems(outputs.packageGenerated))
   return problems
 }
 
 /**
- * Gives a copy of the repository the node_modules of the packages the tool runs in, so that
- * the copy's workspace packages resolve to the copy (pnpm links them by relative paths) and
+ * Gives a copy of the repository the node_modules of the workspace's packages, so that the
+ * copy's workspace packages resolve to the copy (pnpm links them by relative paths) and
  * everything else to the installed packages.
  * @param copy - The copy.
  */
 function linkModules(copy: string): void {
-  for (const dir of ['apps/ios', 'packages/copy', 'packages/design']) {
-    const real = join(repoRoot, dir, 'node_modules')
-    if (!existsSync(real)) continue
-    linkEntries(real, join(copy, dir, 'node_modules'), copy)
+  for (const group of ['apps', 'packages']) {
+    for (const dir of readdirSync(join(repoRoot, group))) {
+      const real = join(repoRoot, group, dir, 'node_modules')
+      if (!existsSync(real) || !existsSync(join(copy, group, dir))) continue
+      linkEntries(real, join(copy, group, dir, 'node_modules'))
+    }
   }
 }
 
@@ -150,15 +157,14 @@ function linkModules(copy: string): void {
  * Links the entries of a node_modules folder into a copy of it (one level of scopes deep).
  * @param real - The repository's folder.
  * @param target - The copy's folder.
- * @param copy - The copy of the repository.
  */
-function linkEntries(real: string, target: string, copy: string): void {
+function linkEntries(real: string, target: string): void {
   mkdirSync(target, { recursive: true })
   for (const name of readdirSync(real)) {
     const entry = join(real, name)
     const stat = lstatSync(entry)
     if (name.startsWith('@') && stat.isDirectory()) {
-      linkEntries(entry, join(target, name), copy)
+      linkEntries(entry, join(target, name))
       continue
     }
     const resolved = realpathSync(entry)
