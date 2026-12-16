@@ -10,16 +10,17 @@ import { contentWidth, type ScreenLayout, type Span } from '../frame/screen'
  */
 
 /**
- * Height of the tab bar capsule. With the names gone it is as tall as the strip above it, so the
- * two capsules stack as a pair (navigation.md "タブ"), and each tab is still 46pt to press.
+ * Height of the tab bar capsule. The OS's tab bar is this tall with symbols only as with names,
+ * and has no way to make it lower, so it stands a little taller than the strip above it
+ * (navigation.md "タブ", stage 0 tech).
  */
-export const tabBarHeight = 54
+export const tabBarHeight = 62
 
 /** Height of the strip capsule above the tab bar. */
-export const stripHeight = 54
+export const stripHeight = 48
 
 /** Gap between the strip and the tab bar. */
-export const stripGap = 12
+export const stripGap = 8
 
 /**
  * With the bars in the side band (iPhone Duo), the strip is drawn this far in from each side of
@@ -29,10 +30,10 @@ export const stripGap = 12
 const sideStripInset = 46
 
 /** Height of the strip with the bars in the side band. */
-export const sideStripHeight = 47
+export const sideStripHeight = 48
 
 /** With the bars in the side band, the strip and the upright tab bar end this far up. */
-const sideBarsBottom = 25
+const sideBarsBottom = 24
 
 /**
  * On a page wider than any iPhone with the bars at the bottom (the Duo's inner screen held
@@ -41,13 +42,13 @@ const sideBarsBottom = 25
 const wideBarWidth = 400
 
 /** Width of the tab bar standing upright in the side band. */
-export const sideTabBarWidth = 50
+export const sideTabBarWidth = 48
 
 /** Height of one tab in the upright tab bar. */
 export const sideTabHeight = 52
 
 /** How far in from the screen's sides the bars at the bottom stand. */
-const barSideInset = 16
+const barSideInset = 21
 
 /**
  * How far above the bottom edge the bars end: the iOS 26 tab bar sits 12pt into the safe area,

@@ -1,6 +1,6 @@
 import { type IconName, palettes } from '@honome/design'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, View } from 'react-native'
+import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import { Glass } from '../components/Glass'
 import { Icon } from '../components/Icon'
 import { copy, type TabKey } from '../copy'
@@ -20,6 +20,12 @@ export const tabOrder: ReadonlyArray<{
 
 /** Size of a tab's symbol. */
 const tabIconSize = 24
+
+/**
+ * Size of a tab's name, drawn under the symbol at the accessibility text sizes only. The OS's
+ * tab bar keeps its names at this size whatever the text size (its long press shows them large).
+ */
+const tabNameSize = 10
 
 /** Inset of the tabs inside the capsule across the bottom. */
 const barPadding = 4
@@ -81,12 +87,15 @@ function useSlide(index: number): Animated.Value {
 }
 
 /**
- * A stand-in for the iOS 26 tab bar: one glass capsule with the four tabs as symbols only. The
- * names are what is read out (navigation.md "タブ"). Across the bottom, or standing upright in
- * the side band where the OS moves it on the iPhone Duo. On iOS the OS draws the real bar.
+ * A stand-in for the iOS 26 tab bar: one glass capsule with the four tabs as symbols only, and
+ * their names under the symbols at the accessibility text sizes, where a long press on a symbol
+ * alone shows no name (navigation.md "タブ"). The names are what is read out. Across the bottom,
+ * or standing upright in the side band where the OS moves it on the iPhone Duo. On iOS the OS
+ * draws the real bar.
  */
 export function TabBar({ active, onSelect, upright = false }: TabBarProps) {
-  const { appearance } = useTheme()
+  const { appearance, textSize } = useTheme()
+  const named = textSize.startsWith('ax')
   const tint = tabColors[appearance]
   const [length, setLength] = useState(0)
   const index = Math.max(
@@ -142,12 +151,27 @@ export function TabBar({ active, onSelect, upright = false }: TabBarProps) {
               justifyContent: 'center',
             }}
           >
-            <View>
+            <View style={{ alignItems: 'center' }}>
               <Icon
                 name={t.icon}
                 size={tabIconSize}
                 tint={on ? tint.chosen : tint.other}
               />
+              {named ? (
+                <Text
+                  allowFontScaling={false}
+                  importantForAccessibility="no"
+                  style={{
+                    marginTop: 1,
+                    fontSize: tabNameSize,
+                    lineHeight: tabNameSize + 2,
+                    fontWeight: '600',
+                    color: on ? tint.chosen : tint.other,
+                  }}
+                >
+                  {copy.tabs[t.key]}
+                </Text>
+              ) : null}
             </View>
           </Pressable>
         )
