@@ -14,7 +14,11 @@
       "!.claude/skills/**/SKILL.md",
       "!**/*.d.ts",
       "!apps/mobile/.expo",
-      "!apps/mobile/expo-env.d.ts"
+      "!apps/mobile/expo-env.d.ts",
+      "!apps/ios/**/*.xcassets",
+      "!apps/ios/**/*.icon",
+      "!apps/ios/HONOME/Generated",
+      "!apps/ios/Packages/HONOMEKit/Sources/HONOMEDesign/Generated"
     ]
   },
   "formatter": {

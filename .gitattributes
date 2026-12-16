@@ -1,0 +1,4 @@
+# apps/ios/Scripts/gen-ios.ts が packages/ から書き出すファイル。手で直さず、GitHub の差分で畳む
+apps/ios/HONOME/Generated/** linguist-generated=true
+apps/ios/HONOME/AppIcon.icon/Assets/** linguist-generated=true
+apps/ios/Packages/HONOMEKit/Sources/HONOMEDesign/Generated/** linguist-generated=true

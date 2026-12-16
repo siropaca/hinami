@@ -18,10 +18,19 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# Expo
+# Expo (prebuild が書き出すネイティブのフォルダ。apps/ios には当てない)
 .expo/
-ios/
-android/
+apps/mobile/ios/
+apps/mobile/android/
+apps/spec/ios/
+apps/spec/android/
+
+# Xcode と Swift Package Manager
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+apps/ios/Config/Local.xcconfig
 
 scratchpad/
 
