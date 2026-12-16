@@ -72,6 +72,15 @@ public struct BuildHistory: Codable, Equatable, Sendable {
 
 /// Where the build history is kept: a JSON file in the app's Application Support.
 public struct BuildHistoryStore: Sendable {
+  /// What recording an opening did.
+  public struct Recording: Equatable, Sendable {
+    /// The history as written.
+    public var history: BuildHistory
+    /// Where a history that could not be read was moved to before a new one was started, if one
+    /// was.
+    public var setAside: URL?
+  }
+
   /// The file.
   public let file: URL
 
@@ -83,25 +92,60 @@ public struct BuildHistoryStore: Sendable {
 
   /// Reads the history.
   /// - Returns: The history, or nil when the app has not written one yet.
-  /// - Throws: When the file is there but cannot be read.
+  /// - Throws: When the file is there but cannot be read, or is not a history.
   public func read() throws -> BuildHistory? {
     guard FileManager.default.fileExists(atPath: file.path) else { return nil }
     return try Self.decoder.decode(BuildHistory.self, from: Data(contentsOf: file))
   }
 
-  /// Records that the app was opened, and writes the history.
+  /// Records that the app was opened, and writes the history. A file that is there but is not a
+  /// history (cut short, or written by another version) is moved aside under a name with the
+  /// time, and a new history is started: otherwise every later opening would fail on it, and
+  /// the history would stop for good. The file is kept, to be taken to the Mac and looked at.
   /// - Parameters:
   ///   - build: The build opened.
   ///   - date: When.
-  /// - Returns: The history as written.
-  /// - Throws: When the file cannot be read or written.
+  /// - Returns: The history as written, and where an unreadable one was moved to.
+  /// - Throws: When the file cannot be read (other than not being a history) or written.
   @discardableResult
-  public func recordOpening(_ build: BuildInfo, at date: Date) throws -> BuildHistory {
-    let history = try read()?.opening(build, at: date) ?? .first(build, at: date)
+  public func recordOpening(_ build: BuildInfo, at date: Date) throws -> Recording {
+    var setAside: URL?
+    let past: BuildHistory?
+    do {
+      past = try read()
+    } catch is DecodingError {
+      setAside = try moveAside(at: date)
+      past = nil
+    }
+    let history = past?.opening(build, at: date) ?? .first(build, at: date)
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try Self.encoder.encode(history).write(to: file, options: .atomic)
-    return history
+    return Recording(history: history, setAside: setAside)
+  }
+
+  /// Moves the file aside, beside itself, under its name with the time
+  /// (`BuildHistory.unreadable-20261216T114800Z.json`).
+  /// - Parameter date: The time in the name.
+  /// - Returns: Where the file was moved to.
+  /// - Throws: When it cannot be moved.
+  private func moveAside(at date: Date) throws -> URL {
+    let stamp = date.formatted(
+      .verbatim(
+        "\(year: .defaultDigits)\(month: .twoDigits)\(day: .twoDigits)T\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)\(second: .twoDigits)Z",
+        timeZone: .gmt, calendar: Calendar(identifier: .gregorian)))
+    let name = file.deletingPathExtension().lastPathComponent
+    var target = file.deletingLastPathComponent().appending(
+      path: "\(name).unreadable-\(stamp).\(file.pathExtension)")
+    // Two in the same second keep both files.
+    var count = 1
+    while FileManager.default.fileExists(atPath: target.path) {
+      count += 1
+      target = file.deletingLastPathComponent().appending(
+        path: "\(name).unreadable-\(stamp)-\(count).\(file.pathExtension)")
+    }
+    try FileManager.default.moveItem(at: file, to: target)
+    return target
   }
 
   /// Writes JSON that reads well when taken to the Mac (`xcrun devicectl device copy from`).

@@ -16,12 +16,13 @@ extension View {
 
 #if INTERNAL
   import HONOMEDesign
-  import HONOMEShell
+  import HONOMEDiagnostics
 
   /// Shows the development screen when it is asked for.
   struct DeveloperScreenPresenter: ViewModifier {
     let shownAtLaunch: Bool
-    @State private var request = DeveloperScreenRequest.shared
+    /// The app's one request, owned by the app and only watched here.
+    @Bindable private var request = DeveloperScreenRequest.shared
 
     func body(content: Content) -> some View {
       content
@@ -103,11 +104,12 @@ extension View {
 
   /// The builds opened on this phone, newest first, and when the app was first opened.
   struct BuildHistoryList: View {
-    @State private var history: BuildHistory?
+    @State private var history: Result<BuildHistory?, any Error>?
 
     var body: some View {
       List {
-        if let history {
+        switch history {
+        case .success(let history?):
           LabeledContent {
             Text(history.firstOpened, format: .dateTime)
           } label: {
@@ -127,42 +129,52 @@ extension View {
                 .foregroundStyle(.inkSecondary)
             }
           }
+        case .failure(let error):
+          UnreadableRow(error: error)
+        case .success(nil), nil:
+          EmptyView()
         }
       }
       .navigationTitle(Text(.Development.history))
       .task {
-        history = try? AppFiles.buildHistory.read()
+        history = Result { try AppFiles.buildHistory.read() }
       }
     }
   }
 
   /// The reports MetricKit delivered, newest first.
   struct ReportList: View {
-    @State private var reports: [DiagnosticStore.Report] = []
+    @State private var reports: Result<[DiagnosticStore.Report], any Error>?
 
     var body: some View {
       List {
-        if reports.isEmpty {
+        switch reports {
+        case .success(let reports) where reports.isEmpty:
           Text(.Development.noReports)
             .foregroundStyle(.inkSecondary)
-        }
-        ForEach(reports) { report in
-          NavigationLink {
-            ReportText(report: report)
-          } label: {
-            VStack(alignment: .leading, spacing: Tokens.Space.space1) {
-              Text(verbatim: report.kind)
-                .font(.headline)
-              Text(report.received, format: .dateTime)
-                .font(.footnote)
-                .foregroundStyle(.inkSecondary)
+        case .success(let reports):
+          ForEach(reports) { report in
+            NavigationLink {
+              ReportText(report: report)
+            } label: {
+              VStack(alignment: .leading, spacing: Tokens.Space.space1) {
+                Text(verbatim: report.kind)
+                  .font(.headline)
+                Text(report.occurred, format: .dateTime)
+                  .font(.footnote)
+                  .foregroundStyle(.inkSecondary)
+              }
             }
           }
+        case .failure(let error):
+          UnreadableRow(error: error)
+        case nil:
+          EmptyView()
         }
       }
       .navigationTitle(Text(.Development.reports))
       .task {
-        reports = AppFiles.diagnostics.reports()
+        reports = Result { try AppFiles.diagnostics.reports() }
       }
     }
   }
@@ -170,19 +182,42 @@ extension View {
   /// A report as it was written.
   struct ReportText: View {
     let report: DiagnosticStore.Report
-    @State private var text = ""
+    @State private var text: Result<String, any Error>?
 
     var body: some View {
       ScrollView([.vertical, .horizontal]) {
-        Text(verbatim: text)
-          .font(.caption.monospaced())
-          .textSelection(.enabled)
-          .padding()
+        switch text {
+        case .success(let text):
+          Text(verbatim: text)
+            .font(.caption.monospaced())
+            .textSelection(.enabled)
+            .padding()
+        case .failure(let error):
+          UnreadableRow(error: error)
+            .padding()
+        case nil:
+          EmptyView()
+        }
       }
       .navigationTitle(Text(verbatim: report.kind))
       .navigationBarTitleDisplayMode(.inline)
       .task {
-        text = (try? String(contentsOf: report.file, encoding: .utf8)) ?? ""
+        text = Result { try String(contentsOf: report.file, encoding: .utf8) }
+      }
+    }
+  }
+
+  /// Says that a file could not be read, and why, so that it can be looked into.
+  struct UnreadableRow: View {
+    let error: any Error
+
+    var body: some View {
+      VStack(alignment: .leading, spacing: Tokens.Space.space1) {
+        Text(.Development.unreadable)
+        Text(verbatim: String(describing: error))
+          .font(.footnote.monospaced())
+          .foregroundStyle(.inkSecondary)
+          .textSelection(.enabled)
       }
     }
   }

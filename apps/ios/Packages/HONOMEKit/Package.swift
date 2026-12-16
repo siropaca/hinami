@@ -9,8 +9,10 @@ import PackageDescription
 /// - HONOMEDomain: the rules (決まりの処理). packages/domain is their source of truth, and the
 ///   tests run the same shared cases (packages/*/cases) as the TypeScript side.
 /// - HONOMEShell: the frame of the app around its screens: the tabs, the state a window keeps,
-///   the launch route of the development build, the build history and the reports kept on the
-///   device.
+///   and the launch route of the development build.
+/// - HONOMEDiagnostics: what the app keeps on the phone about itself: the builds opened on it and
+///   the reports MetricKit delivers (docs/stages/0/tech.md "落ちたときの報告"). Apart from the
+///   shell, as it has nothing to do with the screens and only touches files.
 let package = Package(
   name: "HONOMEKit",
   platforms: [.iOS("27.0"), .macOS("15.0")],
@@ -18,14 +20,17 @@ let package = Package(
     .library(name: "HONOMEDesign", targets: ["HONOMEDesign"]),
     .library(name: "HONOMEDomain", targets: ["HONOMEDomain"]),
     .library(name: "HONOMEShell", targets: ["HONOMEShell"]),
+    .library(name: "HONOMEDiagnostics", targets: ["HONOMEDiagnostics"]),
   ],
   targets: [
     .target(name: "HONOMEDesign"),
     .target(name: "HONOMEDomain"),
     .target(name: "HONOMEShell"),
+    .target(name: "HONOMEDiagnostics"),
     .testTarget(name: "HONOMEDesignTests", dependencies: ["HONOMEDesign"]),
     .testTarget(name: "HONOMEDomainTests", dependencies: ["HONOMEDomain"]),
     .testTarget(name: "HONOMEShellTests", dependencies: ["HONOMEShell"]),
+    .testTarget(name: "HONOMEDiagnosticsTests", dependencies: ["HONOMEDiagnostics"]),
   ],
   swiftLanguageModes: [.v6]
 )

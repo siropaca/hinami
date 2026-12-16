@@ -1,11 +1,12 @@
 import Foundation
-import HONOMEShell
+import HONOMEDiagnostics
 import MetricKit
 import os
 
-/// Takes the reports MetricKit delivers (crashes, hangs) and writes each to the phone as soon as
-/// it comes (docs/stages/0/tech.md "落ちたときの報告"). No outside SDK is used. A report carries the
-/// build number (`applicationBuildVersion`) that ties it to the build's dSYM.
+/// Takes the reports MetricKit delivers (crashes, hangs) and writes each to the phone where it is
+/// received, before the next is taken (docs/stages/0/tech.md "落ちたときの報告"). No outside SDK
+/// is used. A report carries the build number (`applicationBuildVersion`) that ties it to the
+/// build's dSYM.
 final class DiagnosticReceiver {
   private let manager: MetricManager
   private let listening: Task<Void, Never>
@@ -15,10 +16,10 @@ final class DiagnosticReceiver {
   init(store: DiagnosticStore) {
     let manager = MetricManager()
     self.manager = manager
-    listening = Task.detached(priority: .utility) {
-      for await report in manager.diagnosticReports {
-        Self.write(report, to: store)
-      }
+    // A child of the launch, at its priority: a report delivered at launch is written then, not
+    // left to a background task that may not run before the build ends again.
+    listening = Task {
+      await Self.receive(from: manager, into: store)
     }
   }
 
@@ -26,7 +27,20 @@ final class DiagnosticReceiver {
     listening.cancel()
   }
 
-  /// Writes a report as JSON.
+  /// Writes each report as it comes, off the main actor.
+  /// - Parameters:
+  ///   - manager: Where the reports come from.
+  ///   - store: Where to write them.
+  @concurrent
+  nonisolated private static func receive(
+    from manager: MetricManager, into store: DiagnosticStore
+  ) async {
+    for await report in manager.diagnosticReports {
+      write(report, to: store)
+    }
+  }
+
+  /// Writes a report as JSON, named by when what it reports happened.
   /// - Parameters:
   ///   - report: The report.
   ///   - store: Where to write it.
@@ -35,7 +49,9 @@ final class DiagnosticReceiver {
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
     encoder.dateEncodingStrategy = .iso8601
     do {
-      try store.save(encoder.encode(report), kind: kind(of: report.result), at: .now)
+      try store.save(
+        encoder.encode(report), kind: kind(of: report.result),
+        occurredAt: report.timeRange.start)
     } catch {
       Logger.diagnostics.error("could not write a report: \(error)")
     }
