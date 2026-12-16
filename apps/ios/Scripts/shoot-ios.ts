@@ -35,11 +35,13 @@
  *   and the UI tests' runner is taken off. The tinted and clear icons are seen on the device.
  * - Afterwards, also when it is stopped (Ctrl-C), the tool puts the simulators back as it found
  *   them: the theme and the text size, the status bar, the home screen's first page, the Duo
- *   closed, the apps and the UI tests' runner it installed taken off, and shut down when it
- *   booted them.
+ *   closed, the app it opened closed, the UI tests' runner and the builds it installed taken
+ *   off, the builds it wrote over or took off put back (from copies in the work folder, with
+ *   their data), and shut down when it booted them.
  */
 import { createHash } from 'node:crypto'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -50,7 +52,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import {
   DEVICES,
   parseShootArgs,
@@ -498,6 +500,19 @@ async function findSimulator(
   return { udid, name: wanted.name, state: 'Shutdown', isAvailable: true }
 }
 
+/** A build of the app that was on a simulator before the run wrote over it or took it off. */
+interface KeptApp {
+  /** Its bundle ID. */
+  readonly id: string
+  /** A copy of its .app, to install again. */
+  readonly app: string
+  /**
+   * A copy of its data, when the run took it off: taking an app off removes its data, writing
+   * another build over it keeps them.
+   */
+  readonly data: string | undefined
+}
+
 /** A simulator the run uses, and what to put back on it afterwards. */
 interface Simulator {
   readonly kind: SimulatorKind
@@ -508,8 +523,8 @@ interface Simulator {
   /** The theme and the text size it had, as `simctl ui` reads them. */
   appearance?: string
   contentSize?: string
-  /** The builds of the app that were on it before the run. */
-  readonly hadApps: Set<string>
+  /** The builds of the app the run wrote over or took off, kept to put back. */
+  readonly kept: KeptApp[]
   /** The builds of the app the run installed. */
   readonly installed: Set<string>
   statusBarSet: boolean
@@ -567,7 +582,7 @@ async function prepare(state: Run, kind: SimulatorKind): Promise<Simulator> {
     udid: found.udid,
     name: found.name,
     booted,
-    hadApps: new Set(),
+    kept: [],
     installed: new Set(),
     statusBarSet: false,
     homePaged: false,
@@ -582,14 +597,104 @@ async function prepare(state: Run, kind: SimulatorKind): Promise<Simulator> {
   await simctl(['bootstatus', sim.udid, '-b'])
   sim.appearance = (await simctl(['ui', sim.udid, 'appearance'])).trim()
   sim.contentSize = (await simctl(['ui', sim.udid, 'content_size'])).trim()
-  const apps = await installedApps(sim.udid)
-  for (const id of [state.built.developmentId, state.built.productionId])
-    if (id && Object.hasOwn(apps, id)) sim.hadApps.add(id)
   sim.statusBarSet = true
   await simctl(['status_bar', sim.udid, 'override', ...STATUS_BAR])
-  sim.installed.add(state.built.developmentId)
-  await simctl(['install', sim.udid, state.built.development])
+  await installOurs(
+    state,
+    sim,
+    state.built.developmentId,
+    state.built.development,
+  )
   return sim
+}
+
+/**
+ * Installs a build of this run, after keeping the build it writes over, if there is one.
+ * @param state - The run.
+ * @param sim - The simulator.
+ * @param id - The build's bundle ID.
+ * @param app - The build's .app.
+ */
+async function installOurs(
+  state: Run,
+  sim: Simulator,
+  id: string,
+  app: string,
+): Promise<void> {
+  if (
+    !sim.installed.has(id) &&
+    Object.hasOwn(await installedApps(sim.udid), id)
+  )
+    await keepApp(state, sim, id, false)
+  sim.installed.add(id)
+  await simctl(['install', sim.udid, app])
+}
+
+/**
+ * Copies a build of the app on a simulator into the work folder, to put it back after the run.
+ * @param state - The run.
+ * @param sim - The simulator.
+ * @param id - The build's bundle ID.
+ * @param withData - Whether to copy its data too (when the run takes it off).
+ */
+async function keepApp(
+  state: Run,
+  sim: Simulator,
+  id: string,
+  withData: boolean,
+): Promise<void> {
+  const folder = join(keptFolder(state, sim), id)
+  rmSync(folder, { recursive: true, force: true })
+  mkdirSync(folder, { recursive: true })
+  const source = (
+    await simctl(['get_app_container', sim.udid, id, 'app'])
+  ).trim()
+  const app = join(folder, basename(source))
+  cpSync(source, app, { recursive: true, verbatimSymlinks: true })
+  let data: string | undefined
+  if (withData) {
+    data = join(folder, 'data')
+    const container = (
+      await simctl(['get_app_container', sim.udid, id, 'data'])
+    ).trim()
+    cpSync(container, data, { recursive: true, verbatimSymlinks: true })
+  }
+  sim.kept.push({ id, app, data })
+}
+
+/**
+ * The folder of the builds kept from a simulator.
+ * @param state - The run.
+ * @param sim - The simulator.
+ * @returns Its path, in the work folder.
+ */
+function keptFolder(state: Run, sim: Simulator): string {
+  return join(state.work, 'kept', sim.udid)
+}
+
+/**
+ * Installs a kept build again, and puts its data back when the run took it off.
+ * @param sim - The simulator.
+ * @param kept - The build.
+ * @returns Whether it is back.
+ */
+async function putAppBack(sim: Simulator, kept: KeptApp): Promise<boolean> {
+  if (!(await runToCleanUp('xcrun', ['simctl', 'install', sim.udid, kept.app])))
+    return false
+  if (!kept.data) return true
+  const container = (
+    await run(
+      'xcrun',
+      ['simctl', 'get_app_container', sim.udid, kept.id, 'data'],
+      {
+        cleanup: true,
+      },
+    )
+  ).trim()
+  for (const entry of readdirSync(container))
+    rmSync(join(container, entry), { recursive: true, force: true })
+  cpSync(kept.data, container, { recursive: true, verbatimSymlinks: true })
+  return true
 }
 
 /**
@@ -703,7 +808,10 @@ async function takeOffOtherBuilds(state: Run, sim: Simulator): Promise<void> {
   for (const [id, app] of Object.entries(apps)) {
     if (ours.includes(id) || !app.CFBundleName || !names.has(app.CFBundleName))
       continue
-    console.log(`taking ${id} (${app.CFBundleDisplayName}) off ${sim.name}`)
+    console.log(
+      `taking ${id} (${app.CFBundleDisplayName}) off ${sim.name} until the run ends`,
+    )
+    await keepApp(state, sim, id, true)
     await simctl(['uninstall', sim.udid, id])
   }
 }
@@ -724,8 +832,7 @@ async function homeScreens(
   if (!built.production || !built.productionId)
     throw new Error('the app of every day is not built')
   await takeOffOtherBuilds(state, sim)
-  sim.installed.add(built.productionId)
-  await simctl(['install', sim.udid, built.production])
+  await installOurs(state, sim, built.productionId, built.production)
   // Opening each app once takes the mark of a new app off its icon.
   for (const id of [built.productionId, built.developmentId]) {
     await simctl(['launch', sim.udid, id])
@@ -887,12 +994,21 @@ async function putBack(state: Run, sim: Simulator): Promise<void> {
       udid,
       state.built.runnerId,
     ])
-  for (const id of sim.installed) {
-    if (!sim.hadApps.has(id))
+  // The app the run opened last is still open; it may not be running, so failing is no matter.
+  for (const id of sim.installed)
+    await runToCleanUp('xcrun', ['simctl', 'terminate', udid, id])
+  for (const id of sim.installed)
+    if (!sim.kept.some((k) => k.id === id))
       await attempt(`take ${id} off`, () =>
         runToCleanUp('xcrun', ['simctl', 'uninstall', udid, id]),
       )
+  let keptBack = true
+  for (const kept of sim.kept) {
+    if (await putAppBack(sim, kept).catch(() => false)) continue
+    keptBack = false
+    failed.push(`put ${kept.id} back`)
   }
+  if (keptBack) rmSync(keptFolder(state, sim), { recursive: true, force: true })
   if (sim.appearance === 'light' || sim.appearance === 'dark') {
     const appearance = sim.appearance
     await attempt(`set the theme back to ${appearance}`, () =>
@@ -918,7 +1034,10 @@ async function putBack(state: Run, sim: Simulator): Promise<void> {
     await attempt('shut it down', () =>
       runToCleanUp('xcrun', ['simctl', 'shutdown', udid]),
     )
-  if (failed.length) console.warn(`${sim.name}: could not ${failed.join(', ')}`)
+  if (failed.length)
+    console.warn(
+      `${sim.name}: could not ${failed.join(', ')}${keptBack ? '' : ` (the builds taken off are kept in ${keptFolder(state, sim)})`}`,
+    )
 }
 
 /**
