@@ -2,8 +2,9 @@ import HONOMEDesign
 import SwiftUI
 
 /// いまの食事の帯, before the first record (docs/ux/recording.md "いまの食事の帯"): the words that
-/// point to the gold ＋, and the ＋. The OS fixes the strip's height (48pt), so the words grow with
-/// the text size only up to `Tokens.Typography.stripTextCap`, set tight to fit two lines.
+/// point to the gold ＋, and the ＋. The OS sets the strip's height, which differs by device and
+/// placement, so the ＋ takes its size from the height it is given, and the words grow with the
+/// text size only up to `Tokens.Typography.stripTextCap`, set tight to fit two lines.
 /// VoiceOver passes the words over and reads the ＋ with its hint, which says the same: the ＋ of
 /// the words and 記録する of the button would be heard as two things.
 struct NowStrip: View {
@@ -17,53 +18,106 @@ struct NowStrip: View {
   private static let trailing: CGFloat = AddButton.inset / 2
 
   var body: some View {
-    HStack(spacing: Self.gap) {
-      Text(.stripEmpty)
-        .textStyle(
-          Tokens.Typography.footnote, placeCap: Tokens.Typography.stripTextCap,
-          leading: Self.leading
-        )
-        .foregroundStyle(.inkSecondary)
-        .lineLimit(2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityHidden(true)
-      AddButton()
+    GeometryReader { strip in
+      HStack(spacing: Self.gap) {
+        Text(.stripEmpty)
+          .textStyle(
+            Tokens.Typography.footnote, placeCap: Tokens.Typography.stripTextCap,
+            leading: Self.leading
+          )
+          .foregroundStyle(.inkSecondary)
+          .lineLimit(2)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .accessibilityHidden(true)
+        AddButton(stripHeight: strip.size.height)
+      }
+      .padding(.leading, Tokens.Layout.CapsuleInset.regular)
+      .padding(.trailing, Self.trailing)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    .padding(.leading, Tokens.Layout.CapsuleInset.regular)
-    .padding(.trailing, Self.trailing)
   }
 }
 
 /// The gold ＋, where every record starts (docs/ux/recording.md). It opens the ways to record
 /// from 段 2; until then it does nothing when pressed, and gives no touch feedback either, since
-/// nothing moves. It still reads out what it is for.
+/// nothing moves. It still reads out what it is for, and shows itself in the large content
+/// viewer at the largest text sizes, since its size does not grow with the text.
+/// It is drawn as the spec mock draws it (apps/spec/src/shell/Strip.tsx): a gold circle with a
+/// thin light line just inside its edge, casting a shadow of ink.
 struct AddButton: View {
-  /// How much shorter the ＋ is than the strip (48pt): it is 36pt across.
+  /// How much shorter the ＋ is than the strip, keeping half of it to the strip's edge.
   static let inset: CGFloat = 12
-  /// The height the OS gives the strip.
-  static let stripHeight: CGFloat = 48
   /// The least size of the place that takes a press (HIG: 44pt).
   static let minTarget: CGFloat = 44
-  /// The size of the plus against the button (the spec mock's 0.52).
+  /// The size of the plus's box against the button (the spec mock's 0.52).
   private static let plusRatio: CGFloat = 0.52
+  /// How much of its box the spec mock's plus spans: from 5 to 19 of the 24 grid, with round
+  /// caps of half its 1.8 line on each end (packages/design icons.ts `plus`).
+  private static let mockPlusSpan: CGFloat = (14 + 1.8) / 24
+  /// How wide SF Symbols draws `plus` against its point size, at the Light weight (measured
+  /// with Xcode 27.3: 15pt wide at 19pt, 78pt at 100pt). The plus is set at the point size that
+  /// draws it as wide as the mock draws it; at the mock's own size it would be a quarter wider.
+  private static let symbolPlusSpan: CGFloat = 0.78
+  /// The line inside the edge (the spec mock's `inset 0 0 0 0.75px rgba(255,255,255,0.3)`).
+  private static let edgeWidth: CGFloat = 0.75
+  private static let edgeOpacity: Double = 0.3
+  /// The shadow (the spec mock's `0 6px 16px`, ink at 0.22): SwiftUI's radius is half of the
+  /// CSS blur.
+  private static let shadowRadius: CGFloat = 8
+  private static let shadowDrop: CGFloat = 6
+  private static let shadowOpacity: Double = 0.22
 
-  private var size: CGFloat { Self.stripHeight - Self.inset }
+  /// The height the OS gives the strip the ＋ sits in.
+  let stripHeight: CGFloat
+
+  @Environment(\.self) private var environment
+
+  private var size: CGFloat { max(stripHeight - Self.inset, 0) }
+
+  /// The ink of the light paper, in either appearance: the shadow is the dark a sheet casts,
+  /// which the spec mock keeps the same on dark paper (whose ink is light).
+  private var shadowInk: Color {
+    var light = environment
+    light.colorScheme = .light
+    return Color(Color.ink.resolve(in: light)).opacity(Self.shadowOpacity)
+  }
 
   var body: some View {
     Button {
       // Opens the ways to record from 段 2.
     } label: {
-      Image(systemName: "plus")
-        .font(.system(size: (size * Self.plusRatio).rounded(), weight: .regular))
-        .foregroundStyle(.onGold)
+      plus
         .frame(width: size, height: size)
-        .background(.gold, in: .circle)
-        .shadow(color: .black.opacity(0.22), radius: 8, y: 6)
-        .contentShape(.circle.inset(by: -(Self.minTarget - size) / 2))
+        .background {
+          Circle()
+            .fill(.gold)
+            .shadow(color: shadowInk, radius: Self.shadowRadius, y: Self.shadowDrop)
+        }
+        .overlay {
+          Circle().strokeBorder(.white.opacity(Self.edgeOpacity), lineWidth: Self.edgeWidth)
+        }
+        .contentShape(.circle.inset(by: -max(Self.minTarget - size, 0) / 2))
     }
     .buttonStyle(StillButtonStyle())
     .accessibilityLabel(Text(.stripAdd))
     .accessibilityHint(Text(.stripAddHint))
+    .accessibilityShowsLargeContentViewer {
+      Image(systemName: "plus")
+      Text(.stripAdd)
+    }
+  }
+
+  /// The point size of the plus, drawing it as wide as the spec mock's.
+  private var plusPointSize: CGFloat {
+    ((size * Self.plusRatio).rounded() * Self.mockPlusSpan / Self.symbolPlusSpan).rounded()
+  }
+
+  /// The plus, in the Light weight of the symbols outside the tab bar (docs/design/tokens.md
+  /// "アイコン (記号)").
+  private var plus: some View {
+    Image(systemName: "plus")
+      .font(.system(size: plusPointSize, weight: .light))
+      .foregroundStyle(.onGold)
   }
 }
 
@@ -72,4 +126,10 @@ struct StillButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
   }
+}
+
+#Preview("The strip", traits: .sizeThatFitsLayout) {
+  NowStrip()
+    .frame(width: 360, height: 48)
+    .background(.paper)
 }
