@@ -17,6 +17,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `task check:ios`                        | 下の 2 つを流す                                                                             |
 | `task check:ios:format`、`task fix:ios` | Swift のコードを swift-format (`.swift-format`) で検査する、整える                          |
 | `task check:ios:literals`               | 言葉と色の直書きがないかを確かめる (下の「書き出す」)                                       |
+| `task ios:install -- <版の種類> <端末>` | 版を作って作り手の iPhone に入れる (下の「作り手の iPhone に入れる」)                       |
 | `task stage:shoot-ios -- <段>`          | 段のパターンのスクショを、このアプリからシミュレータで撮る (下の「段のスクショを撮る」)     |
 
 ## 構成と行き先
@@ -49,6 +50,27 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `DEVELOPMENT_TEAM`        | 空        | チームの ID。`Local.xcconfig` に書く                                 |
 
 例: `xcodebuild build -project HONOME.xcodeproj -scheme "HONOME Dev" -configuration Release-Development CURRENT_PROJECT_VERSION=$(git rev-list --count main) HONOME_COMMIT=$(git rev-parse HEAD)`
+
+## 作り手の iPhone に入れる
+
+`task ios:install -- <版の種類> <端末>` で、コミットした状態から版を作り、iPhone に入れる (道具は `Scripts/install-ios.ts`。決まりと理由は [`docs/stages/0/tech.md`](../../docs/stages/0/tech.md) の「版を作って入れる道具」)。
+
+| 引数                        | 中身                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `<版の種類>`                | `daily` は毎日使う版 (`Release-Production`)、`dev` は開発用の版 (`Release-Development`)                      |
+| `<端末>`                    | iPhone の名前か UDID。`xcrun devicectl list devices` で見る                                                  |
+| `--commit <ref>`            | 作るコミット。既定は `main` の先                                                                             |
+| `--simulator <名前か UDID>` | `<端末>` の代わりに書く。シミュレータに署名なしで入れて開き、版の履歴を出す。iPhone なしで道具を確かめるため |
+
+例: `task ios:install -- daily "iPhone 16 Pro"`、`task ios:install -- dev "iPhone Duo" --commit 1a2b3c4`、`task ios:install -- daily --simulator "HONOME iPhone 16"`
+
+- 初めに一度、`Config/Local.example.xcconfig` を `Config/Local.xcconfig` に写し、チームの ID とバンドル ID の頭を書く。ないときと、見本のままのときは、書き方を出して止まる。worktree から動かしたときは、元のチェックアウトの `Local.xcconfig` を使う
+- iPhone は、Xcode の「Devices and Simulators」で一度つないでペアリングし、iPhone の「設定 → プライバシーとセキュリティ」でデベロッパモードをオンにしておく。初めて入れたあとに求められたら、「設定 → 一般 → VPN とデバイス管理」で開発元を信頼する
+- 道具は、`git worktree` でコミットを一時のフォルダに出してビルドし、終わったら消す。作業ツリーのコミットしていない変更は、版に入らない
+- 版の番号はコミットの数 (`git rev-list --count`)、Info.plist の `HONOMECommit` はコミットの SHA
+- .app、dSYM、`build.json` (番号、コミット、版の種類、バンドル ID、作った日時) を、`~/Library/Developer/HONOME/builds/<版の番号>/<版の種類>/` に残す。シミュレータの版は `<版の種類>-simulator/` に分ける。同じ番号で別のコミットの版が残っていたら、上書きせずに止まる。その dSYM が、そのコミットの落ちたときの記録を読むのに要るため
+- 落ちたときの記録は、MetricKit の記録にある版の番号の dSYM を使い、`xcrun crashlog` か `atos` で読む
+- 上書きで入れたあとは、開発用の画面の版の履歴に、前の版の行が残っていることを見る
 
 ## 段のスクショを撮る
 
@@ -128,6 +150,8 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `HONOME/Diagnostics`                                   | MetricKit の報告の受け取りと、版の履歴の書き込み                                                                                                                                                                                                        |
 | `HONOME/Internal`                                      | 開発用の版だけのもの (`-route`、アイコンの長押し、開発用の画面)                                                                                                                                                                                         |
 | `HONOMEUITests`                                        | UI テスト。読み上げは、言葉の元と同じ `Localizable.xcstrings` の記号で確かめる。`ScreenshotTools.swift` は段のスクショの道具が使う                                                                                                                      |
+| `Scripts/install-ios.ts`                               | 版を作って入れる道具                                                                                                                                                                                                                                    |
+| `Scripts/check-literals.ts`                            | 言葉と色の直書きの検査                                                                                                                                                                                                                                  |
 | `Packages/HONOMEKit`                                   | Swift のパッケージ。`HONOMEDesign` (トークン、文字と余白の拡大)、`HONOMEDomain` (決まりの処理。`packages/*/cases` の事例でテストする)、`HONOMEShell` (居場所、`-route`、版の履歴、報告の保存)                                                           |
 | `Scripts/gen-ios.ts`、`Scripts/gen/`                   | 書き出しの道具 (`@honome/ios`)                                                                                                                                                                                                                          |
 | `Scripts/symbols.swift`、`Scripts/symbol-weights.json` | 記号の線を CoreGraphics で面にする。`circle` を太さ 9 段 × 大きさ 3 段で測った線の太さ (記号の太さの元)                                                                                                                                                 |

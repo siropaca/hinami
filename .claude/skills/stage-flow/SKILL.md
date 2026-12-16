@@ -30,6 +30,7 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 | 工程のテンプレートを足す | `cp .claude/skills/stage-flow/templates/<spec.md \| tech.md \| tech.html> docs/stages/<段>/`       |
 | モックのスクショを撮る   | `task stage:shoot -- <段>` (仕様のモックを web で動かしてから)                                     |
 | 実装のスクショを撮る     | `task stage:shoot-ios -- <段> [id ...]` (Xcode のある Mac で。いまのチェックアウトからビルドする)  |
+| 作り手の iPhone に入れる | `task ios:install -- <daily \| dev> <端末>` (使い方は `apps/ios/README.md`)                        |
 | カルテを書き出す         | `task stage:build -- <段>`                                                                         |
 | 公開するファイルの一覧   | `node .claude/skills/stage-flow/scripts/build.mjs <段> --manifest`                                 |
 | 書き出したカルテを見る   | `.claude/launch.json` の `docs` (4176) で `/stages/<段>/index.html` を開く                         |
@@ -137,7 +138,7 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 
 ### 5. 実機
 
-1. ipa を書き出し、作り手の実機の 2 台 (iPhone 16 Pro と iPhone Duo。[`docs/tech/README.md`](../../../docs/tech/README.md) の「そのほかの前提」) に入れる (段 0 で決めた道。TestFlight を始めたあとは TestFlight)
+1. `task ios:install -- daily <端末>` で main の先から版を作り、作り手の実機の 2 台 (iPhone 16 Pro と iPhone Duo。[`docs/tech/README.md`](../../../docs/tech/README.md) の「そのほかの前提」) に入れる (段 0 で決めた道。TestFlight を始めたあとは TestFlight)
 2. `device.checks` に、`spec.md` の受け入れの確かめから、実機で 10 分で試せるものを 5〜10 行書く。前の版に上書きで入れて記録が欠けないことは、毎回入れる
 3. `phase: device`、`device.status: review` で公開し、試してもらう
 4. 結果を `checks[].result` と `issues` に書く。問題があれば、実装に戻る (仕様が変わるならモックに戻る)

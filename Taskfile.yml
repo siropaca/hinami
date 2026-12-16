@@ -82,6 +82,11 @@ tasks:
         xcodebuild test -project HONOME.xcodeproj -scheme "HONOME Dev"
         -destination 'platform=iOS Simulator,name={{.SIM}}' CODE_SIGNING_ALLOWED=NO
 
+  ios:install:
+    desc: 版を作って作り手の iPhone に入れる (例 task ios:install -- daily "<端末の名前>"。版の種類は daily (毎日使う版) か dev (開発用の版)。--simulator <名前> でシミュレータに入れて開く。--commit <ref> で main の先のほかのコミット)
+    cmds:
+      - node apps/ios/Scripts/install-ios.ts {{.CLI_ARGS}}
+
   check:ios:
     desc: iOS の Swift のコードを、swift-format と、言葉と色の直書きの検査で確かめる
     cmds:
