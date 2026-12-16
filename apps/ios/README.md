@@ -9,16 +9,17 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - Xcode で `HONOME.xcodeproj` を開き、スキーム `HONOME Dev` (開発用の版) か `HONOME` (毎日使う版) を選んで動かす
 - シミュレータなら署名は要らない。実機に入れるときは、`Config/Local.example.xcconfig` を `Config/Local.xcconfig` に写し、チームの ID とバンドル ID の頭を書く (`Local.xcconfig` は git に入れない。リポジトリは公開のため)
 
-| コマンド                                | 内容                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `task build:ios`                        | 構成 × 行き先の 4 つを、シミュレータ向けに署名なしでビルドする                              |
-| `task test:ios`                         | Swift のパッケージのテストを流す (共有の事例、居場所、`-route`、版の履歴、文字と余白の拡大) |
-| `task test:ios:ui SIM="<端末の名前>"`   | UI テストを流す (読み上げ、iPhone の向き、Duo の開け閉め、居場所の復元)。既定は `iPhone 17` |
-| `task check:ios`                        | 下の 2 つを流す                                                                             |
-| `task check:ios:format`、`task fix:ios` | Swift のコードを swift-format (`.swift-format`) で検査する、整える                          |
-| `task check:ios:literals`               | 言葉と色の直書きがないかを確かめる (下の「書き出す」)                                       |
-| `task ios:install -- <版の種類> <端末>` | 版を作って作り手の iPhone に入れる (下の「作り手の iPhone に入れる」)                       |
-| `task stage:shoot-ios -- <段>`          | 段のパターンのスクショを、このアプリからシミュレータで撮る (下の「段のスクショを撮る」)     |
+| コマンド                                | 内容                                                                                                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task build:ios`                        | 構成 × 行き先の 4 つを、シミュレータ向けに署名なしでビルドする                                                                                                                                                |
+| `task test:ios`                         | Swift のパッケージのテストを流す (共有の事例、居場所、窓の始まりと向き、`-route`、版の履歴と落ちたときの記録、書体、文字の拡大)                                                                               |
+| `task test:ios:ui SIM="<端末の名前>"`   | UI テストをシミュレータで流す (読み上げ、iPhone の向き、Duo の開け閉め、居場所の復元)。開発用の版ですべてを、毎日使う版で居場所の復元を流す。既定は `iPhone 17`                                               |
+| `task build:ios:tests`                  | UI テストまでを、`.xcode-version` の Xcode (`/Applications/Xcode_<版>.app`) で組む (流さない)。CI の Xcode でのコンパイルの誤りに、手元で気づくため。その Xcode がなければ、いまの Xcode で組み、その旨を出す |
+| `task check:ios`                        | 下の 2 つを流す                                                                                                                                                                                               |
+| `task check:ios:format`、`task fix:ios` | Swift のコードを swift-format (`.swift-format`) で検査する、整える                                                                                                                                            |
+| `task check:ios:literals`               | 言葉と色の直書きがないかを確かめる (下の「書き出す」)                                                                                                                                                         |
+| `task ios:install -- <版の種類> <端末>` | 版を作って作り手の iPhone に入れる (下の「作り手の iPhone に入れる」)                                                                                                                                         |
+| `task stage:shoot-ios -- <段>`          | 段のパターンのスクショを、このアプリからシミュレータで撮る (下の「段のスクショを撮る」)                                                                                                                       |
 
 ## 構成と行き先
 
@@ -37,7 +38,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `Development` | `<頭>.dev`  | HONOME 開発 (ほのめ 開発) | `AppIconDevelopment.icon` (下に朱の帯) | あり       |
 
 - 2 つの行き先は、同じ iPhone に並べて入れられる。`<頭>` は `HONOME_BUNDLE_ID_PREFIX` (既定は署名なし用の `dev.honome.unsigned`。実機は `Local.xcconfig` で決める)
-- 開発用の仕組み (`-route`、開発用の画面、わざと落とす) は、`#if DEBUG` ではなく `INTERNAL` の旗で入れる。Release の開発用の版でも使えて、毎日使う版には入らない
+- 開発用の仕組み (`-route`、開発用の画面、わざと落とす) は、`#if DEBUG` ではなく `INTERNAL` の旗で入れる。Release の開発用の版でも使えて、毎日使う版には入らない。開発用の言葉 (`HONOME/Generated/Development.xcstrings`) は、毎日使う版のビルドから外す (`Production.xcconfig` の `HONOME_DEVELOPMENT_ONLY_FILES`)。`-route` の読み方 (パッケージの `HONOMEInternal`) は、毎日使う版からは呼ばないが、パッケージはどの構成にもリンクされるので、文字列はバイナリに残る
 - ホーム画面の名前と読みは `packages/copy` から `Config/Generated/AppNames.xcconfig` に書き出し、`Config/Info.plist` の `CFBundleDisplayName`、`CFBundleSpokenName` で使う
 
 ### ビルドの設定で上書きできるもの
@@ -84,17 +85,18 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 ### `-route` で画面を開く
 
-起動の引数 `-route "<道筋>"` で、仕様のモックのパターンの道筋の画面を開く。`-route` で開いたときは、前の居場所を戻さず、書きもせず、動きを止める (スクショを撮るため)。道筋が違うときは落ちる (違う画面を撮らないため)。
+起動の引数 `-route "<道筋>"` で、仕様のモックのパターンの道筋の画面を開く。`-route` で開いたときは、前の居場所を戻さず、書きもせず、動きを止める (スクショを撮るため)。道筋が違うときと、問いに下の 4 つのほかのキーがあるときは落ちる (違う画面を撮らないため)。
 
-| 道筋         | 画面                                              |
-| ------------ | ------------------------------------------------- |
-| `/`          | 日々の最初のページ                                |
-| `/taste`     | 好みの最初のページ                                |
-| `/friends`   | 友だちの最初のページ                              |
-| `/search`    | 検索の最初のページ                                |
-| `/launch`    | 起動の画面 (紙の色だけ)                           |
-| `/developer` | 開発用の画面                                      |
-| `?grain=0`   | 紙の肌理を消す (`/?grain=0` のように道筋に付ける) |
+| 道筋                               | 画面                                              |
+| ---------------------------------- | ------------------------------------------------- |
+| `/`                                | 日々の最初のページ                                |
+| `/taste`                           | 好みの最初のページ                                |
+| `/friends`                         | 友だちの最初のページ                              |
+| `/search`                          | 検索の最初のページ                                |
+| `/launch`                          | 起動の画面 (紙の色だけ)                           |
+| `/developer`                       | 開発用の画面                                      |
+| `?grain=0`                         | 紙の肌理を消す (`/?grain=0` のように道筋に付ける) |
+| `?device=…`、`?theme=…`、`?text=…` | 読み飛ばす (撮る道具がシミュレータの側で整える)   |
 
 例: `xcrun simctl launch <端末> <頭>.dev -route "/?grain=0"`。明暗と文字の大きさは、OS の設定で変える (`xcrun simctl ui <端末> appearance dark`、`content_size accessibility-extra-large`、UI テストなら `-UIPreferredContentSizeCategoryName`)。
 
@@ -105,28 +107,30 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - この版: 版の番号とコミット
 - 版の履歴: 初めて開いた日時と、開いた版ごとの番号、コミット、初めて開いた日時
 - 落ちたときの記録: MetricKit が渡した報告 (落ちた、固まった など)。押すと JSON を見られる
+- 履歴や記録が読めないときは、読めなかったことと理由を出す
 - わざと落とす: 確かめてから落とす。報告が届くかを実機で確かめるため
 
 ### 端末に書くファイル
 
 アプリのコンテナの `Library/Application Support/HONOME/` に置く。シミュレータは `xcrun simctl get_app_container <端末> <バンドル ID> data`、実機は `xcrun devicectl device copy from --domain-type appDataContainer` で取り出す。
 
-| ファイル            | 中身                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `BuildHistory.json` | 版の履歴。開いた版が前と違うときに 1 件足す                                                |
-| `Diagnostics/`      | MetricKit の報告を、届いたらすぐ 1 件 1 ファイルの JSON で書く (`<時刻>-<種類>-<id>.json`) |
+| ファイル            | 中身                                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BuildHistory.json` | 版の履歴。開いた版が前と違うときに 1 件足す。読めないときは `BuildHistory.unreadable-<UTC の時刻>.json` に移し、新しく始める                                   |
+| `Diagnostics/`      | MetricKit の報告を、届いたらすぐ 1 件 1 ファイルの JSON で書く (`<落ちた時刻>-<種類>-<id>.json`)。50 件までで、古いものから消す。iCloud のバックアップから外す |
 
 ## 書き出す
 
-| コマンド               | 内容                                                                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `task gen:ios`         | 書き出すフォルダを消して、すべてを書き出し直す。記号を面にするのに Mac と Xcode が要る                                                   |
-| `task gen:ios:check`   | 記号のほかを書き出し直し、git の差分が出ないか、記号の入力のハッシュが合うかを確かめる (CI 用)。ずれていれば落ちる                       |
-| `task gen:ios:measure` | SF Symbols の `circle` の線の太さを測り直し、記号の太さの表 (`Scripts/symbol-weights.json`) を書き直す。Xcode を上げて太さが変わったとき |
+| コマンド               | 内容                                                                                                                                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task gen:ios`         | すべてを一時のフォルダに書き出してから、書き出すフォルダを入れ替える (途中で落ちても、半分だけ書き出したものが残らない)。記号を面にするのに Mac と Xcode が要る。書体はワークスペースの npm のパッケージからうつすので、`pnpm install` をワークスペースの全体に流しておく |
+| `task gen:ios:check`   | 作業ツリーには何も書かない。stage した中身を一時のフォルダに出し、そこで記号と書体のほかを書き出し直して、index と比べる。記号は入力のハッシュ、書体は `type.ts` の SHA-256 と比べる。ずれていれば落ちる (コミットの前のフックと CI)                                      |
+| `task gen:ios:measure` | SF Symbols の `circle` の線の太さを測り直し、記号の太さの表 (`Scripts/symbol-weights.json`) を書き直す。Xcode を上げて太さが変わったとき                                                                                                                                  |
 
 - `packages/` の色、言葉、記号、ロゴ、肌理、トークンを直したら、`task gen:ios` を流し、書き出したファイルも同じコミットに入れる。書き出したファイルは手で直さない
 - 道具は Node 24 の型の取り除きでそのまま動き、依存を足さない。記号の線を面にする所だけ、Swift のスクリプト (`Scripts/symbols.swift`、Apple の標準の枠組みだけ) を呼ぶ
 - 記号は、macOS の版で形が細かく揺れうるので、`gen:ios:check` では書き出し直さない。代わりに、元の線、太さの表、道具のハッシュ (`Symbols.xcassets/inputs.sha256`) を比べる。合わなければ、Mac で `task gen:ios` を流す
+- 欧文の書体 (Cormorant Garamond) は、プロトタイプが読む `@expo-google-fonts/cormorant-garamond` から、使用許諾 (OFL) と一緒に `HONOMEDesign/Generated/Fonts/` にうつす。iOS は `type.ts` の `bundledFonts` の PostScript の名前で呼ぶ (`fontFamilies` の Expo の名前は仕様のモックのもの)。パッケージを上げて書体のファイルが替わると、SHA-256 が合わず落ちる。新しいファイルを見てから、`bundledFonts` の SHA-256 と PostScript の名前を直す
 - 画面に出す言葉と色は、Swift のコードに書かない。言葉は `Localizable.xcstrings` の記号 (`Text(.tabsDays)`)、色はアセットの記号 (`.gold`) で呼ぶ。足りない言葉は `packages/copy` に足して書き出し直す
 - `task check:ios:literals` (`Scripts/check-literals.ts`) が、書き出したフォルダの外の Swift のコードに、言葉の直書き (`Text("…")`、`Text(verbatim: "…")`、`Button("…")`、`.navigationTitle("…")`、`.accessibilityLabel("…")`、`String(localized: "…")` など、文字の引数に書いた文字列) と、色の直書き (`Color(red:…)`、`Color(.sRGB, red:…)`、`UIColor(white:…)`、`#colorLiteral(…)` など、成分から作る色) を見つけたら落とす。コメントと文字列の中は読まない。`Color.clear` や `.black` のような名前の付いた色は見ない
 
@@ -135,30 +139,39 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - CI (`.github/workflows/ios.yml`) は、`apps/ios/`、`packages/`、`.xcode-version`、`Taskfile.yml`、`mise.toml`、ワークフローが変わったときに、GitHub Actions の macOS (`runs-on: xcode-27`) で流す。同じブランチの古い実行は止める。署名はしない
   - Xcode は `.xcode-version` の版を `xcode-select` で選ぶ。ランナーに入っている版に合わせるので、手元 (27.3) より古いことがある。その版で組めない書き方をしたら、CI だけ落ちる
   - 流すもの: 書き出しのずれ (`task gen:ios:check`)、直書きの検査 (`task check:ios:literals`)、`task check:ios:format`、`task test:ios`、`task build:ios`、UI テスト (ランナーの iOS 27.2 の `iPhone 17` と `iPhone Duo`)。UI テストが落ちたら、結果 (スクショとログ) を `ui-tests` の成果物に残す
+  - Duo の開け閉め (`XCUIDevice.hinge`) は Xcode 27.3 からなので、ヒンジを使うコードは `#if canImport(XCUIAutomation, _version: 25517)` の中だけで組む (`HONOMEUITests/Hinge.swift`)。27.2 の CI では、ヒンジのテストは「needs Xcode 27.3 or later」で飛ばし、ほかの UI テストは Duo でも流す。ランナーが 27.3 になれば、手を入れずに流れる
   - TypeScript の側 (`.github/workflows/ci.yml`) は、push と pull request のたびに `task check`、`task typecheck`、`task test` を流す
-- コミット前のフック (`lefthook.yml`) は、stage した Swift のファイル (`HONOME/`、`HONOMEUITests/`、`Packages/`) を `swift format lint --strict` で、`packages/`、`Scripts/`、書き出したフォルダ、アイコンを stage したときは書き出しのずれ (`gen-ios.ts --check`) を確かめる。どちらも書き直さず、落とすだけ。ただし書き出しのずれの確かめは、書き出したフォルダを書き出し直すので、落ちたあとは書き出し直したものを stage すればよい
+- コミット前のフック (`lefthook.yml`) は、stage した Swift のファイル (`HONOME/`、`HONOMEUITests/`、`Packages/`) を `swift format lint --strict` で、`packages/`、`Scripts/`、書き出したフォルダ、アイコンを stage したときは書き出しのずれ (`gen-ios.ts --check`) を確かめる。どちらも書き直さず、落とすだけ。書き出しのずれで落ちたら、`task gen:ios` で書き出し直し、書き出したものを stage する
+
+## UI テスト
+
+- UI テストはシミュレータで流す。実機では流さない。実機で流すと、UI テストのランナーが 1 つのアプリとして入り、無料の Personal Team の 1 台に 3 つまでのアプリの枠 (毎日使う版、開発用の版、試しのアプリ) を 1 つ使うため
+- どのテストも日々のタブから始める (`Launching.swift`)。居場所の復元のテストは、いまと違うタブを選び、設定のアプリを前に出して裏へ回す。Duo ではホームボタンが内の画面に効き、外の画面のアプリが裏に回らないため
+- Duo かどうかは、シミュレータの機種 (`SIMULATOR_MODEL_IDENTIFIER`) で見る。開き具合はラジアンで渡す (閉じて 0、開いて π)
 
 ## つくり
 
-| 場所                                                   | 中身                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HONOME.xcodeproj`                                     | プロジェクト。フォルダの同期で `HONOME/` と `HONOMEUITests/` を読むので、ファイルを足してもプロジェクトのファイルは変わらない                                                                                                                           |
-| `Config/`                                              | ビルドの設定 (`Base.xcconfig` が共通、構成 × 行き先の 4 つ、ターゲットの `HONOME.xcconfig`)。`Info.plist` は生成する Info.plist に足すキーだけ                                                                                                          |
-| `HONOME/App`                                           | アプリの入口、向きの決まり (iPhone と Duo の外の画面は縦だけ)、ファイルの置き場                                                                                                                                                                         |
-| `HONOME/Shell`                                         | 窓ごとの居場所、4 つのタブ、いまの食事の帯                                                                                                                                                                                                              |
-| `HONOME/Pages`、`HONOME/Paper`                         | タブの最初のページとロゴ、紙面 (紙の色と肌理)                                                                                                                                                                                                           |
-| `HONOME/Diagnostics`                                   | MetricKit の報告の受け取りと、版の履歴の書き込み                                                                                                                                                                                                        |
-| `HONOME/Internal`                                      | 開発用の版だけのもの (`-route`、アイコンの長押し、開発用の画面)                                                                                                                                                                                         |
-| `HONOMEUITests`                                        | UI テスト。読み上げは、言葉の元と同じ `Localizable.xcstrings` の記号で確かめる。`ScreenshotTools.swift` は段のスクショの道具が使う                                                                                                                      |
-| `Scripts/install-ios.ts`                               | 版を作って入れる道具                                                                                                                                                                                                                                    |
-| `Scripts/check-literals.ts`                            | 言葉と色の直書きの検査                                                                                                                                                                                                                                  |
-| `Packages/HONOMEKit`                                   | Swift のパッケージ。`HONOMEDesign` (トークン、文字と余白の拡大)、`HONOMEDomain` (決まりの処理。`packages/*/cases` の事例でテストする)、`HONOMEShell` (居場所、`-route`、版の履歴、報告の保存)                                                           |
-| `Scripts/gen-ios.ts`、`Scripts/gen/`                   | 書き出しの道具 (`@honome/ios`)                                                                                                                                                                                                                          |
-| `Scripts/symbols.swift`、`Scripts/symbol-weights.json` | 記号の線を CoreGraphics で面にする。`circle` を太さ 9 段 × 大きさ 3 段で測った線の太さ (記号の太さの元)                                                                                                                                                 |
-| `HONOME/Generated/Assets.xcassets`                     | 色 (`Colors/`。明暗 × 高コントラストの 4 通り)、テキストロゴ (`logoWordmark`。ベクターのまま、テンプレートで描く)、紙の肌理 (`paperGrain`。@2x と @3x)                                                                                                  |
-| `HONOME/Generated/Symbols.xcassets`、`Symbols.swift`   | カスタムシンボル (`honome.tab.*`、`honome.group.*`。静的なテンプレートで、太さ 9 段 × 大きさ 3 段) と、その名前の一覧 (`CustomSymbol`)                                                                                                                  |
-| `HONOME/Generated/Localizable.xcstrings`               | 言葉 (`packages/copy`)。キーは `tabs.days` のような id で、Xcode の記号の生成で `.tabsDays` と呼べる                                                                                                                                                    |
-| `Config/Generated/AppNames.xcconfig`                   | 行き先ごとのホーム画面の名前と読み (`packages/copy`)                                                                                                                                                                                                    |
-| `HONOME/AppIcon.icon`、`AppIconDevelopment.icon`       | アイコン。層 (`Assets/` の皿と箸、開発用は朱の帯も) は書き出し、重ね方の `icon.json` は手で持つ。墨の地は層にせず `icon.json` の `fill` にする (明暗、色付き、クリアで OS が扱えるように)。`fill` が `logo.ts` の墨の地と合うかは書き出しの確かめで見る |
+| 場所                                                      | 中身                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HONOME.xcodeproj`                                        | プロジェクト。フォルダの同期で `HONOME/` と `HONOMEUITests/` を読むので、ファイルを足してもプロジェクトのファイルは変わらない                                                                                                                                                                                                          |
+| `Config/`                                                 | ビルドの設定 (`Base.xcconfig` が共通、構成 × 行き先の 4 つ、ターゲットの `HONOME.xcconfig`)。`Info.plist` は生成する Info.plist に足すキーだけ                                                                                                                                                                                         |
+| `HONOME/App`                                              | アプリの入口、向き (決まりは `HONOMEShell` の `WindowOrientations`。窓の幅か高さが compact なら縦だけ) を UIKit に渡す所、ファイルの置き場                                                                                                                                                                                             |
+| `HONOME/Shell`                                            | 窓ごとの居場所、4 つのタブ、いまの食事の帯                                                                                                                                                                                                                                                                                             |
+| `HONOME/Pages`、`HONOME/Paper`                            | タブの最初のページとロゴ、紙面 (紙の色と肌理)                                                                                                                                                                                                                                                                                          |
+| `HONOME/Diagnostics`                                      | MetricKit の報告の受け取りと、版の履歴の書き込み                                                                                                                                                                                                                                                                                       |
+| `HONOME/Internal`                                         | 開発用の版だけのもの (`-route`、アイコンの長押し、開発用の画面)                                                                                                                                                                                                                                                                        |
+| `HONOMEUITests`                                           | UI テスト。読み上げは、言葉の元と同じ `Localizable.xcstrings` の記号で確かめる。`ScreenshotTools.swift` は段のスクショの道具が使う                                                                                                                                                                                                     |
+| `Scripts/install-ios.ts`                                  | 版を作って入れる道具                                                                                                                                                                                                                                                                                                                   |
+| `Scripts/check-literals.ts`                               | 言葉と色の直書きの検査                                                                                                                                                                                                                                                                                                                 |
+| `Packages/HONOMEKit`                                      | Swift のパッケージ。`HONOMEDesign` (トークン、書体、文字と余白の拡大)、`HONOMEDomain` (決まりの処理)、`HONOMEShell` (居場所、窓の始まり、向きの決まり)、`HONOMEDiagnostics` (版の履歴、落ちたときの記録の保存)、`HONOMEInternal` (`-route` の読み方。開発用の版だけが使う)。`HONOMESharedCaseTests` が `packages/*/cases` の事例を流す |
+| `Scripts/gen-ios.ts`、`Scripts/gen/`                      | 書き出しの道具 (`@honome/ios`)                                                                                                                                                                                                                                                                                                         |
+| `Scripts/symbols.swift`、`Scripts/symbol-weights.json`    | 記号の線を CoreGraphics で面にする。`circle` を太さ 9 段 × 大きさ 3 段で測った線の太さ (記号の太さの元)                                                                                                                                                                                                                                |
+| `HONOME/Generated/Assets.xcassets`                        | 色 (`Colors/`。明暗 × 高コントラストの 4 通り)、テキストロゴ (`logoWordmark`。ベクターのまま、テンプレートで描く)、紙の肌理 (`paperGrain`。@2x と @3x)                                                                                                                                                                                 |
+| `HONOME/Generated/Symbols.xcassets`、`Symbols.swift`      | カスタムシンボル (`honome.tab.*`、`honome.group.*`。静的なテンプレートで、太さ 9 段 × 大きさ 3 段) と、その名前の一覧 (`CustomSymbol`)                                                                                                                                                                                                 |
+| `HONOME/Generated/Localizable.xcstrings`                  | 言葉 (`packages/copy`)。キーは `tabs.days` のような id で、Xcode の記号の生成で `.tabsDays` と呼べる                                                                                                                                                                                                                                   |
+| `HONOME/Generated/Development.xcstrings`                  | 開発用の版だけの言葉 (`packages/copy` の `developmentCopy`)。`.Development.title` のように呼ぶ。毎日使う版には入らない                                                                                                                                                                                                                 |
+| `Packages/HONOMEKit/Sources/HONOMEDesign/Generated/Fonts` | 欧文の書体と使用許諾 (OFL)。`BundledFonts` が初めて使うときに登録する                                                                                                                                                                                                                                                                  |
+| `Config/Generated/AppNames.xcconfig`                      | 行き先ごとのホーム画面の名前と読み (`packages/copy`)                                                                                                                                                                                                                                                                                   |
+| `HONOME/AppIcon.icon`、`AppIconDevelopment.icon`          | アイコン。層 (`Assets/` の皿と箸、開発用は朱の帯も) は書き出し、重ね方の `icon.json` は手で持つ。墨の地は層にせず `icon.json` の `fill` にする (明暗、色付き、クリアで OS が扱えるように)。`fill` が `logo.ts` の墨の地と合うかは書き出しの確かめで見る                                                                                |
 
 書き出す先のフォルダ (`HONOME/Generated`、`HONOME/*.icon/Assets`、`Config/Generated`、`Packages/HONOMEKit/Sources/HONOMEDesign/Generated`) は、書き出すたびに消して作り直す。ほかのファイルを置かない。
