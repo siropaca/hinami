@@ -99,6 +99,14 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - 画面に出す言葉と色は、Swift のコードに書かない。言葉は `Localizable.xcstrings` の記号 (`Text(.tabsDays)`)、色はアセットの記号 (`.gold`) で呼ぶ。足りない言葉は `packages/copy` に足して書き出し直す
 - `task check:ios:literals` (`Scripts/check-literals.ts`) が、書き出したフォルダの外の Swift のコードに、言葉の直書き (`Text("…")`、`Text(verbatim: "…")`、`Button("…")`、`.navigationTitle("…")`、`.accessibilityLabel("…")`、`String(localized: "…")` など、文字の引数に書いた文字列) と、色の直書き (`Color(red:…)`、`Color(.sRGB, red:…)`、`UIColor(white:…)`、`#colorLiteral(…)` など、成分から作る色) を見つけたら落とす。コメントと文字列の中は読まない。`Color.clear` や `.black` のような名前の付いた色は見ない
 
+## CI とコミット前のフック
+
+- CI (`.github/workflows/ios.yml`) は、`apps/ios/`、`packages/`、`.xcode-version`、`Taskfile.yml`、`mise.toml`、ワークフローが変わったときに、GitHub Actions の macOS (`runs-on: xcode-27`) で流す。同じブランチの古い実行は止める。署名はしない
+  - Xcode は `.xcode-version` の版を `xcode-select` で選ぶ。ランナーに入っている版に合わせるので、手元 (27.3) より古いことがある。その版で組めない書き方をしたら、CI だけ落ちる
+  - 流すもの: 書き出しのずれ (`task gen:ios:check`)、直書きの検査 (`task check:ios:literals`)、`task check:ios:format`、`task test:ios`、`task build:ios`、UI テスト (ランナーの iOS 27.2 の `iPhone 17` と `iPhone Duo`)。UI テストが落ちたら、結果 (スクショとログ) を `ui-tests` の成果物に残す
+  - TypeScript の側 (`.github/workflows/ci.yml`) は、push と pull request のたびに `task check`、`task typecheck`、`task test` を流す
+- コミット前のフック (`lefthook.yml`) は、stage した Swift のファイル (`HONOME/`、`HONOMEUITests/`、`Packages/`) を `swift format lint --strict` で、`packages/`、`Scripts/`、書き出したフォルダ、アイコンを stage したときは書き出しのずれ (`gen-ios.ts --check`) を確かめる。どちらも書き直さず、落とすだけ。ただし書き出しのずれの確かめは、書き出したフォルダを書き出し直すので、落ちたあとは書き出し直したものを stage すればよい
+
 ## つくり
 
 | 場所                                                   | 中身                                                                                                                                                                                                                                                    |

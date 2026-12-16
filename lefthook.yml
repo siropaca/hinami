@@ -1,6 +1,23 @@
 # git hooks。`task setup` で有効化する。
+# どれも確かめるだけで、書き直さない (直すのは task fix、task fix:ios、task gen:ios)。
+# CI はすべてを流す (docs/stages/0/tech.md の「CI」)。
 pre-commit:
   commands:
     biome:
       glob: "*.{js,jsx,ts,tsx,json,jsonc,css,md}"
       run: pnpm biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    # task check:ios:format と同じフォルダの Swift (Scripts/ の道具は外す)
+    swift-format:
+      glob:
+        - "apps/ios/HONOME/**.swift"
+        - "apps/ios/HONOMEUITests/**.swift"
+        - "apps/ios/Packages/**.swift"
+      run: swift format lint --strict {staged_files}
+    # packages/ か書き出しの道具を変えたのに書き出し直していない、書き出したファイルを手で直した
+    gen-ios:
+      glob:
+        - "packages/**"
+        - "apps/ios/Scripts/**"
+        - "apps/ios/**/Generated/**"
+        - "apps/ios/HONOME/*.icon/**"
+      run: node apps/ios/Scripts/gen-ios.ts --check
