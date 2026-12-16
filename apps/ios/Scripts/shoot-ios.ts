@@ -690,7 +690,8 @@ export function installedBundles(dataPath: string): string[] {
  * @param listApps - Lists its apps, as `simctl listapps` writes them (installedApps); what it
  *   runs is to stop when the signal aborts, at the limit.
  * @param timing - How often to compare, and for how long.
- * @throws {Error} When the list still differs at the limit, or does not come by it.
+ * @throws {Error} When the list still differs at the limit, or is being read again and does not
+ *   come by it.
  * @throws {Interrupted} When the tool was asked to stop.
  * @throws {unknown} What listing the apps or reading their folder throws, as it throws it.
  */
@@ -703,15 +704,20 @@ export async function waitForAppsInStep(
 ): Promise<void> {
   /** What differed when the list was last compared; undefined while none was. */
   let differs: string | undefined
+  /**
+   * Whether the list is being read: the limit that comes then tells that it did not come, though
+   * an earlier list differed.
+   */
+  let listing = false
   let told = false
   try {
     await waitFor(
       `${sim.name} listing its apps as they are`,
       async (signal) => {
-        differs = appsOutOfStep(
-          await listApps(signal),
-          installedBundles(sim.dataPath),
-        )
+        listing = true
+        const listed = await listApps(signal)
+        listing = false
+        differs = appsOutOfStep(listed, installedBundles(sim.dataPath))
         if (differs === undefined) return true
         if (!told)
           console.log(
@@ -727,8 +733,8 @@ export async function waitForAppsInStep(
     const seconds = timing.limit / 1000
     throw new Error(
       `${
-        differs === undefined
-          ? `${sim.name} did not list its apps in ${seconds} s (simctl listapps did not answer)`
+        listing
+          ? `${sim.name} did not list its apps in ${seconds} s (simctl listapps did not answer${differs === undefined ? '' : `; the list before differed: ${differs}`})`
           : `${sim.name} still lists its apps otherwise than they are installed after ${seconds} s (${differs})`
       }, so the builds on it cannot be kept and put back. Open it in Simulator, wait until its home screen shows, and run again`,
       { cause: error },

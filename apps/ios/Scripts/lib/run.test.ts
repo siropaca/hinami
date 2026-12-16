@@ -149,6 +149,103 @@ test('a command stops when its signal aborts, and fails with the reason', {
   )
 })
 
+/** A command that does not stop on SIGTERM, and writes its pid to the file given as $1. */
+const holdsOnTerm = `trap '' TERM; echo $$ > "$1"; exec sleep 30`
+
+/**
+ * Kills a process of a test that may be left running, if it is.
+ * @param pidFile - The file its pid was written to.
+ */
+function killLeft(pidFile: string): void {
+  try {
+    process.kill(Number(readFileSync(pidFile, 'utf8')), 'SIGKILL')
+  } catch {
+    // It has ended, or never started.
+  }
+}
+
+test('a command that does not stop on SIGTERM is killed after its grace when its signal aborts', {
+  timeout: 15_000,
+}, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  const pidFile = join(folder, 'pid')
+  t.after(() => {
+    killLeft(pidFile)
+    rmSync(folder, { recursive: true, force: true })
+  })
+  const reason = new Error('enough')
+  const controller = new AbortController()
+  const running = run('sh', ['-c', holdsOnTerm, 'sh', pidFile], {
+    signal: controller.signal,
+    grace: 200,
+  })
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  const start = Date.now()
+  controller.abort(reason)
+  await assert.rejects(running, (error: unknown) => error === reason)
+  const ms = Date.now() - start
+  assert.ok(ms < 3000, `took ${ms} ms`)
+  assert.ok(await ended(Number(readFileSync(pidFile, 'utf8'))))
+})
+
+test('a command killed after its grace is let go, though a process it started holds its output', {
+  timeout: 15_000,
+}, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  const pidFile = join(folder, 'pid')
+  t.after(() => {
+    killLeft(pidFile)
+    rmSync(folder, { recursive: true, force: true })
+  })
+  const controller = new AbortController()
+  // The shell does not stop on SIGTERM, and the sleep it starts keeps its standard output open.
+  const running = run(
+    'sh',
+    ['-c', `trap '' TERM; sleep 30 & echo $! > "$1"; wait`, 'sh', pidFile],
+    { signal: controller.signal, grace: 200 },
+  )
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  const start = Date.now()
+  controller.abort(new Error('enough'))
+  await assert.rejects(running, /enough/)
+  const ms = Date.now() - start
+  assert.ok(ms < 3000, `took ${ms} ms`)
+})
+
+test('a tool whose wait ran out on a command that does not stop on SIGTERM ends', {
+  timeout: 15_000,
+}, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  const pidFile = join(folder, 'pid')
+  t.after(() => {
+    killLeft(pidFile)
+    rmSync(folder, { recursive: true, force: true })
+  })
+  const tool = join(folder, 'tool.ts')
+  writeFileSync(
+    tool,
+    [
+      `import { run, runTool, waitFor } from ${JSON.stringify(join(import.meta.dirname, 'run.ts'))}`,
+      'runTool(async () => {',
+      '  await waitFor(',
+      "    'an answer',",
+      `    (signal) => run('sh', ['-c', ${JSON.stringify(holdsOnTerm)}, 'sh', ${JSON.stringify(pidFile)}], { signal, grace: 200 }),`,
+      '    { every: 10, limit: 250 },',
+      '  )',
+      '  return 0',
+      '})',
+    ].join('\n'),
+  )
+  const start = Date.now()
+  const child = spawn(process.execPath, [tool], { stdio: 'ignore' })
+  const code = await new Promise<number | null>((resolve) =>
+    child.on('exit', resolve),
+  )
+  const ms = Date.now() - start
+  assert.equal(code, 1)
+  assert.ok(ms < 5000, `took ${ms} ms`)
+})
+
 test('a stopped tool exits as a shell reports a signal', () => {
   assert.equal(exitCodeOf(new Interrupted('SIGINT')), 130)
   assert.equal(exitCodeOf(new Interrupted('SIGTERM')), 143)
@@ -214,6 +311,25 @@ test('a signal stops the command that runs, and the cleaning up still runs', asy
   assert.equal(result.code, 143)
   assert.equal(result.cleaned, 'cleaned\n')
   assert.ok(result.ms < 5000, `took ${result.ms} ms`)
+})
+
+test('a signal kills a command that does not stop on it after its grace, and the cleaning up still runs', {
+  timeout: 15_000,
+}, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  const pidFile = join(folder, 'pid')
+  t.after(() => {
+    killLeft(pidFile)
+    rmSync(folder, { recursive: true, force: true })
+  })
+  const result = await stopped(
+    folder,
+    `await run('sh', ['-c', ${JSON.stringify(holdsOnTerm)}, 'sh', ${JSON.stringify(pidFile)}], { grace: 200 })`,
+  )
+  assert.equal(result.code, 143)
+  assert.equal(result.cleaned, 'cleaned\n')
+  assert.ok(result.ms < 5000, `took ${result.ms} ms`)
+  assert.ok(await ended(Number(readFileSync(pidFile, 'utf8'))))
 })
 
 test('a signal ends a wait, and the cleaning up still runs', async (t) => {

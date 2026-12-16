@@ -5,8 +5,9 @@
  * temporary folder, or the simulators dark, at a large text size and booted. Once
  * `stopOnSignals()` listens, the first signal stops the command that runs and any wait, and
  * throws `Interrupted` from them, so that the `finally` blocks clean up on the way out; a second
- * signal ends at once. Commands run with `spawn`, not `spawnSync`, so that a signal is taken
- * while one runs. Node only.
+ * signal ends at once. A command that has not ended STOP_GRACE after it was asked to stop, by a
+ * signal or by a wait's limit, is killed. Commands run with `spawn`, not `spawnSync`, so that a
+ * signal is taken while one runs. Node only.
  */
 import { type ChildProcess, spawn } from 'node:child_process'
 import { constants } from 'node:os'
@@ -33,17 +34,24 @@ export class Interrupted extends Error {
   }
 }
 
+/**
+ * How long a command asked to stop is given to end, in milliseconds, before it is killed
+ * (SIGKILL): long enough for one that stops with care (xcodebuild cancels its build) to do so,
+ * short enough that one that does not stop at all does not keep the tool from ending.
+ */
+export const STOP_GRACE = 5000
+
 /** The signal that asked the tool to stop, once one has. */
 let stopSignal: StopSignal | undefined
-/** The commands that run, to stop with the tool. */
-const running = new Set<ChildProcess>()
+/** The commands that run, each with how to stop it (stopChild), to stop with the tool. */
+const running = new Map<ChildProcess, (signal: StopSignal) => void>()
 /** The waits that run, to end with the tool. */
 const waking = new Set<() => void>()
 
 /**
- * Listens for SIGINT, SIGTERM and SIGHUP. The first stops the command that runs and the waits,
- * which throw `Interrupted`; the cleaning up that follows still runs commands (`cleanup`). A
- * second signal ends the tool at once.
+ * Listens for SIGINT, SIGTERM and SIGHUP. The first stops the command that runs (stopChild) and
+ * the waits, which throw `Interrupted`; the cleaning up that follows still runs commands
+ * (`cleanup`). A second signal ends the tool at once.
  */
 export function stopOnSignals(): void {
   for (const signal of stopSignals) {
@@ -51,9 +59,46 @@ export function stopOnSignals(): void {
       if (stopSignal) process.exit(exitCodeOf(new Interrupted(signal)))
       stopSignal = signal
       console.error(`\n${signal}: stopping, and putting things back …`)
-      for (const child of running) child.kill(signal)
+      for (const stop of running.values()) stop(signal)
       for (const wake of waking) wake()
     })
+  }
+}
+
+/**
+ * Makes the way to stop a command, for the tool being stopped and for its signal aborting alike.
+ * It is sent the signal; when it has not ended after its grace, it is killed (SIGKILL). Once it
+ * has ended, the tool lets go of its standard output and error, which a process it started may
+ * still hold open: until then, the command does not count as ended ('close'), and the tool
+ * cannot end either.
+ * @param child - The command.
+ * @param grace - How long it is given to end, in milliseconds.
+ * @returns Stops it; asking again sends the signal again, and keeps the first grace.
+ */
+function stopChild(
+  child: ChildProcess,
+  grace: number,
+): (signal: StopSignal) => void {
+  let asked = false
+  let killing: NodeJS.Timeout | undefined
+  /** Lets go of its pipes. */
+  const release = () => {
+    child.stdin?.destroy()
+    child.stdout?.destroy()
+    child.stderr?.destroy()
+  }
+  child.on('exit', () => {
+    clearTimeout(killing)
+    if (asked) release()
+  })
+  return (signal) => {
+    asked = true
+    if (child.exitCode !== null || child.signalCode !== null) {
+      release()
+      return
+    }
+    child.kill(signal)
+    killing ??= setTimeout(() => child.kill('SIGKILL'), grace)
   }
 }
 
@@ -94,6 +139,11 @@ export interface RunOptions {
    * (waitFor).
    */
   readonly signal?: AbortSignal
+  /**
+   * How long it is given to end once asked to stop (by the tool being stopped, or by its signal),
+   * in milliseconds, before it is killed (SIGKILL). STOP_GRACE when not given.
+   */
+  readonly grace?: number
 }
 
 /** A command that ended with an exit code other than 0. */
@@ -147,10 +197,11 @@ export function run(
         ? [stdin, 'inherit', 'inherit']
         : [stdin, 'pipe', 'pipe'],
     })
-    running.add(child)
+    const stop = stopChild(child, options.grace ?? STOP_GRACE)
+    running.set(child, stop)
     // Stopped when the signal aborts; this fails once it has ended ('close'), as when the tool is
     // stopped, so that it is gone by then.
-    const abort = () => child.kill('SIGTERM')
+    const abort = () => stop('SIGTERM')
     signal?.addEventListener('abort', abort, { once: true })
     if (child.stdin) {
       // A command that does not read all it is given is not a failure of the tool: its exit code

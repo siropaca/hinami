@@ -261,3 +261,29 @@ test('a list of apps that does not come in time is stopped, and told as not comi
   assert.ok(ms < 2000, `took ${ms} ms`)
   assert.ok(stopped, 'the listing was not stopped')
 })
+
+test('a list of apps that stops coming after one that did not match is told as not coming', {
+  timeout: 10_000,
+}, async (t) => {
+  const { dataPath } = simulatorData(t, [['AAAA', 'HONOME.app']])
+  let asked = 0
+  await assert.rejects(
+    waitForAppsInStep(
+      { name: 'HONOME iPhone 16', dataPath },
+      (signal) => {
+        asked++
+        // The first list does not match; the next does not come.
+        if (asked === 1) return Promise.resolve({})
+        return new Promise<Record<string, ListedApp>>((_, reject) =>
+          signal.addEventListener('abort', () => reject(signal.reason)),
+        )
+      },
+      { every: 1, limit: 100 },
+    ),
+    (error: unknown) =>
+      error instanceof Error &&
+      /HONOME iPhone 16 did not list its apps in 0\.1 s/.test(error.message) &&
+      !/still lists/.test(error.message),
+  )
+  assert.equal(asked, 2)
+})
