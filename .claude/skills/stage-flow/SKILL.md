@@ -29,12 +29,24 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 | 段のフォルダを作る       | `mkdir -p docs/stages/<段> && cp .claude/skills/stage-flow/templates/stage.json docs/stages/<段>/` |
 | 工程のテンプレートを足す | `cp .claude/skills/stage-flow/templates/<spec.md \| tech.md \| tech.html> docs/stages/<段>/`       |
 | モックのスクショを撮る   | `task stage:shoot -- <段>` (仕様のモックを web で動かしてから)                                     |
+| 実装のスクショを撮る     | `task stage:shoot-ios -- <段> [id ...]` (Xcode のある Mac で。いまのチェックアウトからビルドする)  |
 | カルテを書き出す         | `task stage:build -- <段>`                                                                         |
 | 公開するファイルの一覧   | `node .claude/skills/stage-flow/scripts/build.mjs <段> --manifest`                                 |
 | 書き出したカルテを見る   | `.claude/launch.json` の `docs` (4176) で `/stages/<段>/index.html` を開く                         |
 | 段を閉じる               | `task stage:close -- <段>` (記録へ移し、スクショを縮め、カルテを書き出し直す)                      |
 
-`shoot.mjs` はヘッドレスの Chrome で、仕様のモックのパターンを 1 つずつ開いて撮る (追加の依存はない)。iOS の実装のスクショの道具は、段 0 でエンジニアが作り、ここに足す。
+`shoot.mjs` はヘッドレスの Chrome で、仕様のモックのパターンを 1 つずつ開いて撮る (追加の依存はない)。
+
+`shoot-ios.mjs` は、同じパターンを iOS のアプリから、シミュレータで撮る (追加の依存はなく、Xcode と Node だけを使う)。
+
+- アプリは、開発用の版を Release でビルドし、パターンの `path` を起動の引数 (`-route`) で開く
+- 端末 (`device`) で、名前に HONOME の付いたシミュレータを選ぶ。ないときは作り、消さない
+- 明暗と文字の大きさは、シミュレータの設定で替える
+- iPhone Duo の閉じ方と開き方は、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で替える
+- 状態の欄は、9:41、充電していない満タンの電池、通信会社の名前なしにそろえる
+- 画面が止まってから撮り、モックと同じ大きさの JPEG にする
+- `/app-icon` は、ホーム画面のアプリのアイコンを、明るい画面と暗い画面の上半分ずつで撮る。色付きとクリアのアイコンは実機で見る
+- 同じシミュレータで、2 つのセッションが同時に撮らない
 
 ## stage.json
 
@@ -118,7 +130,8 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 ### 4. 実装
 
 1. エンジニアのエージェントに、`spec.md`、`tech.md`、パターンの id を渡して iOS の実装を頼む
-2. 実装のスクショを、モックと同じ id で `shots/impl/` に撮り、`impl.commit` と `impl.build` を書く
+2. 実装のスクショを、モックと同じ id で `shots/impl/` に撮り (`task stage:shoot-ios -- <段>`)、道具が最後に出す `impl.commit` と `impl.build` を書く。撮るのは、コミットしたあとの main にする。コミットしていない変更が `apps/ios` か `packages` にあると、コミットに `-dirty` が付く
+   - シミュレータのスクショには、画面の上の黒い島 (Dynamic Island) と、下のホームに戻る横棒が写らない。iPhone Duo の外の画面の状態の欄は、OS の形 (電池の輪の中の Wi-Fi) で写る。どれもアプリのちがいではない
 3. モックと並べて見比べ、ちがいを `impl.notes` に書く。ちがいが仕様の変更なら、モックを先に直して作り手の OK をもらう
 4. `phase: impl`、`impl.status: review` で公開し、作り手には見るだけでよいと伝える。PM が合っていると見たら `impl.status: ok`
 

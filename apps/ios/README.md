@@ -17,6 +17,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `task check:ios`                        | 下の 2 つを流す                                                                             |
 | `task check:ios:format`、`task fix:ios` | Swift のコードを swift-format (`.swift-format`) で検査する、整える                          |
 | `task check:ios:literals`               | 言葉と色の直書きがないかを確かめる (下の「書き出す」)                                       |
+| `task stage:shoot-ios -- <段>`          | 段のパターンのスクショを、このアプリからシミュレータで撮る (下の「段のスクショを撮る」)     |
 
 ## 構成と行き先
 
@@ -48,6 +49,14 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `DEVELOPMENT_TEAM`        | 空        | チームの ID。`Local.xcconfig` に書く                                 |
 
 例: `xcodebuild build -project HONOME.xcodeproj -scheme "HONOME Dev" -configuration Release-Development CURRENT_PROJECT_VERSION=$(git rev-list --count main) HONOME_COMMIT=$(git rev-parse HEAD)`
+
+## 段のスクショを撮る
+
+`task stage:shoot-ios -- <段> [id ...]` で、段のパターン (`docs/stages/<段>/stage.json`) を、このアプリからシミュレータで撮り、`docs/stages/<段>/shots/impl/<id>.jpg` に置く。道具は `.claude/skills/stage-flow/scripts/shoot-ios.mjs`、撮り方はスキル `stage-flow` の「置き場と道具」。
+
+- 開発用の版を Release でビルドし (`--no-build` で前のビルドを使う)、パターンの道筋を `-route` で開く
+- iPhone Duo の閉じ方と開き方、ホーム画面のアプリのアイコンへの移り方は、`simctl` でできないので、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で行う。この 2 つのテストは、道具が環境の値を渡したときだけ動き、ふだんの UI テストでは飛ばす
+- 名前に HONOME の付いたシミュレータ (`HONOME iPhone 16` など、iOS 27.3) を使い、ないときは作る。撮る間は、ほかのセッションで同じシミュレータを使わない
 
 ## 開発用の版でだけ使えるもの
 
@@ -118,7 +127,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `HONOME/Pages`、`HONOME/Paper`                         | タブの最初のページとロゴ、紙面 (紙の色と肌理)                                                                                                                                                                                                           |
 | `HONOME/Diagnostics`                                   | MetricKit の報告の受け取りと、版の履歴の書き込み                                                                                                                                                                                                        |
 | `HONOME/Internal`                                      | 開発用の版だけのもの (`-route`、アイコンの長押し、開発用の画面)                                                                                                                                                                                         |
-| `HONOMEUITests`                                        | UI テスト。読み上げは、言葉の元と同じ `Localizable.xcstrings` の記号で確かめる                                                                                                                                                                          |
+| `HONOMEUITests`                                        | UI テスト。読み上げは、言葉の元と同じ `Localizable.xcstrings` の記号で確かめる。`ScreenshotTools.swift` は段のスクショの道具が使う                                                                                                                      |
 | `Packages/HONOMEKit`                                   | Swift のパッケージ。`HONOMEDesign` (トークン、文字と余白の拡大)、`HONOMEDomain` (決まりの処理。`packages/*/cases` の事例でテストする)、`HONOMEShell` (居場所、`-route`、版の履歴、報告の保存)                                                           |
 | `Scripts/gen-ios.ts`、`Scripts/gen/`                   | 書き出しの道具 (`@honome/ios`)                                                                                                                                                                                                                          |
 | `Scripts/symbols.swift`、`Scripts/symbol-weights.json` | 記号の線を CoreGraphics で面にする。`circle` を太さ 9 段 × 大きさ 3 段で測った線の太さ (記号の太さの元)                                                                                                                                                 |

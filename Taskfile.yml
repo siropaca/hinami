@@ -130,6 +130,11 @@ tasks:
     cmds:
       - node .claude/skills/stage-flow/scripts/shoot.mjs {{.CLI_ARGS}}
 
+  stage:shoot-ios:
+    desc: 段のパターンのスクショを、iOS のアプリからシミュレータで撮る (例 task stage:shoot-ios -- 0、id を足すとその id だけ)
+    cmds:
+      - node .claude/skills/stage-flow/scripts/shoot-ios.mjs {{.CLI_ARGS}}
+
   stage:build:
     desc: 段のカルテを書き出す (例 task stage:build -- 1)
     cmds:

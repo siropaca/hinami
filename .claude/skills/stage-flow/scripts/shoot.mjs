@@ -8,7 +8,7 @@
 // shots/mock/<id>.jpg. A shot may set device (see DEVICES), theme (light | dark) and wait (ms).
 // The base is --base, else mock.base in stage.json. There is no default: the v0.1 prototype
 // also runs on 8081, and shooting it by mistake is easy.
-// Screenshots of the iOS app (shots/impl) are taken by the tool that 段 0 adds.
+// Screenshots of the iOS app (shots/impl) are taken by shoot-ios.mjs, at the same sizes.
 
 import { spawn } from 'node:child_process'
 import {
@@ -21,10 +21,14 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { allShots, readStage, stageDir } from './build.mjs'
 
-/** Screen sizes in points, from docs/adr/0005-devices-and-layouts.md. */
-const DEVICES = {
+/**
+ * Screen sizes in points, from docs/adr/0005-devices-and-layouts.md. The shots are twice these
+ * (SCALE); shoot-ios.mjs makes the iOS app's shots the same size.
+ */
+export const DEVICES = {
   phone: { width: 393, height: 852 },
   pro: { width: 402, height: 874 },
   se: { width: 375, height: 667 },
@@ -33,7 +37,7 @@ const DEVICES = {
   'duo-open': { width: 669, height: 951 },
   'duo-book': { width: 951, height: 669 },
 }
-const SCALE = 2
+export const SCALE = 2
 const CHROME =
   process.env.CHROME ??
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -251,7 +255,12 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error.message)
-  process.exit(1)
-})
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  main().catch((error) => {
+    console.error(error.message)
+    process.exit(1)
+  })
+}
