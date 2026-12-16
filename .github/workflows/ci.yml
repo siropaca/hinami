@@ -1,3 +1,6 @@
+# The TypeScript side: lint and format, types, and the tests of the shared libraries (with the
+# shared cases) and of the iOS app's Node tools. The iOS app itself is ios.yml
+# (docs/stages/0/tech.md "CI").
 name: CI
 
 on:
@@ -5,11 +8,23 @@ on:
     branches: [main]
   pull_request:
 
+# A newer run on the same branch stops the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  check:
+  typescript:
+    name: TypeScript
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - name: Lint and format
+        run: task check
+      - name: Types
+        run: task typecheck
+      - name: Tests of the shared libraries and the iOS tools
+        run: task test
