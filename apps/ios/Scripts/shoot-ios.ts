@@ -25,7 +25,11 @@
  *   matches the apps installed on it (APPS_IN_STEP). Right after a boot, simctl answers for some
  *   20 to 45 s from the list as it was before the last installs and removals made just before
  *   the simulator was shut down, as this tool's putting back does: the build to keep would be
- *   looked for in a folder that is gone, or not seen and written over.
+ *   looked for in a folder that is gone, or not seen and written over. A `listapps` that does
+ *   not answer by the limit is stopped. The folder of the installed apps is read as it is: one
+ *   that is there but cannot be read stops the run, as it does not tell that none is installed.
+ * - Every wait of the tool holds its limit while it asks too, and stops then the command it asks
+ *   with (the list of apps, a still screen), so that the tool goes on to put things back.
  * - The iPhone Duo is folded by a UI test (ScreenshotTools.testSetPosture), as `simctl` has no
  *   command for it: closed for duo-outer (the outer screen), open on its side for duo-open,
  *   open as a book for duo-book (the inner screen).
@@ -48,6 +52,7 @@
 import { createHash } from 'node:crypto'
 import {
   cpSync,
+  type Dirent,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -69,11 +74,12 @@ import {
   stageDir,
 } from '../../../.claude/skills/stage-flow/scripts/build.mjs'
 import {
-  Interrupted,
   run,
   runToCleanUp,
   runTool,
   sleep,
+  TimedOut,
+  type WaitTiming,
   waitFor,
 } from './lib/run.ts'
 import { infoValue, isAlive, sdkVersion, simctl } from './lib/xcrun.ts'
@@ -595,13 +601,18 @@ export interface ListedApp {
 /**
  * The apps on a simulator.
  * @param udid - The simulator.
+ * @param signal - Stops the commands that read them when it aborts (a wait's limit).
  * @returns The apps by bundle ID.
  */
-async function installedApps(udid: string): Promise<Record<string, ListedApp>> {
-  const listed = await simctl(['listapps', udid])
+async function installedApps(
+  udid: string,
+  signal?: AbortSignal,
+): Promise<Record<string, ListedApp>> {
+  const listed = await simctl(['listapps', udid], { signal })
   return JSON.parse(
     await run('plutil', ['-convert', 'json', '-o', '-', '-'], {
       input: listed,
+      signal,
     }),
   ) as Record<string, ListedApp>
 }
@@ -636,38 +647,69 @@ export function appsOutOfStep(
 }
 
 /**
+ * The entries of a folder, or none when it is not there (ENOENT). Any other failure to read it
+ * (no right to look into it) is thrown, as it does not tell that the folder is empty.
+ * `existsSync` cannot tell the two apart: it says false for both.
+ * @param folder - The folder.
+ * @returns Its entries.
+ * @throws {Error} When it is there but cannot be read.
+ */
+function entriesOf(folder: string): Dirent[] {
+  try {
+    return readdirSync(folder, { withFileTypes: true })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw error
+  }
+}
+
+/**
  * The .app of each app installed on a simulator, from its folder of the installed apps' bundles.
+ * A folder that is not there has none: a simulator that never had an app installed has not made
+ * it, and an app's folder taken off while it is read is no longer installed.
  * @param dataPath - The simulator's data folder.
  * @returns The .app paths.
+ * @throws {Error} When a folder that is there cannot be read: counting it as empty would let a
+ *   stale list match and a build be written over unkept.
  */
-function installedBundles(dataPath: string): string[] {
+export function installedBundles(dataPath: string): string[] {
   const folder = join(dataPath, 'Containers/Bundle/Application')
-  if (!existsSync(folder)) return []
-  return readdirSync(folder, { withFileTypes: true })
+  return entriesOf(folder)
     .filter((entry) => entry.isDirectory())
     .flatMap((entry) =>
-      readdirSync(join(folder, entry.name))
-        .filter((name) => name.endsWith('.app'))
-        .map((name) => join(folder, entry.name, name)),
+      entriesOf(join(folder, entry.name))
+        .filter((app) => app.name.endsWith('.app'))
+        .map((app) => join(folder, entry.name, app.name)),
     )
 }
 
 /**
  * Waits until a simulator lists its apps as they are installed (appsOutOfStep), so that what the
  * run reads of its builds is so.
- * @param sim - The simulator.
- * @throws {Error} When the list still differs after APPS_IN_STEP's limit.
+ * @param sim - The simulator: its name, and its data folder (Device.dataPath).
+ * @param listApps - Lists its apps, as `simctl listapps` writes them (installedApps); what it
+ *   runs is to stop when the signal aborts, at the limit.
+ * @param timing - How often to compare, and for how long.
+ * @throws {Error} When the list still differs at the limit, or does not come by it.
  * @throws {Interrupted} When the tool was asked to stop.
+ * @throws {unknown} What listing the apps or reading their folder throws, as it throws it.
  */
-async function waitForAppsInStep(sim: Simulator): Promise<void> {
+export async function waitForAppsInStep(
+  sim: { readonly name: string; readonly dataPath: string },
+  listApps: (
+    signal: AbortSignal,
+  ) => Promise<Readonly<Record<string, ListedApp>>>,
+  timing: WaitTiming = APPS_IN_STEP,
+): Promise<void> {
+  /** What differed when the list was last compared; undefined while none was. */
   let differs: string | undefined
   let told = false
   try {
     await waitFor(
       `${sim.name} listing its apps as they are`,
-      async () => {
+      async (signal) => {
         differs = appsOutOfStep(
-          await installedApps(sim.udid),
+          await listApps(signal),
           installedBundles(sim.dataPath),
         )
         if (differs === undefined) return true
@@ -678,12 +720,18 @@ async function waitForAppsInStep(sim: Simulator): Promise<void> {
         told = true
         return undefined
       },
-      APPS_IN_STEP,
+      timing,
     )
   } catch (error) {
-    if (error instanceof Interrupted) throw error
+    if (!(error instanceof TimedOut)) throw error
+    const seconds = timing.limit / 1000
     throw new Error(
-      `${sim.name} still lists its apps otherwise than they are installed after ${APPS_IN_STEP.limit / 1000} s (${differs}), so the builds on it cannot be kept and put back. Open it in Simulator, wait until its home screen shows, and run again`,
+      `${
+        differs === undefined
+          ? `${sim.name} did not list its apps in ${seconds} s (simctl listapps did not answer)`
+          : `${sim.name} still lists its apps otherwise than they are installed after ${seconds} s (${differs})`
+      }, so the builds on it cannot be kept and put back. Open it in Simulator, wait until its home screen shows, and run again`,
+      { cause: error },
     )
   }
 }
@@ -719,7 +767,7 @@ async function prepare(state: Run, kind: SimulatorKind): Promise<Simulator> {
     await simctl(['boot', sim.udid])
   }
   await simctl(['bootstatus', sim.udid, '-b'])
-  await waitForAppsInStep(sim)
+  await waitForAppsInStep(sim, (signal) => installedApps(sim.udid, signal))
   sim.appearance = (await simctl(['ui', sim.udid, 'appearance'])).trim()
   sim.contentSize = (await simctl(['ui', sim.udid, 'content_size'])).trim()
   sim.statusBarSet = true
@@ -867,22 +915,27 @@ async function runUiTool(
  * @param udid - The simulator.
  * @param display - The screen (the Duo's outer 1, inner 3), or the only one.
  * @param file - Where to save it (PNG).
+ * @param signal - Stops taking it when it aborts (a wait's limit).
  * @returns The PNG.
  */
 async function capture(
   udid: string,
   display: number | undefined,
   file: string,
+  signal?: AbortSignal,
 ): Promise<Buffer> {
-  await simctl([
-    'io',
-    udid,
-    'screenshot',
-    '--type=png',
-    '--mask=ignored',
-    ...(display ? [`--display=${display}`] : []),
-    file,
-  ])
+  await simctl(
+    [
+      'io',
+      udid,
+      'screenshot',
+      '--type=png',
+      '--mask=ignored',
+      ...(display ? [`--display=${display}`] : []),
+      file,
+    ],
+    { signal },
+  )
   return readFileSync(file)
 }
 
@@ -902,8 +955,8 @@ async function settledCapture(
   const frames: Buffer[] = []
   return waitFor(
     `a still screen for ${file}`,
-    async () => {
-      frames.push(await capture(udid, display, file))
+    async (signal) => {
+      frames.push(await capture(udid, display, file, signal))
       frames.splice(0, frames.length - SETTLE.same)
       return hasSettled(frames) ? file : undefined
     },

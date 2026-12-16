@@ -10,8 +10,10 @@ import {
   exitCodeOf,
   Interrupted,
   run,
+  TimedOut,
   waitFor,
 } from './run.ts'
+import { isAlive } from './xcrun.ts'
 
 test('a command gives what it writes, or fails with the end of it', async () => {
   assert.equal(await run('sh', ['-c', 'echo out']), 'out\n')
@@ -38,7 +40,112 @@ test('a wait ends with the answer, or fails in time', async () => {
   )
   await assert.rejects(
     waitFor('nothing', () => undefined, { every: 1, limit: 20 }),
-    /nothing did not come/,
+    (error: unknown) =>
+      error instanceof TimedOut &&
+      error.what === 'nothing' &&
+      error.limit === 20 &&
+      error.message === 'nothing did not come in 0.02 s',
+  )
+})
+
+test('an error of the ask comes through as it is, not as the wait not coming', async () => {
+  const failed = new CommandFailed('xcrun simctl listapps x', 1, 'no device')
+  await assert.rejects(
+    waitFor(
+      'the list',
+      () => {
+        throw failed
+      },
+      { every: 1, limit: 20 },
+    ),
+    (error: unknown) => error === failed,
+  )
+  await assert.rejects(
+    waitFor('the list', () => Promise.reject(failed), { every: 1, limit: 20 }),
+    (error: unknown) => error === failed,
+  )
+})
+
+/**
+ * Waits until a process of this Mac has ended, for up to 2 s.
+ * @param pid - The process.
+ * @returns Whether it ended.
+ */
+async function ended(pid: number): Promise<boolean> {
+  for (let i = 0; i < 40 && isAlive(pid); i++)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  return !isAlive(pid)
+}
+
+test('the limit holds while a command of the ask runs, and stops it', {
+  timeout: 10_000,
+}, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'run-test-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const pidFile = join(folder, 'pid')
+  const start = Date.now()
+  await assert.rejects(
+    waitFor(
+      'an answer of a command that holds',
+      (signal) =>
+        run('sh', ['-c', `echo $$ > '${pidFile}'; exec sleep 30`], { signal }),
+      // Long enough for the shell to start and write its pid on a slow machine.
+      { every: 10, limit: 1000 },
+    ),
+    TimedOut,
+  )
+  const ms = Date.now() - start
+  assert.ok(ms < 3000, `took ${ms} ms`)
+  assert.ok(await ended(Number(readFileSync(pidFile, 'utf8'))))
+})
+
+test('the limit holds while an ask that does not listen for it runs', {
+  timeout: 10_000,
+}, async () => {
+  const start = Date.now()
+  await assert.rejects(
+    waitFor('an answer that never comes', () => new Promise<never>(() => {}), {
+      every: 10,
+      limit: 100,
+    }),
+    TimedOut,
+  )
+  const ms = Date.now() - start
+  assert.ok(ms < 2000, `took ${ms} ms`)
+})
+
+test('the limit ends the time between two asks', {
+  timeout: 20_000,
+}, async () => {
+  const start = Date.now()
+  await assert.rejects(
+    waitFor('a slow answer', () => undefined, { every: 10_000, limit: 100 }),
+    TimedOut,
+  )
+  const ms = Date.now() - start
+  assert.ok(ms < 2000, `took ${ms} ms`)
+})
+
+test('a command stops when its signal aborts, and fails with the reason', {
+  timeout: 10_000,
+}, async () => {
+  const reason = new Error('enough')
+  const controller = new AbortController()
+  // A signal that does not abort changes nothing.
+  assert.equal(
+    await run('sh', ['-c', 'echo out'], { signal: controller.signal }),
+    'out\n',
+  )
+  const running = run('sleep', ['30'], { signal: controller.signal })
+  setTimeout(() => controller.abort(reason), 100)
+  const start = Date.now()
+  await assert.rejects(running, (error: unknown) => error === reason)
+  const ms = Date.now() - start
+  assert.ok(ms < 2000, `took ${ms} ms`)
+  // A signal that has aborted already does not let it start.
+  await assert.rejects(
+    run('sleep', ['30'], { signal: AbortSignal.abort(reason) }),
+    (error: unknown) => error === reason,
   )
 })
 

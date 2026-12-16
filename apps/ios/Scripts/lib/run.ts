@@ -89,6 +89,11 @@ export interface RunOptions {
   readonly cleanup?: boolean
   /** What to give it on its standard input (nothing when not given). */
   readonly input?: string
+  /**
+   * Stops it (SIGTERM) when it aborts, and then fails with its reason: a wait's limit
+   * (waitFor).
+   */
+  readonly signal?: AbortSignal
 }
 
 /** A command that ended with an exit code other than 0. */
@@ -119,6 +124,7 @@ export class CommandFailed extends Error {
  *   cleans up).
  * @throws {CommandFailed} When it ends with an exit code other than 0; the error has the last
  *   30 lines it wrote.
+ * @throws {unknown} The reason of its signal, when the signal aborts before or while it runs.
  */
 export function run(
   command: string,
@@ -126,7 +132,10 @@ export function run(
   options: RunOptions = {},
 ): Promise<string> {
   if (!options.cleanup) throwIfStopped()
+  const { signal } = options
   return new Promise((resolve, reject) => {
+    // Thrown here, it fails the promise.
+    signal?.throwIfAborted()
     // Standard input is a pipe only when there is something to give: a command that ends before
     // it reads its input closes the pipe, and writing to it then fails with EPIPE (at once on
     // Linux), which would end the tool as an uncaught error.
@@ -139,6 +148,10 @@ export function run(
         : [stdin, 'pipe', 'pipe'],
     })
     running.add(child)
+    // Stopped when the signal aborts; this fails once it has ended ('close'), as when the tool is
+    // stopped, so that it is gone by then.
+    const abort = () => child.kill('SIGTERM')
+    signal?.addEventListener('abort', abort, { once: true })
     if (child.stdin) {
       // A command that does not read all it is given is not a failure of the tool: its exit code
       // tells whether it worked.
@@ -153,12 +166,18 @@ export function run(
     child.stderr?.on('data', (chunk: Buffer) => err.push(chunk))
     child.on('error', (error) => {
       running.delete(child)
+      signal?.removeEventListener('abort', abort)
       reject(error)
     })
     child.on('close', (code) => {
       running.delete(child)
+      signal?.removeEventListener('abort', abort)
       if (stopSignal && !options.cleanup) {
         reject(new Interrupted(stopSignal))
+        return
+      }
+      if (signal?.aborted) {
+        reject(signal.reason)
         return
       }
       const stdout = Buffer.concat(out).toString('utf8')
@@ -228,45 +247,112 @@ export async function exitCode(
 }
 
 /**
- * Waits for a time; ends at once when the tool is asked to stop.
+ * Waits for a time; ends at once when the tool is asked to stop, or when a signal aborts.
  * @param ms - Milliseconds.
+ * @param signal - Ends the wait when it aborts.
  * @throws {Interrupted} When the tool was asked to stop.
+ * @throws {unknown} The signal's reason, when it aborts.
  */
-export async function sleep(ms: number): Promise<void> {
+export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   throwIfStopped()
+  signal?.throwIfAborted()
   await new Promise<void>((resolve) => {
     const done = () => {
       clearTimeout(timer)
       waking.delete(done)
+      signal?.removeEventListener('abort', done)
       resolve()
     }
     const timer = setTimeout(done, ms)
     waking.add(done)
+    signal?.addEventListener('abort', done, { once: true })
   })
   throwIfStopped()
+  signal?.throwIfAborted()
+}
+
+/** How often a wait asks, and for how long, in milliseconds. */
+export interface WaitTiming {
+  /** The time between an ask that gave no answer and the next. */
+  readonly every: number
+  /** The time from the start of the wait to its end, an ask that runs then included. */
+  readonly limit: number
+}
+
+/** Thrown when what a wait waits for does not come within its limit. */
+export class TimedOut extends Error {
+  /** What was waited for. */
+  readonly what: string
+  /** The limit, in milliseconds. */
+  readonly limit: number
+
+  /**
+   * Makes the error.
+   * @param what - What was waited for.
+   * @param limit - The limit, in milliseconds.
+   */
+  constructor(what: string, limit: number) {
+    super(`${what} did not come in ${limit / 1000} s`)
+    this.name = 'TimedOut'
+    this.what = what
+    this.limit = limit
+  }
 }
 
 /**
- * Asks again and again until there is an answer.
+ * Settles as a promise does, or fails with a signal's reason as soon as the signal aborts,
+ * whichever comes first; what the promise does after that is let go.
+ * @param promise - The promise.
+ * @param signal - The signal.
+ * @returns What the promise gives.
+ * @throws {unknown} What the promise throws, or the signal's reason.
+ */
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason)
+    signal.addEventListener('abort', abort, { once: true })
+    if (signal.aborted) abort()
+    promise
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener('abort', abort))
+  })
+}
+
+/**
+ * Asks again and again until there is an answer, for up to the limit. The limit holds while an
+ * ask runs too: the ask's signal aborts then, which stops the commands it runs with the signal
+ * (run's `signal`), and the wait fails at once, whether or not the ask has ended.
  * @param what - What is waited for, for the error when it does not come.
- * @param ask - Gives the answer, or undefined while there is none yet.
+ * @param ask - Gives the answer, or undefined while there is none yet. Its signal aborts at the
+ *   limit, with the TimedOut the wait fails with as its reason.
  * @param timing - How often to ask and for how long, in milliseconds.
  * @returns The answer.
- * @throws {Error} When no answer comes in time.
+ * @throws {TimedOut} When no answer comes in time.
  * @throws {Interrupted} When the tool was asked to stop.
+ * @throws {unknown} What an ask throws, as it throws it.
  */
 export async function waitFor<T>(
   what: string,
-  ask: () => Promise<T | undefined> | T | undefined,
-  timing: { readonly every: number; readonly limit: number },
+  ask: (signal: AbortSignal) => Promise<T | undefined> | T | undefined,
+  timing: WaitTiming,
 ): Promise<T> {
-  const deadline = Date.now() + timing.limit
-  for (;;) {
-    const answer = await ask()
-    if (answer !== undefined) return answer
-    if (Date.now() > deadline)
-      throw new Error(`${what} did not come in ${timing.limit / 1000} s`)
-    await sleep(timing.every)
+  const limit = new AbortController()
+  const timer = setTimeout(
+    () => limit.abort(new TimedOut(what, timing.limit)),
+    timing.limit,
+  )
+  try {
+    for (;;) {
+      limit.signal.throwIfAborted()
+      const answer = await untilAborted(
+        Promise.resolve().then(() => ask(limit.signal)),
+        limit.signal,
+      )
+      if (answer !== undefined) return answer
+      await sleep(timing.every, limit.signal)
+    }
+  } finally {
+    clearTimeout(timer)
   }
 }
 
