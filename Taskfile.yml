@@ -73,7 +73,7 @@ tasks:
           CODE_SIGNING_ALLOWED=NO
 
   test:ios:ui:
-    desc: 本番の iOS のアプリの UI テスト (読み上げ、向き、Duo の開け閉め) をシミュレータで流す (例 task test:ios:ui SIM="iPhone Duo")
+    desc: 本番の iOS のアプリの UI テスト (読み上げ、向き、Duo の開け閉め、居場所の復元) をシミュレータで流す。開発用の版ですべてを、毎日使う版で居場所の復元を流す (例 task test:ios:ui SIM="iPhone Duo")
     dir: apps/ios
     vars:
       SIM: '{{.SIM | default "iPhone 17"}}'
@@ -81,6 +81,24 @@ tasks:
       - >-
         xcodebuild test -project HONOME.xcodeproj -scheme "HONOME Dev"
         -destination 'platform=iOS Simulator,name={{.SIM}}' CODE_SIGNING_ALLOWED=NO
+      - >-
+        xcodebuild test -project HONOME.xcodeproj -scheme HONOME
+        -destination 'platform=iOS Simulator,name={{.SIM}}'
+        -only-testing:HONOMEUITests/PlaceTests CODE_SIGNING_ALLOWED=NO
+
+  build:ios:tests:
+    desc: UI テストのターゲットまでを、.xcode-version の Xcode (/Applications/Xcode_<版>.app) で組む (流さない)。手元と CI の Xcode のずれで、テストのコンパイルの誤りに CI で初めて気づかないため。その Xcode が手元になければ、いまの Xcode で組み、その旨を出す
+    dir: apps/ios
+    cmds:
+      - |
+        version="$(cat ../../.xcode-version)"
+        xcode="/Applications/Xcode_${version}.app"
+        if [ -d "$xcode" ]; then
+          export DEVELOPER_DIR="$xcode/Contents/Developer"
+        else
+          echo "Xcode ${version} (${xcode}) is not on this Mac; building with $(xcodebuild -version | head -n 1)"
+        fi
+        xcodebuild build-for-testing -quiet -project HONOME.xcodeproj -scheme "HONOME Dev" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 
   ios:install:
     desc: 版を作って作り手の iPhone に入れる (例 task ios:install -- daily "<端末の名前>"。版の種類は daily (毎日使う版) か dev (開発用の版)。--simulator <名前> でシミュレータに入れて開く。--commit <ref> で main の先のほかのコミット)

@@ -2,16 +2,17 @@ import XCTest
 
 /// How the shell takes the phone's turns and the iPhone Duo's folds (ADR-0005,
 /// docs/stages/0/spec.md "OS とのやり取り"): the iPhone stays upright, the Duo's inner screen turns
-/// like a book, and the chosen tab stays when the Duo is opened or closed.
+/// like a book, and the chosen tab stays when the Duo is opened or closed. Folding the Duo needs
+/// Xcode 27.3 or later (Hinge).
 @MainActor
 final class DeviceTests: XCTestCase {
   func testPhoneStaysUpright() throws {
-    try XCTSkipIf(XCUIDevice.shared.hinge != nil, "a phone without a hinge")
-    let app = HONOMEApp.launch()
-    XCTAssertTrue(app.tabButton(String(localized: .tabsDays)).waitForExistence(timeout: 10))
+    try XCTSkipIf(TestDevice.isDuo, "a phone, not an iPhone Duo")
     addTeardownBlock { @MainActor in
       XCUIDevice.shared.orientation = .portrait
     }
+    XCUIDevice.shared.orientation = .portrait
+    let app = HONOMEApp.launch()
     XCUIDevice.shared.orientation = .landscapeLeft
     let window = app.windows.firstMatch
     XCTAssertTrue(
@@ -20,30 +21,45 @@ final class DeviceTests: XCTestCase {
     attachScreenshot("held on its side")
   }
 
+  /// A phone held on its side when the app opens still opens upright: the app's orientations are
+  /// read before the window first lays out, not only when they change.
+  func testPhoneOpensUprightWhenHeldOnItsSide() throws {
+    try XCTSkipIf(TestDevice.isDuo, "a phone, not an iPhone Duo")
+    addTeardownBlock { @MainActor in
+      XCUIDevice.shared.orientation = .portrait
+    }
+    XCUIDevice.shared.orientation = .landscapeLeft
+    RunLoop.current.run(until: .now.addingTimeInterval(1))
+    let app = HONOMEApp.launch()
+    let window = app.windows.firstMatch
+    XCTAssertTrue(
+      waitFor { window.frame.height > window.frame.width },
+      "the window opened on its side: \(window.frame)")
+    attachScreenshot("opened on its side")
+  }
+
   /// Opens and closes the iPhone Duo with 好み chosen. Held as the outer screen is held, the
   /// opened inner screen is a book (wider than tall); turned on its side, it stands upright.
   func testDuoKeepsTheTabAndTurnsLikeABook() throws {
-    try XCTSkipUnless(XCUIDevice.shared.hinge != nil, "an iPhone Duo")
-    let hinge = try XCTUnwrap(XCUIDevice.shared.hinge)
+    try XCTSkipUnless(TestDevice.isDuo, "an iPhone Duo")
     addTeardownBlock { @MainActor in
       XCUIDevice.shared.orientation = .portrait
-      XCUIDevice.shared.hinge?.angle = 180
+      try? Hinge.setAngle(Hinge.open)
     }
-    hinge.angle = 180
+    try Hinge.setAngle(Hinge.open)
     XCUIDevice.shared.orientation = .portrait
     let app = HONOMEApp.launch()
     let window = app.windows.firstMatch
     let taste = String(localized: .tabsTaste)
-    XCTAssertTrue(app.tabButton(taste).waitForExistence(timeout: 10))
     app.tabButton(taste).tap()
     XCTAssertTrue(
       waitFor { window.frame.width > window.frame.height }, "not a book: \(window.frame)")
     attachScreenshot("book")
 
-    hinge.angle = 0
+    try Hinge.setAngle(Hinge.closed)
     XCTAssertTrue(waitFor { app.tabButton(taste).isSelected }, "closed")
     attachScreenshot("closed")
-    hinge.angle = 180
+    try Hinge.setAngle(Hinge.open)
     XCTAssertTrue(waitFor { app.tabButton(taste).isSelected }, "opened")
     XCTAssertTrue(
       waitFor { window.frame.width > window.frame.height }, "not a book: \(window.frame)")
@@ -63,19 +79,5 @@ final class DeviceTests: XCTestCase {
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)
-  }
-
-  /// Waits for a condition the UI comes to.
-  /// - Parameters:
-  ///   - timeout: How long to wait, in seconds.
-  ///   - condition: The condition.
-  /// - Returns: Whether it came true in time.
-  private func waitFor(timeout: TimeInterval = 5, _ condition: @escaping () -> Bool) -> Bool {
-    let deadline = Date.now.addingTimeInterval(timeout)
-    while Date.now < deadline {
-      if condition() { return true }
-      RunLoop.current.run(until: .now.addingTimeInterval(0.2))
-    }
-    return condition()
   }
 }

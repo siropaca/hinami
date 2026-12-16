@@ -1,28 +1,36 @@
 import XCTest
 
 /// The place a window was in comes back after the system ends the app in the background
-/// (docs/stages/0/tech.md "状態"): the chosen tab is kept in the scene's storage.
+/// (docs/stages/0/tech.md "状態"): the chosen tab is kept in the scene's storage. Run in the
+/// development build (scheme HONOME Dev) and in the app of every day (scheme HONOME), whose
+/// windows are made without the development build's scene delegate.
 @MainActor
 final class PlaceTests: XCTestCase {
-  func testChosenTabComesBack() {
-    if XCUIDevice.shared.hinge != nil {
-      // On the iPhone Duo simulator (iOS 27.3) the scene's storage is written but comes back
-      // empty after the app is ended, open or closed; the iPhone simulators bring it back. To be
-      // seen again on the device.
-      XCTExpectFailure(
-        "the Duo simulator does not bring the scene's storage back", options: .nonStrict())
-    }
+  func testChosenTabComesBack() throws {
+    // Without -route: the window takes back its place and writes it.
     let app = XCUIApplication()
     app.launch()
-    let taste = String(localized: .tabsTaste)
-    XCTAssertTrue(app.tabButton(taste).waitForExistence(timeout: 10))
-    app.tabButton(taste).tap()
-    XCUIDevice.shared.press(.home)
-    // The system writes the scene's storage when the app goes to the background.
-    RunLoop.current.run(until: .now.addingTimeInterval(3))
+    let names = HONOMEApp.tabNames
+    XCTAssertTrue(app.tabButton(names[0]).waitForExistence(timeout: 10))
+    // A tab that is neither the one the last run left nor 日々, where a window opens anew: the
+    // test passes only when this run's choice comes back.
+    let shown = app.selectedTabName()
+    let chosen = try XCTUnwrap(names.dropFirst().first { $0 != shown })
+    app.tabButton(chosen).tap()
+    XCTAssertTrue(app.tabButton(chosen).isSelected, "\(chosen) is not chosen after a tap")
+    // The system writes the scene's storage when the app goes to the background. Another app is
+    // brought to the front rather than the home button pressed: on the iPhone Duo simulator the
+    // button goes to the inner screen, and the app on the closed outer screen stays in front.
+    XCUIApplication(bundleIdentifier: "com.apple.Preferences").activate()
+    XCTAssertTrue(
+      waitFor { app.state == .runningBackground || app.state == .runningBackgroundSuspended },
+      "the app did not go to the background")
+    RunLoop.current.run(until: .now.addingTimeInterval(2))
     app.terminate()
     app.launch()
-    XCTAssertTrue(app.tabButton(taste).waitForExistence(timeout: 10))
-    XCTAssertTrue(app.tabButton(taste).isSelected, "the chosen tab did not come back")
+    XCTAssertTrue(app.tabButton(chosen).waitForExistence(timeout: 10))
+    XCTAssertTrue(
+      app.tabButton(chosen).isSelected,
+      "\(chosen) did not come back; \(app.selectedTabName() ?? "no tab") is chosen")
   }
 }
