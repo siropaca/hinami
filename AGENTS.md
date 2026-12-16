@@ -40,26 +40,26 @@ HONOME (ほのめ) は、口にする食と飲みを 1 品ずつ記録する個�
 
 ## コマンド
 
-| コマンド                   | 内容                                                                     |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `task setup`               | ツール (mise) と依存を入れ、git hooks を設定する                         |
-| `task check`               | lint とフォーマットを検査する                                            |
-| `task fix`                 | lint とフォーマットを自動修正する                                        |
-| `task spec`                | 仕様のモックを web で動かす (port 8082)。`/gallery` で段のパターンを見る |
-| `task web`                 | プロトタイプを web で動かす。`/gallery` で全画面の一覧を見る             |
-| `task ios`                 | プロトタイプを iOS シミュレータで動かす                                  |
-| `task test`                | 共有のライブラリのテストを流す                                           |
-| `task gen:ios`             | `packages/` から iOS のアプリのファイル (色、言葉、記号など) を書き出す  |
-| `task gen:ios:check`       | iOS の書き出したファイルが `packages/` とずれていないかを確かめる        |
-| `task gen:ios:measure`     | 記号の太さの元 (SF Symbols の線の太さ) を測り直す                        |
-| `task test:ios`            | iOS の側の Swift のパッケージのテストを流す                              |
-| `task test:ios:ui`         | 本番の iOS のアプリの UI テストをシミュレータで流す                      |
-| `task build:ios`           | 本番の iOS のアプリを、構成 × 行き先の 4 つでビルドする                  |
-| `task check:ios`           | iOS の Swift のコードを swift-format で検査する (`fix:ios` で整える)     |
-| `task typecheck`           | 型を検査する                                                             |
-| `task stage:shoot -- <段>` | 段のパターンのスクショを、仕様のモックから撮る                           |
-| `task stage:build -- <段>` | 段のカルテを書き出す                                                     |
-| `task stage:close -- <段>` | 段を閉じ、段のフォルダを記録へ移す                                       |
+| コマンド                   | 内容                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `task setup`               | ツール (mise) と依存を入れ、git hooks を設定する                                                |
+| `task check`               | lint とフォーマットを検査する                                                                   |
+| `task fix`                 | lint とフォーマットを自動修正する                                                               |
+| `task spec`                | 仕様のモックを web で動かす (port 8082)。`/gallery` で段のパターンを見る                        |
+| `task web`                 | プロトタイプを web で動かす。`/gallery` で全画面の一覧を見る                                    |
+| `task ios`                 | プロトタイプを iOS シミュレータで動かす                                                         |
+| `task test`                | 共有のライブラリと、iOS の側の Node の道具のテストを流す                                        |
+| `task gen:ios`             | `packages/` から iOS のアプリのファイル (色、言葉、記号など) を書き出す                         |
+| `task gen:ios:check`       | iOS の書き出したファイルが `packages/` とずれていないかを確かめる                               |
+| `task gen:ios:measure`     | 記号の太さの元 (SF Symbols の線の太さ) を測り直す                                               |
+| `task test:ios`            | iOS の側の Swift のパッケージのテストを流す                                                     |
+| `task test:ios:ui`         | 本番の iOS のアプリの UI テストをシミュレータで流す                                             |
+| `task build:ios`           | 本番の iOS のアプリを、構成 × 行き先の 4 つでビルドする                                         |
+| `task check:ios`           | iOS の Swift のコードを、swift-format と、言葉と色の直書きの検査で確かめる (`fix:ios` で整える) |
+| `task typecheck`           | 型を検査する                                                                                    |
+| `task stage:shoot -- <段>` | 段のパターンのスクショを、仕様のモックから撮る                                                  |
+| `task stage:build -- <段>` | 段のカルテを書き出す                                                                            |
+| `task stage:close -- <段>` | 段を閉じ、段のフォルダを記録へ移す                                                              |
 
 ## 最低限のルール
 

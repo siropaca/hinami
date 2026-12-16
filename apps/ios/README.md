@@ -9,12 +9,14 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - Xcode で `HONOME.xcodeproj` を開き、スキーム `HONOME Dev` (開発用の版) か `HONOME` (毎日使う版) を選んで動かす
 - シミュレータなら署名は要らない。実機に入れるときは、`Config/Local.example.xcconfig` を `Config/Local.xcconfig` に写し、チームの ID とバンドル ID の頭を書く (`Local.xcconfig` は git に入れない。リポジトリは公開のため)
 
-| コマンド                              | 内容                                                                                        |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `task build:ios`                      | 構成 × 行き先の 4 つを、シミュレータ向けに署名なしでビルドする                              |
-| `task test:ios`                       | Swift のパッケージのテストを流す (共有の事例、居場所、`-route`、版の履歴、文字と余白の拡大) |
-| `task test:ios:ui SIM="<端末の名前>"` | UI テストを流す (読み上げ、iPhone の向き、Duo の開け閉め、居場所の復元)。既定は `iPhone 17` |
-| `task check:ios`、`task fix:ios`      | Swift のコードを swift-format (`.swift-format`) で検査する、整える                          |
+| コマンド                                | 内容                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `task build:ios`                        | 構成 × 行き先の 4 つを、シミュレータ向けに署名なしでビルドする                              |
+| `task test:ios`                         | Swift のパッケージのテストを流す (共有の事例、居場所、`-route`、版の履歴、文字と余白の拡大) |
+| `task test:ios:ui SIM="<端末の名前>"`   | UI テストを流す (読み上げ、iPhone の向き、Duo の開け閉め、居場所の復元)。既定は `iPhone 17` |
+| `task check:ios`                        | 下の 2 つを流す                                                                             |
+| `task check:ios:format`、`task fix:ios` | Swift のコードを swift-format (`.swift-format`) で検査する、整える                          |
+| `task check:ios:literals`               | 言葉と色の直書きがないかを確かめる (下の「書き出す」)                                       |
 
 ## 構成と行き先
 
@@ -95,6 +97,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - 道具は Node 24 の型の取り除きでそのまま動き、依存を足さない。記号の線を面にする所だけ、Swift のスクリプト (`Scripts/symbols.swift`、Apple の標準の枠組みだけ) を呼ぶ
 - 記号は、macOS の版で形が細かく揺れうるので、`gen:ios:check` では書き出し直さない。代わりに、元の線、太さの表、道具のハッシュ (`Symbols.xcassets/inputs.sha256`) を比べる。合わなければ、Mac で `task gen:ios` を流す
 - 画面に出す言葉と色は、Swift のコードに書かない。言葉は `Localizable.xcstrings` の記号 (`Text(.tabsDays)`)、色はアセットの記号 (`.gold`) で呼ぶ。足りない言葉は `packages/copy` に足して書き出し直す
+- `task check:ios:literals` (`Scripts/check-literals.ts`) が、書き出したフォルダの外の Swift のコードに、言葉の直書き (`Text("…")`、`Text(verbatim: "…")`、`Button("…")`、`.navigationTitle("…")`、`.accessibilityLabel("…")`、`String(localized: "…")` など、文字の引数に書いた文字列) と、色の直書き (`Color(red:…)`、`Color(.sRGB, red:…)`、`UIColor(white:…)`、`#colorLiteral(…)` など、成分から作る色) を見つけたら落とす。コメントと文字列の中は読まない。`Color.clear` や `.black` のような名前の付いた色は見ない
 
 ## つくり
 

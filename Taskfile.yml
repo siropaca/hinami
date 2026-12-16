@@ -45,11 +45,12 @@ tasks:
       - pnpm exec expo start --ios
 
   test:
-    desc: 共有のライブラリのテストを流す
+    desc: 共有のライブラリと、iOS の側の Node の道具のテストを流す
     cmds:
       - pnpm --filter @honome/copy test
       - pnpm --filter @honome/design test
       - pnpm --filter @honome/domain test
+      - pnpm --filter @honome/ios test
 
   test:ios:
     desc: iOS の側の Swift のパッケージのテストを流す (Mac と Xcode が要る)
@@ -82,10 +83,21 @@ tasks:
         -destination 'platform=iOS Simulator,name={{.SIM}}' CODE_SIGNING_ALLOWED=NO
 
   check:ios:
-    desc: iOS の Swift のコードを swift-format で検査する
+    desc: iOS の Swift のコードを、swift-format と、言葉と色の直書きの検査で確かめる
+    cmds:
+      - task: check:ios:format
+      - task: check:ios:literals
+
+  check:ios:format:
+    desc: iOS の Swift のコードを swift-format で検査する (書き直さない)
     dir: apps/ios
     cmds:
       - swift format lint --strict --recursive HONOME HONOMEUITests Packages/HONOMEKit
+
+  check:ios:literals:
+    desc: iOS の Swift のコード (書き出したフォルダの外) に、言葉 (Text("…") など) と色 (Color(red:…) など) の直書きがないかを確かめる
+    cmds:
+      - node apps/ios/Scripts/check-literals.ts
 
   fix:ios:
     desc: iOS の Swift のコードを swift-format で整える
