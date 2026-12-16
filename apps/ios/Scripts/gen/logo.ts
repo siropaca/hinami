@@ -4,12 +4,14 @@
  * the app icon (墨の地, 皿, 箸) for Icon Composer.
  */
 
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   type LogoRing,
   logoAppIcon,
   logoSymbol,
   logoWordmark,
+  palettes,
 } from '@honome/design'
 import { num, writeOut } from './output.ts'
 import { parsePath, pathData, transformSegments } from './svg-path.ts'
@@ -79,18 +81,30 @@ function ringPath(ring: LogoRing): string {
 }
 
 /**
- * Writes the three layers of the app icon. The gaps the logo cuts where the sticks cross the
- * plate are left out: on the icon, the depth between the layers parts them
- * (docs/design/logo/README.md "アプリのアイコン").
- * @param folder - The Assets folder of the .icon.
+ * The band across the development build's icon, so that it is told apart from the app of every
+ * day on the home screen (docs/stages/0/tech.md "構成 × 行き先"): a strip of 朱 below the plate.
  */
-export function writeIconLayers(folder: string): void {
+const developmentBand = {
+  y: 816,
+  height: 112,
+  color: palettes.light.standard.shu,
+}
+
+/**
+ * Writes the layers of an app icon: 皿 and 箸, and the band on the development build's. The
+ * gaps the logo cuts where the sticks cross the plate are left out: on the icon, the depth
+ * between the layers parts them (docs/design/logo/README.md "アプリのアイコン"). 墨の地 is not a
+ * layer but the icon's fill in icon.json, which the system adapts for the dark, tinted and clear
+ * looks; iconFillProblem keeps it the same as logo.ts.
+ * @param folder - The Assets folder of the .icon.
+ * @param options - Whether to add the development band.
+ */
+export function writeIconLayers(
+  folder: string,
+  options: { readonly band: boolean },
+): void {
   const s = logoAppIcon.size
   const color = logoAppIcon.color
-  writeOut(
-    join(folder, 'ground.svg'),
-    iconSvg(`<rect width="${s}" height="${s}" fill="${logoAppIcon.ground}"/>`),
-  )
   writeOut(
     join(folder, 'plate.svg'),
     iconSvg(
@@ -115,4 +129,45 @@ export function writeIconLayers(folder: string): void {
         .join('\n'),
     ),
   )
+  if (options.band) {
+    const { y, height, color: band } = developmentBand
+    writeOut(
+      join(folder, 'band.svg'),
+      iconSvg(
+        `<rect x="0" y="${y}" width="${s}" height="${height}" fill="${band}"/>`,
+      ),
+    )
+  }
+}
+
+/**
+ * Icon Composer's form of a color: `srgb:` and the channels from 0 to 1 with 5 decimals.
+ * @param hex - A color as #RRGGBB.
+ * @returns The color as Icon Composer writes it.
+ */
+function iconComposerColor(hex: string): string {
+  const channel = (i: number) =>
+    (Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255).toFixed(5)
+  return `srgb:${channel(0)},${channel(1)},${channel(2)},1.00000`
+}
+
+/**
+ * Checks that the fill of a hand-made icon.json is 墨の地 of logo.ts, so that a change of the
+ * ground color is not missed in the icon Icon Composer keeps.
+ * @param icon - The `.icon` folder.
+ * @returns What is wrong, or undefined.
+ */
+export function iconFillProblem(icon: string): string | undefined {
+  const path = join(icon, 'icon.json')
+  let data: unknown
+  try {
+    data = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return `${path} is missing: make it in Icon Composer (apps/ios/README.md)`
+  }
+  const fill = (data as { fill?: { solid?: unknown } }).fill?.solid
+  const expected = iconComposerColor(logoAppIcon.ground)
+  return fill === expected
+    ? undefined
+    : `${path}: the fill is ${JSON.stringify(fill)}, but 墨の地 of logo.ts is ${expected}`
 }

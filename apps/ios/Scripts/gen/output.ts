@@ -25,13 +25,34 @@ export const packageGenerated = join(
 )
 
 /**
- * The layer images of the app icon. Icon Composer keeps them in the Assets folder of the
- * `.icon`, beside the icon.json it writes, so this one folder sits outside Generated.
+ * The app icons, as Icon Composer keeps them: AppIcon for the app of every day, and
+ * AppIconDevelopment, with a band, for the development build (Config/Development.xcconfig).
+ * Each `.icon` holds its own layer images in its Assets folder, beside the icon.json made in
+ * Icon Composer, so these folders sit outside Generated.
  */
-export const iconAssets = join(iosRoot, 'HONOME/AppIcon.icon/Assets')
+export const appIcons = {
+  production: join(iosRoot, 'HONOME/AppIcon.icon'),
+  development: join(iosRoot, 'HONOME/AppIconDevelopment.icon'),
+} as const
+
+/** The layer images of each app icon, written by the generator. */
+export const iconAssets = Object.values(appIcons).map((icon) =>
+  join(icon, 'Assets'),
+)
+
+/**
+ * The build settings written from packages/ (the names under the icons), outside the app's
+ * folder so that Xcode does not copy them into the app.
+ */
+export const configGenerated = join(iosRoot, 'Config/Generated')
 
 /** Every folder the generator owns, for the drift check and .gitattributes. */
-export const generatedFolders = [appGenerated, packageGenerated, iconAssets]
+export const generatedFolders = [
+  appGenerated,
+  packageGenerated,
+  configGenerated,
+  ...iconAssets,
+]
 
 /** The header of every generated Swift file. */
 export const swiftHeader =

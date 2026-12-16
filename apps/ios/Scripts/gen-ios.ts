@@ -1,8 +1,8 @@
 /**
- * Writes the iOS app's files from the shared libraries (packages/): colors, tokens, words,
- * custom symbols, the logo, the layers of the app icon and the paper's grain. packages/ hands
- * out plain data; turning it into what Xcode reads happens here, on the side of the app that
- * uses it (docs/stages/0/tech.md "packages から Swift へ"). The written files are committed, so
+ * Writes the iOS app's files from the shared libraries (packages/): colors, tokens, words, the
+ * names under the icons, custom symbols, the logo, the layers of the app icons and the paper's
+ * grain. packages/ hands out plain data; turning it into what Xcode reads happens here, on the
+ * side of the app that uses it (docs/stages/0/tech.md "packages から Swift へ"). The written files are committed, so
  * building the app needs no Node. Runs on Node's own type stripping, with no dependencies.
  *
  *   node apps/ios/Scripts/gen-ios.ts            Writes everything again (`task gen:ios`). The
@@ -18,9 +18,11 @@ import { execFileSync } from 'node:child_process'
 import { join, relative } from 'node:path'
 import { writeColors } from './gen/colors.ts'
 import { writeGrain } from './gen/grain.ts'
-import { writeIconLayers, writeWordmark } from './gen/logo.ts'
+import { iconFillProblem, writeIconLayers, writeWordmark } from './gen/logo.ts'
 import {
   appGenerated,
+  appIcons,
+  configGenerated,
   emptyFolder,
   generatedFolders,
   iconAssets,
@@ -29,7 +31,7 @@ import {
   symbolsCatalog,
   writeOut,
 } from './gen/output.ts'
-import { writeStrings } from './gen/strings.ts'
+import { writeAppNames, writeStrings } from './gen/strings.ts'
 import {
   checkSymbols,
   customSymbols,
@@ -50,9 +52,19 @@ function writePlain(): void {
   writeWordmark(assets)
   writeGrain(assets)
   writeStrings(appGenerated)
+  writeAppNames(configGenerated)
   writeOut(join(appGenerated, 'Symbols.swift'), symbolsSwift(customSymbols()))
   writeTokens(packageGenerated)
-  writeIconLayers(iconAssets)
+  writeIconLayers(join(appIcons.production, 'Assets'), { band: false })
+  writeIconLayers(join(appIcons.development, 'Assets'), { band: true })
+}
+
+/**
+ * Checks the hand-made parts the generated files depend on: the fill of each app icon.
+ * @returns What is wrong.
+ */
+function handMadeProblems(): string[] {
+  return Object.values(appIcons).flatMap((icon) => iconFillProblem(icon) ?? [])
 }
 
 /**
@@ -90,6 +102,7 @@ function main(args: readonly string[]): number {
     for (const folder of generatedFolders) emptyFolder(folder)
     writePlain()
     writeSymbols(customSymbols())
+    for (const p of handMadeProblems()) console.warn(`gen:ios: ${p}`)
     console.log(
       `wrote ${generatedFolders.map((f) => relative(repoRoot, f)).join(', ')}`,
     )
@@ -98,9 +111,10 @@ function main(args: readonly string[]): number {
   if (mode === '--check') {
     emptyFolder(appGenerated, [relative(appGenerated, symbolsCatalog)])
     emptyFolder(packageGenerated)
-    emptyFolder(iconAssets)
+    emptyFolder(configGenerated)
+    for (const folder of iconAssets) emptyFolder(folder)
     writePlain()
-    const problems: string[] = []
+    const problems: string[] = handMadeProblems()
     const symbols = checkSymbols(customSymbols())
     if (symbols) problems.push(symbols)
     const drifted = driftedFiles()

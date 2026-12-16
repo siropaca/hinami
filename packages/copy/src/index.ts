@@ -46,6 +46,43 @@ export const copy = {
     /** The gold ＋'s hint, read out after its label. */
     addHint: '食べたもの、飲んだものを記録できます。',
   },
+  /**
+   * The development build (行き先が開発, docs/stages/0/tech.md "プロジェクトの形"), which sits on
+   * the same phone beside the app of every day: its name under the icon, how that is read out,
+   * and the words of its own screens. The app of every day has none of these screens.
+   */
+  development: {
+    /** The name under the development build's icon: the app's name with a mark. */
+    appName: 'HONOME 開発',
+    /** How the development build's name under its icon is read out. */
+    appNameSpoken: 'ほのめ 開発',
+    /** The quick action on the development build's icon that opens its screen. */
+    open: '開発用の画面',
+    /** The title of the development build's screen. */
+    title: '開発用の画面',
+    /** Closes the screen. */
+    close: '閉じる',
+    /** The section about the build that is running. */
+    build: 'この版',
+    /** The build number (CFBundleVersion). */
+    buildNumber: '版の番号',
+    /** The commit the build was made from. */
+    commit: 'コミット',
+    /** The builds installed on this phone, newest first. */
+    history: '版の履歴',
+    /** When the app, or a build of it, was first opened. */
+    firstOpened: '初めて開いた日時',
+    /** The reports MetricKit delivered (crashes, hangs). */
+    reports: '落ちたときの記録',
+    /** No report has come yet. */
+    noReports: '落ちたときの記録はまだありません。',
+    /** Ends the app on purpose, to see that the report comes. */
+    crash: 'わざと落とす',
+    /** Asks before ending the app. */
+    crashQuestion: 'アプリをわざと落としますか？',
+    /** Ends the app. */
+    crashConfirm: '落とす',
+  },
 } as const
 
 /** The four tabs, in the order of the tab bar. */
