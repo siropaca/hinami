@@ -71,9 +71,34 @@ function parseWordmark(svg: string) {
   }
 }
 
+/**
+ * Extracts where the symbol sits on the app icon, and its colors.
+ * @param svg - SVG source of the app icon.
+ * @returns The icon's size, its ground, and the move, scale and color of the symbol on it.
+ */
+function parseAppIcon(svg: string) {
+  const ground = svg.match(
+    /<rect width="([\d.]+)" height="[\d.]+" fill="(#[0-9A-Fa-f]{6})"/,
+  )
+  const t = svg.match(
+    /<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)">/,
+  )
+  const color = svg.match(/<circle [^>]*stroke="(#[0-9A-Fa-f]{6})"/)?.[1]
+  if (!ground || !t || !color) throw new Error('app icon not understood')
+  return {
+    size: Number(ground[1]),
+    ground: ground[2],
+    translateX: Number(t[1]),
+    translateY: Number(t[2]),
+    scale: Number(t[3]),
+    color,
+  }
+}
+
 const symbol = parseSymbol(read('symbol-gold.svg'))
 const simple = parseSymbol(read('symbol-simple-gold.svg'))
 const wordmark = parseWordmark(read('wordmark-gold.svg'))
+const appIcon = parseAppIcon(read('app-icon.svg'))
 
 const body = `/**
  * Logo shapes, generated from docs/design/logo by scripts/build-logo.ts. Do not edit by hand.
@@ -106,6 +131,13 @@ export const logoSymbolSimple: LogoSymbol = ${JSON.stringify(simple, null, 2)}
 
 /** The wordmark HONOME, outlined from Cormorant Garamond Medium. */
 export const logoWordmark = ${JSON.stringify(wordmark, null, 2)} as const
+
+/**
+ * The app icon (app-icon.svg): a square of \`size\` filled with \`ground\`, and the full symbol in
+ * \`color\`, its 100 x 100 box moved by \`translateX\`, \`translateY\` and scaled by \`scale\`, so
+ * the plate's centre is the icon's centre.
+ */
+export const logoAppIcon = ${JSON.stringify(appIcon, null, 2)} as const
 `
 
 writeFileSync(out, body)
