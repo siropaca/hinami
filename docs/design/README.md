@@ -28,7 +28,7 @@ HONOME の見た目の決まりの入口。どの資料に何があり、どれ�
 | 色           | 墨・生成り・金・朱の 4 つ。金は操作と順位、朱はしるしの印と破壊的な操作の文字と新着の印。金は紙面ごとに明るさを変える | [`direction.md`](direction.md)、[`tokens.md`](tokens.md)                              |
 | 書体         | 見出し・品名は OS のヒラギノ明朝、本文と補足は OS の書体。月の数字・順位・ロゴは Cormorant Garamond                   | [`direction.md`](direction.md)、[`tokens.md`](tokens.md)                              |
 | 文字と余白   | 親子の大きさを逆にしない 1 つの段 (日の見出し 22 > 店名 16 > 補足 13)。余白は近いものほど詰める                       | [`direction.md`](direction.md)、[`tokens.md`](tokens.md)                              |
-| 画面の構造   | タブは 日々 · 好み · 友だち · 検索。記録はタブバーの上の「いまの食事」の帯から。種類ごとのページに好みを集める        | [`../ux/navigation.md`](../ux/navigation.md)                                          |
+| 画面の構造   | タブは 日々 · ライブラリ · 友だち · 検索。記録はタブバーの上の「いまの食事」の帯から。種類ごとのページに好みを集める  | [`../ux/navigation.md`](../ux/navigation.md)                                          |
 | 操作と部品   | 操作の層は OS のガラス、紙面の層は HONOME。戻るは左上、閉じるは右上。主のボタンは右。破壊的な操作は朱                 | [`patterns.md`](patterns.md)                                                          |
 | 端末         | iPhone (SE から Pro Max) と iPhone Duo。組みは幅で 2 つ持ち、開いた Duo は見開きのアルバムにする                      | [`layouts.md`](layouts.md)、[ADR-0005](../adr/0005-devices-and-layouts.md)            |
 | 地図         | OS の地図を使わず、紙面の色で描く。店はオープンデータから選ぶ                                                         | [ADR-0006](../adr/0006-paper-map-and-open-shop-data.md)、[`patterns.md`](patterns.md) |
