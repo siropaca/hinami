@@ -1,4 +1,3 @@
-import { icons } from '@honome/design'
 import {
   NativeTabs,
   type NativeTabsTriggerIconProps,
@@ -15,6 +14,18 @@ type SF = NativeTabsTriggerIconProps extends infer P
     ? S
     : never
   : never
+
+/**
+ * SF Symbols standing in for the tab marks when the prototype runs on iOS. The tab marks of
+ * packages/design icons.ts are custom symbols (honome.tab.*) that only the iOS app carries.
+ */
+const prototypeTabSymbols: Record<'days' | 'taste' | 'friends' | 'search', SF> =
+  {
+    days: 'clock',
+    taste: 'seal',
+    friends: 'person.2',
+    search: 'magnifyingglass',
+  }
 
 /**
  * The strip inside the OS bottom accessory. The OS renders two copies (regular and inline),
@@ -46,22 +57,22 @@ export default function AppTabs() {
         <Accessory />
       </NativeTabs.BottomAccessory>
       <NativeTabs.Trigger name="(days)">
-        <NativeTabs.Trigger.Icon sf={icons.days.sf as SF} />
+        <NativeTabs.Trigger.Icon sf={prototypeTabSymbols.days} />
         <NativeTabs.Trigger.Label hidden>日々</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(taste)">
-        <NativeTabs.Trigger.Icon sf={icons.taste.sf as SF} />
+        <NativeTabs.Trigger.Icon sf={prototypeTabSymbols.taste} />
         <NativeTabs.Trigger.Label hidden>好み</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(friends)">
-        <NativeTabs.Trigger.Icon sf={icons.friends.sf as SF} />
+        <NativeTabs.Trigger.Icon sf={prototypeTabSymbols.friends} />
         <NativeTabs.Trigger.Label hidden>友だち</NativeTabs.Trigger.Label>
         {unseen > 0 ? (
           <NativeTabs.Trigger.Badge>{String(unseen)}</NativeTabs.Trigger.Badge>
         ) : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(search)">
-        <NativeTabs.Trigger.Icon sf={icons.search.sf as SF} />
+        <NativeTabs.Trigger.Icon sf={prototypeTabSymbols.search} />
         <NativeTabs.Trigger.Label hidden>検索</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>

@@ -12,9 +12,10 @@ const grainIntercept = (1 - contrast) / 2
  * Fine fractal noise, gray around the middle, as an SVG tile. Laid over the paper with the
  * overlay blend, it lightens and darkens the paper by turns and leaves its color as the token
  * says on average. The filter works in sRGB: in the default linear RGB, its middle gray comes
- * out lighter than the middle, and the grain turned the paper whiter and cooler.
+ * out lighter than the middle, and the grain turned the paper whiter and cooler. The filter region
+ * is the tile itself: left to the default 120%, the noise stitches at 216 and the tiles show a seam.
  */
-const grainTile = `<svg xmlns='http://www.w3.org/2000/svg' width='${tileSize}' height='${tileSize}'><filter id='g' x='0' y='0' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='${baseFrequency}' numOctaves='${numOctaves}' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='${contrast}' intercept='${grainIntercept}'/><feFuncG type='linear' slope='${contrast}' intercept='${grainIntercept}'/><feFuncB type='linear' slope='${contrast}' intercept='${grainIntercept}'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`
+const grainTile = `<svg xmlns='http://www.w3.org/2000/svg' width='${tileSize}' height='${tileSize}'><filter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='${baseFrequency}' numOctaves='${numOctaves}' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='${contrast}' intercept='${grainIntercept}'/><feFuncG type='linear' slope='${contrast}' intercept='${grainIntercept}'/><feFuncB type='linear' slope='${contrast}' intercept='${grainIntercept}'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`
 
 /** The tile, laid over the paper at the strength of each paper (packages/design paperGrain). */
 const grainCss = `
