@@ -116,3 +116,15 @@ struct LogoMark: View {
     return pageLeft + Tokens.Layout.screenMargin - placedLeft
   }
 }
+
+#Preview("日々") {
+  NavigationStack {
+    TabHomePage(tab: .days)
+  }
+}
+
+#Preview("好み") {
+  NavigationStack {
+    TabHomePage(tab: .taste)
+  }
+}

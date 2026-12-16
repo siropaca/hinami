@@ -54,3 +54,7 @@ struct RootView: View {
     stored = model.encoded()
   }
 }
+
+#Preview("As the window opens") {
+  RootView(start: .asLeft)
+}

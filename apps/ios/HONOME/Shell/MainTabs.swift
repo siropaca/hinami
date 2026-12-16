@@ -96,3 +96,12 @@ extension Image {
     }
   }
 }
+
+#Preview("The tabs") {
+  MainTabs(model: ShellModel())
+}
+
+#Preview("The tabs, at an accessibility text size") {
+  MainTabs(model: ShellModel(selectedTab: .friends))
+    .dynamicTypeSize(.accessibility3)
+}

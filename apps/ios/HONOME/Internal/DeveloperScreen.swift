@@ -221,4 +221,14 @@ extension View {
       }
     }
   }
+
+  #Preview("The developer screen") {
+    DeveloperScreen()
+  }
+
+  #Preview("A row that could not be read") {
+    List {
+      UnreadableRow(error: CocoaError(.fileReadCorruptFile))
+    }
+  }
 #endif

@@ -41,3 +41,16 @@ struct LaunchPaper: View {
       .accessibilityHidden(true)
   }
 }
+
+#Preview("The paper") {
+  PaperBackground()
+}
+
+#Preview("The paper without its grain") {
+  PaperBackground()
+    .environment(\.showsPaperGrain, false)
+}
+
+#Preview("The launch screen") {
+  LaunchPaper()
+}
