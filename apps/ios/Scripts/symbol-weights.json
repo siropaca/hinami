@@ -1,0 +1,132 @@
+{
+  "symbol": "circle",
+  "pointSize": 100,
+  "weights": {
+    "Ultralight": {
+      "S": {
+        "stroke": 2.2248,
+        "outerDiameter": 74.9577
+      },
+      "M": {
+        "stroke": 2.3817,
+        "outerDiameter": 94.9421
+      },
+      "L": {
+        "stroke": 2.4917,
+        "outerDiameter": 121.9763
+      }
+    },
+    "Thin": {
+      "S": {
+        "stroke": 3.4166,
+        "outerDiameter": 75.9491
+      },
+      "M": {
+        "stroke": 3.7211,
+        "outerDiameter": 95.94
+      },
+      "L": {
+        "stroke": 3.9864,
+        "outerDiameter": 122.9781
+      }
+    },
+    "Light": {
+      "S": {
+        "stroke": 5.7646,
+        "outerDiameter": 77.9493
+      },
+      "M": {
+        "stroke": 6.3315,
+        "outerDiameter": 97.9415
+      },
+      "L": {
+        "stroke": 6.935,
+        "outerDiameter": 125.9846
+      }
+    },
+    "Regular": {
+      "S": {
+        "stroke": 7.4827,
+        "outerDiameter": 78.9877
+      },
+      "M": {
+        "stroke": 8.3348,
+        "outerDiameter": 99.9893
+      },
+      "L": {
+        "stroke": 9.1662,
+        "outerDiameter": 127.9463
+      }
+    },
+    "Medium": {
+      "S": {
+        "stroke": 8.6869,
+        "outerDiameter": 79.9662
+      },
+      "M": {
+        "stroke": 9.9499,
+        "outerDiameter": 100.9965
+      },
+      "L": {
+        "stroke": 11.1548,
+        "outerDiameter": 128.9975
+      }
+    },
+    "Semibold": {
+      "S": {
+        "stroke": 9.6672,
+        "outerDiameter": 80.9922
+      },
+      "M": {
+        "stroke": 11.2029,
+        "outerDiameter": 101.9628
+      },
+      "L": {
+        "stroke": 12.8089,
+        "outerDiameter": 130.9816
+      }
+    },
+    "Bold": {
+      "S": {
+        "stroke": 10.8831,
+        "outerDiameter": 81.9886
+      },
+      "M": {
+        "stroke": 12.9731,
+        "outerDiameter": 103.9987
+      },
+      "L": {
+        "stroke": 14.8096,
+        "outerDiameter": 131.9808
+      }
+    },
+    "Heavy": {
+      "S": {
+        "stroke": 12.6104,
+        "outerDiameter": 82.957
+      },
+      "M": {
+        "stroke": 15.2474,
+        "outerDiameter": 104.9875
+      },
+      "L": {
+        "stroke": 17.8881,
+        "outerDiameter": 134.952
+      }
+    },
+    "Black": {
+      "S": {
+        "stroke": 14.167,
+        "outerDiameter": 83.9893
+      },
+      "M": {
+        "stroke": 17.4445,
+        "outerDiameter": 106.9515
+      },
+      "L": {
+        "stroke": 20.1682,
+        "outerDiameter": 135.9518
+      }
+    }
+  }
+}

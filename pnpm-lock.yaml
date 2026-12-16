@@ -15,6 +15,22 @@ importers:
         specifier: 2.2.3
         version: 2.2.3
 
+  apps/ios:
+    dependencies:
+      '@honome/copy':
+        specifier: workspace:*
+        version: link:../../packages/copy
+      '@honome/design':
+        specifier: workspace:*
+        version: link:../../packages/design
+    devDependencies:
+      '@types/node':
+        specifier: ~24.19.4
+        version: 24.19.4
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   apps/mobile:
     dependencies:
       '@expo-google-fonts/cormorant-garamond':

@@ -47,8 +47,30 @@ tasks:
   test:
     desc: 共有のライブラリのテストを流す
     cmds:
+      - pnpm --filter @honome/copy test
       - pnpm --filter @honome/design test
       - pnpm --filter @honome/domain test
+
+  test:ios:
+    desc: iOS の側の Swift のパッケージのテストを流す (Mac と Xcode が要る)
+    dir: apps/ios/Packages/HONOMEKit
+    cmds:
+      - swift test
+
+  gen:ios:
+    desc: packages から iOS のアプリのファイル (色、言葉、記号、ロゴ、肌理、トークン) を書き出す (記号は Mac と Xcode が要る)
+    cmds:
+      - node apps/ios/Scripts/gen-ios.ts
+
+  gen:ios:check:
+    desc: iOS の書き出したファイルが packages とずれていないかを確かめる (記号は入力のハッシュで比べる)
+    cmds:
+      - node apps/ios/Scripts/gen-ios.ts --check
+
+  gen:ios:measure:
+    desc: SF Symbols の circle の線の太さを測り直し、記号の太さの表を書き直す (Xcode を上げたとき)
+    cmds:
+      - node apps/ios/Scripts/gen-ios.ts --measure
 
   typecheck:
     desc: 型を検査する

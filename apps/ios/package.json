@@ -1,0 +1,19 @@
+{
+  "name": "@honome/ios",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node Scripts/gen-ios.ts",
+    "gen:check": "node Scripts/gen-ios.ts --check",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@honome/copy": "workspace:*",
+    "@honome/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "~24.19.4",
+    "typescript": "~6.0.3"
+  }
+}
