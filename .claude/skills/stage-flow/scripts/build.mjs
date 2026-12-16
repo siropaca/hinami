@@ -25,10 +25,13 @@ const CAPTION_MAX = 40
 const STAGE_SLOT = '<script id="stage" type="application/json">{}</script>'
 /** Text from templates/tech.html that must not reach a published page. */
 const TECH_PLACEHOLDERS = [
-  '結論を 1〜2 文で書く',
-  '要点を言い切る見出し',
+  '決めたことを言い切る見出し',
+  '作り手に何が起きるかを 1〜2 文で書く',
   '図が言っていること',
+  '要点の説明を 2〜4 文で書く',
 ]
+/** A length written as a number and a unit. The maker reads how it looks, not sizes. */
+const SIZE_UNIT = /\d\s*(pt|mm|px)(?![a-z])/i
 
 /**
  * Resolves a stage argument to its folder: a number looks in docs/stages, then docs/records/stages.
@@ -115,10 +118,18 @@ function check(stage, dir) {
       if (a.pick && !keys.includes(a.pick))
         warn.push(`pick "${a.pick}" is not an option of: ${a.q}`)
     }
-    for (const q of stage[key]?.asks ?? [])
-      for (const o of q.options ?? [])
+    for (const q of stage[key]?.asks ?? []) {
+      for (const o of q.options ?? []) {
         if (o.image && !existsSync(path.join(dir, o.image)))
           warn.push(`missing ${o.image} (an option of "${q.q}")`)
+        if (SIZE_UNIT.test(o.text ?? ''))
+          warn.push(
+            `write how it looks, not a size, in an option of "${q.q}": ${o.key}`,
+          )
+      }
+      if (SIZE_UNIT.test(q.q ?? ''))
+        warn.push(`write how it looks, not a size, in: ${q.q}`)
+    }
     for (const r of stage[key]?.requests ?? []) {
       const text = typeof r === 'string' ? r : r?.text
       if (!text) warn.push(`a request in ${key} has no text`)
@@ -150,9 +161,26 @@ function check(stage, dir) {
     const techPath = path.join(dir, 'tech.html')
     const tech = existsSync(techPath) ? readFileSync(techPath, 'utf8') : ''
     if (!tech) warn.push('tech is shown but tech.html is missing')
+    const body = tech.replace(/<!--[\s\S]*?-->/g, '')
     for (const t of TECH_PLACEHOLDERS)
-      if (tech.replace(/<!--[\s\S]*?-->/g, '').includes(t))
-        warn.push(`tech.html still has template text: ${t}`)
+      if (body.includes(t)) warn.push(`tech.html still has template text: ${t}`)
+    const points = body.match(/<section class="points">([\s\S]*?)<\/section>/)
+    const nPoints = points ? (points[1].match(/<li[\s>]/g) ?? []).length : 0
+    const nDetails = (body.match(/<section class="detail"/g) ?? []).length
+    if (!nPoints) warn.push('tech.html has no points (section class="points")')
+    else if (nPoints !== nDetails)
+      warn.push(
+        `tech.html has ${nPoints} points but ${nDetails} detail sections`,
+      )
+    const words = body.replace(/<[^>]*>/g, ' ')
+    const size = words.match(new RegExp(`.{0,12}${SIZE_UNIT.source}`, 'i'))
+    if (size)
+      warn.push(
+        `write how it looks, not a size, in tech.html: ${size[0].trim()}`,
+      )
+    for (const image of techImages(dir))
+      if (!existsSync(path.join(dir, image)))
+        warn.push(`missing ${image} (an image in tech.html)`)
   }
   return warn
 }
@@ -242,6 +270,18 @@ export function askImages(stage) {
 }
 
 /**
+ * Lists the pictures that tech.html shows (paths in the stage folder).
+ * @param {string} dir stage folder
+ * @returns {string[]} image paths
+ */
+export function techImages(dir) {
+  const file = path.join(dir, 'tech.html')
+  if (!existsSync(file)) return []
+  const body = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+  return [...body.matchAll(/<img[^>]*\ssrc="(shots\/[^"]+)"/g)].map((m) => m[1])
+}
+
+/**
  * Lists the files to publish: index.html and the screenshots that exist.
  * @param {string} dir stage folder
  * @returns {Array<{ as: string, path: string }>} files
@@ -256,9 +296,14 @@ export function manifest(dir) {
         files.push({ as: `shots/${kind}/${shot.id}.jpg`, path: file })
     }
   }
-  for (const image of askImages(stage)) {
+  const techShown = (stage.tech?.status ?? 'todo') !== 'todo'
+  for (const image of [
+    ...askImages(stage),
+    ...(techShown ? techImages(dir) : []),
+  ]) {
     const file = path.join(dir, image)
-    if (existsSync(file)) files.push({ as: image, path: file })
+    if (existsSync(file) && !files.some((f) => f.as === image))
+      files.push({ as: image, path: file })
   }
   return files
 }
