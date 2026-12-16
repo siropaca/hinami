@@ -467,8 +467,25 @@ async function removeLeftovers(): Promise<void> {
       console.log(`removing ${work}, left by a run that ended`)
       rmSync(work, { recursive: true, force: true })
     }
+    const owner = lockOwner(name)
+    if (owner && !existsSync(join(tmpdir(), owner)))
+      rmSync(work, { force: true })
   }
   await runToCleanUp('git', ['worktree', 'prune'], { cwd: repoRoot })
+}
+
+/**
+ * The work folder a lock file in the temporary folder belongs to. The Swift Package Manager in
+ * xcodebuild leaves one there for each derived data folder, named after its path; the builds
+ * now give xcodebuild a temporary folder of their own, but runs of earlier versions left these.
+ * @param name - A file's name in the temporary folder.
+ * @returns The name of the work folder (`honome-install-<number>-<suffix>`), or undefined when
+ *   the file is not such a lock.
+ */
+export function lockOwner(name: string): string | undefined {
+  return /_(honome-install-\d+-[A-Za-z0-9]+)_DerivedData_.*\.lock$/.exec(
+    name,
+  )?.[1]
 }
 
 /**
@@ -542,6 +559,9 @@ async function makeBuild(
         join(checkout, 'apps/ios/Config/Local.xcconfig'),
       )
     const archive = join(work, 'HONOME.xcarchive')
+    // xcodebuild's own temporary files go into the work folder, which is removed afterwards.
+    const temporary = join(work, 'tmp')
+    mkdirSync(temporary)
     await run(
       'xcodebuild',
       [
@@ -565,7 +585,11 @@ async function makeBuild(
         `CURRENT_PROJECT_VERSION=${wanted.number}`,
         `HONOME_COMMIT=${wanted.commit}`,
       ],
-      { cwd: join(checkout, 'apps/ios'), show: true },
+      {
+        cwd: join(checkout, 'apps/ios'),
+        show: true,
+        env: { TMPDIR: `${temporary}/` },
+      },
     )
     const app = join(archive, 'Products/Applications/HONOME.app')
     if (

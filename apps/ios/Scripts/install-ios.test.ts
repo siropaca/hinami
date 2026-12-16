@@ -21,6 +21,7 @@ import {
   keptRecords,
   lastBuildIs,
   leftBehind,
+  lockOwner,
   parseArgs,
   signingMargin,
   signingOf,
@@ -334,4 +335,18 @@ test('a work folder is left behind when its run has ended', (t) => {
   const old = new Date(Date.now() - 2 * 60 * 60 * 1000)
   utimesSync(work, old, old)
   assert.equal(leftBehind(work, alive), true)
+})
+
+test('the lock files of the builds are told by the work folder they belong to', () => {
+  assert.equal(
+    lockOwner(
+      '_private_var_folders_ab_cd_T_honome-install-421-09Wt36_DerivedData_SourcePackages_workspace-state.json.lock',
+    ),
+    'honome-install-421-09Wt36',
+  )
+  assert.equal(lockOwner('honome-install-421-09Wt36'), undefined)
+  assert.equal(
+    lockOwner('_private_var_folders_ab_cd_T_other_DerivedData_x.lock'),
+    undefined,
+  )
 })
