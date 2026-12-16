@@ -1,0 +1,25 @@
+{
+  "function": "minuteOfDay",
+  "cases": [
+    {
+      "name": "5:00 starts the day",
+      "input": { "hour": 5, "minute": 0 },
+      "expected": 0
+    },
+    {
+      "name": "23:59 is late in the same day",
+      "input": { "hour": 23, "minute": 59 },
+      "expected": 1139
+    },
+    {
+      "name": "0:00 belongs to the day before",
+      "input": { "hour": 0, "minute": 0 },
+      "expected": 1140
+    },
+    {
+      "name": "4:59 is the last minute of the day",
+      "input": { "hour": 4, "minute": 59 },
+      "expected": 1439
+    }
+  ]
+}
