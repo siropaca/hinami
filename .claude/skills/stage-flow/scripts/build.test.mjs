@@ -3,7 +3,12 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseShootArgs, pickShots, shotSettings } from './build.mjs'
+import {
+  checkPhases,
+  parseShootArgs,
+  pickShots,
+  shotSettings,
+} from './build.mjs'
 
 test('a shot asks for its device, theme and text size by its fields or its query', () => {
   assert.deepEqual(shotSettings({ id: 'days', path: '/' }), {
@@ -111,4 +116,25 @@ test('both shooters read their command line the same way', () => {
     /needs a value/,
   )
   assert.throws(() => parseShootArgs([]), /usage/)
+})
+
+test('the phases after the current one are todo, unless the stage went back with a reason', () => {
+  const ahead = {
+    phase: 'mock',
+    note: '',
+    scope: { status: 'ok' },
+    mock: { status: 'review' },
+    tech: { status: 'ok' },
+    impl: { status: 'doing' },
+    device: { status: 'todo' },
+  }
+  assert.deepEqual(
+    checkPhases(ahead).map((w) => w.split(' ')[0]),
+    ['tech', 'impl'],
+  )
+  assert.deepEqual(checkPhases({ ...ahead, note: 'went back' }), [])
+  assert.deepEqual(
+    checkPhases({ ...ahead, scope: { status: 'review' }, note: 'went back' }),
+    ['scope comes before phase mock but is not ok'],
+  )
 })

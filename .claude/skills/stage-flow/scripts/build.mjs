@@ -374,11 +374,13 @@ function shown(stage, key) {
 }
 
 /**
- * Checks that the current phase and the phase statuses agree.
+ * Checks that the current phase and the phase statuses agree. A stage that went back to an earlier
+ * phase keeps the statuses of the phases after it, with the reason in `note` (SKILL.md "工程に戻る
+ * とき"), so the phases after the current one need not be todo then.
  * @param {Record<string, any>} stage stage data
  * @returns {string[]} warnings
  */
-function checkPhases(stage) {
+export function checkPhases(stage) {
   const warn = []
   const at =
     stage.phase === 'done' ? PHASES.length : PHASES.indexOf(stage.phase)
@@ -389,8 +391,10 @@ function checkPhases(stage) {
       warn.push(`${key} comes before phase ${stage.phase} but is not ok`)
     if (i === at && s === 'todo')
       warn.push(`phase is ${key} but ${key}.status is todo`)
-    if (i > at && s !== 'todo')
-      warn.push(`${key} comes after phase ${stage.phase} but is not todo`)
+    if (i > at && s !== 'todo' && !stage.note)
+      warn.push(
+        `${key} comes after phase ${stage.phase} but is not todo (when the stage went back, write why in note)`,
+      )
   })
   return warn
 }
