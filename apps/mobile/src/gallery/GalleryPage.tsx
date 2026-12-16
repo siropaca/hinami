@@ -21,6 +21,7 @@ import {
   type GalleryArea,
   type GalleryEntry,
   type GalleryVariant,
+  movedToSpec,
 } from './types'
 
 const variantLabel: Readonly<Record<GalleryVariant, string>> = {
@@ -416,6 +417,11 @@ export function GalleryPage() {
             {`${galleryEntries.length} の画面と状態 · 同じ部品をアプリと共有`}
           </Text>
         </View>
+        {movedToSpec.map((m) => (
+          <Text key={m.stage} variant="footnote" color="shu">
+            {`仕様のモックに移った (段 ${m.stage}): ${m.parts}。正は仕様のモック (task spec) で、ここの姿は古い案です。`}
+          </Text>
+        ))}
         <View style={{ gap: 10 }}>
           <FilterRow label="画面">
             {areas.map((a) => (

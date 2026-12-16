@@ -25,6 +25,22 @@ export const areaTitles: Readonly<Record<GalleryArea, string>> = {
   onboarding: 'はじめて・空の画面',
 }
 
+/**
+ * Parts drawn on every frame that have moved to the spec mock (apps/spec), by stage. Once a
+ * stage's spec is OK, the spec mock is the source for them and these frames are an old draft
+ * (docs/schedule.md). Screens of their own that move later are marked on their entries.
+ */
+export const movedToSpec: readonly {
+  readonly stage: number
+  readonly parts: string
+}[] = [
+  {
+    stage: 0,
+    parts:
+      'タブバー、各タブの最初のページのロゴと大きな題、記録がまだのときの帯、ホーム画面のアイコン',
+  },
+]
+
 /** How a frame is drawn: paper and text size. */
 export type GalleryVariant = 'light' | 'dark' | 'large'
 

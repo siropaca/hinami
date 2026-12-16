@@ -120,11 +120,11 @@
     ]
   },
   "mock": {
-    "status": "review",
-    "ok": "",
+    "status": "ok",
+    "ok": "2026-12-16",
     "base": "http://localhost:8082",
     "url": "http://localhost:8082",
-    "commit": "1dbe814",
+    "commit": "0ade550",
     "groups": [
       {
         "title": "起動とアイコン",
@@ -285,7 +285,7 @@
           }
         ],
         "pick": "c",
-        "answer": ""
+        "answer": "c. 握りのあるスタンプ (はんこ)。下に押す紙の線を添えます"
       },
       {
         "q": "ホーム画面のアイコンの下に出す名前を、どちらで書きますか？",
@@ -300,7 +300,7 @@
           }
         ],
         "pick": "a",
-        "answer": ""
+        "answer": "a. HONOME"
       }
     ]
   },
