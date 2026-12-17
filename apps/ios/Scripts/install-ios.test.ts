@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
+  copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { test } from 'node:test'
+import { delimiter, join } from 'node:path'
+import { type TestContext, test } from 'node:test'
 import {
   type BuildRecord,
   buildsFolder,
@@ -348,5 +352,259 @@ test('the lock files of the builds are told by the work folder they belong to', 
   assert.equal(
     lockOwner('_private_var_folders_ab_cd_T_other_DerivedData_x.lock'),
     undefined,
+  )
+})
+
+const firstUdid = '00000000-0000000000000001'
+const secondUdid = '00000000-0000000000000002'
+const identity = `  1) ${'A'.repeat(40)} "Apple Development: Example"`
+
+/** Runs the CLI in a disposable checkout, with every Apple command replaced. */
+function installFixture(
+  t: TestContext,
+  options: {
+    readonly matching?: string
+    readonly valid?: string
+    readonly registered?: readonly string[]
+    readonly localProfiles?: readonly (readonly string[])[]
+    readonly archiveDevices?: readonly string[]
+  } = {},
+) {
+  const root = realpathSync(scratch(t))
+  const home = join(root, 'home')
+  const temp = join(root, 'temp')
+  const bin = join(root, 'bin')
+  const ios = join(root, 'apps/ios')
+  const scripts = join(ios, 'Scripts')
+  const config = join(ios, 'Config')
+  const profiles = join(
+    home,
+    'Library/Developer/Xcode/UserData/Provisioning Profiles',
+  )
+  for (const folder of [temp, bin, config, scripts, profiles])
+    mkdirSync(folder, { recursive: true })
+  copyFileSync(
+    join(import.meta.dirname, 'install-ios.ts'),
+    join(scripts, 'install-ios.ts'),
+  )
+  cpSync(join(import.meta.dirname, 'lib'), join(scripts, 'lib'), {
+    recursive: true,
+  })
+  writeFileSync(join(config, 'Local.example.xcconfig'), '')
+  writeFileSync(
+    join(config, 'Local.xcconfig'),
+    'DEVELOPMENT_TEAM = T\nHONOME_BUNDLE_ID_PREFIX = example.app\n',
+  )
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { cwd: root }).toString().trim()
+  git('init', '-q', '-b', 'main')
+  git('add', 'apps/ios/Config/Local.example.xcconfig')
+  git(
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=fixture.invalid',
+    '-c',
+    'commit.gpgSign=false',
+    '-c',
+    'core.hooksPath=/dev/null',
+    'commit',
+    '-qm',
+    '試験用',
+  )
+  const preload = join(root, 'preload.mjs')
+  writeFileSync(
+    preload,
+    `
+    import os from 'node:os'
+    import { syncBuiltinESMExports } from 'node:module'
+    os.homedir = () => ${JSON.stringify(home)}
+    os.tmpdir = () => ${JSON.stringify(temp)}
+    syncBuiltinESMExports()
+  `,
+  )
+  const log = join(root, 'commands')
+  const registered = join(root, 'registered')
+  writeFileSync(registered, JSON.stringify(options.registered ?? []))
+  const expires = new Date(Date.now() + 7 * 86400_000).toISOString()
+  for (const [index, devices] of (options.localProfiles ?? []).entries()) {
+    writeFileSync(
+      join(profiles, `${index}.mobileprovision`),
+      JSON.stringify({
+        ExpirationDate: expires,
+        ProvisionedDevices: devices,
+        TeamIdentifier: ['T'],
+        Entitlements: {
+          'application-identifier': 'T.example.app',
+          'get-task-allow': true,
+        },
+      }),
+    )
+  }
+  const fakeCommand = `#!${process.execPath}
+    const { appendFileSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs')
+    const { basename, join } = require('node:path')
+    const command = basename(process.argv[1])
+    const args = process.argv.slice(2)
+    const after = (key) => args[args.indexOf(key) + 1]
+    const print = (value) => console.log(typeof value === 'string' ? value : JSON.stringify(value))
+    const registered = ${JSON.stringify(registered)}
+    const devices = JSON.parse(readFileSync(registered, 'utf8'))
+    appendFileSync(${JSON.stringify(log)}, JSON.stringify([command, ...args]) + '\\n')
+    if (command === 'security' && args[0] === 'find-identity') {
+      print(args.includes('-v') ? ${JSON.stringify(options.valid ?? identity)} : ${JSON.stringify(options.matching ?? identity)})
+    } else if (command === 'security' && args[0] === 'cms') {
+      print(readFileSync(after('-i'), 'utf8'))
+    } else if (command === 'xcrun' && args[2] === 'info') {
+      const target = after('--device')
+      const first = target === 'First iPhone' || target === ${JSON.stringify(firstUdid)}
+      const hardware = { udid: first ? ${JSON.stringify(firstUdid)} : ${JSON.stringify(secondUdid)}, reality: 'physical', platform: 'iOS' }
+      print({ result: first ? { properties: { hardware } } : { hardwareProperties: hardware } })
+    } else if (command === 'xcodebuild' && args[0] === 'build' &&
+               args.includes('-allowProvisioningUpdates') && args.includes('-allowProvisioningDeviceRegistration')) {
+      const udid = after('-destination').split('=')[1]
+      writeFileSync(registered, JSON.stringify([...devices, udid]))
+    } else if (command === 'xcodebuild' && args[0] === 'archive') {
+      if (!devices.length) {
+        console.error('Your team has no devices from which to generate a provisioning profile.')
+        process.exit(1)
+      }
+      const app = join(after('-archivePath'), 'Products/Applications/HONOME.app')
+      mkdirSync(app, { recursive: true })
+      writeFileSync(join(app, 'Info.plist'), JSON.stringify({
+        CFBundleVersion: '1', HONOMECommit: ${JSON.stringify(git('rev-parse', 'HEAD'))},
+        CFBundleExecutable: 'HONOME', CFBundleIdentifier: 'example.app',
+      }))
+      writeFileSync(join(app, 'embedded.mobileprovision'), JSON.stringify({
+        ExpirationDate: ${JSON.stringify(expires)},
+        ProvisionedDevices: ${JSON.stringify(options.archiveDevices ?? null)} ?? devices,
+        TeamIdentifier: ['T'],
+        Entitlements: { 'application-identifier': 'T.example.app', 'get-task-allow': true },
+      }))
+    } else if (command === 'plutil' && args[0] === '-extract') {
+      const payload = JSON.parse(readFileSync(args.at(-1) === '-' ? 0 : args.at(-1), 'utf8'))
+      const value = args[1].split('.').reduce((object, key) => object?.[key], payload)
+      if (value === undefined) process.exit(1)
+      print(value)
+    } else if (command === 'xcrun' && args[0] === 'dwarfdump') {
+      print('UUID: AAAAAAAA-0000-0000-0000-000000000001 (arm64)')
+    } else if (command !== 'xcrun' || args[2] !== 'install') {
+      console.error('Unexpected command', command, args)
+      process.exit(1)
+    }
+  `
+  for (const tool of ['security', 'xcrun', 'xcodebuild', 'plutil'])
+    writeFileSync(join(bin, tool), fakeCommand, { mode: 0o755 })
+  return (...targets: string[]) => {
+    writeFileSync(log, '')
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--import',
+        preload,
+        join(scripts, 'install-ios.ts'),
+        'daily',
+        ...targets,
+      ],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, PATH: [bin, process.env.PATH].join(delimiter) },
+        timeout: 20_000,
+      },
+    )
+    assert.ifError(result.error)
+    const calls = readFileSync(log, 'utf8')
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as string[])
+    return { ...result, calls }
+  }
+}
+
+test('a new Mac lets Xcode create an identity and register both iPhones before archiving once', (t) => {
+  const install = installFixture(t, {
+    valid: '0 valid identities found',
+    matching: '0 identities found',
+  })
+  const result = install('First iPhone', secondUdid)
+  assert.equal(result.status, 0, result.stderr)
+  const builds = result.calls.filter(([command]) => command === 'xcodebuild')
+  assert.deepEqual(
+    builds.map((call) => call[1]),
+    ['build', 'build', 'archive'],
+  )
+  for (const [call, udid] of [
+    [builds[0], firstUdid],
+    [builds[1], secondUdid],
+  ] as const) {
+    assert.ok(call)
+    assert.ok(call.includes(`id=${udid}`))
+    assert.ok(call.includes('-allowProvisioningUpdates'))
+    assert.ok(call.includes('-allowProvisioningDeviceRegistration'))
+  }
+  const installs = result.calls.filter((call) => call[3] === 'install')
+  assert.equal(installs.length, 2)
+  assert.equal(installs[0]?.at(-1), installs[1]?.at(-1))
+})
+
+test('an existing invalid development identity stops before Xcode with the WWDR instructions', (t) => {
+  const result = installFixture(t, { valid: '0 valid identities found' })(
+    'First iPhone',
+  )
+  assert.equal(result.status, 1)
+  assert.match(
+    result.stderr,
+    /https:\/\/www\.apple\.com\/certificateauthority\/AppleWWDRCAG3\.cer/,
+  )
+  assert.match(result.stderr, /ログイン.*キーチェーン/)
+  assert.equal(
+    result.calls.some(([command]) => command === 'xcodebuild'),
+    false,
+  )
+})
+
+test('adding an iPhone rebuilds a kept archive and only provisions the uncovered iPhone', (t) => {
+  const install = installFixture(t, {
+    registered: [firstUdid],
+    localProfiles: [[firstUdid]],
+  })
+  const initial = install('First iPhone')
+  assert.equal(initial.status, 0, initial.stderr)
+  assert.deepEqual(
+    initial.calls
+      .filter(([command]) => command === 'xcodebuild')
+      .map((call) => call[1]),
+    ['archive'],
+  )
+  const result = install('First iPhone', secondUdid)
+  assert.equal(result.status, 0, result.stderr)
+  const builds = result.calls.filter(([command]) => command === 'xcodebuild')
+  assert.deepEqual(
+    builds.map((call) => call[1]),
+    ['build', 'archive'],
+  )
+  assert.ok(builds[0]?.includes(`id=${secondUdid}`))
+  const reused = install('First iPhone', secondUdid)
+  assert.equal(reused.status, 0, reused.stderr)
+  assert.equal(
+    reused.calls.some(([command]) => command === 'xcodebuild'),
+    false,
+  )
+})
+
+test('an archive missing one requested iPhone is never installed', (t) => {
+  const install = installFixture(t, {
+    registered: [firstUdid, secondUdid],
+    localProfiles: [[firstUdid, secondUdid]],
+    archiveDevices: [firstUdid],
+  })
+  const result = install('First iPhone', secondUdid)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, new RegExp(secondUdid))
+  assert.equal(
+    result.calls.some((call) => call[3] === 'install'),
+    false,
   )
 })

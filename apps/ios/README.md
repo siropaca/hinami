@@ -65,12 +65,13 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 例: `task ios:install -- daily "iPhone 16 Pro"`、`task ios:install -- dev "iPhone Duo" --commit 1a2b3c4`、`task ios:install -- daily --simulator "HONOME iPhone 16"`
 
-- 初めに一度、`Config/Local.example.xcconfig` を `Config/Local.xcconfig` に写し、チームの ID とバンドル ID の頭を書く。ないときと、見本のままのときは、書き方を出して止まる。worktree から動かしたときは、元のチェックアウトの `Local.xcconfig` を使う
-- iPhone は、Xcode の「Devices and Simulators」で一度つないでペアリングし、iPhone の「設定 → プライバシーとセキュリティ」でデベロッパモードをオンにしておく。初めて入れたあとに求められたら、「設定 → 一般 → VPN とデバイス管理」で開発元を信頼する
+- Mac では、Xcode の「Settings → Apple Accounts」で Apple Account にサインインする。`Config/Local.example.xcconfig` を `Config/Local.xcconfig` に写し、チームの ID とバンドル ID の頭を書く。ないときと、見本のままのときは、書き方を出して止まる。worktree から動かしたときは、元のチェックアウトの `Local.xcconfig` を使う
+- iPhone ごとに、Mac につないでロックを解除し、「このコンピュータを信頼」を許可する。Xcode の Device Hub でペアリングを確認し、iPhone の「設定 → プライバシーとセキュリティ」でデベロッパモードをオンにする。再起動後に求められたらオンにする操作を確定する。初めて入れたあとに求められたら、「設定 → 一般 → VPN とデバイス管理」で開発元を信頼する
+- 道具は、実機向けに版を作る前に署名用の証明書を確認し、必要な端末を Xcode でチームに登録する。署名用の証明書がまだなければ、Xcode の自動署名で作る。証明書はあるが有効な署名 ID がなければ止まる。Apple の中間証明書がない場合は、[AppleWWDRCAG3.cer](https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer) を入手し、キーチェーンアクセスの「ログイン」キーチェーンに追加してからやり直す
 - 道具は、`git worktree` でコミットを一時のフォルダに出して `xcodebuild archive` で作り、終わったら、止められたとき (Ctrl-C) も消す。殺されて残ったフォルダは、次に始めたときに消す。作業ツリーのコミットしていない変更は、版に入らない
 - 版の番号はコミットの数 (`git rev-list --count`)、Info.plist の `HONOMECommit` はコミットの SHA。番号は増える一方にする。同じ版の種類で、残っている版より小さい番号になるとき (`--commit` で古いコミットを選んだとき)、同じ番号で別のコミットの版が残っているときは、ビルドの前に止まる
 - 版は `~/Library/Developer/HONOME/builds/<版の番号>/<版の種類>/<UUID>/` に、アーカイブ (`HONOME.xcarchive`。.app と dSYM) と `build.json` (番号、コミット、版の種類、構成、バンドル ID、作った日時、UUID、署名の切れる日時) で残す。UUID はアプリのバイナリの UUID で、MetricKit の記録の `binaryUUID` と同じもの。`<版の種類>/build.json` は、最後に入れたアーカイブのもの。シミュレータの版は `<版の種類>-simulator/` に分ける
-- 同じ番号、版の種類、コミットで、同じ署名の設定 (`Local.xcconfig`) で作った版が残っていれば、作り直さずに入れる。Personal Team の署名は 7 日で切れるので、残りが 1 日を切っていたら作り直す。作り直しても、前のアーカイブは消さない。その dSYM が、前に入れた版の記録を読むのに要るため
+- 同じ番号、版の種類、コミット、署名の設定 (`Local.xcconfig`) で作った版が残っていて、そのプロビジョニングプロファイルに指定したすべての実機が含まれていれば、作り直さずに入れる。Personal Team の署名は 7 日で切れるので、残りが 1 日を切っていたら作り直す。作り直しても、前のアーカイブは消さない。その dSYM が、前に入れた版の記録を読むのに要るため
 - 落ちたときの記録は、MetricKit の記録の `binaryUUID` の名前のフォルダの dSYM を使い、`xcrun crashlog` か `atos` で読む
 - 上書きで入れたあとは、開発用の画面の版の履歴に、前の版の行が残っていることを見る
 

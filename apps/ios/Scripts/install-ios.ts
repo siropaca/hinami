@@ -23,9 +23,9 @@
  *   the simulator): each archive in a folder named by the UUID of its binary, which MetricKit's
  *   reports carry (binaryUUID), with its build.json; the kind's own build.json is that of the
  *   archive installed last. A build kept for the same number, kind and commit, made with the
- *   same signing settings, is installed again without building, while its signing lasts (a
- *   Personal Team signs for 7 days); otherwise it is made again, and the earlier archives stay,
- *   as their dSYMs read the reports of the builds already installed.
+ *   same signing settings, is installed again while its profile is valid and covers every
+ *   requested iPhone. When building, Xcode prepares provisioning for iPhones without a
+ *   matching local profile. Earlier archives keep the dSYMs of already installed builds.
  * - The device is the iPhone's name, UDID or another identifier `xcrun devicectl` takes
  *   (`xcrun devicectl list devices` lists them). The build is signed with the team of
  *   apps/ios/Config/Local.xcconfig, which git does not hold: it is copied from this checkout or
@@ -50,6 +50,7 @@ import {
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
+  CommandFailed,
   exitCode,
   Interrupted,
   run,
@@ -67,8 +68,16 @@ export const buildsFolder = join(homedir(), 'Library/Developer/HONOME/builds')
 
 /** The kinds of build: their scheme and configuration. */
 export const kinds = {
-  daily: { scheme: 'HONOME', configuration: 'Release-Production' },
-  dev: { scheme: 'HONOME Dev', configuration: 'Release-Development' },
+  daily: {
+    scheme: 'HONOME',
+    configuration: 'Release-Production',
+    bundleIdSuffix: '',
+  },
+  dev: {
+    scheme: 'HONOME Dev',
+    configuration: 'Release-Development',
+    bundleIdSuffix: '.dev',
+  },
 } as const
 
 /** A kind of build. */
@@ -506,29 +515,140 @@ async function findLocalConfig(): Promise<string | undefined> {
   ].find((p) => existsSync(p))
 }
 
-/**
- * Until when a signed app's signing lasts: its provisioning profile's ExpirationDate.
- * @param app - The .app.
- * @returns The time, as ISO 8601.
- */
-async function signedUntil(app: string): Promise<string> {
-  const profile = await run('security', [
-    'cms',
-    '-D',
-    '-i',
-    join(app, 'embedded.mobileprovision'),
-  ])
-  const date = await run(
-    'plutil',
-    ['-extract', 'ExpirationDate', 'raw', '-o', '-', '-'],
-    { input: profile },
+/** Resolves devicectl names and identifiers to the hardware UDIDs used for signing. */
+async function resolveDevices(targets: readonly string[]) {
+  const devices = new Map<string, string>()
+  for (const target of targets) {
+    const details = await run('xcrun', [
+      'devicectl',
+      'device',
+      'info',
+      'details',
+      '--device',
+      target,
+      '--quiet',
+      '--json-output',
+      '-',
+    ])
+    type Hardware = { udid?: string; platform?: string; reality?: string }
+    const { result } = JSON.parse(details) as {
+      result?: {
+        properties?: { hardware?: Hardware }
+        hardwareProperties?: Hardware
+      }
+    }
+    const hardware = result?.properties?.hardware ?? result?.hardwareProperties
+    if (
+      !hardware?.udid ||
+      hardware.platform !== 'iOS' ||
+      hardware.reality !== 'physical'
+    )
+      throw new Error(
+        `${target} の実機の UDID を取得できませんでした。iPhone を Mac につなぎ、ロックを解除して「このコンピュータを信頼」を許可してください。`,
+      )
+    const udid = hardware.udid.toUpperCase()
+    if (!devices.has(udid)) devices.set(udid, target)
+  }
+  return devices
+}
+
+/** Lets automatic signing create a new identity, but explains existing unusable ones. */
+async function checkDevelopmentIdentity(): Promise<void> {
+  const args = ['find-identity', '-p', 'codesigning']
+  const development =
+    /^\s*\d+\)\s+[0-9a-f]{40}\s+"(?:Apple Development|iPhone Developer):/im
+  if (development.test(await run('security', [...args, '-v']))) return
+  if (!development.test(await run('security', args))) return
+  throw new Error(
+    'Apple Development の署名 ID はありますが、有効なものがありません。\n' +
+      'Apple Worldwide Developer Relations Certification Authority の中間証明書（G3）がない場合は、Apple から AppleWWDRCAG3.cer を入手し、キーチェーンアクセスで「ログイン」キーチェーンに追加してからやり直してください。\n' +
+      'https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer\n' +
+      'G3 がすでにある場合は、署名用の証明書の有効期限とキーチェーンの信頼設定を確認してください。',
   )
-  return new Date(date.trim()).toISOString()
+}
+
+/** Decodes the CMS envelope to the provisioning profile's property list. */
+function readProfile(file: string): Promise<string> {
+  return run('security', ['cms', '-D', '-i', file])
+}
+
+/** Reads a key in the decoded provisioning profile. */
+async function profileValue(
+  profile: string,
+  key: string,
+  format = 'raw',
+): Promise<string> {
+  return (
+    await run('plutil', ['-extract', key, format, '-o', '-', '-'], {
+      input: profile,
+    })
+  ).trim()
+}
+
+/** The requested UDIDs absent from one provisioning profile. */
+async function missingProfileDevices(
+  profile: string,
+  udids: readonly string[],
+): Promise<string[]> {
+  const provisioned = JSON.parse(
+    await profileValue(profile, 'ProvisionedDevices', 'json'),
+  ) as string[]
+  const covered = new Set(provisioned.map((udid) => udid.toUpperCase()))
+  return udids.filter((udid) => !covered.has(udid))
+}
+
+/** A missing or unreadable local profile leaves Xcode to provision the device. */
+async function devicesToProvision(
+  wanted: Wanted,
+  udids: readonly string[],
+): Promise<readonly string[]> {
+  const profiles = join(
+    homedir(),
+    'Library/Developer/Xcode/UserData/Provisioning Profiles',
+  )
+  if (!existsSync(profiles)) return udids
+  const bundleId = `${wanted.signing.bundleIdPrefix}${kinds[wanted.kind].bundleIdSuffix}`
+  let missing = udids
+  for (const file of readdirSync(profiles).filter((name) =>
+    name.endsWith('.mobileprovision'),
+  )) {
+    try {
+      const profile = await readProfile(join(profiles, file))
+      if (
+        (await profileValue(profile, 'TeamIdentifier.0')) !==
+        wanted.signing.team
+      )
+        continue
+      const appId = await profileValue(
+        profile,
+        'Entitlements.application-identifier',
+      )
+      const pattern = appId.slice(appId.indexOf('.') + 1)
+      if (
+        pattern !== bundleId &&
+        !(pattern.endsWith('*') && bundleId.startsWith(pattern.slice(0, -1)))
+      )
+        continue
+      if (
+        (await profileValue(profile, 'Entitlements.get-task-allow')) !== 'true'
+      )
+        continue
+      const expires = Date.parse(await profileValue(profile, 'ExpirationDate'))
+      if (!(expires > Date.now())) continue
+      // Look for one profile that covers all devices; separate profiles cannot sign one app.
+      const uncovered = await missingProfileDevices(profile, udids)
+      if (uncovered.length === 0) return uncovered
+      if (uncovered.length < missing.length) missing = uncovered
+    } catch (error) {
+      if (!(error instanceof CommandFailed)) throw error
+    }
+  }
+  return missing
 }
 
 /**
  * Makes a build: archives the commit in a git worktree of its own, checks what the build says
- * of itself, and keeps the archive.
+ * of itself, and keeps the archive. The UDIDs are the iPhones the archive must cover.
  * @param wanted - The build asked for.
  * @param folder - The build's folder.
  * @param localConfig - Local.xcconfig, if there is one.
@@ -540,9 +660,11 @@ async function makeBuild(
   wanted: Wanted,
   folder: string,
   localConfig: string | undefined,
+  udids: readonly string[],
 ): Promise<BuildRecord> {
   const { scheme, configuration } = kinds[wanted.kind]
   const onDevice = wanted.platform === 'iphoneos'
+  if (onDevice) await checkDevelopmentIdentity()
   const work = mkdtempSync(join(tmpdir(), `honome-install-${wanted.number}-`))
   writeFileSync(join(work, 'pid'), `${process.pid}\n`)
   const checkout = join(work, 'checkout')
@@ -562,36 +684,65 @@ async function makeBuild(
     // xcodebuild's own temporary files go into the work folder, which is removed afterwards.
     const temporary = join(work, 'tmp')
     mkdirSync(temporary)
-    await run(
-      'xcodebuild',
-      [
-        'archive',
-        '-quiet',
-        '-project',
-        'HONOME.xcodeproj',
-        '-scheme',
-        scheme,
-        '-configuration',
-        configuration,
-        '-destination',
-        onDevice ? 'generic/platform=iOS' : 'generic/platform=iOS Simulator',
-        '-archivePath',
-        archive,
-        '-derivedDataPath',
-        join(work, 'DerivedData'),
-        ...(onDevice
-          ? ['-allowProvisioningUpdates']
-          : ['CODE_SIGNING_ALLOWED=NO']),
-        `CURRENT_PROJECT_VERSION=${wanted.number}`,
-        `HONOME_COMMIT=${wanted.commit}`,
-      ],
-      {
-        cwd: join(checkout, 'apps/ios'),
-        show: true,
-        env: { TMPDIR: `${temporary}/` },
-      },
+    const xcodebuild = (
+      action: 'build' | 'archive',
+      destination: string,
+      options: readonly string[],
+    ) =>
+      run(
+        'xcodebuild',
+        [
+          action,
+          '-quiet',
+          '-project',
+          'HONOME.xcodeproj',
+          '-scheme',
+          scheme,
+          '-configuration',
+          configuration,
+          '-destination',
+          destination,
+          '-derivedDataPath',
+          join(work, 'DerivedData'),
+          ...(onDevice
+            ? ['-allowProvisioningUpdates']
+            : ['CODE_SIGNING_ALLOWED=NO']),
+          ...options,
+          `CURRENT_PROJECT_VERSION=${wanted.number}`,
+          `HONOME_COMMIT=${wanted.commit}`,
+        ],
+        {
+          cwd: join(checkout, 'apps/ios'),
+          show: true,
+          env: { TMPDIR: `${temporary}/` },
+        },
+      )
+    if (onDevice) {
+      for (const udid of await devicesToProvision(wanted, udids)) {
+        console.log(`Xcode で端末 ${udid} の登録とプロファイルを準備します。`)
+        await xcodebuild('build', `id=${udid}`, [
+          '-allowProvisioningDeviceRegistration',
+        ])
+      }
+    }
+    await xcodebuild(
+      'archive',
+      onDevice ? 'generic/platform=iOS' : 'generic/platform=iOS Simulator',
+      ['-archivePath', archive],
     )
     const app = join(archive, 'Products/Applications/HONOME.app')
+    let signedUntil: string | undefined
+    if (onDevice) {
+      const profile = await readProfile(join(app, 'embedded.mobileprovision'))
+      const missing = await missingProfileDevices(profile, udids)
+      if (missing.length)
+        throw new Error(
+          `アーカイブのプロビジョニングプロファイルに次の端末がありません。${missing.join(', ')}`,
+        )
+      signedUntil = new Date(
+        await profileValue(profile, 'ExpirationDate'),
+      ).toISOString()
+    }
     if (
       (await infoValue(app, 'CFBundleVersion')) !== wanted.number ||
       (await infoValue(app, 'HONOMECommit')) !== wanted.commit
@@ -614,7 +765,7 @@ async function makeBuild(
       bundleId: await infoValue(app, 'CFBundleIdentifier'),
       built: new Date().toISOString(),
       uuids,
-      ...(onDevice ? { signedUntil: await signedUntil(app) } : {}),
+      ...(signedUntil ? { signedUntil } : {}),
       signing: wanted.signing,
     }
     return keepArchive(archive, folder, record)
@@ -743,6 +894,10 @@ async function main(args: readonly string[]): Promise<number> {
   const problem = keptProblem(keptRecords(), wanted)
   if (problem) throw new Error(problem)
 
+  const devices = onDevice
+    ? await resolveDevices(request.targets)
+    : new Map<string, string>()
+  const udids = [...devices.keys()]
   const folder = keptFolder(number, request.kind, request.platform)
   const kept = readRecord(join(folder, 'build.json'))
   /**
@@ -753,7 +908,21 @@ async function main(args: readonly string[]): Promise<number> {
   const appOf = (build: BuildRecord) =>
     join(folder, build.archive ?? '', 'Products/Applications/HONOME.app')
   let why = whyNotReuse(kept, wanted, new Date())
-  if (kept && !why && !existsSync(appOf(kept))) why = 'its archive is missing'
+  if (kept && !why) {
+    const app = appOf(kept)
+    if (!existsSync(app)) why = 'its archive is missing'
+    else if (onDevice) {
+      try {
+        const profile = await readProfile(join(app, 'embedded.mobileprovision'))
+        const missing = await missingProfileDevices(profile, udids)
+        if (missing.length)
+          why = `プロビジョニングプロファイルに次の端末がありません。${missing.join(', ')}`
+      } catch (error) {
+        if (!(error instanceof CommandFailed)) throw error
+        why = 'プロビジョニングプロファイルを読み取れませんでした。'
+      }
+    }
+  }
   let record: BuildRecord
   if (kept && !why) {
     record = kept
@@ -762,7 +931,7 @@ async function main(args: readonly string[]): Promise<number> {
     )
   } else {
     if (kept) console.log(`making build ${number} again: ${why}`)
-    record = await makeBuild(wanted, folder, localConfig)
+    record = await makeBuild(wanted, folder, localConfig, udids)
     console.log(
       `kept ${join(folder, record.archive ?? '')} (${record.bundleId})`,
     )
@@ -770,12 +939,23 @@ async function main(args: readonly string[]): Promise<number> {
   const app = appOf(record)
 
   const failed: string[] = []
-  for (const target of request.targets) {
+  const destinations = onDevice
+    ? [...devices]
+    : request.targets.map((target) => [target, target] as const)
+  for (const [destination, target] of destinations) {
     try {
       if (onDevice) {
         await run(
           'xcrun',
-          ['devicectl', 'device', 'install', 'app', '--device', target, app],
+          [
+            'devicectl',
+            'device',
+            'install',
+            'app',
+            '--device',
+            destination,
+            app,
+          ],
           { show: true },
         )
         console.log(`installed on ${target}`)
@@ -792,7 +972,7 @@ async function main(args: readonly string[]): Promise<number> {
       )
     }
   }
-  if (onDevice && failed.length < request.targets.length)
+  if (onDevice && failed.length < destinations.length)
     console.log(
       'The first time, trust the developer on the iPhone: Settings → General → VPN & Device Management',
     )

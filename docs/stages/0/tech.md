@@ -112,7 +112,9 @@
   - コミットした状態から作る: `git worktree` で、リポジトリの外の一時の場所に、指定のコミット (既定は main の先) を出し、そこでビルドする。作業ツリーはほかのセッションと共有で、途中の変更が版に混ざらないようにするため。終わったら、止められたとき (Ctrl-C) も worktree を消す。殺されて残った worktree は、次に道具を始めたときに消す
   - `--commit <ref>` で作れるのは、main にあるコミット (main の先の祖先) だけ。版の番号はコミットの数なので、main にないコミットの番号は、main のほかのコミットの番号と重なりうるため
   - 版の番号 (`CFBundleVersion`) は、そのコミットまでのコミットの数 (`git rev-list --count`) にし、増える一方にする。Info.plist に、コミットの SHA (`HONOMECommit`) を入れる。同じ版の種類で、残っている版より小さい番号を作ろうとしたとき、同じ番号で別のコミットの版が残っているときは、ビルドの前に止まる。番号が戻ると、OS が上書きを古い版と見なしうるため。別のコミットの版の dSYM は、そのコミットの落ちたときの記録を読むのに要るため
-  - 版は 1 回だけ作り、並べた端末のすべてに入れる。同じ番号、版の種類、コミットで、同じ署名の設定で作った版が残っていれば、作り直さずに入れる。Personal Team の署名は 7 日で切れるので、署名の残りが 1 日を切っていたら作り直す
+  - 版は 1 回だけアーカイブし、並べた端末のすべてに入れる。同じ番号、版の種類、コミット、署名の設定で作った版は、内蔵のプロビジョニングプロファイルに指定した実機がすべて含まれていれば使い直す。Personal Team の署名は 7 日で切れるので、残りが 1 日を切っていたら作り直す。新しいアーカイブも、プロファイルに端末がすべて含まれていることを確かめてから入れる。[Apple のプロビジョニングプロファイルの技術資料](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)
+  - 実機向けに作る前に、`security find-identity` で開発用の署名 ID を確かめる。開発用の署名 ID がなければ、`-allowProvisioningUpdates` で Xcode が証明書を作れるので進む。署名 ID があって有効なものがないときは止まり、Apple の中間証明書（G3）をログインのキーチェーンに追加する手順を出す。[xcodebuild のマニュアル](https://keith.github.io/xcode-man-pages/xcodebuild.1.html)、[Apple の署名用証明書の技術資料](https://developer.apple.com/documentation/technotes/tn3161-inside-code-signing-certificates/)
+  - Xcode が Mac に保存した有効な開発用プロファイルを調べ、その版に使えるプロファイルで確認できない実機だけ、UDID を行き先にして `xcodebuild build` を流す。`-allowProvisioningUpdates` と `-allowProvisioningDeviceRegistration` を付け、Xcode に必要な端末の登録とプロファイルの更新を任せる。実機ごとの準備を終えてから `generic/platform=iOS` で 1 回アーカイブする。generic の行き先では登録する端末を指定できないため。[Xcode の自動署名の手順](https://help.apple.com/xcode/mac/current/en.lproj/dev60b6fbbc7.html)
   - 作るのは `xcodebuild archive` (アプリと dSYM を、ipa にできる形で出す)。dSYM は、落ちたときの記録を、関数の名前と行に読み解く表。アーカイブを、リポジトリの外の決まった場所 (`~/Library/Developer/HONOME/builds/<版の番号>/<版の種類>/<UUID>/`。シミュレータの版は `<版の種類>-simulator/`) に残す。UUID はアプリのバイナリの UUID (`dwarfdump --uuid`) で、MetricKit の記録が持つ `binaryUUID` と同じもの。作り直しても前のアーカイブは消さない。その dSYM が、前に入れた版の記録を読むのに要るため。`build.json` に、番号、コミット、版の種類、構成、バンドル ID、作った日時、UUID、署名の切れる日時を書く
   - 入れるのは `xcrun devicectl device install app`
 - 落ちたときの記録は、その版の dSYM を使って `xcrun crashlog` か `atos` で読む。MetricKit の記録にある `binaryUUID` で、記録とアーカイブ (UUID の名前のフォルダ) をつなぐ
@@ -195,6 +197,7 @@
 出典: [メンバーシップの比べ](https://developer.apple.com/support/compare-memberships/) (7 日、3 台、10 の App ID、3 つのアプリ)、[iOS で使える機能の一覧](https://developer.apple.com/help/account/reference/supported-capabilities-ios) (機能ごとの会員の要否)、[Apple の開発者フォーラムの DTS の回答](https://developer.apple.com/forums/thread/763381) (有料の会員の署名は 1 年、無料は 7 日)、[端末の数](https://developer.apple.com/help/account/devices/devices-overview)、[開発者モード](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)。
 
 - どちらでも、同じ Bundle ID と同じチームの署名で入れ直すと、上書きになり、アプリの中のデータは残る。署名が切れて開かなくなったアプリも、入れ直せば中のデータのまま開く
+- 作り手は、初めて使う Mac の Xcode に Apple Account でサインインし、ペアリングした iPhone ごとにデベロッパモードをオンにする。操作は [iOS の README](../../../apps/ios/README.md#作り手の-iphone-に入れる) を参照。道具が行う端末登録と証明書の確認は、上の「版を作って入れる道具」を参照
 - 最初の 1 回はケーブルでつなぎ、「このコンピュータを信頼」を許可する (iOS 27 では、Mac の Device Hub の「近くの端末をペアリング」で、同じ Wi‑Fi からつなぐこともできる)。そのあとは、同じ Wi‑Fi にいれば、ケーブルなしで入れられる ([Device Hub](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub)、[コマンドラインからの操作](https://developer.apple.com/documentation/xcode/interacting-with-devices-using-the-command-line))。Personal Team でもケーブルなしで入れられるかは、文書に書かれておらず、段 0 の実機で確かめる
 - Personal Team で入れたアプリは、初めて開く前に、iPhone の「設定 → 一般 → VPN とデバイス管理」で開発元を信頼する
 
@@ -383,7 +386,7 @@ Bundle ID の扱い (個人の側は仮の ID、本番の ID は法人のチー�
 - モックの Duo の値と OS の値: 右の帯に移ったときの帯の高さ (`sideStripHeight`) はモック 47pt と OS 48pt、右の縦のタブバーの幅 (`sideTabBarWidth`) はモック 50pt と OS 48pt、下の端からの距離 (`sideBarsBottom`) はモック 25pt と OS 24pt。OS の値に合わせる
 - [`design/tokens.md`](../../design/tokens.md) の「アイコン (記号)」と [`spec.md`](spec.md) の「ほかの 3 つ (時計、2 人、虫めがね) は SF Symbols の Light を使う」: タブバーでは OS が SF Symbols を塗りに替える (虫めがねは塗りの形がないので線のまま) ので、タブの 4 つともカスタムシンボルにする。作り手が見たモックの形 (線のまま) に寄せる。タブバーの外のボタンの記号は、SF Symbols の Light のまま
 - 範囲 (`stage.json` の `scope`) の「作り手の iPhone に ipa を入れる道を作る」と、[`schedule.md`](../../schedule.md) の「ある程度できるまでは TestFlight を使わず、ipa を直接入れる」(作り手の判断、2026-12-13): 申し込みの前は ipa に書き出せないので、Mac から直接入れる。作り手の iPhone に TestFlight を通さずに入れる点は同じ。申し込んだあとは ipa の道に戻せる
-- [`docs/tech/README.md`](../../tech/README.md) の「CI と配信」の「個人の Apple Developer Program で、端末を登録し、開発用か Ad Hoc の署名で書き出す」と、[`schedule.md`](../../schedule.md) の段 0 の「iPhone を開発者アカウントに登録する」: 申し込みの前は、無料の Personal Team で、ipa に書き出さずに直接入れる。端末は、Xcode につないだときに Personal Team に自動で登録される。申し込みのあとの道は、上の「作り手の iPhone に入れる道」
+- [`docs/tech/README.md`](../../tech/README.md) の「CI と配信」の「個人の Apple Developer Program で、端末を登録し、開発用か Ad Hoc の署名で書き出す」と、[`schedule.md`](../../schedule.md) の段 0 の「iPhone を開発者アカウントに登録する」: 申し込みの前は、無料の Personal Team で、ipa に書き出さずに直接入れる。端末の登録は、上の「版を作って入れる道具」の手順で行う。申し込みのあとの道は、上の「作り手の iPhone に入れる道」
 - [`docs/tech/README.md`](../../tech/README.md) の「個人のチームに登録した Bundle ID を、のちに法人のチームで使えるかを、段 0 で ipa に署名する前に確かめる」: 有料の個人のチームの ID は法人へ移せず、Personal Team の ID も使っているあいだはほかのチームから使えない。README の「使えないなら、個人のチームでは開発用の別の Bundle ID を使う」のとおりにし、本番の ID は法人のチームで初めて登録する (上の 4)
 - [`docs/tech/README.md`](../../tech/README.md) の「言葉と国」の、言葉の元を「iOS の String Catalog」とする所: 元は `packages/copy` にし、String Catalog はそこから書き出すだけにする。仕様のモックと本番が同じ元を読むため
 - 言葉の元が仕様のモックの中 (`apps/spec/src/copy.ts`) にある: 本番も読むので、`packages/copy` へ移す。段 0 の実装の工程で、仕様のモックの読み込み先と一緒に移す
