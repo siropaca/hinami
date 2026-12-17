@@ -406,8 +406,8 @@
   "device": {
     "status": "review",
     "ok": "",
-    "build": "462 (4849a20)",
-    "installed": "iPhone 16 Pro に、毎日使う版 (HONOME) と開発用の版 (HONOME Dev) を入れた。Duo はこれから",
+    "build": "462 (4849a20)、464 (f593dbd)",
+    "installed": "iPhone 16 Pro に版 462 (4849a20)、Duo に版 464 (f593dbd) の、毎日使う版 (HONOME) と開発用の版 (HONOME Dev) を入れた。2 つの版の中身は同じで、版の番号だけが違う",
     "checks": [
       {
         "text": "アプリを開くと、紙面の真ん中に横組みのロゴが動かずに出て、日々に替わる。替わるとき、ロゴの大きさが変わらない。ロゴの右の端が欠けない",
@@ -463,13 +463,11 @@
       },
       {
         "text": "iPhone 16 Pro と Duo を 1 台ずつケーブルで Mac につなぎ、iPhone に出る「このコンピュータを信頼」を許可してください",
-        "done": false,
-        "answer": "iPhone 16 Pro は済み。Duo はこれから"
+        "done": true
       },
       {
         "text": "2 台とも、「設定 → プライバシーとセキュリティ → デベロッパモード」をオンにしてください (Mac につないだあとに出てきます。オンにすると再起動します)",
-        "done": false,
-        "answer": "iPhone 16 Pro は済み。Duo はこれから"
+        "done": true
       },
       {
         "text": "アプリを入れたあと、初めて開く前に、「設定 → 一般 → VPN とデバイス管理」で開発元を信頼してください (入れたらお知らせします)",
