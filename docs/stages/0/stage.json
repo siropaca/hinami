@@ -404,10 +404,10 @@
     "asks": []
   },
   "device": {
-    "status": "doing",
+    "status": "review",
     "ok": "",
-    "build": "",
-    "installed": "",
+    "build": "462 (4849a20)",
+    "installed": "iPhone 16 Pro に、毎日使う版 (HONOME) と開発用の版 (HONOME Dev) を入れた。Duo はこれから",
     "checks": [
       {
         "text": "アプリを開くと、紙面の真ん中に横組みのロゴが動かずに出て、日々に替わる。替わるとき、ロゴの大きさが変わらない。ロゴの右の端が欠けない",
@@ -455,15 +455,21 @@
     "requests": [
       {
         "text": "Mac の Xcode に、Apple ID でサインインしてください (Xcode の Settings → Accounts の ＋ から。無料の Apple ID でかまいません)",
-        "done": false
+        "done": true
+      },
+      {
+        "text": "Xcode で、署名に使う証明書を作ってください (Xcode の Settings → Accounts → Apple ID を選ぶ → Manage Certificates… の ＋ → Apple Development)",
+        "done": true
       },
       {
         "text": "iPhone 16 Pro と Duo を 1 台ずつケーブルで Mac につなぎ、iPhone に出る「このコンピュータを信頼」を許可してください",
-        "done": false
+        "done": false,
+        "answer": "iPhone 16 Pro は済み。Duo はこれから"
       },
       {
         "text": "2 台とも、「設定 → プライバシーとセキュリティ → デベロッパモード」をオンにしてください (Mac につないだあとに出てきます。オンにすると再起動します)",
-        "done": false
+        "done": false,
+        "answer": "iPhone 16 Pro は済み。Duo はこれから"
       },
       {
         "text": "アプリを入れたあと、初めて開く前に、「設定 → 一般 → VPN とデバイス管理」で開発元を信頼してください (入れたらお知らせします)",
