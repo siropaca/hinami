@@ -25,7 +25,8 @@
  *   archive installed last. A build kept for the same number, kind and commit, made with the
  *   same signing settings, is installed again while its profile is valid and covers every
  *   requested iPhone. When building, Xcode prepares provisioning for iPhones without a
- *   matching local profile. Earlier archives keep the dSYMs of already installed builds.
+ *   matching local profile. If the archive still omits a device, it is made again once after
+ *   provisioning that device. Earlier archives keep the dSYMs of already installed builds.
  * - The device is the iPhone's name, UDID or another identifier `xcrun devicectl` takes
  *   (`xcrun devicectl list devices` lists them). The build is signed with the team of
  *   apps/ios/Config/Local.xcconfig, which git does not hold: it is copied from this checkout or
@@ -34,6 +35,7 @@
  *   the app has written this build as the last of its build history: a check of the tool
  *   without an iPhone.
  */
+import { X509Certificate } from 'node:crypto'
 import {
   copyFileSync,
   cpSync,
@@ -515,8 +517,15 @@ async function findLocalConfig(): Promise<string | undefined> {
   ].find((p) => existsSync(p))
 }
 
-/** Resolves devicectl names and identifiers to the hardware UDIDs used for signing. */
-async function resolveDevices(targets: readonly string[]) {
+/**
+ * Resolves devicectl names and identifiers to the hardware UDIDs used for signing.
+ * @param targets - The device names or identifiers passed on the command line.
+ * @returns A map from hardware UDID to the first target that names it.
+ * @throws {Error} When a target cannot be resolved to a physical iOS device.
+ */
+async function resolveDevices(
+  targets: readonly string[],
+): Promise<Map<string, string>> {
   const devices = new Map<string, string>()
   for (const target of targets) {
     const details = await run('xcrun', [
@@ -544,7 +553,7 @@ async function resolveDevices(targets: readonly string[]) {
       hardware.reality !== 'physical'
     )
       throw new Error(
-        `${target} の実機の UDID を取得できませんでした。iPhone を Mac につなぎ、ロックを解除して「このコンピュータを信頼」を許可してください。`,
+        `Could not read the hardware UDID for ${target}. Connect and unlock the iPhone, then tap “Trust This Computer” if prompted.`,
       )
     const udid = hardware.udid.toUpperCase()
     if (!devices.has(udid)) devices.set(udid, target)
@@ -552,27 +561,58 @@ async function resolveDevices(targets: readonly string[]) {
   return devices
 }
 
-/** Lets automatic signing create a new identity, but explains existing unusable ones. */
-async function checkDevelopmentIdentity(): Promise<void> {
-  const args = ['find-identity', '-p', 'codesigning']
-  const development =
-    /^\s*\d+\)\s+[0-9a-f]{40}\s+"(?:Apple Development|iPhone Developer):/im
-  if (development.test(await run('security', [...args, '-v']))) return
-  if (!development.test(await run('security', args))) return
+/**
+ * Checks for the WWDR intermediate used by Apple Development certificates.
+ * @returns Once a certificate with the matching common name and organizational unit is found.
+ * @throws {Error} When G3 is missing or the keychains cannot be read.
+ */
+async function checkWWDRIntermediate(): Promise<void> {
+  const commonName =
+    'Apple Worldwide Developer Relations Certification Authority'
+  const keychains = ['/Library/Keychains/System.keychain']
+  const login = (await run('security', ['login-keychain']))
+    .trim()
+    .match(/^"(.+)"$/)?.[1]
+  if (login) keychains.push(login)
+  const certificates = await run('security', [
+    'find-certificate',
+    '-a',
+    '-c',
+    commonName,
+    '-p',
+    ...keychains,
+  ])
+  for (const [pem] of certificates.matchAll(
+    /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g,
+  )) {
+    const { subject } = new X509Certificate(pem).toLegacyObject()
+    if (subject.CN === commonName && subject.OU === 'G3') return
+  }
   throw new Error(
-    'Apple Development の署名 ID はありますが、有効なものがありません。\n' +
-      'Apple Worldwide Developer Relations Certification Authority の中間証明書（G3）がない場合は、Apple から AppleWWDRCAG3.cer を入手し、キーチェーンアクセスで「ログイン」キーチェーンに追加してからやり直してください。\n' +
-      'https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer\n' +
-      'G3 がすでにある場合は、署名用の証明書の有効期限とキーチェーンの信頼設定を確認してください。',
+    `The Apple WWDR G3 intermediate certificate (${commonName}) is missing.\n` +
+      'Download AppleWWDRCAG3.cer from Apple, add it to the login keychain in Keychain Access, and run this tool again.\n' +
+      'https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer',
   )
 }
 
-/** Decodes the CMS envelope to the provisioning profile's property list. */
+/**
+ * Decodes the CMS envelope to the provisioning profile's property list.
+ * @param file - The provisioning profile file.
+ * @returns The decoded property list.
+ * @throws {CommandFailed} When security cannot decode the profile.
+ */
 function readProfile(file: string): Promise<string> {
   return run('security', ['cms', '-D', '-i', file])
 }
 
-/** Reads a key in the decoded provisioning profile. */
+/**
+ * Reads a key in the decoded provisioning profile.
+ * @param profile - The decoded property list.
+ * @param key - The plist key path.
+ * @param format - The plutil output format.
+ * @returns The value as written by plutil.
+ * @throws {CommandFailed} When plutil cannot extract the value.
+ */
 async function profileValue(
   profile: string,
   key: string,
@@ -585,7 +625,13 @@ async function profileValue(
   ).trim()
 }
 
-/** The requested UDIDs absent from one provisioning profile. */
+/**
+ * Checks the requested UDIDs against one provisioning profile.
+ * @param profile - The decoded property list.
+ * @param udids - The requested hardware UDIDs.
+ * @returns The UDIDs absent from the profile.
+ * @throws {Error} When the device list cannot be read.
+ */
 async function missingProfileDevices(
   profile: string,
   udids: readonly string[],
@@ -597,7 +643,13 @@ async function missingProfileDevices(
   return udids.filter((udid) => !covered.has(udid))
 }
 
-/** A missing or unreadable local profile leaves Xcode to provision the device. */
+/**
+ * Looks for a local development profile to avoid unnecessary provisioning builds.
+ * @param wanted - The build asked for, including its signing settings.
+ * @param udids - The requested hardware UDIDs.
+ * @returns The UDIDs without coverage in the best matching local profile.
+ * @throws {Error} When the profile directory cannot be read or the tool is interrupted.
+ */
 async function devicesToProvision(
   wanted: Wanted,
   udids: readonly string[],
@@ -608,6 +660,7 @@ async function devicesToProvision(
   )
   if (!existsSync(profiles)) return udids
   const bundleId = `${wanted.signing.bundleIdPrefix}${kinds[wanted.kind].bundleIdSuffix}`
+  const appId = `${wanted.signing.team}.${bundleId}`
   let missing = udids
   for (const file of readdirSync(profiles).filter((name) =>
     name.endsWith('.mobileprovision'),
@@ -619,14 +672,9 @@ async function devicesToProvision(
         wanted.signing.team
       )
         continue
-      const appId = await profileValue(
-        profile,
-        'Entitlements.application-identifier',
-      )
-      const pattern = appId.slice(appId.indexOf('.') + 1)
       if (
-        pattern !== bundleId &&
-        !(pattern.endsWith('*') && bundleId.startsWith(pattern.slice(0, -1)))
+        (await profileValue(profile, 'Entitlements.application-identifier')) !==
+        appId
       )
         continue
       if (
@@ -648,13 +696,13 @@ async function devicesToProvision(
 
 /**
  * Makes a build: archives the commit in a git worktree of its own, checks what the build says
- * of itself, and keeps the archive. The UDIDs are the iPhones the archive must cover.
+ * of itself, and keeps the archive.
  * @param wanted - The build asked for.
  * @param folder - The build's folder.
  * @param localConfig - Local.xcconfig, if there is one.
+ * @param udids - The hardware UDIDs the archive must cover.
  * @returns The kept record.
- * @throws {Error} When the build does not carry its number and commit, or its dSYM is not its
- *   binary's.
+ * @throws {Error} When signing, archiving, or validation fails.
  */
 async function makeBuild(
   wanted: Wanted,
@@ -664,7 +712,7 @@ async function makeBuild(
 ): Promise<BuildRecord> {
   const { scheme, configuration } = kinds[wanted.kind]
   const onDevice = wanted.platform === 'iphoneos'
-  if (onDevice) await checkDevelopmentIdentity()
+  if (onDevice) await checkWWDRIntermediate()
   const work = mkdtempSync(join(tmpdir(), `honome-install-${wanted.number}-`))
   writeFileSync(join(work, 'pid'), `${process.pid}\n`)
   const checkout = join(work, 'checkout')
@@ -717,31 +765,62 @@ async function makeBuild(
           env: { TMPDIR: `${temporary}/` },
         },
       )
-    if (onDevice) {
-      for (const udid of await devicesToProvision(wanted, udids)) {
-        console.log(`Xcode で端末 ${udid} の登録とプロファイルを準備します。`)
+    /**
+     * Lets Xcode register each device if needed and update its development profile.
+     * @param deviceIds - The hardware UDIDs that need provisioning.
+     * @returns Once Xcode has prepared signing for every device.
+     * @throws {CommandFailed} When a provisioning build fails.
+     */
+    const provisionDevices = async (
+      deviceIds: readonly string[],
+    ): Promise<void> => {
+      for (const udid of deviceIds) {
+        console.log(`preparing provisioning for ${udid} with Xcode`)
         await xcodebuild('build', `id=${udid}`, [
           '-allowProvisioningDeviceRegistration',
         ])
       }
     }
-    await xcodebuild(
+    if (onDevice)
+      await provisionDevices(await devicesToProvision(wanted, udids))
+    const archiveArgs = [
       'archive',
       onDevice ? 'generic/platform=iOS' : 'generic/platform=iOS Simulator',
       ['-archivePath', archive],
-    )
+    ] as const
+    await xcodebuild(...archiveArgs)
     const app = join(archive, 'Products/Applications/HONOME.app')
     let signedUntil: string | undefined
     if (onDevice) {
-      const profile = await readProfile(join(app, 'embedded.mobileprovision'))
-      const missing = await missingProfileDevices(profile, udids)
-      if (missing.length)
-        throw new Error(
-          `アーカイブのプロビジョニングプロファイルに次の端末がありません。${missing.join(', ')}`,
+      const embeddedProfile = join(app, 'embedded.mobileprovision')
+      let profile = await readProfile(embeddedProfile)
+      let missing = await missingProfileDevices(profile, udids)
+      if (missing.length) {
+        console.log(
+          `the archived profile is missing ${missing.join(', ')}; preparing those devices and archiving again`,
         )
-      signedUntil = new Date(
-        await profileValue(profile, 'ExpirationDate'),
-      ).toISOString()
+        await provisionDevices(missing)
+        rmSync(archive, { recursive: true, force: true })
+        await xcodebuild(...archiveArgs)
+        profile = await readProfile(embeddedProfile)
+        missing = await missingProfileDevices(profile, udids)
+        if (missing.length)
+          throw new Error(
+            `The provisioning profile still does not include these devices: ${missing.join(', ')}.\n` +
+              'Connect and unlock those iPhones, open HONOME.xcodeproj in Xcode, and select each iPhone as the run destination. In Signing & Capabilities, check automatic signing and register the device if prompted. Then run this tool again.',
+          )
+      }
+      const expiration = new Date(await profileValue(profile, 'ExpirationDate'))
+      signedUntil = expiration.toISOString()
+      const remaining = expiration.getTime() - Date.now()
+      if (remaining <= 0)
+        throw new Error(
+          `The archived provisioning profile expired at ${signedUntil}. Check automatic signing in Xcode to refresh the profile, then run this tool again.`,
+        )
+      if (remaining < signingMargin)
+        console.warn(
+          `The archived provisioning profile expires in less than 24 hours (${signedUntil}). Installing this build now; the next run will make it again.`,
+        )
     }
     if (
       (await infoValue(app, 'CFBundleVersion')) !== wanted.number ||
@@ -916,10 +995,10 @@ async function main(args: readonly string[]): Promise<number> {
         const profile = await readProfile(join(app, 'embedded.mobileprovision'))
         const missing = await missingProfileDevices(profile, udids)
         if (missing.length)
-          why = `プロビジョニングプロファイルに次の端末がありません。${missing.join(', ')}`
+          why = `its provisioning profile does not include ${missing.join(', ')}`
       } catch (error) {
         if (!(error instanceof CommandFailed)) throw error
-        why = 'プロビジョニングプロファイルを読み取れませんでした。'
+        why = 'its provisioning profile could not be read'
       }
     }
   }

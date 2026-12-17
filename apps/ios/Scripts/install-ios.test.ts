@@ -359,15 +359,60 @@ const firstUdid = '00000000-0000000000000001'
 const secondUdid = '00000000-0000000000000002'
 const identity = `  1) ${'A'.repeat(40)} "Apple Development: Example"`
 
-/** Runs the CLI in a disposable checkout, with every Apple command replaced. */
+// Synthetic certificates with the same common name and different subjects' OU values.
+const wwdrG2 = `-----BEGIN CERTIFICATE-----
+MIIB/DCCAaGgAwIBAgIUTlMPw6qjPM82KQOIUOLICBLHOUwwCgYIKoZIzj0EAwIw
+UzFEMEIGA1UEAww7QXBwbGUgV29ybGR3aWRlIERldmVsb3BlciBSZWxhdGlvbnMg
+Q2VydGlmaWNhdGlvbiBBdXRob3JpdHkxCzAJBgNVBAsMAkcyMB4XDTI2MTIxNzE2
+MzEzM1oXDTI3MDExNjE2MzEzM1owUzFEMEIGA1UEAww7QXBwbGUgV29ybGR3aWRl
+IERldmVsb3BlciBSZWxhdGlvbnMgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkxCzAJ
+BgNVBAsMAkcyMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcFXXzjO3qtLtKzE/
+BlfkeKP1vVpmAF+3jsWr2OsuKGlDeGm3OvmbLR1IzHADVJT4VFqSYga/VGJzZY5o
+bkKsq6NTMFEwHQYDVR0OBBYEFK7pJAr1DNyCnalzweaB5xS0iBfEMB8GA1UdIwQY
+MBaAFK7pJAr1DNyCnalzweaB5xS0iBfEMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZI
+zj0EAwIDSQAwRgIhAPo68Vbv7iiGvs/hQRfgKH/yhnsWJhPU6H04UTFbDvCPAiEA
+xxP0zJknZG1Q+PoxZAdmRshoTgkBInOi8ewNuBiBBB4=
+-----END CERTIFICATE-----`
+const wwdrG3 = `-----BEGIN CERTIFICATE-----
+MIIB+jCCAaGgAwIBAgIUb5P9h8q9IzqMc71jsHhZVKoaLNswCgYIKoZIzj0EAwIw
+UzFEMEIGA1UEAww7QXBwbGUgV29ybGR3aWRlIERldmVsb3BlciBSZWxhdGlvbnMg
+Q2VydGlmaWNhdGlvbiBBdXRob3JpdHkxCzAJBgNVBAsMAkczMB4XDTI2MTIxNzE2
+MzEzM1oXDTI3MDExNjE2MzEzM1owUzFEMEIGA1UEAww7QXBwbGUgV29ybGR3aWRl
+IERldmVsb3BlciBSZWxhdGlvbnMgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkxCzAJ
+BgNVBAsMAkczMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIOdZZ4bJwVVsRHIc
+wiFoXik4oLI76BhfczUv6XbOsDGJHa7e31EhFxxNGhxmwhlBd4GwXYccNMvq/JhX
+yV6ZdaNTMFEwHQYDVR0OBBYEFKqVhAWPzMcGp99fTzoV3Xcg0NM4MB8GA1UdIwQY
+MBaAFKqVhAWPzMcGp99fTzoV3Xcg0NM4MA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZI
+zj0EAwIDRwAwRAIgHZ+dOmzLmtL7IrOuqTier8ZqHZ/BqN0W7GobqPQj0+QCIBv4
+4GbI2MTVu0tB1x62mVzZsoKFDV8pQh80zuWQSwR7
+-----END CERTIFICATE-----`
+
+interface LocalProfileFixture {
+  readonly devices: readonly string[]
+  readonly team?: string
+  readonly appId?: string
+  readonly getTaskAllow?: boolean
+  readonly expiresIn?: number
+}
+
+/**
+ * Runs the CLI in a disposable checkout, with every Apple command replaced.
+ * @param t - The test context.
+ * @param options - The keychain, provisioning, and build fixtures.
+ * @returns A function that installs on the given targets and returns the command log.
+ * @throws {Error} When the fixtures cannot be set up or the CLI cannot be started.
+ */
 function installFixture(
   t: TestContext,
   options: {
-    readonly matching?: string
-    readonly valid?: string
+    readonly kind?: 'daily' | 'dev'
+    readonly loginCertificates?: string
+    readonly systemCertificates?: string
+    readonly identity?: string
     readonly registered?: readonly string[]
-    readonly localProfiles?: readonly (readonly string[])[]
-    readonly archiveDevices?: readonly string[]
+    readonly localProfiles?: readonly LocalProfileFixture[]
+    readonly archiveDevices?: readonly (readonly string[])[]
+    readonly archiveExpiresIn?: number
   } = {},
 ) {
   const root = realpathSync(scratch(t))
@@ -426,17 +471,20 @@ function installFixture(
   const log = join(root, 'commands')
   const registered = join(root, 'registered')
   writeFileSync(registered, JSON.stringify(options.registered ?? []))
-  const expires = new Date(Date.now() + 7 * 86400_000).toISOString()
-  for (const [index, devices] of (options.localProfiles ?? []).entries()) {
+  const bundleId = options.kind === 'dev' ? 'example.app.dev' : 'example.app'
+  const loginKeychain = join(home, 'fixture login.keychain-db')
+  const expires = (offset = 7 * signingMargin) =>
+    new Date(Date.now() + offset).toISOString()
+  for (const [index, profile] of (options.localProfiles ?? []).entries()) {
     writeFileSync(
       join(profiles, `${index}.mobileprovision`),
       JSON.stringify({
-        ExpirationDate: expires,
-        ProvisionedDevices: devices,
-        TeamIdentifier: ['T'],
+        ExpirationDate: expires(profile.expiresIn),
+        ProvisionedDevices: profile.devices,
+        TeamIdentifier: [profile.team ?? 'T'],
         Entitlements: {
-          'application-identifier': 'T.example.app',
-          'get-task-allow': true,
+          'application-identifier': profile.appId ?? `T.${bundleId}`,
+          'get-task-allow': profile.getTaskAllow ?? true,
         },
       }),
     )
@@ -449,10 +497,16 @@ function installFixture(
     const after = (key) => args[args.indexOf(key) + 1]
     const print = (value) => console.log(typeof value === 'string' ? value : JSON.stringify(value))
     const registered = ${JSON.stringify(registered)}
+    const log = ${JSON.stringify(log)}
     const devices = JSON.parse(readFileSync(registered, 'utf8'))
-    appendFileSync(${JSON.stringify(log)}, JSON.stringify([command, ...args]) + '\\n')
+    appendFileSync(log, JSON.stringify([command, ...args]) + '\\n')
     if (command === 'security' && args[0] === 'find-identity') {
-      print(args.includes('-v') ? ${JSON.stringify(options.valid ?? identity)} : ${JSON.stringify(options.matching ?? identity)})
+      print(args.includes('-v') ? '0 valid identities found' : ${JSON.stringify(options.identity ?? '')})
+    } else if (command === 'security' && args[0] === 'login-keychain') {
+      print(JSON.stringify(${JSON.stringify(loginKeychain)}))
+    } else if (command === 'security' && args[0] === 'find-certificate') {
+      if (args.includes(${JSON.stringify(loginKeychain)})) print(${JSON.stringify(options.loginCertificates ?? wwdrG3)})
+      if (args.includes('/Library/Keychains/System.keychain')) print(${JSON.stringify(options.systemCertificates ?? '')})
     } else if (command === 'security' && args[0] === 'cms') {
       print(readFileSync(after('-i'), 'utf8'))
     } else if (command === 'xcrun' && args[2] === 'info') {
@@ -469,17 +523,19 @@ function installFixture(
         console.error('Your team has no devices from which to generate a provisioning profile.')
         process.exit(1)
       }
+      const attempt = readFileSync(log, 'utf8').split('\\n')
+        .filter((line) => line.startsWith('["xcodebuild","archive",')).length - 1
       const app = join(after('-archivePath'), 'Products/Applications/HONOME.app')
       mkdirSync(app, { recursive: true })
       writeFileSync(join(app, 'Info.plist'), JSON.stringify({
         CFBundleVersion: '1', HONOMECommit: ${JSON.stringify(git('rev-parse', 'HEAD'))},
-        CFBundleExecutable: 'HONOME', CFBundleIdentifier: 'example.app',
+        CFBundleExecutable: 'HONOME', CFBundleIdentifier: ${JSON.stringify(bundleId)},
       }))
       writeFileSync(join(app, 'embedded.mobileprovision'), JSON.stringify({
-        ExpirationDate: ${JSON.stringify(expires)},
-        ProvisionedDevices: ${JSON.stringify(options.archiveDevices ?? null)} ?? devices,
+        ExpirationDate: ${JSON.stringify(expires(options.archiveExpiresIn))},
+        ProvisionedDevices: ${JSON.stringify(options.archiveDevices ?? [])}[attempt] ?? devices,
         TeamIdentifier: ['T'],
-        Entitlements: { 'application-identifier': 'T.example.app', 'get-task-allow': true },
+        Entitlements: { 'application-identifier': ${JSON.stringify(`T.${bundleId}`)}, 'get-task-allow': true },
       }))
     } else if (command === 'plutil' && args[0] === '-extract') {
       const payload = JSON.parse(readFileSync(args.at(-1) === '-' ? 0 : args.at(-1), 'utf8'))
@@ -503,7 +559,7 @@ function installFixture(
         '--import',
         preload,
         join(scripts, 'install-ios.ts'),
-        'daily',
+        options.kind ?? 'daily',
         ...targets,
       ],
       {
@@ -524,10 +580,7 @@ function installFixture(
 }
 
 test('a new Mac lets Xcode create an identity and register both iPhones before archiving once', (t) => {
-  const install = installFixture(t, {
-    valid: '0 valid identities found',
-    matching: '0 identities found',
-  })
+  const install = installFixture(t)
   const result = install('First iPhone', secondUdid)
   assert.equal(result.status, 0, result.stderr)
   const builds = result.calls.filter(([command]) => command === 'xcodebuild')
@@ -549,18 +602,88 @@ test('a new Mac lets Xcode create an identity and register both iPhones before a
   assert.equal(installs[0]?.at(-1), installs[1]?.at(-1))
 })
 
-test('an existing invalid development identity stops before Xcode with the WWDR instructions', (t) => {
-  const result = installFixture(t, { valid: '0 valid identities found' })(
-    'First iPhone',
+for (const [label, certificates] of [
+  ['an empty keychain', ''],
+  ['only an older WWDR generation', wwdrG2],
+] as const) {
+  test(`${label} triggers the WWDR instructions before running Xcode`, (t) => {
+    const result = installFixture(t, { loginCertificates: certificates })(
+      'First iPhone',
+    )
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /WWDR.*G3|G3.*WWDR/i)
+    assert.match(
+      result.stderr,
+      /https:\/\/www\.apple\.com\/certificateauthority\/AppleWWDRCAG3\.cer/,
+    )
+    assert.match(result.stderr, /login keychain/i)
+    assert.deepEqual(
+      result.calls.filter(([command]) => command === 'xcodebuild'),
+      [],
+    )
+  })
+}
+
+test('G3 in the system keychain lets Xcode replace expired signing identities', (t) => {
+  const result = installFixture(t, {
+    loginCertificates: wwdrG2,
+    systemCertificates: wwdrG3,
+    identity: `Matching identities\n${identity} (CSSMERR_TP_CERT_EXPIRED)\n${identity.replace('Apple Development', 'iPhone Developer')} (CSSMERR_TP_CERT_EXPIRED)\n0 valid identities found`,
+  })('First iPhone')
+  assert.equal(result.status, 0, result.stderr)
+  assert.ok(
+    result.calls.some(
+      ([tool, action]) => tool === 'xcodebuild' && action === 'archive',
+    ),
   )
-  assert.equal(result.status, 1)
-  assert.match(
-    result.stderr,
-    /https:\/\/www\.apple\.com\/certificateauthority\/AppleWWDRCAG3\.cer/,
-  )
-  assert.match(result.stderr, /ログイン.*キーチェーン/)
   assert.equal(
-    result.calls.some(([command]) => command === 'xcodebuild'),
+    result.calls.some(([, action]) => action === 'find-identity'),
+    false,
+  )
+})
+
+test('an archive with stale coverage provisions only the missing iPhone and archives again', (t) => {
+  const result = installFixture(t, {
+    registered: [firstUdid],
+    localProfiles: [{ devices: [firstUdid, secondUdid] }],
+    archiveDevices: [[firstUdid]],
+  })('First iPhone', secondUdid)
+  assert.equal(result.status, 0, result.stderr)
+  const builds = result.calls.filter(([command]) => command === 'xcodebuild')
+  assert.deepEqual(
+    builds.map((call) => call[1]),
+    ['archive', 'build', 'archive'],
+  )
+  assert.ok(builds[1]?.includes(`id=${secondUdid}`))
+  const firstInstall = result.calls.findIndex((call) => call[3] === 'install')
+  assert.ok(
+    firstInstall >
+      result.calls.findLastIndex(([command]) => command === 'xcodebuild'),
+  )
+  assert.equal(result.calls.filter((call) => call[3] === 'install').length, 2)
+})
+
+test('a new archive that expires in less than a day warns and is installed', (t) => {
+  const result = installFixture(t, {
+    registered: [firstUdid],
+    localProfiles: [{ devices: [firstUdid] }],
+    archiveExpiresIn: signingMargin / 2,
+  })('First iPhone')
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stderr, /expires in less than 24 hours/i)
+  assert.equal(result.calls.filter((call) => call[3] === 'install').length, 1)
+})
+
+test('a newly archived profile that has expired is refused before installing', (t) => {
+  const result = installFixture(t, {
+    registered: [firstUdid],
+    localProfiles: [{ devices: [firstUdid] }],
+    archiveExpiresIn: -signingMargin,
+  })('First iPhone')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /profile expired/i)
+  assert.equal(
+    result.calls.some((call) => call[3] === 'install'),
     false,
   )
 })
@@ -568,7 +691,7 @@ test('an existing invalid development identity stops before Xcode with the WWDR 
 test('adding an iPhone rebuilds a kept archive and only provisions the uncovered iPhone', (t) => {
   const install = installFixture(t, {
     registered: [firstUdid],
-    localProfiles: [[firstUdid]],
+    localProfiles: [{ devices: [firstUdid] }],
   })
   const initial = install('First iPhone')
   assert.equal(initial.status, 0, initial.stderr)
@@ -594,17 +717,52 @@ test('adding an iPhone rebuilds a kept archive and only provisions the uncovered
   )
 })
 
-test('an archive missing one requested iPhone is never installed', (t) => {
+test('an archive still missing one iPhone after one retry stops with recovery instructions', (t) => {
   const install = installFixture(t, {
     registered: [firstUdid, secondUdid],
-    localProfiles: [[firstUdid, secondUdid]],
-    archiveDevices: [firstUdid],
+    localProfiles: [{ devices: [firstUdid, secondUdid] }],
+    archiveDevices: [[firstUdid], [firstUdid]],
   })
   const result = install('First iPhone', secondUdid)
   assert.equal(result.status, 1)
   assert.match(result.stderr, new RegExp(secondUdid))
+  assert.match(result.stderr, /connect.*Xcode/i)
+  assert.deepEqual(
+    result.calls
+      .filter(([command]) => command === 'xcodebuild')
+      .map((call) => call[1]),
+    ['archive', 'build', 'archive'],
+  )
   assert.equal(
     result.calls.some((call) => call[3] === 'install'),
     false,
   )
 })
+
+const excludedProfiles = [
+  ['another team', { team: 'U' }],
+  ['another bundle ID', { appId: 'T.example.other' }],
+  [
+    'the daily bundle ID for a dev build',
+    { appId: 'T.example.app', kind: 'dev' },
+  ],
+  ['a wildcard App ID', { appId: 'T.example.*' }],
+  ['get-task-allow is false', { getTaskAllow: false }],
+  ['an expired profile', { expiresIn: -signingMargin }],
+] as const
+for (const [label, overrides] of excludedProfiles) {
+  test(`local provisioning does not reuse a profile with ${label}`, (t) => {
+    const kind = 'kind' in overrides ? overrides.kind : 'daily'
+    const result = installFixture(t, {
+      kind,
+      localProfiles: [{ devices: [firstUdid], ...overrides }],
+    })('First iPhone')
+    assert.equal(result.status, 0, result.stderr)
+    const builds = result.calls.filter(([command]) => command === 'xcodebuild')
+    assert.deepEqual(
+      builds.map((call) => call[1]),
+      ['build', 'archive'],
+    )
+    assert.ok(builds[0]?.includes(`id=${firstUdid}`))
+  })
+}
