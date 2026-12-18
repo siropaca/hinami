@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ようこそ: スケッチ</title>
 <style>
-  :root { --s: 0.62; }
+  :root { --s: 0.62; --sd: 0.8; }
   body { margin: 0; background: #E4DED3; color: #16130F; font-family: -apple-system, "Hiragino Sans", sans-serif; }
   .page { padding: 28px 32px 80px; }
   h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
@@ -19,6 +19,12 @@
   .card h3 button { font: inherit; font-size: 12px; font-weight: 400; padding: 3px 10px; border-radius: 999px; border: 1px solid #B9B0A2; background: #F3EEE6; cursor: pointer; white-space: nowrap; flex: none; }
   .frame { width: calc(393px * var(--s)); height: calc(852px * var(--s)); border-radius: calc(55px * var(--s)); overflow: hidden; box-shadow: 0 0 0 7px #1B1916; background: #F3EEE6; }
   .frame iframe { width: 393px; height: 852px; border: 0; transform: scale(var(--s)); transform-origin: top left; display: block; }
+  .big { --s: var(--sd); }
+  .big.card { width: calc(393px * var(--sd)); }
+  .side { max-width: 460px; font-size: 13px; line-height: 1.7; color: #3A342C; }
+  .side h4 { font-size: 13.5px; margin: 0 0 4px; color: #16130F; }
+  .side ul { margin: 0 0 14px; padding-left: 1.2em; }
+  .side li { margin-bottom: 3px; }
   .verdict { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 8px; }
   .chip { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: #F3EEE6; border: 1px solid #CFC6B7; }
   .chip.ok { border-color: #8F7832; color: #6B5A22; }
@@ -36,7 +42,46 @@
 <body>
 <div class="page">
   <h1>ようこそ (使い捨てのスケッチ)</h1>
-  <p class="lead">3 回目: 説明せず、使い始めるのが楽しみになる 3 案。ロゴは最初のコマから見えます。開くと自分で動きます。</p>
+  <p class="lead">3 回目の d: 下の 3 案の良い所を 1 つに組んだ案。レビューの直す所を入れ、もう一度確かめました。開くと自分で動きます。</p>
+
+  <div class="row">
+    <div class="card big">
+      <h3><span>d. 皿に一日がたまる</span><button type="button" data-replay="r3-combo">もう一度</button></h3>
+      <div class="frame"><iframe id="r3-combo" src="concepts/r3-combo.html?bare=1" title="皿に一日がたまる案"></iframe></div>
+      <div class="verdict"><span class="chip ok">デザイナー: 直せば使える → 直した</span><span class="chip ok">利用者役: 直せば使える → 直した</span><span class="chip ok">直したあとの確かめ: 採用に近い → 残りも直した</span></div>
+      <p class="links"><a href="view.html?f=concepts/r3-combo.md">案の文</a> ・ <a href="view.html?f=round3-d-brief.md">頼む文</a></p>
+    </div>
+    <div class="side">
+      <h4>流れ (6 秒ほどで止まる)</h4>
+      <ul>
+        <li>開いたときは縦組みのロゴ。ボタンは最初から押せる (a から)</li>
+        <li>ロゴの皿がひらき、箸が手前の箸置きに置かれる。家の朝食が盛られる (a から)</li>
+        <li>喫茶の一杯だけが主役になり、朝食は小さな写真になって皿の肩に置かれる。夜は家の鮭の照り焼き。小さな写真は 2 枚まで (c から)</li>
+        <li>「最初の一品は、何にしますか？」で止まる (b から)</li>
+      </ul>
+      <h4>レビューを受けて直したこと</h4>
+      <ul>
+        <li>小さな写真の重なりを浅くし、朝食の黄身が見えるようにした</li>
+        <li>違う品の写真と名前が同時に見える瞬間をなくした</li>
+        <li>一杯を、取っ手まで見える白いカップに。最後の一品を、置いた箸で食べたくなる家の料理に</li>
+        <li>ログインを押したら、すぐ静かに止まる。新しい品は出さない</li>
+        <li>写真に触れている間だけ止まる。写真は替わらず、選ぶ操作に見えない</li>
+        <li>さらに大きな文字では、3 品を縦に並べ、読むものはスクロールの側へ</li>
+        <li>箸先を分けて、止まった箸が再生のバーに見えないように</li>
+      </ul>
+      <h4>まだ残ること</h4>
+      <ul>
+        <li>写真は仮。3 枚の光と器の余白がそろいきらない。本番は撮り下ろす</li>
+        <li>起動の画面を、横組みのロゴから縦組みに替える必要がある (今の決まりを越える)</li>
+        <li>お酒は入れていない。一杯の枠はコーヒーにし、ワインや日本酒の人は自分の一杯に置き換えて見る前提</li>
+        <li>読み上げとフォーカスの動きは、実機で確かめていない</li>
+      </ul>
+      <p>レビュー: <a href="view.html?f=reviews/round3-d-review-designer.md">クリエイティブディレクター役</a> ・ <a href="view.html?f=reviews/round3-d-review-users.md">好みの違う 6 人の利用者役</a> ・ <a href="view.html?f=reviews/round3-d-review-check.md">直したあとの確かめ</a> ・ <a href="view.html?f=reviews/round3-d-review-brief.md">レビューの頼む文</a></p>
+    </div>
+  </div>
+
+  <h2>3 回目の 3 案 (d の元になった案)</h2>
+  <p class="lead">説明せず、使い始めるのが楽しみになる 3 案。ロゴは最初のコマから見えます。</p>
 
   <div class="row">
     <div class="card">
@@ -78,9 +123,9 @@
 
   <h2>レビューが出した、まだ絵にしていない案 (3 回目)</h2>
   <ul class="past">
-    <li>d. 組み合わせ: a の迎え方 (皿がひらく) × c の記録の増え方 × b の問い。5 秒ほど。小さな写真は 2 枚まで、飛ばさずその場に置く <span class="why">(<a href="view.html?f=reviews/round3-review-designer.md">クリエイティブディレクター役の 5</a>)</span></li>
+    <li>d. 組み合わせ: a の迎え方 × c の記録の増え方 × b の問い <span class="why">… いちばん上に絵にしました (<a href="view.html?f=reviews/round3-review-designer.md">クリエイティブディレクター役の 5</a>)</span></li>
     <li>好きなところは、同じ: トーストの耳、餃子の羽根、焼きおにぎりのおこげと、焼き色の境目を同じ位置でつなぎ、自分の好みに気づく瞬間を見せる <span class="why">(同じレビューの 6)</span></li>
-    <li>飲み物だけの一杯 (喫茶の一杯、居酒屋の一杯、家で淹れた一杯) も、単独で主役になる瞬間を入れる <span class="why">(<a href="view.html?f=reviews/round3-review-users.md">利用者役の 2</a>)</span></li>
+    <li>飲み物だけの一杯 (喫茶の一杯、居酒屋の一杯、家で淹れた一杯) も、単独で主役になる瞬間を入れる <span class="why">… d に入れました (<a href="view.html?f=reviews/round3-review-users.md">利用者役の 2</a>)</span></li>
   </ul>
 
   <h2>2 回目 (見送り)</h2>
@@ -151,6 +196,8 @@
     const room = document.querySelector('.page').clientWidth
     const s = Math.max(0.42, Math.min(0.72, (room - 60 - 50) / (393 * 3)))
     document.documentElement.style.setProperty('--s', s.toFixed(3))
+    const sd = Math.max(0.5, Math.min(0.8, (room - 40) / 393 * 0.55))
+    document.documentElement.style.setProperty('--sd', sd.toFixed(3))
   }
   addEventListener('resize', fit)
   fit()

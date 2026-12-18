@@ -2,9 +2,9 @@
 
 作り手の指摘 (2026-12-18):「なんかもっとログインページは高級感がほしい」。
 
-- `index.html`: 入口。3 回目の動く 3 案 (`concepts/r3-*`) を上に並べ、その下に 2 回目の 3 案と、1 回目へのリンクを、見送った理由と一緒に置く。`view.html?f=<md>` で案の文とレビューを読める
+- `index.html`: 入口。いちばん上に 3 回目の組み合わせ d (`concepts/r3-combo.*`)、その下に 3 回目の動く 3 案 (`concepts/r3-brand`、`r3-play`、`r3-film`) を並べ、その下に 2 回目の 3 案と、1 回目へのリンクを、見送った理由と一緒に置く。`view.html?f=<md>` で案の文とレビューを読める
 - `round1.html`: 1 回目。今のようこそと、方向 a (口絵と目録)・b (三枚をひとつの作品に)。作り手「いまのデザインに引っ張られすぎている」で見送り
-- `concepts/`: 動く案と、その文。2 回目は film、demo、journey (頼む文は `round2-brief.md`)。3 回目は r3-brand、r3-play、r3-film (頼む文は `round3-brief.md`)。2 回目は、作り手「そこまで詳細な説明はいらない」「ロゴが最初は見えないから不安」で見送り
-- `reviews/`: 1 回目の頼む文 (`brief.md`)、3 人のデザイナーの案 (`idea-*.md`)、Codex のレビュー 2 本 (`review-designer.md`、`review-users.md`)。2 回目と 3 回目のレビューは `round2-review-*.md`、`round3-review-*.md`
+- `concepts/`: 動く案と、その文。2 回目は film、demo、journey (頼む文は `round2-brief.md`)。3 回目は r3-brand、r3-play、r3-film (頼む文は `round3-brief.md`) と、3 案のレビューから組んだ r3-combo (頼む文は `round3-d-brief.md`)。2 回目は、作り手「そこまで詳細な説明はいらない」「ロゴが最初は見えないから不安」で見送り
+- `reviews/`: 1 回目の頼む文 (`brief.md`)、3 人のデザイナーの案 (`idea-*.md`)、Codex のレビュー 2 本 (`review-designer.md`、`review-users.md`)。2 回目と 3 回目のレビューは `round2-review-*.md`、`round3-review-*.md`、d のレビューは `round3-d-review-*.md`
 
 レビューで外した方向: 表紙 (墨の布の本を見せる 2 案)、記帳 (ログインで日付印を押す案)、今の組みに直しだけを入れる案。理由は `reviews/` の 2 本。
