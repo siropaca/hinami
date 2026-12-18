@@ -138,6 +138,11 @@ export const copy = {
      * (「misaki@example.com でログインしました。」).
      */
     signedIn: 'でログインしました。',
+    /**
+     * The same, when signing in made a new HONOME account (the first time, or another Google
+     * account than before): 「misaki@example.com で、新しいアカウントを作成しました。」.
+     */
+    created: 'で、新しいアカウントを作成しました。',
   },
   /** The account signed in with, wherever it is shown. */
   account: {
@@ -171,10 +176,11 @@ export const copy = {
    * in again goes back to the same account; changing accounts is done from 設定's ログアウト.
    */
   expired: {
-    title: 'ログインが切れました',
+    /** Also shown on a new iPhone restored from a backup, which remembers the account. */
+    title: 'もう一度ログインしてください',
     /** The sign-in button here, in the words of Google's "Sign in with Google". */
     google: 'Google でログイン',
-    body: '記録はなくなっていません。前と同じ Google のアカウントで、もう一度ログインしてください。',
+    body: '記録はなくなっていません。前と同じ Google のアカウントを選んでください。',
     account: 'ログインしていたアカウント',
     /** Another account than the earlier one was chosen on Google's page. */
     otherTitle: '前と違うアカウントです',
@@ -258,7 +264,11 @@ export const copy = {
         },
         crashes: {
           heading: 'アプリが落ちたときの記録',
-          body: 'アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを預かります。不具合を直すのに使います。',
+          body: 'アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを、アカウントと結び付けて預かります。不具合を直すのに使います。',
+        },
+        server: {
+          heading: 'サーバーの記録',
+          body: 'HONOME のサーバーとやり取りした時刻と、IP アドレスを預かります。不具合や不正なアクセスを調べるのに使います。',
         },
         later: { part: '記録を始めたら預かるもの' },
         records: {

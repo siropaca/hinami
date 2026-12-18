@@ -38,11 +38,12 @@ export interface BarsProps {
  */
 export function Bars({ active, onSelect }: BarsProps) {
   const screen = useScreen()
-  const { signedInAs } = useSession()
+  const { signedInAs, created } = useSession()
+  const said = created ? copy.signIn.created : copy.signIn.signedIn
   const notice: StripNotice | undefined = signedInAs
     ? {
-        text: `${breakableEmail(shortEmail(signedInAs))} ${copy.signIn.signedIn}`,
-        label: `${signedInAs} ${copy.signIn.signedIn}`,
+        text: `${breakableEmail(shortEmail(signedInAs))} ${said}`,
+        label: `${signedInAs} ${said}`,
       }
     : undefined
   const strip = stripFrame(screen)

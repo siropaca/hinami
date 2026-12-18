@@ -137,7 +137,7 @@ export function ExpiredScreen({ initial }: { readonly initial: ExpiredState }) {
   useEffect(() => {
     if (step !== 'signing-in' || !moving) return
     const timer = setTimeout(() => {
-      signIn(previous)
+      signIn(previous, true)
       router.replace('/')
     }, signInMs)
     return () => clearTimeout(timer)

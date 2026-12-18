@@ -51,7 +51,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録はなくなっていません。前と同じ Google のアカウントで、もう一度ログインしてください。"
+            "value" : "記録はなくなっていません。前と同じ Google のアカウントを選んでください。"
           }
         }
       }
@@ -139,7 +139,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログインが切れました"
+            "value" : "もう一度ログインしてください"
           }
         }
       }
@@ -249,7 +249,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを預かります。不具合を直すのに使います。"
+            "value" : "アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを、アカウントと結び付けて預かります。不具合を直すのに使います。"
           }
         }
       }
@@ -371,6 +371,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記録したもの"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.server.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HONOME のサーバーとやり取りした時刻と、IP アドレスを預かります。不具合や不正なアクセスを調べるのに使います。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.server.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーの記録"
           }
         }
       }
@@ -745,6 +767,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アカウントを選び直す"
+          }
+        }
+      }
+    },
+    "signIn.created" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "で、新しいアカウントを作成しました。"
           }
         }
       }
