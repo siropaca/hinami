@@ -57,7 +57,7 @@
 - メールアドレスの出し方: 設定、アカウント、ログインしている間、ログインが切れた、前と違うアカウントでは、全部を出して切らない。折り返すときは、まず @ の前で折り、それでも収まらないときだけ文字の途中で折る (`account-long-email`)。帯の知らせだけは 2 行に収めるため、28 字を超えるアドレスは、@ の前の名前の途中を「…」にし、@ からあとを残す。読み上げはどこでも全部を読む
 - Google のボタン (PM が決めた): ようこそは「Google で続ける」、ログインが切れたの入り直しは「Google でログイン」。本番は Google の配る素材 (G の印) を使い、書体と G の形を最新のブランドの決まりに合わせる ([Sign in with Google のブランドの決まり](https://developers.google.com/identity/branding-guidelines))。モックの G と書体は代わり。文字を大きくしても、G とボタンの形の比率を決まりから外さない
 - Apple のボタン (作り手の判断、2026-12-18、「最初からappleログインのボタンもおいておいて。押しても何も起こらない」):
-  - ようこそに、Google のボタンの上に、同じ大きさ・同じ目立ち方で置く。文は OS の「Appleで続ける」(Sign in with Apple の「続ける」の形)。明るい紙面は黒、暗い紙面は白。並べる順は両社の決まりが決めていないので、Apple が 2019 年に上に置くよう頼んだ経緯と、iPhone の利用者はみな Apple のアカウントを持っていることから、Apple を上にした ([Apple の Human Interface Guidelines の Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple))
+  - ようこそに、Google のボタンの下に、同じ大きさ・同じ目立ち方で置く (Google が上。作り手の判断、2026-12-18、「google ログインの方を上にして」。並べる順は、両社のいまの決まりが決めていない。[Apple の Human Interface Guidelines の Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple))。文は OS の「Appleで続ける」(Sign in with Apple の「続ける」の形)。明るい紙面は黒、暗い紙面は白
   - Google のボタンは、黒い Apple のボタンと目立ち方をそろえるため、明るい紙面ではダークのテーマ、暗い紙面ではライトのテーマにする (Google の決まりの「少なくとも同じ目立ち方」)
   - 段 22 で動くようになるまでは、押しても何も起きない。知らせも出さない。読み上げは「Appleで続ける、ボタン」のまま
   - ログインが切れた、前と違うアカウントの画面には置かない。前のアカウントのログインの仕方 (段 1 では Google だけ) のボタンだけを出す

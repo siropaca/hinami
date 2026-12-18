@@ -106,7 +106,7 @@ const foldClearance = 12
  * that showed the logo. What it is about is the sample day and the three lines on what HONOME
  * does, which keep within the page without scrolling on an iPhone 16 and across a book; the
  * title over them is small. Its top scrolls (the title, the sample day, the three lines); its
- * foot stays (one line over the buttons, Sign in with Apple and 「Google で続ける」, the same
+ * foot stays (one line over the buttons, 「Google で続ける」 over Sign in with Apple, the same
  * size, and one consent under both; FootedPage). The line over the buttons is always one: what
  * just happened when there is a note (did not go through, ログアウト), else why it signs in with
  * an account; two never stack, so the three lines keep in view. It covers the whole screen and

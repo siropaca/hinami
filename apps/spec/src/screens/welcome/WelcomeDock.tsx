@@ -57,11 +57,10 @@ export function SigningIn({ email }: { readonly email: string }) {
 
 /**
  * The parts of the foot of a page that signs in (FootedPage), for its state: over the buttons,
- * what just happened; the buttons (Sign in with Apple over Google's, the same size; Apple first,
- * as Apple asked when it brought the button out, and Google asks only for the same weight), the
- * wheel, or 「もう一度試す」 with 「アカウントを選び直す」; under the buttons, one consent for
- * both when they may make an account. Sign in with Apple does nothing until stage 22, so it has
- * no failures of its own.
+ * what just happened; the buttons (Google's over Sign in with Apple, the same size; Google first
+ * is the maker's call, 作り手の判断 2026-12-18), the wheel, or 「もう一度試す」 with
+ * 「アカウントを選び直す」; under the buttons, one consent for both when they may make an
+ * account. Sign in with Apple does nothing until stage 22, so it has no failures of its own.
  * @param state - What the foot shows.
  * @param options - Google's button's words, whether Apple's is with it, whether the consent goes
  * under them, and what pressing does.
@@ -72,7 +71,7 @@ export function signInFoot(
   options: {
     readonly label: string
     /**
-     * Whether Sign in with Apple is offered over Google's button (ようこそ; a page signing in
+     * Whether Sign in with Apple is offered under Google's button (ようこそ; a page signing in
      * again offers only the way signed in with before).
      */
     readonly apple: boolean
@@ -105,8 +104,8 @@ export function signInFoot(
     near: state.note ? <SignInNote text={state.note} /> : undefined,
     buttons: options.apple ? (
       <ButtonStack>
-        <AppleSignInButton />
         {google}
+        <AppleSignInButton />
       </ButtonStack>
     ) : (
       google
