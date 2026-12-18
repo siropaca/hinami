@@ -231,6 +231,7 @@ export function ExpiredScreen({ initial }: { readonly initial: ExpiredState }) {
   const dock = dockOf(look, previous)
   const foot = signInFoot(dock, {
     label: copy.expired.google,
+    apple: false,
     consent: false,
     onGoogle: () => ask(look),
     onRetry: () => {

@@ -11,6 +11,7 @@ import type { FootedPageProps } from '../../components/FootedPage'
 import { GoogleButton } from '../../components/Google'
 import { Spinner } from '../../components/Spinner'
 import { Text } from '../../components/Text'
+import { AppleSignInButton } from '../../frame/AppleButton'
 import { useSpace } from '../../theme/theme'
 import { SignInNote } from './parts'
 
@@ -55,17 +56,26 @@ export function SigningIn({ email }: { readonly email: string }) {
 }
 
 /**
- * The parts of the foot of a page that signs in (FootedPage), for its state: over the button,
- * what just happened; the button, the wheel, or 「もう一度試す」 with 「アカウントを選び直す」;
- * under the button, the consent when the button may make an account.
+ * The parts of the foot of a page that signs in (FootedPage), for its state: over the buttons,
+ * what just happened; the buttons (Sign in with Apple over Google's, the same size; Apple first,
+ * as Apple asked when it brought the button out, and Google asks only for the same weight), the
+ * wheel, or 「もう一度試す」 with 「アカウントを選び直す」; under the buttons, one consent for
+ * both when they may make an account. Sign in with Apple does nothing until stage 22, so it has
+ * no failures of its own.
  * @param state - What the foot shows.
- * @param options - The button's words, whether the consent goes under it, and what pressing does.
+ * @param options - Google's button's words, whether Apple's is with it, whether the consent goes
+ * under them, and what pressing does.
  * @returns The foot's parts.
  */
 export function signInFoot(
   state: DockState,
   options: {
     readonly label: string
+    /**
+     * Whether Sign in with Apple is offered over Google's button (ようこそ; a page signing in
+     * again offers only the way signed in with before).
+     */
+    readonly apple: boolean
     readonly consent: boolean
     readonly onGoogle?: () => void
     readonly onRetry?: () => void
@@ -88,9 +98,19 @@ export function signInFoot(
         </ButtonStack>
       ),
     }
+  const google = (
+    <GoogleButton label={options.label} onPress={options.onGoogle} />
+  )
   return {
     near: state.note ? <SignInNote text={state.note} /> : undefined,
-    buttons: <GoogleButton label={options.label} onPress={options.onGoogle} />,
+    buttons: options.apple ? (
+      <ButtonStack>
+        <AppleSignInButton />
+        {google}
+      </ButtonStack>
+    ) : (
+      google
+    ),
     after: options.consent ? (
       <Consent onOpen={options.onOpen} align="left" />
     ) : undefined,

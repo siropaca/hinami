@@ -36,6 +36,8 @@ export function useLargeText(): boolean {
 export interface FootedPageProps {
   /** What the page says, scrolling. */
   readonly children: ReactNode
+  /** Read first over the buttons: what they are for (why signing in). */
+  readonly lead?: ReactNode
   /** Read just over the buttons: what just happened, the account the buttons are for. */
   readonly near?: ReactNode
   /** What is pressed, held at the bottom of the page. */
@@ -53,15 +55,17 @@ export interface FootedPageProps {
 /**
  * A page whose buttons are held at its bottom while what it says scrolls over them (ようこそ,
  * ログインが切れました, the update screen). At the usual text sizes the words that go with the
- * buttons stay with them at the foot (what happened over them, the consent under them). At the
- * accessibility sizes only the buttons stay, and those words go to the end of the scrolling
- * part, just over the buttons, so the foot never takes the page: the page is then scrolled to
- * its end when something just happened, so it is seen. When even the buttons alone would take
+ * buttons stay with them at the foot (what they are for and what just happened over them, the
+ * consent under them). At the accessibility sizes only the buttons stay, and those words go to
+ * the end of the scrolling part, just over the buttons (what they are for first, what happened
+ * last, nearest them), so the foot never takes the page: the page is then scrolled to its end
+ * when something just happened, so it is seen. When even the buttons alone would take
  * too much of the page, they go to the end too, and the whole page scrolls. When the page runs
  * under the foot, a hairline marks where it goes on.
  */
 export function FootedPage({
   children,
+  lead,
   near,
   buttons,
   after,
@@ -91,7 +95,7 @@ export function FootedPage({
   ) : null
   const footHeld = buttonsInScroll
     ? false
-    : Boolean(buttons || (!wordsInScroll && (near || after)))
+    : Boolean(buttons || (!wordsInScroll && (lead || near || after)))
   return (
     <View
       style={{ flex: 1 }}
@@ -118,11 +122,12 @@ export function FootedPage({
       >
         <View style={{ width: column, gap: s('space4') }}>
           {children}
-          {wordsInScroll && (near || after || buttonsInScroll) ? (
+          {wordsInScroll && (lead || near || after || buttonsInScroll) ? (
             <View style={{ gap: s('space3'), marginTop: s('space2') }}>
+              {lead}
+              {after}
               {near}
               {buttonsInScroll ? measured : null}
-              {after}
             </View>
           ) : null}
         </View>
@@ -143,6 +148,7 @@ export function FootedPage({
               gap: s('space3'),
             }}
           >
+            {wordsInScroll ? null : lead}
             {wordsInScroll ? null : near}
             {measured}
             {wordsInScroll ? null : after}

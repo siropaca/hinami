@@ -183,7 +183,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Google がアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。"
+            "value" : "ログインした Apple か Google のアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。"
           }
         }
       }
@@ -469,7 +469,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Google のアカウントでログインして使います。1つの Google のアカウントに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。"
+            "value" : "Apple か Google のアカウントでログインして使います。ログインしたアカウントごとに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。"
           }
         }
       }
@@ -854,7 +854,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログアウトしました。同じアカウントなら記録が戻り、別のアカウントも選べます。"
+            "value" : "ログアウトしました。別のアカウントでもログインできます。"
           }
         }
       }
@@ -1145,17 +1145,6 @@
         }
       }
     },
-    "welcome.pageNote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "食べたものも、飲んだものも、同じページに並びます。"
-          }
-        }
-      }
-    },
     "welcome.sample.morning.name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1272,7 +1261,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "機種を変えても、同じ Google のアカウントでログインすると、記録が戻ります。"
+            "value" : "機種を変えても、同じアカウントなら記録が戻ります。"
           }
         }
       }

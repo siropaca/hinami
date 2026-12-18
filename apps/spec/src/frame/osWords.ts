@@ -18,6 +18,14 @@ export const osWords = {
     cancel: 'キャンセル',
     host: 'accounts.google.com',
   },
+  /**
+   * The words of iOS's Sign in with Apple button (SignInWithAppleButton, the "continue" title),
+   * written by the OS in the device's language. Japanese as Apple's own button shows it
+   * (appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ja_JP/appleid.auth.js, "continue").
+   */
+  appleButton: {
+    continue: 'Appleで続ける',
+  },
   /** Google's account chooser. */
   google: {
     brand: 'Google でログイン',

@@ -12,8 +12,9 @@ import { clockTime, sampleDay } from '../../mock/welcome'
 import { useSpace } from '../../theme/theme'
 
 /**
- * The title of ようこそ: the symbol 皿と箸 drawing itself, the wordmark and the tagline, read
- * out once as the page's heading.
+ * The title of ようこそ: the symbol 皿と箸 drawing itself, the wordmark and the tagline (half
+ * the wordmark's height under it, docs/design/logo "添える言葉"), read out once as the page's
+ * heading.
  */
 export function WelcomeTitle({
   symbol,
@@ -36,7 +37,7 @@ export function WelcomeTitle({
       <View style={{ marginTop: s('space2') }}>
         <Wordmark height={wordmark} />
       </View>
-      <View style={{ marginTop: s('space2') }}>
+      <View style={{ marginTop: Math.round(wordmark / 2) }}>
         <Tagline />
       </View>
     </View>
@@ -51,7 +52,8 @@ const listPrintMax = 112
 
 /**
  * The sample day: three square prints, morning to night, with the time, the dish and the place
- * set lightly with each (onboarding.md "ようこそ"). Side by side under the prints; one under
+ * set lightly with each (onboarding.md "ようこそ"). The coffee, the ramen and the wine on one
+ * page say themselves that what is eaten and what is drunk go together, so no line says it. Side by side under the prints; one under
  * another with the words at the right of each print when the text is large, so a time is never
  * broken. Given a height, the prints shrink so the whole block keeps within it (above the fold
  * of the iPhone Duo held upright). Each print is read out as one line.
@@ -85,12 +87,7 @@ export function SampleDay({
         if (!list) setRest(Math.round(e.nativeEvent.layout.height - side))
       }}
     >
-      <View style={{ gap: s('space1') }}>
-        <Text variant="name">{copy.welcome.pageHeading}</Text>
-        <Text variant="footnote" color="inkSecondary">
-          {copy.welcome.pageNote}
-        </Text>
-      </View>
+      <Text variant="name">{copy.welcome.pageHeading}</Text>
       <View
         style={{
           flexDirection: list ? 'column' : 'row',
@@ -140,7 +137,7 @@ export function SampleDay({
   )
 }
 
-/** What HONOME does, in three lines, and why it signs in with Google. */
+/** What HONOME does, in three lines. */
 export function WhatItDoes() {
   const s = useSpace()
   const lines = [
@@ -155,13 +152,6 @@ export function WhatItDoes() {
           {line}
         </Text>
       ))}
-      <Text
-        variant="footnote"
-        color="inkSecondary"
-        style={{ marginTop: s('space1') }}
-      >
-        {copy.welcome.why}
-      </Text>
     </View>
   )
 }

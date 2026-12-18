@@ -2,11 +2,12 @@ import { copy } from '@honome/copy'
 import { screenMargin } from '@honome/design'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import type { LegalDoc } from '../../components/Consent'
 import { FootedPage, useLargeText } from '../../components/FootedPage'
 import { useReadableWidth } from '../../components/measure'
 import { Rule } from '../../components/Rule'
+import { Text } from '../../components/Text'
 import {
   GooglePageStandIn,
   SignInAlertStandIn,
@@ -87,18 +88,34 @@ export function dockOf(state: string, account: MockAccount): DockState {
   return { kind: 'button', note }
 }
 
+/**
+ * The title on a narrow page: as large as a page's title, not a cover's. The launch screen just
+ * before showed the logo, so ようこそ gives its room to what it says: the sample day and the
+ * three lines. Across a book the title is the left page, the cover.
+ */
+const narrowTitle = { symbol: 40, wordmark: 22 } as const
+
+/** The title on the left page of a book, its cover (扉). */
+const coverTitle = { symbol: 96, wordmark: 34 } as const
+
 /** Below the fold of the iPhone Duo held upright, the sample day keeps this far above it. */
 const foldClearance = 12
 
 /**
- * ようこそ (onboarding.md): the one page shown before signing in. Its top scrolls (the title,
- * the sample day, what HONOME does and why it signs in with Google); its foot stays (「Google で
- * 続ける」 and the consent; FootedPage). It covers the whole screen and cannot be closed.
- * Pressing the button goes through the OS's alert and Google's page to signing in, then to the
- * tabs, where the strip says which account was signed in with. On the iPhone Duo opened like a
- * book, the left page is the cover (扉) where the symbol draws itself, and the right page is
- * this page without its title (layouts.md "本の形"). Held upright, the sample day keeps above
- * the fold.
+ * ようこそ (onboarding.md): the one page shown before signing in, just after the launch screen
+ * that showed the logo. What it is about is the sample day and the three lines on what HONOME
+ * does, which keep within the page without scrolling on an iPhone 16 and across a book; the
+ * title over them is small. Its top scrolls (the title, the sample day, the three lines); its
+ * foot stays (one line over the buttons, Sign in with Apple and 「Google で続ける」, the same
+ * size, and one consent under both; FootedPage). The line over the buttons is always one: what
+ * just happened when there is a note (did not go through, ログアウト), else why it signs in with
+ * an account; two never stack, so the three lines keep in view. It covers the whole screen and
+ * cannot be closed. Pressing Google's button goes through the OS's alert and Google's page to
+ * signing in, then to the tabs, where the strip says which account was signed in with; Apple's
+ * does nothing until stage 22. On the iPhone Duo opened like a book, the left page is the cover
+ * (扉): the symbol drawing itself and, under the title, what HONOME does, as a book's cover says
+ * what it is; the right page is ある日のページ, the kind of page HONOME makes, with the way in
+ * under it (layouts.md "本の形"). Held upright, the sample day keeps above the fold.
  */
 export function WelcomeScreen({ initial }: { readonly initial: WelcomeState }) {
   const router = useRouter()
@@ -143,8 +160,10 @@ export function WelcomeScreen({ initial }: { readonly initial: WelcomeState }) {
       : state === 'ask' || state === 'google'
         ? 'default'
         : state
-  const foot = signInFoot(dockOf(footLook, account), {
+  const dock = dockOf(footLook, account)
+  const foot = signInFoot(dock, {
     label: copy.welcome.google,
+    apple: true,
     consent: true,
     onGoogle: () => setState('ask'),
     onRetry: () => {
@@ -164,19 +183,32 @@ export function WelcomeScreen({ initial }: { readonly initial: WelcomeState }) {
   return (
     <View style={{ flex: 1 }}>
       {pages ? (
-        <View
+        <ScrollView
           style={{
             position: 'absolute',
             top: 0,
             bottom: 0,
             left: pages.left.left,
             width: pages.left.width,
-            alignItems: 'center',
-            justifyContent: 'center',
           }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingVertical: screen.top + s('space6'),
+            paddingHorizontal: screenMargin + s('space4'),
+            gap: s('space8'),
+          }}
+          showsVerticalScrollIndicator={false}
         >
-          <WelcomeTitle symbol={120} wordmark={40} />
-        </View>
+          <WelcomeTitle
+            symbol={coverTitle.symbol}
+            wordmark={coverTitle.wordmark}
+          />
+          <View style={{ alignSelf: 'stretch' }}>
+            <WhatItDoes />
+          </View>
+        </ScrollView>
       ) : null}
       <View
         style={{
@@ -188,9 +220,24 @@ export function WelcomeScreen({ initial }: { readonly initial: WelcomeState }) {
           paddingHorizontal: screenMargin,
         }}
       >
-        <FootedPage column={column} top={top} {...foot}>
-          {pages ? null : <WelcomeTitle symbol={56} wordmark={28} />}
-          {pages ? null : <Rule />}
+        <FootedPage
+          column={column}
+          top={top}
+          lead={
+            dock.kind === 'button' && dock.note === undefined ? (
+              <Text variant="footnote" color="inkSecondary">
+                {copy.welcome.why}
+              </Text>
+            ) : undefined
+          }
+          {...foot}
+        >
+          {pages ? null : (
+            <WelcomeTitle
+              symbol={narrowTitle.symbol}
+              wordmark={narrowTitle.wordmark}
+            />
+          )}
           <View onLayout={(e) => setSampleTop(e.nativeEvent.layout.y)}>
             <SampleDay
               width={column}
@@ -198,8 +245,8 @@ export function WelcomeScreen({ initial }: { readonly initial: WelcomeState }) {
               height={fold ? sampleHeight : undefined}
             />
           </View>
-          <Rule />
-          <WhatItDoes />
+          {pages ? null : <Rule />}
+          {pages ? null : <WhatItDoes />}
         </FootedPage>
       </View>
       {state === 'ask' ? (

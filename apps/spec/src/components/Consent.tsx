@@ -7,7 +7,7 @@ import { Text } from './Text'
 export type LegalDoc = 'terms' | 'privacy'
 
 /**
- * The consent under 「Google で続ける」 (onboarding.md "同意"): signing in is agreeing to 利用規約
+ * The consent under the sign-in buttons, one for both (onboarding.md "同意"): signing in is agreeing to 利用規約
  * and プライバシーポリシー, photos go to an AI to judge their kind, and it can be stopped in 設定.
  * The two names are links in gold (patterns.md "リンク") that open the documents in the app,
  * with a thin underline so they are told from the words around them on the dark paper too.

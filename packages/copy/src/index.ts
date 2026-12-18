@@ -67,7 +67,6 @@ export const copy = {
     /** The title (the logo and the tagline), read out as one heading. */
     title: 'ほのめ、味の記録帳',
     pageHeading: 'ある日のページ',
-    pageNote: '食べたものも、飲んだものも、同じページに並びます。',
     /**
      * The three prints of the sample day, morning to night: when, what and where. Named as
      * finely as a record can be, the coffee and the ramen as much as the wine.
@@ -87,11 +86,11 @@ export const copy = {
       taste: '好みの順に、種類ごとに並んでいきます。',
       book: '使うほど、好みに詳しい一冊になります。',
     },
-    /** Why the account is a Google one, before the button. */
-    why: '機種を変えても、同じ Google のアカウントでログインすると、記録が戻ります。',
+    /** Why signing in with an account, just over the buttons (Apple's and Google's alike). */
+    why: '機種を変えても、同じアカウントなら記録が戻ります。',
     /**
-     * The sign-in button, in the words Google's branding guidelines allow ("Continue with
-     * Google", localized).
+     * Google's sign-in button, in the words Google's branding guidelines allow ("Continue with
+     * Google", localized). The Sign in with Apple button over it has the OS's own words.
      */
     google: 'Google で続ける',
     /**
@@ -130,17 +129,19 @@ export const copy = {
     /** HONOME's server did not answer. */
     serverDown:
       'HONOME のサーバーにつながりません。少し時間をおいて、もう一度お試しください。',
-    /** Back on ようこそ after ログアウト. */
-    signedOut:
-      'ログアウトしました。同じアカウントなら記録が戻り、別のアカウントも選べます。',
+    /**
+     * Back on ようこそ after ログアウト, under the line over the buttons that says the same
+     * account brings the records back.
+     */
+    signedOut: 'ログアウトしました。別のアカウントでもログインできます。',
     /**
      * いまの食事の帯, for a beat after signing in, after the address signed in with
      * (「misaki@example.com でログインしました。」).
      */
     signedIn: 'でログインしました。',
     /**
-     * The same, when signing in made a new HONOME account (the first time, or another Google
-     * account than before): 「misaki@example.com で、新しいアカウントを作成しました。」.
+     * The same, when signing in made a new HONOME account (the first time, or another account
+     * than before): 「misaki@example.com で、新しいアカウントを作成しました。」.
      */
     created: 'で、新しいアカウントを作成しました。',
   },
@@ -231,7 +232,7 @@ export const copy = {
         },
         account: {
           heading: 'アカウント',
-          body: 'Google のアカウントでログインして使います。1つの Google のアカウントに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。',
+          body: 'Apple か Google のアカウントでログインして使います。ログインしたアカウントごとに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。',
         },
         records: {
           heading: '記録',
@@ -256,7 +257,7 @@ export const copy = {
         now: { part: 'いま預かるもの' },
         account: {
           heading: 'アカウント',
-          body: 'Google がアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。',
+          body: 'ログインした Apple か Google のアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。',
         },
         consent: {
           heading: '同意の記録',
