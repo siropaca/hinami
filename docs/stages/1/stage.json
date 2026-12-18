@@ -98,13 +98,240 @@
     "requests": []
   },
   "mock": {
-    "status": "doing",
+    "status": "review",
     "ok": "",
-    "base": "",
-    "url": "",
-    "commit": "",
-    "groups": [],
-    "asks": [],
+    "base": "http://localhost:8082",
+    "url": "http://localhost:8082",
+    "commit": "96f160a",
+    "groups": [
+      {
+        "title": "ようこそと同意",
+        "shots": [
+          {
+            "id": "welcome-default",
+            "path": "/welcome",
+            "caption": "はじめて開いたときのようこそ"
+          },
+          {
+            "id": "welcome-terms",
+            "path": "/welcome/terms",
+            "caption": "利用規約の仮の版"
+          },
+          {
+            "id": "welcome-privacy",
+            "path": "/welcome/privacy",
+            "caption": "プライバシーポリシーの仮の版"
+          }
+        ]
+      },
+      {
+        "title": "ログインの流れ",
+        "shots": [
+          {
+            "id": "welcome-google",
+            "path": "/welcome/google",
+            "caption": "Google のアカウントを選ぶページ"
+          },
+          {
+            "id": "welcome-signing-in",
+            "path": "/welcome/signing-in",
+            "caption": "ログインしている間",
+            "tags": ["読み込み中"]
+          },
+          {
+            "id": "days-signed-in",
+            "path": "/signed-in",
+            "caption": "ログインしたあとの日々 (帯にアドレス)"
+          }
+        ]
+      },
+      {
+        "title": "設定のアカウント",
+        "shots": [
+          {
+            "id": "settings-default",
+            "path": "/settings",
+            "caption": "設定 (アカウントの節だけ)"
+          },
+          {
+            "id": "account-default",
+            "path": "/settings/account",
+            "caption": "アカウント"
+          },
+          {
+            "id": "account-sign-out",
+            "path": "/settings/account/sign-out",
+            "caption": "ログアウトの確かめ"
+          },
+          {
+            "id": "welcome-signed-out",
+            "path": "/welcome/signed-out",
+            "caption": "ログアウトしたあとのようこそ"
+          },
+          {
+            "id": "account-long-email",
+            "path": "/settings/account/long-email",
+            "caption": "長いメールアドレス"
+          }
+        ]
+      },
+      {
+        "title": "うまくいかないとき",
+        "shots": [
+          {
+            "id": "welcome-cancelled",
+            "path": "/welcome/cancelled",
+            "caption": "OS の確かめか Google のページでキャンセルした",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "welcome-failed",
+            "path": "/welcome/failed",
+            "caption": "Google でログインできなかった",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "welcome-offline",
+            "path": "/welcome/offline",
+            "caption": "インターネットにつながっていない",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "welcome-lost-connection",
+            "path": "/welcome/lost-connection",
+            "caption": "ログインの途中で接続が切れた",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "welcome-server-down",
+            "path": "/welcome/server-down",
+            "caption": "サーバーにつながらない",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "expired-default",
+            "path": "/expired",
+            "caption": "ログインが切れた",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "expired-offline",
+            "path": "/expired/offline",
+            "caption": "入り直しでインターネットにつながっていない",
+            "tags": ["エラー"]
+          },
+          {
+            "id": "expired-other-account",
+            "path": "/expired/other-account",
+            "caption": "入り直しで前と違うアカウントを選んだ",
+            "tags": ["エラー"]
+          }
+        ]
+      },
+      {
+        "title": "古い版",
+        "shots": [
+          {
+            "id": "update-default",
+            "path": "/update",
+            "caption": "古い版 (App Store から入れた版)"
+          },
+          {
+            "id": "update-direct",
+            "path": "/update/direct",
+            "caption": "古い版 (直接入れた版)"
+          }
+        ]
+      },
+      {
+        "title": "見え方",
+        "shots": [
+          {
+            "id": "welcome-dark",
+            "path": "/welcome?theme=dark",
+            "caption": "暗い紙面のようこそ",
+            "tags": ["暗い"],
+            "theme": "dark"
+          },
+          {
+            "id": "welcome-se-ax5",
+            "path": "/welcome?device=se&text=ax5",
+            "caption": "SE でいちばん大きな文字のようこそ",
+            "tags": ["SE", "大きな文字"],
+            "device": "se"
+          },
+          {
+            "id": "account-ax3",
+            "path": "/settings/account?text=ax3",
+            "caption": "大きな文字のアカウント",
+            "tags": ["大きな文字"]
+          },
+          {
+            "id": "expired-other-account-se-ax3",
+            "path": "/expired/other-account?device=se&text=ax3",
+            "caption": "SE で大きな文字の、前と違うアカウント",
+            "tags": ["SE", "大きな文字", "エラー"],
+            "device": "se"
+          },
+          {
+            "id": "settings-duo-outer",
+            "path": "/settings?device=duo-outer",
+            "caption": "Duo の外の画面の設定",
+            "tags": ["Duo"],
+            "device": "duo-outer"
+          },
+          {
+            "id": "welcome-duo-open",
+            "path": "/welcome?device=duo-open",
+            "caption": "開いた Duo (縦) のようこそ",
+            "tags": ["Duo"],
+            "device": "duo-open"
+          },
+          {
+            "id": "welcome-duo-book",
+            "path": "/welcome?device=duo-book",
+            "caption": "開いた Duo (横) のようこそ",
+            "tags": ["Duo"],
+            "device": "duo-book"
+          },
+          {
+            "id": "account-duo-book",
+            "path": "/settings/account?device=duo-book",
+            "caption": "開いた Duo (横) の設定とアカウント",
+            "tags": ["Duo"],
+            "device": "duo-book"
+          },
+          {
+            "id": "expired-duo-book",
+            "path": "/expired?device=duo-book",
+            "caption": "開いた Duo (横) のログインが切れた",
+            "tags": ["Duo", "エラー"],
+            "device": "duo-book"
+          }
+        ]
+      }
+    ],
+    "asks": [
+      {
+        "q": "ようこその同意の文にある「設定で止められます。」と、止めるスイッチを設定に入れる段がずれています。写真を AI に送り始めるのは段 9、設定がそろうのは段 20 です。段 1 では写真を送らないので、いまはずれが出ません。どうしますか？",
+        "options": [
+          {
+            "key": "a",
+            "text": "段 9 で写真を AI に送り始めるときに、止めるスイッチも設定に入れる。同意の文は今のまま"
+          },
+          {
+            "key": "b",
+            "text": "段 9 から段 20 までは、同意の文から「設定で止められます。」を外す。段 20 で戻し、同意を聞き直す"
+          },
+          {
+            "key": "c",
+            "text": "このまま。段 9 から段 20 までは止められないと承知して進める"
+          }
+        ],
+        "pick": "a",
+        "answer": ""
+      }
+    ],
     "requests": []
   },
   "tech": {
