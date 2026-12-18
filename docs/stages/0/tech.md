@@ -32,6 +32,7 @@
   - タブバーの高さを変える公開の手段はない。iOS 27.3 の SDK のヘッダで、UIKit の `UITabBar` にあるのは項目の並べ方 (`itemPositioning`、`itemWidth`、`itemSpacing`) だけで、SwiftUI の `TabView` にも高さの指定はなかった
   - 画面の下の端から帯の上の端までは、16 Pro の大きさで、OS が 139pt (下の余白 21 + タブバー 62 + 間 8 + 帯 48)、モックが 142pt (22 + 54 + 12 + 54) で、写真の見える広さはほとんど変わらない。違うのは、2 つの高さがそろわないこと、左右の余白 (21pt と 16pt)、＋ の大きさ (帯の高さ − 12 で、42pt から 36pt (約 6mm) になる。押せる広さは 44pt (約 7mm) に広げる)
   - 作り手が a を選んだ (2026-12-16)。仕様のモックのタブバーと帯を、この OS の値に合わせた (`barLayout.ts`)。タブの記号の大きさは、カスタムシンボルの描き方で、モックの大きさ (24 の方眼) に合わせる。試しのアプリでは、記号が一回り大きく出た
+  - 実機で、作り手が帯とタブバーの間 (16 Pro) と帯の幅 (閉じた Duo は短い、開いた Duo は長い) を指摘した。SwiftUI (`tabViewBottomAccessory` と `tabViewBottomAccessoryPlacement`) にも UIKit (`UITabAccessory`) にも、間と幅を変える公開の手段はない (iOS 27.3 の SDK で確かめた)。帯を自前で組めば直せるが、作り手は標準の部品のままにすると決めた (2026-12-18)
   - OS の部品なので、OS の更新でガラスの見た目や寸法が変わることがある。そのときはモックの値を OS に合わせる (下の「失敗と境目」)
 
 - **帯**: 帯の文は読み上げから外し (`accessibilityHidden`)、＋ のボタンにラベル「記録する」とヒントを付ける。＋ は押しても何もせず、触感も付けない。帯の高さは文字を大きくしても 48pt のまま。帯の文字は、拡大を 1.25 倍で頭打ちにする決まり (モックの `stripTextCap`、[`ux/navigation.md`](../../ux/navigation.md)) を守る。`HONOMEDesign` に、`UIFontMetrics.scaledValue(for:)` で大きくした値を、元の値 × 上限 (`maxScale`) と置き場の上限 (`placeCap`) で頭打ちにする仕組み (`TextScaling.swift`、`textStyle(_:placeCap:leading:)`) を置き、帯の文字に使う。上限なしで試すと、「文字を大きく」(1.35 倍) で文が 2 行で収まり、AX5 では「…」で切れた

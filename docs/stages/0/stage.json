@@ -3,7 +3,7 @@
   "title": "骨組み",
   "goal": "タブといまの食事の帯が出るだけの殻を、作り手の iPhone 16 Pro と Duo に入れます。これからの段で作った版を、作り手の iPhone に入れて試せるようになります。",
   "phase": "device",
-  "note": "開いた Duo の帯の幅は、段 2 で直します。帯は iPhone の標準の部品で、幅は OS がタブバーと同じに決めているため、帯に写真や店の名前が入る段 2 で、中身と一緒に幅と作り方を決めます。",
+  "note": "",
   "artifact": "https://claude.ai/artifact/DT1rmXWWUd3aiM5qJa5uGA",
   "scope": {
     "status": "ok",
@@ -450,7 +450,12 @@
         "note": ""
       }
     ],
-    "issues": [],
+    "issues": [
+      {
+        "text": "iPhone 16 Pro で帯とタブバーの間が狭い。閉じた Duo の帯が短く、開いた Duo の帯が長い",
+        "next": "帯は iPhone の標準の部品のままにし、間と幅は OS に任せる (作り手の判断、2026-12-18)。HONOME で帯を作れば直せるが、Duo で帯の置き場が変わるときの動きやガラスの見た目を自分で持つことになるため"
+      }
+    ],
     "asks": [],
     "requests": [
       {
