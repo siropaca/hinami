@@ -2,12 +2,12 @@
   "stage": 1,
   "title": "ログインとアカウント",
   "goal": "Google でログインして、タブの画面を開けるようになります。作ったアカウントは、段 2 から入る記録と一緒に、公開の版までそのまま使えます。",
-  "phase": "scope",
+  "phase": "mock",
   "note": "",
   "artifact": "https://claude.ai/artifact/M7wLMYhNRuVX4uohnvR2SU",
   "scope": {
-    "status": "review",
-    "ok": "",
+    "status": "ok",
+    "ok": "2026-12-18",
     "do": [
       {
         "kinds": ["spec", "design"],
@@ -92,13 +92,13 @@
           }
         ],
         "pick": "a",
-        "answer": ""
+        "answer": "a"
       }
     ],
     "requests": []
   },
   "mock": {
-    "status": "todo",
+    "status": "doing",
     "ok": "",
     "base": "",
     "url": "",
