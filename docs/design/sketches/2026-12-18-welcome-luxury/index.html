@@ -14,8 +14,9 @@
   a { color: #7A6628; }
   .row { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; }
   .card { width: calc(393px * var(--s)); }
-  .card h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
-  .card h3 button { font: inherit; font-size: 12px; font-weight: 400; padding: 3px 10px; border-radius: 999px; border: 1px solid #B9B0A2; background: #F3EEE6; cursor: pointer; }
+  .card h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .card h3 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card h3 button { font: inherit; font-size: 12px; font-weight: 400; padding: 3px 10px; border-radius: 999px; border: 1px solid #B9B0A2; background: #F3EEE6; cursor: pointer; white-space: nowrap; flex: none; }
   .frame { width: calc(393px * var(--s)); height: calc(852px * var(--s)); border-radius: calc(55px * var(--s)); overflow: hidden; box-shadow: 0 0 0 7px #1B1916; background: #F3EEE6; }
   .frame iframe { width: 393px; height: 852px; border: 0; transform: scale(var(--s)); transform-origin: top left; display: block; }
   .verdict { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 8px; }
