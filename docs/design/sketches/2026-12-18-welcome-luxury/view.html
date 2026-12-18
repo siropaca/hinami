@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案の文</title>
+<style>
+  body { margin: 0; background: #F3EEE6; color: #16130F; font-family: -apple-system, "Hiragino Sans", sans-serif; line-height: 1.75; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 24px 80px; font-size: 15px; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin-top: 2em; } h3 { font-size: 16px; margin-top: 1.6em; }
+  table { border-collapse: collapse; font-size: 13px; margin: 1em 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid #D6CEC0; padding: 6px 8px; vertical-align: top; text-align: left; }
+  code { background: #EAE4D9; padding: 0 4px; border-radius: 3px; font-size: 13px; }
+  pre { background: #EAE4D9; padding: 10px; overflow-x: auto; }
+  a { color: #8F7832; }
+  .back { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="./">← スケッチに戻る</a></p>
+  <div id="doc">読み込んでいます…</div>
+</main>
+<script>
+  /**
+   * Turns the inline marks of one line of Markdown into HTML.
+   * @param {string} s - The line.
+   * @returns {string} The HTML.
+   */
+  function inline(s) {
+    return s
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  }
+
+  /**
+   * Renders the small subset of Markdown the sketch notes use.
+   * @param {string} md - The Markdown text.
+   * @returns {string} The HTML.
+   */
+  function render(md) {
+    const out = []
+    const lines = md.split('\n')
+    let i = 0
+    while (i < lines.length) {
+      const l = lines[i]
+      if (l.startsWith('```')) {
+        const buf = []
+        i++
+        while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++])
+        out.push(`<pre>${buf.join('\n').replace(/</g, '&lt;')}</pre>`)
+        i++
+      } else if (/^#{1,4} /.test(l)) {
+        const n = l.match(/^#+/)[0].length
+        out.push(`<h${n}>${inline(l.slice(n + 1))}</h${n}>`)
+        i++
+      } else if (l.startsWith('|')) {
+        const rows = []
+        while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++])
+        const cells = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()))
+        const body = rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r))
+        out.push('<table>' + body.map((r, k) => '<tr>' + cells(r).map((c) => (k === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join('') + '</tr>').join('') + '</table>')
+      } else if (/^\s*([-*]|\d+\.) /.test(l)) {
+        const buf = []
+        while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i])) {
+          const depth = lines[i].match(/^\s*/)[0].length >= 2 ? ' style="margin-left:1.4em"' : ''
+          buf.push(`<li${depth}>${inline(lines[i].replace(/^\s*([-*]|\d+\.) /, ''))}</li>`)
+          i++
+        }
+        out.push(`<ul>${buf.join('')}</ul>`)
+      } else if (l.startsWith('> ')) {
+        out.push(`<blockquote>${inline(l.slice(2))}</blockquote>`)
+        i++
+      } else if (l.trim() === '---') {
+        out.push('<hr>')
+        i++
+      } else if (l.trim() === '') {
+        i++
+      } else {
+        out.push(`<p>${inline(l)}</p>`)
+        i++
+      }
+    }
+    return out.join('\n')
+  }
+
+  const f = new URLSearchParams(location.search).get('f') || ''
+  if (/^[\w./-]+\.md$/.test(f) && !f.includes('..')) {
+    fetch(f).then((r) => r.text()).then((t) => {
+      document.getElementById('doc').innerHTML = render(t)
+      document.title = f
+    })
+  } else {
+    document.getElementById('doc').textContent = 'ファイルが見つかりません。'
+  }
+</script>
+</body>
+</html>
