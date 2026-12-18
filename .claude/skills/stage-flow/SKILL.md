@@ -145,8 +145,8 @@ docs/stages/<段>/        段の間の作業の場所。段を閉じたら docs/
 1. `task ios:install -- daily <端末>` で main の先から版を作り、作り手の実機の 2 台 (iPhone 16 Pro と iPhone Duo。[`docs/tech/README.md`](../../../docs/tech/README.md) の「そのほかの前提」) に入れる (段 0 で決めた道。TestFlight を始めたあとは TestFlight)
    - 入れる前に、どの端末に、どの版 (版の番号とコミット) を、毎日使う版と開発用の版のどちらに入れるかと、いま入っている版から何が変わったか (アプリの中で作り手に見えること。中身が同じなら、同じと言う) を示し、入れてよいかを作り手に聞く。入れ直すときも同じ (作り手の指摘、2026-12-18、「入れ直すときは何のバージョンと何が変わったかを示して入れ直すかを聞いて」)
 2. `device.checks` に、`spec.md` の受け入れの確かめから、実機で 10 分で試せるものを 5〜10 行書く。前の版に上書きで入れて記録が欠けないことは、毎回入れる
-3. `phase: device`、`device.status: review` で公開し、試してもらう
-4. 結果を `checks[].result` と `issues` に書く。問題があれば、実装に戻る (仕様が変わるならモックに戻る)
+3. `phase: device`、`device.status: review` で公開し、試してもらう。カルテは `device.checks` の順に番号を振る。作り手は `result` が空の項目に、結果と気づいたことを入力できる
+4. チャットに貼られた答えの文の「試したこと」か、`db_list` (カルテの slug、`checks`) で結果を読み、`checks[].result`、`checks[].note` と `issues` に書く。問題があれば、実装に戻る (仕様が変わるならモックに戻る)
 5. 問題がなければ `device.status: ok`、`phase: done` で公開し、段を閉じる
 
 ### 工程に戻るとき
@@ -166,7 +166,7 @@ schedule.md の「段の流れ」の決まりに従う。戻る工程の `status
 
 1. `task stage:build -- <段>`。warning はすべて直す
 2. `build.mjs <段> --manifest` の一覧を、`mcp__claude-artifacts__publish_files` の `files` に渡す
-   - はじめて: `title` は「段 <段> <段の名前>」、`icon` は `clipboard`。返った URL を `stage.json` の `artifact` に書く。公開したあとに `declare_capabilities` で `{ "db": {} }` を宣言する (お願いのチェックを、作り手の端末をまたいで持ち、PM が読むため)
+   - はじめて: `title` は「段 <段> <段の名前>」、`icon` は `clipboard`。返った URL を `stage.json` の `artifact` に書く。公開したあとに `declare_capabilities` で `{ "db": {} }` を宣言する (お願いのチェックと実機で試した答えを、作り手の端末をまたいで持ち、PM が読むため)
    - 2 回目から: `get_artifact` で今の版を取り、`slug` と `base_version` を渡す。使わなくなったスクショは `remove` に
 3. チャットでは、どのタブを見てほしいかと URL を送る (「段 1 のカルテの「モック」を見てください」)
 4. `stage.json` などをコミットする (段の間は、スクショと index.html は入らない)

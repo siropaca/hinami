@@ -4,11 +4,41 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  checkDeviceChecks,
   checkPhases,
   parseShootArgs,
   pickShots,
   shotSettings,
 } from './build.mjs'
+
+test('device checks can be unanswered, ok or ng', () => {
+  assert.deepEqual(checkDeviceChecks(), [])
+  assert.deepEqual(
+    checkDeviceChecks([
+      { text: 'Open the app', result: '' },
+      { text: 'Switch tabs', result: 'ok' },
+      { text: 'Return to the app', result: 'ng' },
+    ]),
+    [],
+  )
+})
+
+test('device checks warn about missing text and invalid results by number', () => {
+  assert.deepEqual(
+    checkDeviceChecks([
+      { result: '' },
+      { text: '  ', result: 'ng' },
+      { text: 'Switch tabs', result: 'done' },
+      { text: 'Return to the app' },
+    ]),
+    [
+      'device check 1 has no text',
+      'device check 2 has no text',
+      'device check 3 result must be "", "ok" or "ng": "done"',
+      'device check 4 result must be "", "ok" or "ng": undefined',
+    ],
+  )
+})
 
 test('a shot asks for its device, theme and text size by its fields or its query', () => {
   assert.deepEqual(shotSettings({ id: 'days', path: '/' }), {

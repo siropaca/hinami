@@ -313,7 +313,7 @@ function check(stage, dir) {
       if (!text) warn.push(`a request in ${key} has no text`)
     }
   }
-  warn.push(...checkPhases(stage))
+  warn.push(...checkPhases(stage), ...checkDeviceChecks(stage.device?.checks))
   if (shown(stage, 'scope')) {
     for (const k of ['title', 'goal']) if (!stage[k]) warn.push(`${k} is empty`)
     const n = stage.scope?.do?.length ?? 0
@@ -360,6 +360,25 @@ function check(stage, dir) {
       if (!existsSync(path.join(dir, image)))
         warn.push(`missing ${image} (an image in tech.html)`)
   }
+  return warn
+}
+
+/**
+ * Checks the text and recorded result of each on-device check.
+ * @param {Array<{ text?: unknown, result?: unknown } | null>} checks device checks
+ * @returns {string[]} warnings
+ */
+export function checkDeviceChecks(checks = []) {
+  const warn = []
+  checks.forEach((check, i) => {
+    const name = `device check ${i + 1}`
+    if (typeof check?.text !== 'string' || !check.text.trim())
+      warn.push(`${name} has no text`)
+    if (!['', 'ok', 'ng'].includes(check?.result))
+      warn.push(
+        `${name} result must be "", "ok" or "ng": ${JSON.stringify(check?.result)}`,
+      )
+  })
   return warn
 }
 

@@ -110,8 +110,11 @@ figcaption{font-size:14px;line-height:1.5;margin-top:8px}
 .tech figcaption{color:var(--ink2);font-size:14px;margin-top:10px}
 .tech .accent{color:var(--shu)}
 .checks{list-style:none;padding:0;margin:0}
-.check{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
-.mark{flex:none;width:2.4em;font-size:13px;color:var(--ink2)}.mark.ok{color:var(--shu);font-weight:600}.mark.ng{color:var(--shu)}
+.check{padding:10px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.check-line{display:flex;gap:8px;align-items:baseline}
+.check-num{flex:none;width:2em;font-variant-numeric:tabular-nums}
+.check-fields{margin-left:calc(2em + 8px)}
+.mark{flex:none;min-width:1.4em;font-size:13px;color:var(--ink2)}.mark.ok{color:var(--shu);font-weight:600}.mark.ng{color:var(--shu)}
 .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--ink2);margin-bottom:8px}
 .empty{color:var(--ink2);font-size:15px;padding:24px 0}
 #lb{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);display:grid;grid-template-rows:1fr auto;padding:14px}
@@ -188,12 +191,18 @@ const OKQ = {
   device: ['実機で試して、問題はありませんでしたか？', '問題ない', '問題があった'],
 }
 
+/** Device checks in stage.json order. */
+const DEVICE_CHECKS = ph('device').checks ?? []
+/** Labels shared by the device check controls and the reply. */
+const CHECK_OPTIONS = { ok: 'a. 問題ない', ng: 'b. 問題があった' }
+const CHECK_MEMO = '気づいたこと (なくてもよい)'
+
 /** Returns the requests of a phase as objects. */
 function reqs(key) {
   return (ph(key).requests ?? []).map((r) => (typeof r === 'string' ? { text: r, done: false } : r))
 }
 
-/** Returns the id of a request, from its phase and text (also its db document id). */
+/** Hashes text with a prefix to make a stable db document id. */
 function reqId(key, text) {
   let h = 0
   for (const c of text) h = (Math.imul(h, 31) + c.codePointAt(0)) | 0
@@ -202,13 +211,12 @@ function reqId(key, text) {
 
 /**
  * Renders what the maker answers in one phase: its OK while it is in review, the
- * questions, and the requests as a checklist. Picking and checking build the reply text
- * to paste into the chat.
+ * questions, and the requests as a checklist. Open device checks also need a reply box.
  */
-function answers(key) {
+function answers(key, hasOpenChecks = false) {
   const qs = questions(key)
   const rs = reqs(key)
-  if (!qs.length && !rs.length) return ''
+  if (!qs.length && !rs.length && !hasOpenChecks) return ''
   const badge = (q, o) => (q.pick && o.key === q.pick ? '<span class="badge">推し</span>' : '')
   const pic = (o) => (o.image ? `<img class="opt-img" src="${esc(o.image)}" alt="${esc(o.key)} の見本" loading="lazy">` : '')
   const items = qs.map((q, n) => {
@@ -231,7 +239,7 @@ function answers(key) {
       return `<li><label class="req"><input type="checkbox" data-req="${id}"${r.done ? ' checked disabled' : ''}><span>${n + 1}. ${esc(r.text)}</span></label>${memo}${ans}</li>`
     }).join('')}</ol>`
     : ''
-  const open = qs.some((q) => !q.answer) || rs.some((r) => !r.done)
+  const open = hasOpenChecks || qs.some((q) => !q.answer) || rs.some((r) => !r.done)
   const reply = open
     ? `<div class="reply"><textarea readonly aria-label="答えの文" placeholder="選んだり、チェックを入れたりすると、チャットに貼る答えの文がここにできます。" data-reply></textarea><div class="row"><button type="button" data-copy>答えをコピー</button><span class="done" role="status" data-done></span></div></div>`
     : ''
@@ -256,6 +264,25 @@ function otherKey(q) {
   return /^[a-y]$/.test(last) ? String.fromCharCode(last.charCodeAt(0) + 1) : 'その他'
 }
 
+/** Reads the current result and note of an open device check. */
+function checkAnswer(field) {
+  return {
+    result: field.querySelector('input[type="radio"]:checked')?.value ?? '',
+    note: field.querySelector('.memo').value.trim(),
+  }
+}
+
+/** Lists the device checks the maker picked or wrote a note for. */
+function checkReplies(panel) {
+  return [...panel.querySelectorAll('[data-check]')].flatMap((field) => {
+    const n = Number(field.dataset.check)
+    const { result, note } = checkAnswer(field)
+    if (!result && !note) return []
+    const pick = CHECK_OPTIONS[result] ?? 'まだ選んでいません'
+    return [`${n}. ${DEVICE_CHECKS[n - 1].text}\n→ ${pick}${note ? `\n  気づいたこと: ${note}` : ''}`]
+  })
+}
+
 /** Builds the reply text from what is picked and checked in one phase. */
 function replyText(sec) {
   const key = sec.dataset.asks
@@ -271,6 +298,10 @@ function replyText(sec) {
     const ans = picked === 'other' ? `${otherKey(q)}. その他: ${other || '(まだ書いていません)'}` : opt ? `${opt.key}. ${opt.text}` : 'ほか'
     lines.push(`${n + 1}. ${q.q}\n→ ${ans}${memo ? `\n  ひとこと: ${memo}` : ''}`)
   })
+  if (key === 'device') {
+    const tested = checkReplies(sec.closest('#p-device'))
+    if (tested.length) lines.push(`試したこと:\n${tested.join('\n')}`)
+  }
   const rs = reqs(key)
   const done = rs.map((r, n) => ({ ...r, n })).filter((r) => !r.done && sec.querySelector(`[data-req="${reqId(key, r.text)}"]`)?.checked)
   const answer = (r) => sec.querySelector(`[data-req-memo="${reqId(key, r.text)}"]`)?.value.trim()
@@ -287,8 +318,20 @@ function fill(sec) {
   sec.querySelector('[data-done]').textContent = ''
 }
 
-/** Refreshes the reply text of the section that holds the changed control. */
+/** Prompts for what happened when a device check found a problem. */
+function updateCheckMemo(field) {
+  const problem = field.querySelector('input[value="ng"]').checked
+  field.querySelector('.memo').placeholder = problem ? 'どうなったかを書いてください' : CHECK_MEMO
+}
+
+/** Refreshes the reply text for the phase with the changed control. */
 function refreshReply(e) {
+  const check = e.target.closest('[data-check]')
+  if (check) {
+    if (e.target.type === 'radio') updateCheckMemo(check)
+    fill(check.closest('#p-device').querySelector('[data-asks="device"]'))
+    return
+  }
   if (e.target.type === 'radio') {
     const field = e.target.closest('fieldset').querySelector('[data-other]')
     if (field) field.hidden = e.target.value !== 'other'
@@ -303,9 +346,7 @@ function refreshReply(e) {
  * Keeps the request checks in the page's db when the page has one, so a check made on
  * one device shows on another and the PM can read it. Without a db, checks live in the page.
  */
-async function syncRequests() {
-  const db = await window.claude?.use?.('db')
-  if (!db) return
+function syncRequests(db) {
   db.collection('requests').onSnapshot((snap) => {
     for (const d of snap.docs) {
       const r = d.data()
@@ -324,6 +365,51 @@ async function syncRequests() {
     const answer = main.querySelector(`[data-req-memo="${id}"]`)?.value.trim() ?? ''
     db.doc(`requests/${id}`).set({ id, text: box.parentElement.textContent, done: box.checked, answer, at: new Date().toISOString() }).catch(() => {})
   })
+}
+
+/** Restores and saves device check results and notes in the artifact db. */
+function syncChecks(db) {
+  const panel = main.querySelector('#p-device')
+  if (!panel.querySelector('[data-check]')) return
+  const sec = panel.querySelector('[data-asks="device"]')
+  db.collection('checks').onSnapshot((snap) => {
+    for (const d of snap.docs) {
+      const check = d.data()
+      const id = CSS.escape(String(check.id ?? ''))
+      const field = panel.querySelector(`[data-check-id="${id}"]`)
+      if (!field) continue
+      const active = document.activeElement
+      const radios = [...field.querySelectorAll('input[type="radio"]')]
+      if (!radios.includes(active)) {
+        for (const radio of radios) radio.checked = radio.value === check.result
+      }
+      const memo = field.querySelector('.memo')
+      if (memo !== active) memo.value = check.note ?? ''
+      updateCheckMemo(field)
+    }
+    fill(sec)
+  }, () => {})
+  panel.addEventListener('change', (e) => {
+    const field = e.target.closest('[data-check]')
+    if (!field) return
+    const id = field.dataset.checkId
+    const text = DEVICE_CHECKS[Number(field.dataset.check) - 1].text
+    const answer = checkAnswer(field)
+    db.doc(`checks/${id}`).set({ id, text, ...answer, at: new Date().toISOString() }).catch(() => {})
+  })
+}
+
+/** Connects the answer controls when the page runs inside an artifact with a db. */
+async function syncAnswers() {
+  let db
+  try {
+    db = await window.claude?.use?.('db')
+  } catch {
+    return
+  }
+  if (!db) return
+  syncRequests(db)
+  syncChecks(db)
 }
 
 /** Copies the reply text of a section to the clipboard. */
@@ -420,20 +506,32 @@ function impl() {
   return head('impl', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '') + gallery('impl') + answers('impl')
 }
 
+/** Renders a numbered result or the controls for an open device check. */
+function deviceCheck(check, n) {
+  const number = `<span class="check-num">${n}.</span>`
+  const text = String(check?.text ?? '')
+  if (check?.result !== '') {
+    const marks = { ok: ['ok', '済'], ng: ['ng', '✕'] }
+    const [cls, mark] = marks[check?.result] ?? ['', '―']
+    const note = check?.note ? `<span class="diff">${esc(check.note)}</span>` : ''
+    return `<li class="check"><div class="check-line">${number}<span class="mark ${cls}">${mark}</span><span>${esc(text)}${note}</span></div></li>`
+  }
+  const options = Object.entries(CHECK_OPTIONS).map(([result, label]) => `<label class="opt"><input type="radio" name="device-check-${n}" value="${result}"><span>${label}</span></label>`).join('')
+  return `<li class="check"><fieldset class="pickset" data-check="${n}" data-check-id="${reqId('check', text)}"><legend class="q"><span class="check-line">${number}<span>${esc(text)}</span></span></legend><div class="check-fields">${options}<input class="memo" type="text" placeholder="${CHECK_MEMO}" aria-label="${n} の気づいたこと"></div></fieldset></li>`
+}
+
 /** Renders the on-device panel. */
 function device() {
   const p = ph('device')
-  const marks = { ok: ['ok', '済'], ng: ['ng', '✕'] }
-  const checks = (p.checks ?? []).map((c) => {
-    const [cls, txt] = marks[c.result] ?? ['', '―']
-    return `<li class="check"><span class="mark ${cls}">${txt}</span><span>${esc(c.text)}${c.note ? `<span class="diff">${esc(c.note)}</span>` : ''}</span></li>`
-  }).join('')
+  const checks = DEVICE_CHECKS.map((check, i) => deviceCheck(check, i + 1)).join('')
+  const hasOpenChecks = DEVICE_CHECKS.some((check) => check?.result === '')
+  const hint = hasOpenChecks ? '<p class="hint">試したものから、問題ないか、問題があったかを選んでください。</p>' : ''
   const issues = (p.issues ?? []).map((i) => `<li>${esc(i.text)}${i.next ? `<span class="diff">→ ${esc(i.next)}</span>` : ''}</li>`).join('')
   const meta = [p.build ? `版 ${esc(p.build)}` : '', p.installed ? `入れた日 ${esc(p.installed)}` : ''].filter(Boolean).join('</span><span>')
   return head('device', p) + (meta ? `<p class="meta"><span>${meta}</span></p>` : '')
-    + (checks ? `<h3>確かめること</h3><ul class="checks">${checks}</ul>` : '<p class="empty">まだありません。</p>')
+    + (checks ? `<h3>確かめること</h3>${hint}<ol class="checks" role="list">${checks}</ol>` : '<p class="empty">まだありません。</p>')
     + (issues ? `<h3>見つかったこと</h3><ul class="plain">${issues}</ul>` : '')
-    + answers('device')
+    + answers('device', hasOpenChecks)
 }
 
 const render = { scope, mock, tech, impl, device }
@@ -494,7 +592,7 @@ main.addEventListener('click', (e) => {
   const c = e.target.closest('[data-copy]')
   if (c) copyReply(c.closest('[data-asks]'))
 })
-syncRequests()
+syncAnswers()
 main.addEventListener('click', (e) => {
   const b = e.target.closest('[data-open]')
   if (!b) return
