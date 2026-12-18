@@ -157,7 +157,7 @@ const D = JSON.parse(document.getElementById('stage').textContent)
 const NAME = D.pageName ?? ''
 const PHASES = [
   ['scope', '範囲', 'この段でやることと、やらないこと'],
-  ['mock', 'モック', '仕様のモックで決めた、この段の全パターン'],
+  ['mock', 'デザイン', '仕様のモックで決めた、この段の全パターン'],
   ['tech', '技術', 'どう作るかの要点'],
   ['impl', '実装', 'iOS に作った画面を、モックと並べたもの'],
   ['device', '実機', '作り手の iPhone に入れて試したこと'],
@@ -186,7 +186,7 @@ function status(p) {
 /** The OK question of each phase the maker gives an OK to: question, yes, no. */
 const OKQ = {
   scope: ['範囲はこれでよいですか？', 'OK', '直してほしい'],
-  mock: ['モックはこれでよいですか？', 'OK', '直してほしい'],
+  mock: ['デザインはこれでよいですか？', 'OK', '直してほしい'],
   tech: ['技術はこれでよいですか？', 'OK', '直してほしい'],
   device: ['実機で試して、問題はありませんでしたか？', '問題ない', '問題があった'],
 }
@@ -461,7 +461,7 @@ function gallery(kind) {
       }
       const impl = `<div class="frame"><img loading="lazy" src="shots/impl/${esc(s.id)}.jpg" alt="${esc(s.caption)} (実装)"></div>`
       const diff = notes[s.id] ? `<span class="diff">${esc(notes[s.id])}</span>` : ''
-      return `<figure class="shot"><button class="img" type="button" data-open="${esc(s.id)}"><div class="pair"><div><small>モック</small>${mock}</div><div><small>実装</small>${impl}</div></div></button><figcaption>${esc(s.caption)}${tags(s)}${diff}</figcaption></figure>`
+      return `<figure class="shot"><button class="img" type="button" data-open="${esc(s.id)}"><div class="pair"><div><small>デザイン</small>${mock}</div><div><small>実装</small>${impl}</div></div></button><figcaption>${esc(s.caption)}${tags(s)}${diff}</figcaption></figure>`
     }).join('')
     return `<h3 id="${kind}-g${i}">${esc(g.title)}</h3><div class="grid${kind === 'impl' ? ' pairs' : ''}">${cards}</div>`
   }).join('')
@@ -575,7 +575,7 @@ let kind = 'mock'
 function draw() {
   const s = list[at]
   const one = (dir, label) => `<div>${label ? `<small>${label}</small>` : ''}<img src="shots/${dir}/${esc(s.id)}.jpg" alt="${esc(s.caption)}"></div>`
-  lb.querySelector('.pics').innerHTML = kind === 'impl' ? one('mock', 'モック') + one('impl', '実装') : one('mock', '')
+  lb.querySelector('.pics').innerHTML = kind === 'impl' ? one('mock', 'デザイン') + one('impl', '実装') : one('mock', '')
   lb.querySelector('.cap').textContent = `${at + 1}/${list.length}　${s.caption}`
 }
 
