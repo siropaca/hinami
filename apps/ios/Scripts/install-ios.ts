@@ -1,6 +1,6 @@
 /**
  * Makes a build of the iOS app from a commit and installs it on the maker's iPhones
- * (docs/stages/0/tech.md "版を作って入れる道具"). Runs on Node's own type stripping, with no
+ * (docs/tech/ios.md "版を作って入れる道具"). Runs on Node's own type stripping, with no
  * dependencies; needs a Mac with Xcode.
  *
  *   node apps/ios/Scripts/install-ios.ts <daily | dev> <device> [<device> ...] [--commit <ref>]

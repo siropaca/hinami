@@ -6,7 +6,7 @@ import SwiftUI
 /// outside the NavigationStack and the NavigationSplitView, so that the iPhone Duo, opened or
 /// closed, lays out the same place again (docs/design/layouts.md "開いても閉じても、いまの場所は
 /// そのまま"), and written to the scene's storage so that it comes back after the system ends the
-/// app in the background (docs/stages/0/tech.md "状態"). A window opened anew starts on 日々.
+/// app in the background (docs/tech/ios.md "状態"). A window opened anew starts on 日々.
 @MainActor
 @Observable
 public final class ShellModel {

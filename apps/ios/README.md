@@ -1,6 +1,6 @@
 # apps/ios
 
-HONOME の本番の iOS のアプリ (SwiftUI)。段 0 の骨組み (タブ、いまの食事の帯、ロゴ、紙面) と、開発用の仕組み (`-route`、版の履歴、落ちたときの記録) までがある。決まりと理由は、段 0 の技術仕様 ([`docs/stages/0/tech.md`](../../docs/stages/0/tech.md))。
+HONOME の本番の iOS のアプリ (SwiftUI)。段 0 の骨組み (タブ、いまの食事の帯、ロゴ、紙面) と、開発用の仕組み (`-route`、版の履歴、落ちたときの記録) までがある。この文書は動かし方 (コマンドと手順) を書く。作りの決まりと理由は [`docs/tech/ios.md`](../../docs/tech/ios.md)。
 
 ## ビルドして動かす
 
@@ -38,7 +38,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 | `Development` | `<頭>.dev`  | HONOME 開発 (ほのめ 開発) | `AppIconDevelopment.icon` (下に朱の帯) | あり       |
 
 - 2 つの行き先は、同じ iPhone に並べて入れられる。`<頭>` は `HONOME_BUNDLE_ID_PREFIX` (既定は署名なし用の `dev.honome.unsigned`。実機は `Local.xcconfig` で決める)
-- 開発用の仕組み (`-route`、開発用の画面、わざと落とす) は、`#if DEBUG` ではなく `INTERNAL` の旗で入れる。Release の開発用の版でも使えて、毎日使う版には入らない。開発用の言葉 (`HONOME/Generated/Development.xcstrings`) は、毎日使う版のビルドから外す (`Production.xcconfig` の `HONOME_DEVELOPMENT_ONLY_FILES`)。`-route` の読み方 (パッケージの `HONOMEInternal`) は、毎日使う版からは呼ばないが、パッケージはどの構成にもリンクされるので、文字列はバイナリに残る
+- 開発用の仕組み (`-route`、開発用の画面、わざと落とす) は、`#if DEBUG` ではなく `INTERNAL` の旗の中に書く。開発用の言葉 (`HONOME/Generated/Development.xcstrings`) は、毎日使う版のビルドから外す (`Production.xcconfig` の `HONOME_DEVELOPMENT_ONLY_FILES`)。決まりと理由は [`docs/tech/ios.md`](../../docs/tech/ios.md) の「構成 × 行き先」
 - ホーム画面の名前と読みは `packages/copy` から `Config/Generated/AppNames.xcconfig` に書き出し、`Config/Info.plist` の `CFBundleDisplayName`、`CFBundleSpokenName` で使う
 
 ### ビルドの設定で上書きできるもの
@@ -54,7 +54,7 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 ## 作り手の iPhone に入れる
 
-`task ios:install -- <版の種類> <端末> [<端末> ...]` で、コミットした状態から版を作り、iPhone に入れる (道具は `Scripts/install-ios.ts`。決まりと理由は [`docs/stages/0/tech.md`](../../docs/stages/0/tech.md) の「版を作って入れる道具」)。
+`task ios:install -- <版の種類> <端末> [<端末> ...]` で、コミットした状態から版を作り、iPhone に入れる (道具は `Scripts/install-ios.ts`。決まりと理由は [`docs/tech/ios.md`](../../docs/tech/ios.md) の「版を作って入れる道具」、申し込みの前と後でできることは同じ文書の「作り手の iPhone に入れる道」)。
 
 | 引数                        | 中身                                                                                                                                                |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,21 +68,19 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 - Mac では、Xcode の「Settings → Apple Accounts」で Apple Account にサインインする。`Config/Local.example.xcconfig` を `Config/Local.xcconfig` に写し、チームの ID とバンドル ID の頭を書く。ないときと、見本のままのときは、書き方を出して止まる。worktree から動かしたときは、元のチェックアウトの `Local.xcconfig` を使う
 - iPhone ごとに、Mac につないでロックを解除し、「このコンピュータを信頼」を許可する。Xcode の Device Hub でペアリングを確認し、iPhone の「設定 → プライバシーとセキュリティ」でデベロッパモードをオンにする。再起動後に求められたらオンにする操作を確定する。初めて入れたあとに求められたら、「設定 → 一般 → VPN とデバイス管理」で開発元を信頼する
 - 道具は、実機向けに版を作る前に Apple の中間証明書（WWDR G3）が「ログイン」か「システム」のキーチェーンにあることを確認する。なければ止まるので、[AppleWWDRCAG3.cer](https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer) を入手し、キーチェーンアクセスの「ログイン」キーチェーンに追加してからやり直す。開発用の証明書の作成・更新と、必要な端末の登録は Xcode の自動署名で行う
-- 道具は、`git worktree` でコミットを一時のフォルダに出して `xcodebuild archive` で作り、終わったら、止められたとき (Ctrl-C) も消す。殺されて残ったフォルダは、次に始めたときに消す。作業ツリーのコミットしていない変更は、版に入らない
-- 版の番号はコミットの数 (`git rev-list --count`)、Info.plist の `HONOMECommit` はコミットの SHA。番号は増える一方にする。同じ版の種類で、残っている版より小さい番号になるとき (`--commit` で古いコミットを選んだとき)、同じ番号で別のコミットの版が残っているときは、ビルドの前に止まる
-- 版は `~/Library/Developer/HONOME/builds/<版の番号>/<版の種類>/<UUID>/` に、アーカイブ (`HONOME.xcarchive`。.app と dSYM) と `build.json` (番号、コミット、版の種類、構成、バンドル ID、作った日時、UUID、署名の切れる日時) で残す。UUID はアプリのバイナリの UUID で、MetricKit の記録の `binaryUUID` と同じもの。`<版の種類>/build.json` は、最後に入れたアーカイブのもの。シミュレータの版は `<版の種類>-simulator/` に分ける
-- 同じ番号、版の種類、コミット、署名の設定 (`Local.xcconfig`) で作った版が残っていて、そのプロビジョニングプロファイルに指定したすべての実機が含まれていれば、作り直さずに入れる。Personal Team の署名は 7 日で切れるので、残りが 1 日を切っていたら作り直す。作り直しても、前のアーカイブは消さない。その dSYM が、前に入れた版の記録を読むのに要るため
-- 新しいアーカイブのプロファイルに指定した端末が足りなければ、その端末を対象に署名を準備し、1 回だけアーカイブし直す。まだ足りない場合は、端末をつないで Xcode でプロジェクトを開き、該当する端末を行き先にして自動署名を確認する。新しいプロファイルが有効で残りが 1 日未満なら、期限を知らせてインストールする
+- 作業ツリーのコミットしていない変更は、版に入らない。版の番号はコミットの数で、`--commit` で古いコミットを選んで番号が戻るときは、ビルドの前に止まる。同じコミットの版が残っていて署名が 1 日以上残っていれば、作り直さずに入れる (道具の動きと理由は [`docs/tech/ios.md`](../../docs/tech/ios.md) の「版を作って入れる道具」)
+- 道具が止まって、足りない端末と Xcode での確認手順を出したときは、端末をつないで Xcode でプロジェクトを開き、その端末を行き先にして自動署名を確認する
+- 版は `~/Library/Developer/HONOME/builds/<版の番号>/<版の種類>/<UUID>/` に、アーカイブ (`HONOME.xcarchive`。.app と dSYM) と `build.json` (番号、コミット、版の種類、構成、バンドル ID、作った日時、UUID、署名の切れる日時) で残る。UUID はアプリのバイナリの UUID で、MetricKit の記録の `binaryUUID` と同じもの。`<版の種類>/build.json` は、最後に入れたアーカイブのもの。シミュレータの版は `<版の種類>-simulator/` に分ける
 - 落ちたときの記録は、MetricKit の記録の `binaryUUID` の名前のフォルダの dSYM を使い、`xcrun crashlog` か `atos` で読む
 - 上書きで入れたあとは、開発用の画面の版の履歴に、前の版の行が残っていることを見る
 
 ## 段のスクショを撮る
 
-`task stage:shoot-ios -- <段> [id ...]` で、段のパターン (`docs/stages/<段>/stage.json`) を、このアプリからシミュレータで撮り、`docs/stages/<段>/shots/impl/<id>.jpg` に置く。道具は `Scripts/shoot-ios.ts`、撮り方はスキル `stage-flow` の「置き場と道具」、決まりと理由は [`docs/stages/0/tech.md`](../../docs/stages/0/tech.md) の「パターンを id で開く方法」。数分かかる。
+`task stage:shoot-ios -- <段> [id ...]` で、段のパターン (`docs/stages/<段>/stage.json`) を、このアプリからシミュレータで撮り、`docs/stages/<段>/shots/impl/<id>.jpg` に置く。道具は `Scripts/shoot-ios.ts`、撮り方はスキル `stage-flow` の「置き場と道具」、道具の動きと理由は [`docs/tech/ios.md`](../../docs/tech/ios.md) の「パターンを id で開く方法」。数分かかる。
 
-- 開発用の版を Release でビルドし (`--no-build` で前のビルドを使う)、パターンの道筋を `-route` で開く。アプリがパターンを出したことの印 (`PatternShown.txt`) を書き、続けて撮った 3 枚が同じになってから撮る
-- iPhone Duo の閉じ方と開き方、ホーム画面のアプリのアイコンへの移り方は、`simctl` でできないので、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で行う。これらのテストは、道具が環境の値を渡したときだけ動き、ふだんの UI テストでは飛ばす
-- 名前に HONOME の付いたシミュレータ (`HONOME iPhone 16` など。iOS は選んでいる Xcode のシミュレータの SDK の版) を使い、ないときは作る。同時に 1 つだけ動き、ほかのセッションの道具が動いている間は始めない。撮り終えたら、止められたときも、シミュレータを見つけたときの形に戻す。前からあった HONOME の版を上書きしたり外したりしたときは、その版をデータごと入れ直す
+- 開発用の版を Release でビルドし (`--no-build` で前のビルドを使う)、パターンの道筋を `-route` で開いて撮る
+- iPhone Duo の閉じ方と開き方、ホーム画面のアプリのアイコンへの移り方は、UI テスト (`HONOMEUITests/ScreenshotTools.swift`) で行う。これらのテストは、道具が環境の値を渡したときだけ動き、ふだんの UI テストでは飛ばす
+- 名前に HONOME の付いたシミュレータ (`HONOME iPhone 16` など) を使い、ないときは作る。同時に 1 つだけ動き、ほかのセッションの道具が動いている間は始めない
 
 ## 開発用の版でだけ使えるもの
 
@@ -144,20 +142,19 @@ Mac と Xcode (版は [`.xcode-version`](../../.xcode-version)) が要る。依�
 
 ## CI とコミット前のフック
 
-- CI (`.github/workflows/ios.yml`) は、`apps/ios/`、`packages/`、`.xcode-version`、`Taskfile.yml`、`mise.toml`、ワークスペースの `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、ワークフローが変わったときに (Markdown だけの変更は除く)、GitHub Actions の macOS (`runs-on: xcode-27`) で流す。pull request の古い実行は止め、main への push はどれも最後まで流す。読むだけの権限で流し、外のアクションはコミットの SHA で留める。署名はしない
-  - Xcode は `.xcode-version` の版を `xcode-select` で選ぶ。ランナーに入っている版に合わせるので、手元 (27.3) より古いことがある。その版で組めない書き方をしたら、CI だけ落ちる
-  - 流すもの: 書き出しのずれ (`task gen:ios:check`)、直書きの検査 (`task check:ios:literals`)、`task check:ios:format`、`task test:ios`、UI テストまでのビルド (`task build:ios:tests`)、Release の 2 つの構成のビルド、UI テスト (ランナーの iOS 27.2 の `iPhone 17` と `iPhone Duo`。ビルドし直さず、開発用の版ですべてを、毎日使う版で居場所の復元を流す)。UI テストが落ちたら、結果 (スクショとログ) を `ui-tests` の成果物に 14 日残す
-  - ランナーのシミュレータのための手当て (iOS のほかのシミュレータを消す、UI テストの前にシミュレータを起動しきる、落ちたテストをもう 1 度流す、読み上げの声を待つ) と理由は、[`docs/stages/0/tech.md`](../../docs/stages/0/tech.md) の「CI」
-  - Duo の開け閉め (`XCUIDevice.hinge`) は Xcode 27.3 からなので、ヒンジを使うコードは `#if canImport(XCUIAutomation, _version: 25517)` の中だけで組む (`HONOMEUITests/Hinge.swift`)。27.2 の CI では、ヒンジのテストは「needs Xcode 27.3 or later」で飛ばし、ほかの UI テストは Duo でも流す。ランナーが 27.3 になれば、手を入れずに流れる
+- CI (`.github/workflows/ios.yml`) は、`apps/ios/` や `packages/` が変わったときに、GitHub Actions の macOS で流す。流すもの、流す条件、ランナーのシミュレータのための手当てと理由は、[`docs/tech/ios.md`](../../docs/tech/ios.md) の「CI」
+  - Xcode は `.xcode-version` の版を使う。手元の Xcode より古いことがあり、その版で組めない書き方をしたら、CI だけ落ちる。手元では `task build:ios:tests` で、その版で組んで確かめる
+  - UI テストが落ちたら、結果 (スクショとログ) が `ui-tests` の成果物に 14 日残る
+  - Duo の開け閉め (`XCUIDevice.hinge`) を使うコードは、`#if canImport(XCUIAutomation, _version: 25517)` の中だけで組む (`HONOMEUITests/Hinge.swift`)。CI の Xcode が 27.3 より古いと、ヒンジのテストは「needs Xcode 27.3 or later」で飛ぶ
   - TypeScript の側 (`.github/workflows/ci.yml`) は、push と pull request のたびに `task check`、`task typecheck`、`task test` を流す
 - コミット前のフック (`lefthook.yml`) は、stage した Swift のファイル (`HONOME/`、`HONOMEUITests/`、`Packages/`) を `swift format lint --strict` と直書きの検査で、書き出しの元 (`packages/copy`、`packages/design`、`pnpm-lock.yaml`)、書き出しの道具 (`Scripts/gen-ios.ts`、`Scripts/gen/`、`Scripts/symbols.swift`、`Scripts/symbol-weights.json`)、書き出したフォルダ、アイコンを stage したときは書き出しのずれ (`gen-ios.ts --check`) を確かめる。どれも書き直さず、落とすだけ。書き出しのずれで落ちたら、`task gen:ios` で書き出し直し、書き出したものを stage する
 
 ## UI テスト
 
-- UI テストはシミュレータで流す。実機では流さない。実機で流すと、UI テストのランナーが 1 つのアプリとして入り、無料の Personal Team の 1 台に 3 つまでのアプリの枠 (毎日使う版、開発用の版、試しのアプリ) を 1 つ使うため
-- どのテストも日々のタブから始める (`Launching.swift`)。居場所の復元のテストは、いまと違うタブを選び、設定のアプリを前に出して裏へ回す。Duo ではホームボタンが内の画面に効き、外の画面のアプリが裏に回らないため
-- Duo かどうかは、シミュレータの機種 (`SIMULATOR_MODEL_IDENTIFIER`) で見る。開き具合はラジアンで渡す (閉じて 0、開いて π)
-- VoiceOver が話す言葉のテスト (`ReadOutTests.testVoiceOverSpeech`) は、最初の声を 5 分まで待つ。VoiceOver を初めて入れたシミュレータは、話すための模型を落とすまで話さないため。5 分待っても話さないときだけ飛ばす
+UI テストの決まり (シミュレータだけで流す、日々のタブから始める、裏へ回すときは設定のアプリを前に出す) と理由は、[`docs/tech/ios.md`](../../docs/tech/ios.md) の「テスト」。
+
+- テストを書くときは、`Launching.swift` で日々のタブから始める。Duo かどうかは、シミュレータの機種 (`SIMULATOR_MODEL_IDENTIFIER`) で見る。開き具合はラジアンで渡す (閉じて 0、開いて π)
+- VoiceOver が話す言葉のテスト (`ReadOutTests.testVoiceOverSpeech`) は、最初の声を 5 分まで待つ。初めて VoiceOver を入れたシミュレータでは、待つことがある。5 分待っても話さないときだけ飛ばす
 
 ## つくり
 

@@ -1,9 +1,9 @@
 import XCTest
 
-/// What VoiceOver reads on the shell (docs/stages/0/spec.md "読み上げのラベル", tech.md "テスト"):
-/// the tabs by their names though they show symbols alone, the ＋ with its label and hint, the
-/// logo as ほのめ, and the heading of 日々 that is read out only. The words are the app's own,
-/// from its String Catalog (packages/copy), compiled into this bundle too.
+/// What VoiceOver reads on the shell (docs/ux/navigation.md, docs/tech/ios.md "テスト"): the tabs
+/// by their names though they show symbols alone, the ＋ with its label and hint, the logo as
+/// ほのめ (AGENTS.md "アプリの中の言葉"), and the heading of 日々 that is read out only. The words
+/// are the app's own, from its String Catalog (packages/copy), compiled into this bundle too.
 @MainActor
 final class ReadOutTests: XCTestCase {
   private let tabNames = HONOMEApp.tabNames

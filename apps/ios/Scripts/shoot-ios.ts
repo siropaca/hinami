@@ -1,6 +1,6 @@
 /**
  * Takes the screenshots of a stage's patterns from the iOS app on the iOS simulators, as
- * shoot.mjs takes them from the spec mock (docs/stages/0/tech.md "パターンを id で開く方法").
+ * shoot.mjs takes them from the spec mock (docs/tech/ios.md "パターンを id で開く方法").
  * Needs a Mac with Xcode; runs on Node's own type stripping, with Node, xcodebuild and xcrun
  * only (no packages). Takes minutes: an agent runs it in the background.
  *

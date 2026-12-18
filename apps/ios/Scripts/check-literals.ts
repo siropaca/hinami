@@ -3,7 +3,7 @@
  * come from packages/copy through the String Catalog (`Text(.tabsDays)`), colors from
  * packages/design through the asset catalog (`.gold`), and colors and images by the asset
  * symbols Xcode makes (`Color.gold`, `Image(.paperGrain)`); the code outside the generated
- * folders writes none of them (docs/stages/0/tech.md "packages から Swift へ", apps/ios/README.md
+ * folders writes none of them (docs/tech/ios.md "packages から Swift へ", apps/ios/README.md
  * "書き出す"). Runs on Node's own type stripping, with no dependencies.
  *
  *   node apps/ios/Scripts/check-literals.ts            Checks every Swift file of the app, its UI

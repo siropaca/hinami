@@ -12,7 +12,7 @@ struct HONOMEApp: App {
     diagnostics = DiagnosticReceiver(store: AppFiles.diagnostics)
     BuildRecorder.recordOpening()
     if LaunchOptions.start.isPattern {
-      // A pattern opened for a screenshot settles at once (docs/stages/0/tech.md).
+      // A pattern opened for a screenshot settles at once (docs/tech/ios.md).
       UIView.setAnimationsEnabled(false)
     }
   }

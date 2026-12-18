@@ -1,7 +1,7 @@
 import HONOMEShell
 
 /// Which pattern to open, read from the launch argument `-route "<path>"` of the development build
-/// (docs/stages/0/tech.md "パターンを id で開く方法"). The path is written as in the spec mock and
+/// (docs/tech/ios.md "パターンを id で開く方法"). The path is written as in the spec mock and
 /// in `stage.json` (`/library?grain=0`). Of its query, `grain` is read; `device`, `theme` and
 /// `text` are read past, as the screenshot tool sets them on the simulator itself; any other key
 /// is refused, so that a misspelt key does not quietly give a screenshot of another pattern.

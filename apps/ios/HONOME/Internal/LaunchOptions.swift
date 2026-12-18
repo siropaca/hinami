@@ -6,7 +6,7 @@ import HONOMEShell
 #endif
 
 /// How the app's windows start. Only the development build (INTERNAL) reads the launch argument
-/// `-route "<path>"` to start on a pattern (docs/stages/0/tech.md "パターンを id で開く方法"); the
+/// `-route "<path>"` to start on a pattern (docs/tech/ios.md "パターンを id で開く方法"); the
 /// app of every day always opens as the person left it, and does not carry the route's code
 /// into its calls.
 enum LaunchOptions {

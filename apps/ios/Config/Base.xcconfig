@@ -1,7 +1,7 @@
 // The settings every build of HONOME shares. A build is a configuration (Debug, Release) and a
 // destination (Development, Production): each of the four xcconfigs of a build includes its
 // configuration's and its destination's, and both include this one
-// (docs/stages/0/tech.md "プロジェクトの形"). Settings live here, not in the project file.
+// (docs/tech/ios.md "プロジェクトの形"). Settings live here, not in the project file.
 
 // The names under the icons and how they are read out, written from packages/copy.
 #include "Generated/AppNames.xcconfig"

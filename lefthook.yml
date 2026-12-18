@@ -1,6 +1,6 @@
 # git hooks。`task setup` で有効化する。
 # どれも確かめるだけで、書き直さない (直すのは task fix、task fix:ios、task gen:ios)。
-# CI はすべてを流す (docs/stages/0/tech.md の「CI」)。
+# CI はすべてを流す (docs/tech/ios.md の「CI」)。
 pre-commit:
   commands:
     biome:

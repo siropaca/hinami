@@ -2,7 +2,7 @@
   "stage": 0,
   "title": "骨組み",
   "goal": "タブといまの食事の帯が出るだけの殻を、作り手の iPhone 16 Pro と Duo に入れます。これからの段で作った版を、作り手の iPhone に入れて試せるようになります。",
-  "phase": "device",
+  "phase": "done",
   "note": "",
   "artifact": "https://claude.ai/artifact/DT1rmXWWUd3aiM5qJa5uGA",
   "scope": {
@@ -404,8 +404,8 @@
     "asks": []
   },
   "device": {
-    "status": "review",
-    "ok": "",
+    "status": "ok",
+    "ok": "2026-12-18",
     "build": "16 Pro に 470 (3af699c)、Duo に 478 (0cb03ee)。どちらも毎日使う版と開発用の版の両方。478 は、閉じた Duo を開いたときの直しが入った版",
     "installed": "2026-12-18",
     "checks": [

@@ -37,7 +37,7 @@ extension View {
 
   /// The development screen: the build that is running, the builds opened on this phone, the
   /// reports MetricKit delivered, and a way to end the app on purpose to see that a report comes
-  /// (docs/stages/0/tech.md "落ちたときの報告").
+  /// (docs/tech/ios.md "落ちたときの報告").
   struct DeveloperScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var crashAsked = false

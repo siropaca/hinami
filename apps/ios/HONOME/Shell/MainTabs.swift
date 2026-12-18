@@ -2,7 +2,7 @@ import HONOMEDesign
 import HONOMEShell
 import SwiftUI
 
-/// The four tabs and いまの食事の帯, as the OS draws them (docs/stages/0/tech.md "画面"): the
+/// The four tabs and いまの食事の帯, as the OS draws them (docs/tech/ios.md "画面"): the
 /// TabView's bar and its bottom accessory. The OS moves them into the side band of the iPhone
 /// Duo, gives them their glass, and sizes them. The chosen tab takes the paper's gold.
 struct MainTabs: View {

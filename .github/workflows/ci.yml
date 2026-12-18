@@ -1,6 +1,6 @@
 # The TypeScript side: lint and format, types, and the tests of the shared libraries (with the
 # shared cases) and of the iOS app's Node tools. The iOS app itself is ios.yml
-# (docs/stages/0/tech.md "CI").
+# (docs/tech/ios.md "CI").
 name: CI
 
 on:

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The mark the development build leaves once it has drawn the pattern `-route` opened, for the
-/// screenshot tool (apps/ios/Scripts/shoot-ios.ts) to wait for (docs/stages/0/tech.md
+/// screenshot tool (apps/ios/Scripts/shoot-ios.ts) to wait for (docs/tech/ios.md
 /// "パターンを id で開く方法"). The launch screen shows the paper alone, as the pattern `/launch`
 /// does, so the tool cannot tell from the pixels whether the app has drawn yet: it removes the
 /// mark, opens the app, waits for the mark, and then for the screen to stop changing.

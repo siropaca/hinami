@@ -9,7 +9,7 @@ import XCTest
 /// compiled only against that module or a newer one (`canImport(_:_version:)`, which compares
 /// the module's own version), and a test that needs the hinge is skipped on an older Xcode. Once
 /// .xcode-version reaches 27.3, the tests run again without a change here. The Swift compiler is
-/// 6.4.4 in both 27.2 and 27.3, so `compiler(>=)` cannot tell them apart (docs/stages/0/tech.md
+/// 6.4.4 in both 27.2 and 27.3, so `compiler(>=)` cannot tell them apart (docs/tech/ios.md
 /// "CI").
 @MainActor
 enum Hinge {

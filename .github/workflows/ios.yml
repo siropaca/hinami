@@ -1,4 +1,4 @@
-# The iOS app (docs/stages/0/tech.md "CI"): the files written from packages/, the words and
+# The iOS app (docs/tech/ios.md "CI"): the files written from packages/, the words and
 # colors written into the Swift code, swift format, the Swift package's tests, the UI tests'
 # build, the release builds, and the UI tests on iOS 27 simulators. Nothing is signed: the
 # builds for the maker's iPhone are made on the maker's Mac (`task ios:install`).

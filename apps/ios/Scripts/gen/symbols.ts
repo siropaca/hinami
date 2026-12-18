@@ -133,7 +133,7 @@ const capHeight = 70.459
  * How the tab bar draws its symbols: the image views of the tab bar ask for 18 points at the
  * large scale (preferredSymbolConfiguration, read in the iOS 27.3 simulator). The symbols are
  * sized so that there one unit of the 24 grid is one point, and a tab's symbol stands as large
- * as in the spec mock, which draws the 24 grid at 24 points (docs/stages/0/tech.md). Elsewhere
+ * as in the spec mock, which draws the 24 grid at 24 points (docs/tech/ios.md). Elsewhere
  * they grow and shrink with the text as SF Symbols do.
  */
 const tabBarSymbol = { pointSize: 18, scale: 'L' } as const satisfies {

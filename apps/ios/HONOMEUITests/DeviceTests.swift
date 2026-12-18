@@ -1,9 +1,9 @@
 import XCTest
 
 /// How the shell takes the phone's turns and the iPhone Duo's folds (ADR-0005,
-/// docs/stages/0/spec.md "OS とのやり取り"): the iPhone stays upright, the Duo's inner screen turns
-/// like a book, and the chosen tab stays when the Duo is opened or closed. Folding the Duo needs
-/// Xcode 27.3 or later (Hinge).
+/// docs/design/layouts.md, docs/tech/ios.md "向き" and "状態"): the iPhone stays upright, the
+/// Duo's inner screen turns like a book, and the chosen tab stays when the Duo is opened or
+/// closed. Folding the Duo needs Xcode 27.3 or later (Hinge).
 @MainActor
 final class DeviceTests: XCTestCase {
   func testPhoneStaysUpright() throws {

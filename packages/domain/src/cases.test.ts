@@ -1,7 +1,7 @@
 /**
  * Runs this package's shared cases (packages/domain/cases/<function>.json), the cases the
- * TypeScript, Swift and Kotlin implementations of a rule all pass (docs/stages/0/tech.md
- * "テスト"). Every file in the folder is read, and a file whose function has no reader here fails
+ * TypeScript, Swift and Kotlin implementations of a rule all pass (docs/tech/README.md
+ * "共有の事例"). Every file in the folder is read, and a file whose function has no reader here fails
  * the test, so cases added for one language cannot go unrun in another. Each package runs its
  * own folder, as no package reads another (packages/design/src/cases.test.ts runs design's).
  */

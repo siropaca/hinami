@@ -2,7 +2,7 @@
  * Writes the iOS app's files from the shared libraries (packages/): colors, tokens, words, the
  * names under the icons, custom symbols, the logo, the layers of the app icons, the paper's grain
  * and the bundled fonts. packages/ hands out plain data; turning it into what Xcode reads happens here, on the
- * side of the app that uses it (docs/stages/0/tech.md "packages から Swift へ"). The written
+ * side of the app that uses it (docs/tech/ios.md "packages から Swift へ"). The written
  * files are committed, so building the app needs no Node. Runs on Node's own type stripping,
  * with no dependencies.
  *

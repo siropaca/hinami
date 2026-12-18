@@ -44,9 +44,9 @@
 
 - 地域名の元。位置から地名を引く仕組み、電波がないときに端末に持つ地名のデータ、地名の言語。帯、場所の行、日々の食事の行、地図のピンのシートは、店が決まっていないときに地域名を書き、電波がないときも端末の位置から出す ([`ux/place.md`](ux/place.md))。OS の逆ジオコーディングの結果を記録に写して長く持ってよいかも確かめる
 
-- 実装に入るときに決めること (2026-12-07 に洗い出した)。iOS のコードの決まり (状態の持ち方、モジュールの分け方、Swift 6 の並行処理の検査、テストの形、命名とコメント)、見本のデータの元の形、データの持ち方とサーバー (電波がなくても記録できるので、端末を正にして同期する見込み。ログインの受け口、写真の置き場、外部の AI を呼ぶ側、姉妹アプリとの共有)、App Group (あとから変えると別のアプリになる。姉妹アプリと同じアカウントで出す)。対応する OS (iOS 27.0 から)、整形と lint (`swift format`)、言葉の元、Bundle ID の扱いは、段 0 の技術で決めた ([`stages/0/tech.md`](stages/0/tech.md))
+- 実装に入るときに決めること (2026-12-07 に洗い出した)。iOS のコードの決まり (状態の持ち方、モジュールの分け方、Swift 6 の並行処理の検査、テストの形、命名とコメント)、見本のデータの元の形、データの持ち方とサーバー (電波がなくても記録できるので、端末を正にして同期する見込み。ログインの受け口、写真の置き場、外部の AI を呼ぶ側、姉妹アプリとの共有)、App Group (あとから変えると別のアプリになる。姉妹アプリと同じアカウントで出す)。対応する OS (iOS 27.0 から)、整形と lint (`swift format`)、言葉の元、Bundle ID の扱いは、段 0 の技術で決めた ([`tech/ios.md`](tech/ios.md))
 - 本番の iOS のアプリ (SwiftUI) の最初の試作 ([ADR-0004](adr/0004-native-per-platform.md))。iOS 27 の実機で、いちばん難しい流れを作り、UIKit が要る所を決める。流れは、帯の ＋ → カメラへのズーム → シャッター → プレビュー (場所の変更のシートを重ねる) → 保存 → もとの画面、アルバムの表紙 → アルバム、写真の多い一覧。SwiftUI にも iOS 26 の間、帯とズームの不具合の報告があった ([`records/research/2026-12-06/swift.md`](records/research/2026-12-06/swift.md))
-- モックと本番のずれを見つける仕組みのうち、読み上げのラベルを比べる形 ([ADR-0004](adr/0004-native-per-platform.md))。トークンと言葉を 1 つの元から書き出して CI で確かめること、画面を実装のスクショで比べることは、段 0 の技術で決めた ([`stages/0/tech.md`](stages/0/tech.md))
+- モックと本番のずれを見つける仕組みのうち、読み上げのラベルを比べる形 ([ADR-0004](adr/0004-native-per-platform.md))。トークンと言葉を 1 つの元から書き出して CI で確かめること、画面を実装のスクショで比べることは、段 0 の技術で決めた ([`tech/ios.md`](tech/ios.md) の「packages から Swift へ」「パターンを id で開く方法」)
 - デザインのレビューで出た、実機で確かめること (2026-11-29。[`records/reviews/2026-11-29-design-review.md`](records/reviews/2026-11-29-design-review.md))
   - 写真を選んだあとに、記録済みの写真を見分ける形 ([`ux/recording.md`](ux/recording.md) の「記録済みの写真」) を、OS の写真の選択で作れるか
   - カメラやアルバムを、開いたボタンや表紙から拡大して開く遷移。本番は SwiftUI のズームで作る (上の「最初の試作」で確かめる)
@@ -68,7 +68,7 @@
 - 画面の構造 (2026-11-29) で、最初に試すこと ([`ux/navigation.md`](ux/navigation.md)、[`records/proposals/2026-11-29-structure/index.html`](records/proposals/2026-11-29-structure/index.html) の「TO VERIFY」)
   - スクロールでタブバーが縮むか。縮まないと、帯とタブバーで画面の下の 17% がいつも隠れる。本番は SwiftUI の `tabBarMinimizeBehavior(.onScrollDown)` で縮め、写真の多い一覧でも縮むかを最初の試作で確かめる
   - 帯の 2 つの形。SwiftUI では、ふつうの形と 1 行の形を `tabViewBottomAccessoryPlacement` で 1 つの View の中で描き分ける。iOS 26 の間、帯の中の状態がタブの切り替えで消える報告があったので、状態は帯の外に置く。帯の中身の差し替えと、帯からシートへのズームの動きを試す
-- Duo の閉じた外の画面で、下へスクロールすると、OS がロゴの段を上へ隠す (iPhone では隠れない)。OS に任せるか、ロゴをページの上に留める作りにするかを、中身が入ってページが流れる段 4 で、作り手の Duo で見てから決める ([`stages/0/tech.md`](stages/0/tech.md)、[`design/patterns.md`](design/patterns.md) のボタンの行の決まり)
+- Duo の閉じた外の画面で、下へスクロールすると、OS がロゴの段を上へ隠す (iPhone では隠れない)。OS に任せるか、ロゴをページの上に留める作りにするかを、中身が入ってページが流れる段 4 で、作り手の Duo で見てから決める ([`tech/ios.md`](tech/ios.md) の「画面」のロゴ、[`design/patterns.md`](design/patterns.md) のボタンの行の決まり)
 - 設定の「ライセンス」の一覧の作り方。本番は SwiftUI なので、ビルドのときに依存 (Swift Package) から自前で一覧を作り、ほかの設定と同じ紙面で見せるか、既製の道具を使うか (依存が増える)。行から開く全文のページもここで作る ([`ux/settings.md`](ux/settings.md))
 
 ## 法務 (未確認)
@@ -91,11 +91,11 @@
 
 調べるのは段 0。押さえるのは、移す先の法人が決まってから、その法人の名義で (作り手の判断、2026-12-13。[`schedule.md`](schedule.md) の段 0)。
 
-調べた結果は [`stages/0/business.md`](stages/0/business.md) (2026-12-13)。
+調べた結果は [`records/stages/0/business.md`](records/stages/0/business.md) (2026-12-13)。
 
-- 新しい名前は HONOME (ほのめ) にする (作り手の判断、2026-12-16、「HONOMEで進めます」)。HINAMI は、同じ「ｈｉｎａｍｉ」が 2026-05-29 に個人から商標に出願され (商願2026-067160。区分 9・35・38・42・44)、アプリの区分と中身がほぼ重なるため、使わない。候補と確かめは [`stages/0/business.md`](stages/0/business.md) の 1.6
-- [ ] 商標: 弁理士を通さずに、移す先の法人の名義で出す (作り手の判断、2026-12-16、「弁理士は通しません」)。出す前に、アプリの区分の近い読みの UNOME (9・43 類。飲食店の予約と注文のアプリ) と似ているとされないかを、類似群コードで確かめる。確かめることは [`stages/0/business.md`](stages/0/business.md) の 4 の 1
-- [x] 商標: J-PlatPat で称呼検索。アプリの区分 (9・38・42) に同じ読みはない。同じ読みの HONOME は 3・25 類 (化粧品、被服) ([`stages/0/names/r12/detail/tm.md`](stages/0/names/r12/detail/tm.md))
+- 新しい名前は HONOME (ほのめ) にする (作り手の判断、2026-12-16、「HONOMEで進めます」)。HINAMI は、同じ「ｈｉｎａｍｉ」が 2026-05-29 に個人から商標に出願され (商願2026-067160。区分 9・35・38・42・44)、アプリの区分と中身がほぼ重なるため、使わない。候補と確かめは [`records/stages/0/business.md`](records/stages/0/business.md) の 1.6
+- [ ] 商標: 弁理士を通さずに、移す先の法人の名義で出す (作り手の判断、2026-12-16、「弁理士は通しません」)。出す前に、アプリの区分の近い読みの UNOME (9・43 類。飲食店の予約と注文のアプリ) と似ているとされないかを、類似群コードで確かめる。確かめることは [`records/stages/0/business.md`](records/stages/0/business.md) の 4 の 1
+- [x] 商標: J-PlatPat で称呼検索。アプリの区分 (9・38・42) に同じ読みはない。同じ読みの HONOME は 3・25 類 (化粧品、被服) ([`records/stages/0/names/r12/detail/tm.md`](records/stages/0/names/r12/detail/tm.md))
 - [ ] ロゴの図形 (円と箸) の商標: J-PlatPat で図形を調べる。出願は HONOME の文字と組み合わせた形を基本にする ([`design/logo/README.md`](design/logo/README.md))
 - [x] ロゴに添える言葉「味の記録帳」の商標: J-PlatPat で称呼検索。区分 9 / 42 ([`design/logo/README.md`](design/logo/README.md) の「添える言葉」)。同じものはない。「記録帳」は中身を言う語なので、それだけでは登録が難しい恐れがある
 - [x] App Store / Google Play の同名アプリ: HONOME と同じ名前のものはない

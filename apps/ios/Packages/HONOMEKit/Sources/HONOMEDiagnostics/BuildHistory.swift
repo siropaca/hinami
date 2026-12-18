@@ -1,8 +1,7 @@
 import Foundation
 
 /// A build of the app: its number (CFBundleVersion, the count of commits on main) and the commit
-/// it was made from (HONOMECommit), set by the install tool (docs/stages/0/tech.md "版を作って入れる
-/// 道具").
+/// it was made from (HONOMECommit), set by the install tool (docs/tech/ios.md "版を作って入れる道具").
 public struct BuildInfo: Codable, Equatable, Sendable {
   /// The build number.
   public var number: String
@@ -31,7 +30,7 @@ public struct BuildInfo: Codable, Equatable, Sendable {
 }
 
 /// The builds of the app that were opened on this phone, kept on the phone as JSON
-/// (docs/stages/0/tech.md "上書きの確かめ"). After a new build is installed over the old one, the
+/// (docs/tech/ios.md "上書きの確かめ"). After a new build is installed over the old one, the
 /// old one's row is still there, which shows that the app was overwritten and its data kept.
 public struct BuildHistory: Codable, Equatable, Sendable {
   /// A build and when it was first opened.

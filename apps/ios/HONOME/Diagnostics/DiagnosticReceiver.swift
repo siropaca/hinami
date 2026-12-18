@@ -4,7 +4,7 @@ import MetricKit
 import os
 
 /// Takes the reports MetricKit delivers (crashes, hangs) and writes each to the phone where it is
-/// received, before the next is taken (docs/stages/0/tech.md "落ちたときの報告"). No outside SDK
+/// received, before the next is taken (docs/tech/ios.md "落ちたときの報告"). No outside SDK
 /// is used. A report carries the build number (`applicationBuildVersion`) that ties it to the
 /// build's dSYM.
 final class DiagnosticReceiver {

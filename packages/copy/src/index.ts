@@ -53,7 +53,7 @@ export const copy = {
 } as const
 
 /**
- * The words of the development build alone (行き先が開発, docs/stages/0/tech.md "プロジェクトの形"),
+ * The words of the development build alone (行き先が開発, docs/tech/ios.md "プロジェクトの形"),
  * which sits on the same phone beside the app of every day: its name under the icon, how that is
  * read out, and the words of its own screens. Kept apart from `copy` so that the app of every day
  * carries none of them: the iOS app writes them into a String Catalog of their own

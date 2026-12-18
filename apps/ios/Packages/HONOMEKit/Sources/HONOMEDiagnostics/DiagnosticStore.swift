@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where the reports MetricKit delivers (crashes, hangs) are kept on the phone, one JSON file each
-/// (docs/stages/0/tech.md "落ちたときの報告"). A report is written as soon as it comes, so that it
+/// (docs/tech/ios.md "落ちたときの報告"). A report is written as soon as it comes, so that it
 /// is not lost when the build ends again before a screen is up. 段 0 has no server to send them to;
 /// they are read on the development screen or taken to the Mac.
 ///

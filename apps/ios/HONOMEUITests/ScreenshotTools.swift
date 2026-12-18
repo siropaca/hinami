@@ -28,7 +28,7 @@ final class ScreenshotTools: XCTestCase {
   ]
 
   /// A width between the outer screen's (466pt) and the inner screen's held upright (669pt)
-  /// (docs/stages/0/tech.md "タブバーと帯の寸法"), to tell which screen is in front.
+  /// (docs/tech/ios.md "タブバーと帯の寸法"), to tell which screen is in front.
   private static let innerScreenMinWidth: CGFloat = 560
 
   /// Puts the iPhone Duo into the form named by `HONOME_POSTURE` (closed, book, open), and checks

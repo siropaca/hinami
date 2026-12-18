@@ -61,7 +61,7 @@ enum JSONValue: Sendable, Equatable, Decodable, CustomStringConvertible {
   }
 
   /// Whether a key named `in` is used anywhere: it is a reserved word in Kotlin, so cases never
-  /// use it (docs/stages/0/tech.md "テスト").
+  /// use it (docs/tech/README.md "共有の事例").
   var usesIn: Bool {
     switch self {
     case .array(let values): values.contains { $0.usesIn }
@@ -116,7 +116,7 @@ struct CaseFile: Sendable, Decodable, CustomTestStringConvertible {
 }
 
 /// The shared cases of the rules: every file in every package's cases folder, the cases the
-/// TypeScript, Swift and Kotlin implementations all pass (docs/stages/0/tech.md "テスト").
+/// TypeScript, Swift and Kotlin implementations all pass (docs/tech/README.md "共有の事例").
 enum SharedCases {
   /// The root of the repository: the folder with pnpm-workspace.yaml above this file.
   /// - Parameter file: A file in the repository.

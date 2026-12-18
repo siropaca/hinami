@@ -173,7 +173,7 @@ function ringPath(ring: LogoRing): string {
 
 /**
  * The band across the development build's icon, so that it is told apart from the app of every
- * day on the home screen (docs/stages/0/tech.md "構成 × 行き先"): a strip of 朱 below the plate.
+ * day on the home screen (docs/tech/ios.md "構成 × 行き先"): a strip of 朱 below the plate.
  */
 const developmentBand = {
   y: 816,

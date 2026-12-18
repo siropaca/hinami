@@ -1,7 +1,7 @@
 import XCTest
 
 /// The place a window was in comes back after the system ends the app in the background
-/// (docs/stages/0/tech.md "状態"): the chosen tab is kept in the scene's storage. Run in the
+/// (docs/tech/ios.md "状態"): the chosen tab is kept in the scene's storage. Run in the
 /// development build (scheme HONOME Dev) and in the app of every day (scheme HONOME), whose
 /// windows are made without the development build's scene delegate.
 @MainActor

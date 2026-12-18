@@ -2,7 +2,7 @@ import Foundation
 import HONOMEDiagnostics
 import os
 
-/// Records each opening of the app in the build history (docs/stages/0/tech.md "上書きの確かめ").
+/// Records each opening of the app in the build history (docs/tech/ios.md "上書きの確かめ").
 enum BuildRecorder {
   /// The build that is running, from its Info.plist.
   static var current: BuildInfo {

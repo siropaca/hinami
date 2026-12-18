@@ -2,7 +2,7 @@
 import PackageDescription
 
 /// HONOME's local packages, kept out of the app so that `swift test` runs them on the Mac without
-/// a simulator (docs/stages/0/tech.md "プロジェクトの形"). macOS is listed only for that.
+/// a simulator (docs/tech/ios.md "プロジェクトの形"). macOS is listed only for that.
 ///
 /// - HONOMEDesign: the design tokens of packages/design, written by apps/ios/Scripts/gen-ios.ts
 ///   into Sources/HONOMEDesign/Generated, the fonts the app bundles (Generated/Fonts, with their
@@ -15,7 +15,7 @@ import PackageDescription
 /// - HONOMEInternal: what only the development build uses: the launch route (`-route`). The app
 ///   of every day does not call it (the app reads it behind INTERNAL).
 /// - HONOMEDiagnostics: what the app keeps on the phone about itself: the builds opened on it and
-///   the reports MetricKit delivers (docs/stages/0/tech.md "落ちたときの報告"). Apart from the
+///   the reports MetricKit delivers (docs/tech/ios.md "落ちたときの報告"). Apart from the
 ///   shell, as it has nothing to do with the screens and only touches files.
 let package = Package(
   name: "HONOMEKit",

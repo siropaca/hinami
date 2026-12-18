@@ -10,7 +10,7 @@ import SwiftUI
 /// The OS's large title is not used: on the iPhone Duo's outer screen it moves into the row of the
 /// buttons and pushes the logo to the right. The tab's name is still the page's navigation title
 /// for where the OS uses it (the menu of a long press on the back button), and is kept out of the
-/// row (docs/stages/0/tech.md "大きな題").
+/// row (docs/tech/ios.md "大きな題").
 struct TabHomePage: View {
   let tab: TabKey
   /// Where the page's left edge is on the screen: 0 on a phone, and on the iPhone Duo wherever
