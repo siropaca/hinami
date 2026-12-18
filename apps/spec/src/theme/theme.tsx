@@ -106,7 +106,13 @@ function useOsTextSize(): TextSize {
  * @returns True when motion should be reduced.
  */
 function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false)
+  // Read at once on web, so a screen opened with motion reduced (the shooter) never starts one.
+  const [reduce, setReduce] = useState(
+    () =>
+      Platform.OS === 'web' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   useEffect(() => {
     let alive = true
     AccessibilityInfo.isReduceMotionEnabled()

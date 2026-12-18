@@ -1,0 +1,33 @@
+/**
+ * Words the OS and Google show over the app (the sign-in alert, Google's page), for the mock's
+ * stand-ins only. They are not the app's words (@honome/copy): iOS and Google write them, in
+ * their own way (iOS says サインイン where the app says ログイン). Written as iOS 27 and Google's
+ * account chooser show them in Japanese.
+ */
+export const osWords = {
+  /** The alert iOS raises before an app opens a sign-in page (ASWebAuthenticationSession). */
+  signInAlert: {
+    title: '“HONOME”がサインインのために“google.com”を使用しようとしています',
+    message:
+      'これにより、App と Web サイトがあなたに関する情報を共有することを許可します。',
+    cancel: 'キャンセル',
+    continue: '続ける',
+  },
+  /** The browser sheet the sign-in page opens in. */
+  browser: {
+    cancel: 'キャンセル',
+    host: 'accounts.google.com',
+  },
+  /** Google's account chooser. */
+  google: {
+    brand: 'Google でログイン',
+    title: 'アカウントの選択',
+    to: '「HONOME」に移動',
+    other: '別のアカウントを使用',
+    share:
+      '続行するには、Google があなたのメールアドレスを HONOME と共有します。',
+    help: 'ヘルプ',
+    privacy: 'プライバシー',
+    terms: '規約',
+  },
+} as const

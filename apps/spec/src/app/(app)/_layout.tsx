@@ -1,4 +1,5 @@
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router'
+import { OverlayHost } from '../../components/Overlay'
 import { DeviceStage } from '../../frame/DeviceStage'
 
 /**
@@ -15,8 +16,8 @@ const clearGrounds = {
 }
 
 /**
- * The app, on a device's screen: the tabs now, and later the screens that cover them (the
- * camera, the sheets).
+ * The app, on a device's screen: the tabs and the screens that cover them (ようこそ, and later
+ * the camera, the sheets), and over everything the layer for the OS's alerts.
  */
 export default function AppLayout() {
   return (
@@ -28,6 +29,7 @@ export default function AppLayout() {
             contentStyle: { backgroundColor: 'transparent' },
           }}
         />
+        <OverlayHost />
       </ThemeProvider>
     </DeviceStage>
   )

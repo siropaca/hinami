@@ -1,14 +1,17 @@
 import { copy } from '@honome/copy'
 import {
+  type ColorName,
   type LogoPlacement,
   logoLockupHorizontal,
   logoPlatePieces,
   logoSymbol,
+  logoSymbolSimple,
   logoWordmark,
   wordmarkHeight,
 } from '@honome/design'
 import Svg, { G, Path } from 'react-native-svg'
 import { useTheme } from '../theme/theme'
+import { Text } from './Text'
 
 /** Width and height of the wordmark's box, in its own units. */
 const [, , wordmarkBoxWidth = 0, wordmarkBoxHeight = 1] = logoWordmark.viewBox
@@ -20,6 +23,9 @@ const wordmarkTransform = `translate(${logoWordmark.translateX} ${logoWordmark.t
 
 /** The plate's rings with the gap cut where the sticks cross them, as shapes to fill. */
 const platePieces = logoPlatePieces(logoSymbol)
+
+/** The same for the simple symbol, drawn below 32pt (docs/design/logo). */
+const simplePlatePieces = logoPlatePieces(logoSymbolSimple)
 
 /**
  * The SVG transform that puts a part of a lockup in its place.
@@ -92,5 +98,60 @@ export function Lockup() {
         />
       </G>
     </Svg>
+  )
+}
+
+/** Below this size the simple symbol (one thick ring) is drawn, as the logo rules say. */
+const simpleSymbolMax = 32
+
+/**
+ * The symbol 皿と箸 alone, still, in the gold of the paper or another color of it. Drawn from
+ * shapes with the gap already cut, as the lockup is. Decoration: nothing is read out.
+ */
+export function SymbolMark({
+  size,
+  color = 'gold',
+}: {
+  readonly size: number
+  readonly color?: ColorName
+}) {
+  const { colors } = useTheme()
+  const simple = size < simpleSymbolMax
+  const pieces = simple ? simplePlatePieces : platePieces
+  const spec = simple ? logoSymbolSimple : logoSymbol
+  const tint = colors[color]
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
+      {pieces.map((d) => (
+        <Path key={d} d={d} fill={tint} />
+      ))}
+      {spec.sticks.map((d) => (
+        <Path
+          key={d}
+          d={d}
+          fill={tint}
+          stroke={spec.stickStroke > 0 ? tint : undefined}
+          strokeWidth={spec.stickStroke}
+          strokeLinejoin="round"
+        />
+      ))}
+    </Svg>
+  )
+}
+
+/**
+ * The tagline 味の記録帳 under the logo on ようこそ (docs/design/logo "添える言葉"),
+ * letter-spaced like a subtitle. The spacing also follows the last letter, so the same space is
+ * put before the first one to keep the line centred under the wordmark.
+ */
+export function Tagline({ spacing = 3 }: { readonly spacing?: number }) {
+  return (
+    <Text
+      variant="caption"
+      color="inkSecondary"
+      style={{ letterSpacing: spacing, paddingLeft: spacing }}
+    >
+      {copy.tagline}
+    </Text>
   )
 }

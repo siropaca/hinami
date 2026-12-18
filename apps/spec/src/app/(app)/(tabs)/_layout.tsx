@@ -7,6 +7,7 @@ import {
   TabTrigger,
   useTabTrigger,
 } from 'expo-router/ui'
+import { useScreen } from '../../../frame/screen'
 import { Bars } from '../../../shell/Bars'
 
 /** The route group of each tab: the name its trigger is registered by. */
@@ -38,22 +39,30 @@ function activeTabOf(segments: readonly string[]): TabKey {
 /**
  * The open tab's page and the bars over it. Each tab keeps the page it was left on: choosing
  * another tab opens it there, choosing the open tab again goes back to its first page
- * (navigation.md "戻り方").
+ * (navigation.md "戻り方"). On the iPhone Duo opened like a book, 設定 covers both pages and
+ * the bars (layouts.md "本の形"), so they are not drawn under it.
  */
 function TabsBody() {
   const router = useRouter()
-  const active = activeTabOf(useSegments())
+  const segments = useSegments()
+  const active = activeTabOf(segments)
+  const screen = useScreen()
   const { switchTab } = useTabTrigger({ name: groupOf.days })
+  const covered =
+    screen.fold?.axis === 'vertical' &&
+    (segments as readonly string[]).includes('settings')
   return (
     <>
       <TabSlot style={{ flex: 1 }} />
-      <Bars
-        active={active}
-        onSelect={(k) => {
-          if (k === active) router.navigate(hrefOf[k])
-          else switchTab(groupOf[k], { resetOnFocus: false })
-        }}
-      />
+      {covered ? null : (
+        <Bars
+          active={active}
+          onSelect={(k) => {
+            if (k === active) router.navigate(hrefOf[k])
+            else switchTab(groupOf[k], { resetOnFocus: false })
+          }}
+        />
+      )}
     </>
   )
 }

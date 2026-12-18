@@ -1,8 +1,11 @@
 import type { TabKey } from '@honome/copy'
+import { copy } from '@honome/copy'
 import { View } from 'react-native'
+import { breakableEmail, shortEmail } from '../components/email'
 import { useScreen } from '../frame/screen'
+import { useSession } from '../mock/session'
 import { type BarFrame, stripFrame, tabBarFrame } from './barLayout'
-import { Strip } from './Strip'
+import { Strip, type StripNotice } from './Strip'
 import { TabBar } from './TabBar'
 
 /**
@@ -30,16 +33,24 @@ export interface BarsProps {
  * The tab bar and いまの食事の帯 where the OS puts them on this screen: stacked at the bottom (in
  * a capsule in the middle on the Duo's inner screen held upright), or, with the side band (the
  * Duo closed, or open like a book), the tab bar upright at the bottom of the band and the strip
- * at the bottom of the content area, across both pages of the book.
+ * at the bottom of the content area, across both pages of the book. For a beat after signing in,
+ * the strip says which account was signed in with.
  */
 export function Bars({ active, onSelect }: BarsProps) {
   const screen = useScreen()
+  const { signedInAs } = useSession()
+  const notice: StripNotice | undefined = signedInAs
+    ? {
+        text: `${breakableEmail(shortEmail(signedInAs))} ${copy.signIn.signedIn}`,
+        label: `${signedInAs} ${copy.signIn.signedIn}`,
+      }
+    : undefined
   const strip = stripFrame(screen)
   const tabs = tabBarFrame(screen)
   return (
     <>
       <View pointerEvents="box-none" style={placed(strip)}>
-        <Strip height={strip.height} />
+        <Strip height={strip.height} notice={notice} />
       </View>
       <View pointerEvents="box-none" style={placed(tabs)}>
         <TabBar

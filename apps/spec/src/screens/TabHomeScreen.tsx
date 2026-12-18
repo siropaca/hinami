@@ -1,8 +1,11 @@
 import { copy, type TabKey } from '@honome/copy'
 import { screenMargin } from '@honome/design'
+import { useRouter } from 'expo-router'
 import { ScrollView, View } from 'react-native'
 import { Wordmark } from '../components/Logo'
+import { BandButtons, navInset } from '../components/NavButtons'
 import { ReadOutOnly } from '../components/ReadOutOnly'
+import { RoundButton } from '../components/RoundButton'
 import { Text } from '../components/Text'
 import { listPage, useScreen } from '../frame/screen'
 import { barsSpace } from '../shell/barLayout'
@@ -10,15 +13,33 @@ import { useSpace } from '../theme/theme'
 
 /**
  * Height of the row at the top of a tab's page, where the logo sits at the left and the tab's
- * buttons will sit at the right (patterns.md "上の段"). The buttons come in later stages.
+ * buttons sit at the right (patterns.md "上の段"). 日々's 設定 comes in stage 1, the others in
+ * later stages.
  */
 const topRowHeight = 52
+
+/**
+ * 日々's gear, opening 設定 (navigation.md "上の段のボタン"): at the right of the row at the
+ * top, or, where the OS moves the row's buttons to the side band (the iPhone Duo, closed and
+ * open like a book), at the top of the band (layouts.md "右の縦の帯").
+ */
+function SettingsGear() {
+  const router = useRouter()
+  return (
+    <RoundButton
+      icon="settings"
+      label={copy.settings.open}
+      onPress={() => router.push('/settings')}
+    />
+  )
+}
 
 /**
  * The first page of a tab (段 0: the shell, with nothing in it yet). The logo stays at the top
  * left in the row of the buttons, the large title (ライブラリ, 友だち, 検索) is set under it and
  * moves with the page (navigation.md "上の段のボタン"). 日々 shows no title, but reads one out, so
- * VoiceOver users hear which page they are on as on the other tabs. On the iPhone Duo opened
+ * VoiceOver users hear which page they are on as on the other tabs; at its right is the gear of
+ * 設定. On the iPhone Duo opened
  * like a book, the page is the left page of the spread; the right page stays empty, since
  * nothing can be opened on it yet.
  */
@@ -64,6 +85,24 @@ export function TabHomeScreen({ tab }: { readonly tab: TabKey }) {
       >
         <Wordmark />
       </View>
+      {tab === 'days' && screen.band ? (
+        <BandButtons>
+          <SettingsGear />
+        </BandButtons>
+      ) : null}
+      {tab === 'days' && !screen.band ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: screen.top,
+            left: page.left + page.width - navInset - 44,
+            height: topRowHeight,
+            justifyContent: 'center',
+          }}
+        >
+          <SettingsGear />
+        </View>
+      ) : null}
     </View>
   )
 }

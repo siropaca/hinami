@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "account.google" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google でログイン中"
+          }
+        }
+      }
+    },
     "appName" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23,6 +34,534 @@
         }
       }
     },
+    "expired.account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインしていたアカウント"
+          }
+        }
+      }
+    },
+    "expired.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録はなくなっていません。前と同じ Google のアカウントで、もう一度ログインしてください。"
+          }
+        }
+      }
+    },
+    "expired.chooseAgain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前のアカウントを選び直す"
+          }
+        }
+      }
+    },
+    "expired.chosen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択したアカウント"
+          }
+        }
+      }
+    },
+    "expired.google" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google でログイン"
+          }
+        }
+      }
+    },
+    "expired.otherBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもの記録は、こちらにあります。"
+          }
+        }
+      }
+    },
+    "expired.otherTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前と違うアカウントです"
+          }
+        }
+      }
+    },
+    "expired.signOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウト"
+          }
+        }
+      }
+    },
+    "expired.signOutNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前のアカウントが使えないときは、ログアウトすると、別のアカウントでログインできます。前のアカウントの記録は、移りません。"
+          }
+        }
+      }
+    },
+    "expired.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインが切れました"
+          }
+        }
+      }
+    },
+    "legal.draft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仮の版"
+          }
+        }
+      }
+    },
+    "legal.privacy.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシーを閉じる"
+          }
+        }
+      }
+    },
+    "legal.privacy.lead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HONOME が預かるものと、その使い道を、短くまとめた仮の版です。初版ができたら、あらためて同意をお願いします。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.account.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google がアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.account.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.ai.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類を判定するため、写真を外部の AI に送ります。送る前に、写真に含まれる位置情報を消します。AI の会社は、写真を自分の学習に使わない所を選びます。設定で止められます。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.ai.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部の AI に送るとき"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.consent.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの版の文に、いつ同意したかを預かります。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.consent.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意の記録"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.crashes.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを預かります。不具合を直すのに使います。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.crashes.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリが落ちたときの記録"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.deleting.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントの削除は、これからできるようにします。削除すると、預かったものはすべて消えます。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.deleting.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消すとき"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.improve.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI が判定した種類と、あなたが編集した種類を、写真と一緒に、HONOME の判定を良くするのに使います。そのときは、写真に含まれる位置情報を消し、人の顔が写った写真は使いません。メモも使いません。設定で止められます。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.improve.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "判定を良くするのに使うとき"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.later.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を始めたら預かるもの"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.now.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いま預かるもの"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.others.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預かったものを、広告に使ったり、売ったりしません。外部の AI には、種類の判定のためだけに写真を渡します。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.others.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかへ渡すとき"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.records.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真、撮った時刻と場所、品の名前、好み、メモなど、記録したものを預かります。記録を見返したり、好みを知らせたりする、HONOME の機能に使います。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.records.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録したもの"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.usage.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの画面を開いたか、どの機能を使ったかを預かります。アプリを良くするのに使います。"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.usage.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方の記録"
+          }
+        }
+      }
+    },
+    "legal.privacy.sections.uses.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預かったものの使い道"
+          }
+        }
+      }
+    },
+    "legal.privacy.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        }
+      }
+    },
+    "legal.terms.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約を閉じる"
+          }
+        }
+      }
+    },
+    "legal.terms.lead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HONOME を使うときの約束を、短くまとめた仮の版です。初版ができたら、あらためて同意をお願いします。"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.account.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google のアカウントでログインして使います。1つの Google のアカウントに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.account.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.app.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HONOME は、口にしたものを一品ずつ記録するアプリです。いまは試しの版で、中身が変わったり、使えない時間があったりします。"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.app.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HONOME について"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.changes.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この約束を変えるときは、アプリでお知らせし、あらためて同意をお願いします。"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.changes.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約束を変えるとき"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.manners.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリやサーバーに無理な負担をかけることと、ほかの人の権利を傷つける写真や言葉を記録することは、しないでください。"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.manners.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "してほしくないこと"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.records.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録したものは、あなたのものです。HONOME は、プライバシーポリシーに書いた使い道にだけ使います。記録はサーバーに保存し、バックアップを取って守ります。ただ、試しの版のため、不具合で一部が欠けることもあります。大事な写真は、カメラロールにも保存しておいてください。"
+          }
+        }
+      }
+    },
+    "legal.terms.sections.records.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
+          }
+        }
+      }
+    },
+    "legal.terms.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約"
+          }
+        }
+      }
+    },
     "logo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30,6 +569,270 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ほのめ"
+          }
+        }
+      }
+    },
+    "nav.back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻る"
+          }
+        }
+      }
+    },
+    "nav.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        }
+      }
+    },
+    "nav.selected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択中"
+          }
+        }
+      }
+    },
+    "settings.account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        }
+      }
+    },
+    "settings.accountNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録は、このアカウントに保存されます。機種を変えても、同じアカウントでログインすると、記録が戻ります。"
+          }
+        }
+      }
+    },
+    "settings.accountSection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        }
+      }
+    },
+    "settings.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "settings.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を閉じる"
+          }
+        }
+      }
+    },
+    "settings.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        }
+      }
+    },
+    "settings.signOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウト"
+          }
+        }
+      }
+    },
+    "settings.signOutMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウトしても、このアカウントに保存した記録は削除されません。"
+          }
+        }
+      }
+    },
+    "settings.signOutNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のアカウントで使うときは、ログアウトしてから、アカウントを選び直してください。"
+          }
+        }
+      }
+    },
+    "settings.signOutQuestion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウトしますか？"
+          }
+        }
+      }
+    },
+    "settings.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        }
+      }
+    },
+    "signIn.cancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインをキャンセルしました。"
+          }
+        }
+      }
+    },
+    "signIn.chooseAgain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを選び直す"
+          }
+        }
+      }
+    },
+    "signIn.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインできませんでした。少し時間をおいて、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "signIn.lostConnection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインの途中で、インターネットが切れました。つながってから、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "signIn.offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターネットにつながっていません。つながってから、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "signIn.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度試す"
+          }
+        }
+      }
+    },
+    "signIn.serverDown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HONOME のサーバーにつながりません。少し時間をおいて、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "signIn.signedIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "でログインしました。"
+          }
+        }
+      }
+    },
+    "signIn.signedOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウトしました。同じアカウントなら記録が戻り、別のアカウントも選べます。"
+          }
+        }
+      }
+    },
+    "signIn.signingIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインしています…"
           }
         }
       }
@@ -111,6 +914,17 @@
         }
       }
     },
+    "tagline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "味の記録帳"
+          }
+        }
+      }
+    },
     "titles.days" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -151,6 +965,281 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "検索"
+          }
+        }
+      }
+    },
+    "update.appStore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store でアップデート"
+          }
+        }
+      }
+    },
+    "update.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録はなくなっていません。アップデートすると、続きから使えます。"
+          }
+        }
+      }
+    },
+    "update.current" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
+          }
+        }
+      }
+    },
+    "update.direct" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録はなくなっていません。Mac から新しいバージョンを入れると、続きから使えます。"
+          }
+        }
+      }
+    },
+    "update.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートしてください"
+          }
+        }
+      }
+    },
+    "welcome.consent.after" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "に同意したことになります。写真は AI に送って、種類を判定します。設定で止められます。"
+          }
+        }
+      }
+    },
+    "welcome.consent.and" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "と"
+          }
+        }
+      }
+    },
+    "welcome.consent.before" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続けると、"
+          }
+        }
+      }
+    },
+    "welcome.google" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google で続ける"
+          }
+        }
+      }
+    },
+    "welcome.lines.book" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使うほど、好みに詳しい一冊になります。"
+          }
+        }
+      }
+    },
+    "welcome.lines.record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を撮って、一品ずつ記録できます。"
+          }
+        }
+      }
+    },
+    "welcome.lines.taste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好みの順に、種類ごとに並んでいきます。"
+          }
+        }
+      }
+    },
+    "welcome.pageHeading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ある日のページ"
+          }
+        }
+      }
+    },
+    "welcome.pageNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食べたものも、飲んだものも、同じページに並びます。"
+          }
+        }
+      }
+    },
+    "welcome.sample.morning.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深煎りブレンド"
+          }
+        }
+      }
+    },
+    "welcome.sample.morning.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝"
+          }
+        }
+      }
+    },
+    "welcome.sample.morning.place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喫茶 ゆげ"
+          }
+        }
+      }
+    },
+    "welcome.sample.night.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ピノ・ノワール 2021"
+          }
+        }
+      }
+    },
+    "welcome.sample.night.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜"
+          }
+        }
+      }
+    },
+    "welcome.sample.night.place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビストロ ヴァン"
+          }
+        }
+      }
+    },
+    "welcome.sample.noon.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "味玉醤油らーめん"
+          }
+        }
+      }
+    },
+    "welcome.sample.noon.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昼"
+          }
+        }
+      }
+    },
+    "welcome.sample.noon.place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麺屋 ひかり"
+          }
+        }
+      }
+    },
+    "welcome.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほのめ、味の記録帳"
+          }
+        }
+      }
+    },
+    "welcome.why" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機種を変えても、同じ Google のアカウントでログインすると、記録が戻ります。"
           }
         }
       }

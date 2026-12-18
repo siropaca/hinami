@@ -50,6 +50,245 @@ export const copy = {
     /** The gold ＋'s hint, read out after its label. */
     addHint: '食べたもの、飲んだものを記録できます。',
   },
+  /** The words set under the logo on ようこそ (docs/design/logo/README.md "添える言葉"). */
+  tagline: '味の記録帳',
+  /** The round glass buttons of the rows at the top of a page, as read out. */
+  nav: {
+    back: '戻る',
+    close: '閉じる',
+    /** Read after the name of the row the right page of a book has open (layouts.md "本の形"). */
+    selected: '選択中',
+  },
+  /**
+   * ようこそ, the one page shown the first time the app opens (onboarding.md "ようこそ"). The
+   * sample day's names are a sample shown on the page, not a record.
+   */
+  welcome: {
+    /** The title (the logo and the tagline), read out as one heading. */
+    title: 'ほのめ、味の記録帳',
+    pageHeading: 'ある日のページ',
+    pageNote: '食べたものも、飲んだものも、同じページに並びます。',
+    /**
+     * The three prints of the sample day, morning to night: when, what and where. Named as
+     * finely as a record can be, the coffee and the ramen as much as the wine.
+     */
+    sample: {
+      morning: { part: '朝', name: '深煎りブレンド', place: '喫茶 ゆげ' },
+      noon: { part: '昼', name: '味玉醤油らーめん', place: '麺屋 ひかり' },
+      night: {
+        part: '夜',
+        name: 'ピノ・ノワール 2021',
+        place: 'ビストロ ヴァン',
+      },
+    },
+    /** What HONOME does, in three lines, each short enough for one line on an iPhone. */
+    lines: {
+      record: '写真を撮って、一品ずつ記録できます。',
+      taste: '好みの順に、種類ごとに並んでいきます。',
+      book: '使うほど、好みに詳しい一冊になります。',
+    },
+    /** Why the account is a Google one, before the button. */
+    why: '機種を変えても、同じ Google のアカウントでログインすると、記録が戻ります。',
+    /**
+     * The sign-in button, in the words Google's branding guidelines allow ("Continue with
+     * Google", localized).
+     */
+    google: 'Google で続ける',
+    /**
+     * The consent under the button (onboarding.md "同意", data.md "運営が使うとき"), cut where
+     * the links to 利用規約 and プライバシーポリシー (legal.*.title) go.
+     */
+    consent: {
+      before: '続けると、',
+      and: 'と',
+      after:
+        'に同意したことになります。写真は AI に送って、種類を判定します。設定で止められます。',
+    },
+  },
+  /**
+   * Signing in, said by the button that started it (on ようこそ, and on ログインが切れました):
+   * while it goes on, and what happened when it did not go through. Short, so they keep to two
+   * lines, and not naming the buttons, which are right under them.
+   */
+  signIn: {
+    /** While HONOME's server makes the account (or finds it, for someone coming back). */
+    signingIn: 'ログインしています…',
+    retry: 'もう一度試す',
+    /** Opens Google's page again, to sign in with another account than the one chosen. */
+    chooseAgain: 'アカウントを選び直す',
+    /** The OS's alert or Google's page was cancelled. */
+    cancelled: 'ログインをキャンセルしました。',
+    /** Google did not sign in. */
+    failed:
+      'ログインできませんでした。少し時間をおいて、もう一度お試しください。',
+    /** No connection when the button was pressed. */
+    offline:
+      'インターネットにつながっていません。つながってから、もう一度お試しください。',
+    /** The connection went while the server made the account. */
+    lostConnection:
+      'ログインの途中で、インターネットが切れました。つながってから、もう一度お試しください。',
+    /** HONOME's server did not answer. */
+    serverDown:
+      'HONOME のサーバーにつながりません。少し時間をおいて、もう一度お試しください。',
+    /** Back on ようこそ after ログアウト. */
+    signedOut:
+      'ログアウトしました。同じアカウントなら記録が戻り、別のアカウントも選べます。',
+    /**
+     * いまの食事の帯, for a beat after signing in, after the address signed in with
+     * (「misaki@example.com でログインしました。」).
+     */
+    signedIn: 'でログインしました。',
+  },
+  /** The account signed in with, wherever it is shown. */
+  account: {
+    /** Over the address: how it signs in. */
+    google: 'Google でログイン中',
+  },
+  /** 設定 (the gear on 日々) and its アカウント (settings.md, onboarding.md "ログアウト"). */
+  settings: {
+    title: '設定',
+    /** The gear at the top right of 日々, as read out. */
+    open: '設定',
+    /** × of 設定 where it covers both pages of the iPhone Duo, as read out. */
+    close: '設定を閉じる',
+    /** The section of the account on 設定. */
+    accountSection: 'アカウント',
+    /** The page of the account. */
+    account: 'アカウント',
+    accountNote:
+      '記録は、このアカウントに保存されます。機種を変えても、同じアカウントでログインすると、記録が戻ります。',
+    /** Over ログアウト: the way to another account, as signing in chooses one. */
+    signOutNote:
+      '別のアカウントで使うときは、ログアウトしてから、アカウントを選び直してください。',
+    signOut: 'ログアウト',
+    signOutQuestion: 'ログアウトしますか？',
+    signOutMessage:
+      'ログアウトしても、このアカウントに保存した記録は削除されません。',
+    cancel: 'キャンセル',
+  },
+  /**
+   * The sign-in has run out: shown in place of the tabs, when HONOME's server says so. Signing
+   * in again goes back to the same account; changing accounts is done from 設定's ログアウト.
+   */
+  expired: {
+    title: 'ログインが切れました',
+    /** The sign-in button here, in the words of Google's "Sign in with Google". */
+    google: 'Google でログイン',
+    body: '記録はなくなっていません。前と同じ Google のアカウントで、もう一度ログインしてください。',
+    account: 'ログインしていたアカウント',
+    /** Another account than the earlier one was chosen on Google's page. */
+    otherTitle: '前と違うアカウントです',
+    otherBody: 'いつもの記録は、こちらにあります。',
+    chosen: '選択したアカウント',
+    chooseAgain: '前のアカウントを選び直す',
+    /** For someone who cannot use the earlier account any more. */
+    signOutNote:
+      '前のアカウントが使えないときは、ログアウトすると、別のアカウントでログインできます。前のアカウントの記録は、移りません。',
+    signOut: 'ログアウト',
+  },
+  /**
+   * A build older than the least one the server accepts (tech/README.md "遠隔の切り替え"): it
+   * asks for the new one, and cannot be closed. Said as the iPhone says it (アップデート,
+   * バージョン). The same words for a build from the App Store and one installed directly; only
+   * the way to the new build differs.
+   */
+  update: {
+    title: 'アップデートしてください',
+    body: '記録はなくなっていません。アップデートすると、続きから使えます。',
+    appStore: 'App Store でアップデート',
+    /**
+     * The body for a build installed directly from a Mac, with no App Store page to open: the
+     * way to the new build goes on from what the body says.
+     */
+    direct:
+      '記録はなくなっていません。Mac から新しいバージョンを入れると、続きから使えます。',
+    /** Over the build's version, for asking about it. */
+    current: 'バージョン',
+  },
+  /**
+   * 利用規約 and プライバシーポリシー, in the app. Until their first edition (before the family
+   * gets the app, stage 18) they are drafts: short, plain, and asked again when the first
+   * edition comes. Each section is a heading and a paragraph, in the order shown; a section
+   * with only `part` starts a part of the document.
+   */
+  legal: {
+    draft: '仮の版',
+    terms: {
+      title: '利用規約',
+      /** × of the card, as read out. */
+      close: '利用規約を閉じる',
+      lead: 'HONOME を使うときの約束を、短くまとめた仮の版です。初版ができたら、あらためて同意をお願いします。',
+      sections: {
+        app: {
+          heading: 'HONOME について',
+          body: 'HONOME は、口にしたものを一品ずつ記録するアプリです。いまは試しの版で、中身が変わったり、使えない時間があったりします。',
+        },
+        account: {
+          heading: 'アカウント',
+          body: 'Google のアカウントでログインして使います。1つの Google のアカウントに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。',
+        },
+        records: {
+          heading: '記録',
+          body: '記録したものは、あなたのものです。HONOME は、プライバシーポリシーに書いた使い道にだけ使います。記録はサーバーに保存し、バックアップを取って守ります。ただ、試しの版のため、不具合で一部が欠けることもあります。大事な写真は、カメラロールにも保存しておいてください。',
+        },
+        manners: {
+          heading: 'してほしくないこと',
+          body: 'アプリやサーバーに無理な負担をかけることと、ほかの人の権利を傷つける写真や言葉を記録することは、しないでください。',
+        },
+        changes: {
+          heading: '約束を変えるとき',
+          body: 'この約束を変えるときは、アプリでお知らせし、あらためて同意をお願いします。',
+        },
+      },
+    },
+    privacy: {
+      title: 'プライバシーポリシー',
+      /** × of the card, as read out. */
+      close: 'プライバシーポリシーを閉じる',
+      lead: 'HONOME が預かるものと、その使い道を、短くまとめた仮の版です。初版ができたら、あらためて同意をお願いします。',
+      sections: {
+        now: { part: 'いま預かるもの' },
+        account: {
+          heading: 'アカウント',
+          body: 'Google がアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。',
+        },
+        consent: {
+          heading: '同意の記録',
+          body: 'どの版の文に、いつ同意したかを預かります。',
+        },
+        crashes: {
+          heading: 'アプリが落ちたときの記録',
+          body: 'アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを預かります。不具合を直すのに使います。',
+        },
+        later: { part: '記録を始めたら預かるもの' },
+        records: {
+          heading: '記録したもの',
+          body: '写真、撮った時刻と場所、品の名前、好み、メモなど、記録したものを預かります。記録を見返したり、好みを知らせたりする、HONOME の機能に使います。',
+        },
+        usage: {
+          heading: '使い方の記録',
+          body: 'どの画面を開いたか、どの機能を使ったかを預かります。アプリを良くするのに使います。',
+        },
+        uses: { part: '預かったものの使い道' },
+        ai: {
+          heading: '外部の AI に送るとき',
+          body: '種類を判定するため、写真を外部の AI に送ります。送る前に、写真に含まれる位置情報を消します。AI の会社は、写真を自分の学習に使わない所を選びます。設定で止められます。',
+        },
+        improve: {
+          heading: '判定を良くするのに使うとき',
+          body: 'AI が判定した種類と、あなたが編集した種類を、写真と一緒に、HONOME の判定を良くするのに使います。そのときは、写真に含まれる位置情報を消し、人の顔が写った写真は使いません。メモも使いません。設定で止められます。',
+        },
+        others: {
+          heading: 'ほかへ渡すとき',
+          body: '預かったものを、広告に使ったり、売ったりしません。外部の AI には、種類の判定のためだけに写真を渡します。',
+        },
+        deleting: {
+          heading: '消すとき',
+          body: 'アカウントの削除は、これからできるようにします。削除すると、預かったものはすべて消えます。',
+        },
+      },
+    },
+  },
 } as const
 
 /**

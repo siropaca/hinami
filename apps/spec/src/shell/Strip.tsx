@@ -53,13 +53,28 @@ export function AddButton({ size }: { readonly size: number }) {
   )
 }
 
+/** What the strip says for a beat, in place of its words (「… でログインしました。」). */
+export interface StripNotice {
+  readonly text: string
+  /** Read out in place of the text, when the text is shortened. */
+  readonly label: string
+}
+
 /**
  * いまの食事の帯, before the first record: the words that point to the gold ＋, and the ＋. The
  * words fill the strip and break onto a second line where the strip is narrow (SE, the Duo's
  * outer screen) or the text is large. VoiceOver skips them and reads the ＋ with its hint, which
- * says the same.
+ * says the same. For a beat after something happened (signing in), the strip says so in ink in
+ * place of its words, and VoiceOver reads it out without taking the focus (navigation.md
+ * "いまの食事の帯").
  */
-export function Strip({ height }: { readonly height: number }) {
+export function Strip({
+  height,
+  notice,
+}: {
+  readonly height: number
+  readonly notice?: StripNotice
+}) {
   const addSize = height - addInset
   return (
     <Glass
@@ -75,22 +90,45 @@ export function Strip({ height }: { readonly height: number }) {
           height: '100%',
         }}
       >
-        <View
-          aria-hidden
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ flex: 1, minWidth: 0 }}
-        >
-          <Text
-            variant="footnote"
-            color="inkSecondary"
-            maxScale={stripTextCap}
-            leading={stripLeading}
-            numberOfLines={2}
+        {notice ? (
+          <View
+            accessible
+            accessibilityLabel={notice.label}
+            accessibilityLiveRegion="polite"
+            style={{ flex: 1, minWidth: 0 }}
           >
-            {copy.strip.empty}
-          </Text>
-        </View>
+            <Text
+              variant="footnote"
+              maxScale={stripTextCap}
+              leading={stripLeading}
+              numberOfLines={2}
+              style={
+                // Japanese words are kept whole, so a line breaks between the address and
+                // what is said of it rather than in the middle of a word.
+                { wordBreak: 'keep-all', overflowWrap: 'anywhere' } as object
+              }
+            >
+              {notice.text}
+            </Text>
+          </View>
+        ) : (
+          <View
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ flex: 1, minWidth: 0 }}
+          >
+            <Text
+              variant="footnote"
+              color="inkSecondary"
+              maxScale={stripTextCap}
+              leading={stripLeading}
+              numberOfLines={2}
+            >
+              {copy.strip.empty}
+            </Text>
+          </View>
+        )}
         <AddButton size={addSize} />
       </View>
     </Glass>
