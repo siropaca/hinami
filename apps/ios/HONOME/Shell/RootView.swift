@@ -37,7 +37,12 @@ struct RootView: View {
     .onChange(of: model.paths) { save() }
     // Read once the window is first laid out too: a phone held on its side as the app opens has
     // no size class to change from, and would otherwise open on its side.
-    .onChange(of: horizontalSizeClass, initial: true) { Orientation.update() }
+    .onChange(of: horizontalSizeClass, initial: true) { old, new in
+      Orientation.update()
+      if old == .compact && new == .regular {
+        DuoUnfoldLayout.refreshTabs()
+      }
+    }
     .onChange(of: verticalSizeClass, initial: true) { Orientation.update() }
     .developerScreen(shownAtLaunch: start.showsDeveloperScreen)
     .marksPatternShown()

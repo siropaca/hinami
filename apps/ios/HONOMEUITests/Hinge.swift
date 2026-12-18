@@ -22,9 +22,13 @@ enum Hinge {
 
   /// Folds or opens the Duo to an angle.
   /// - Parameter angle: The angle in radians: 0 is closed, pi is flat open.
-  /// - Throws: `XCTSkip` on an older Xcode; an error on a device without a hinge.
+  /// - Throws: `XCTSkip` on an older Xcode or simulator runtime; an error on a device without
+  ///   a hinge.
   static func setAngle(_ angle: CGFloat) throws {
     #if canImport(XCUIAutomation, _version: 25517)
+      guard #available(iOS 27.3, *) else {
+        throw XCTSkip("the iOS 27.2 simulator does not accept XCUIHinge angle changes")
+      }
       try XCTUnwrap(XCUIDevice.shared.hinge, "not an iPhone Duo").angle = angle
     #else
       throw XCTSkip(needsNewerXcode)

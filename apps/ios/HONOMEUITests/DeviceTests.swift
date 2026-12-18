@@ -71,6 +71,58 @@ final class DeviceTests: XCTestCase {
     attachScreenshot("open upright")
   }
 
+  /// Opening straight from the outer screen to the book must lay out the side bar and the page
+  /// for the inner screen. The short Library page should return to its starting position after
+  /// a swipe.
+  /// On iOS 27.2, close the Duo in Device Hub before starting with `TEST_RUNNER_HONOME_EXTERNAL_HINGE=1`
+  /// and open it from Device Hub when the test reports that it is ready.
+  func testDuoLaysOutLibraryAfterOpeningFromClosed() throws {
+    try XCTSkipUnless(TestDevice.isDuo, "an iPhone Duo")
+    let externalHinge = ProcessInfo.processInfo.environment["HONOME_EXTERNAL_HINGE"] == "1"
+    if !externalHinge {
+      XCUIDevice.shared.orientation = .portrait
+      try Hinge.setAngle(Hinge.closed)
+      addTeardownBlock { @MainActor in
+        try Hinge.setAngle(Hinge.open)
+      }
+    }
+    let app = XCUIApplication()
+    app.launch()
+
+    let window = app.windows.firstMatch
+    let library = app.tabButton(String(localized: .tabsLibrary))
+    XCTAssertTrue(library.waitForExistence(timeout: 10))
+    XCTAssertGreaterThan(window.frame.height, window.frame.width, "not the outer screen")
+    if !library.isSelected { library.tap() }
+    let title = app.staticTexts[String(localized: .titlesLibrary)].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 5))
+
+    if externalHinge {
+      print("HONOME is ready to unfold in Device Hub")
+    } else {
+      try Hinge.setAngle(Hinge.open)
+    }
+    XCTAssertTrue(
+      waitFor(timeout: externalHinge ? 60 : 5) { window.frame.width > window.frame.height },
+      "not a book: \(window.frame)")
+    attachScreenshot("opened from the outer screen")
+    XCTAssertTrue(library.isSelected)
+    let bounds = window.frame
+    for name in HONOMEApp.tabNames {
+      let button = app.tabButton(name)
+      XCTAssertTrue(
+        button.exists && !button.frame.isEmpty && bounds.contains(button.frame),
+        "\(name) is outside the window: \(button.frame) in \(bounds)")
+    }
+
+    XCTAssertTrue(title.isHittable, "the title is outside the visible page after unfolding")
+    let titleTop = title.frame.minY
+    app.scrollViews.firstMatch.swipeUp()
+    attachScreenshot("after swiping the short Library page")
+    XCTAssertTrue(title.isHittable, "the title is outside the visible page after swiping")
+    XCTAssertEqual(title.frame.minY, titleTop, accuracy: 1, "the title stayed scrolled")
+  }
+
   /// Keeps a screenshot of the screen in the test's result, to look at the shell on each form.
   /// - Parameter name: The name of the screenshot.
   private func attachScreenshot(_ name: String) {
