@@ -3,7 +3,7 @@
   "title": "骨組み",
   "goal": "タブといまの食事の帯が出るだけの殻を、作り手の iPhone 16 Pro と Duo に入れます。これからの段で作った版を、作り手の iPhone に入れて試せるようになります。",
   "phase": "device",
-  "note": "開いた Duo でスクロールがおかしくなる問題を直しました。Duo に入れ直したら、確かめの 4 をもう一度試してください。",
+  "note": "閉じた Duo を開いたときの崩れを直した版 478 を、Duo に入れました。確かめの 4 をもう一度試してください。",
   "artifact": "https://claude.ai/artifact/DT1rmXWWUd3aiM5qJa5uGA",
   "scope": {
     "status": "ok",
@@ -406,7 +406,7 @@
   "device": {
     "status": "review",
     "ok": "",
-    "build": "16 Pro に 470 (3af699c)、Duo に 464 (f593dbd)。どちらも毎日使う版と開発用の版の両方で、アプリの中身は同じ",
+    "build": "16 Pro に 470 (3af699c)、Duo に 478 (0cb03ee)。どちらも毎日使う版と開発用の版の両方。478 は、閉じた Duo を開いたときの直しが入った版",
     "installed": "2026-12-18",
     "checks": [
       {
