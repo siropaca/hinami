@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日曜日の折り本｜ようこそ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #16130f;
+    background: #e4ded3;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold, #8f7832); outline-offset: 3px; }
+  h1, p, figure { margin: 0; }
+  main { padding: 22px 12px; display: grid; justify-items: center; gap: 24px; }
+  .device { position: relative; }
+  .phone {
+    --paper: #f3eee6; --surface: #eae4d9; --ink: #16130f; --soft: #6b645b;
+    --gold: #8f7832; --rule: #d6cec0; --gleam: .43; --dent: .078;
+    --margin: 28px; --gutter: 20px; --side: calc((100% - var(--gutter)) / 2);
+    --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+    position: relative; isolation: isolate; overflow: hidden;
+    width: 393px; height: 852px; border-radius: 55px; transform-origin: top left;
+    background: var(--paper); color: var(--ink);
+    box-shadow: 0 0 0 9px #1b1916, 0 0 0 10px #3a3631;
+    display: flex; flex-direction: column;
+    line-break: strict; text-wrap-style: pretty;
+  }
+  .dark {
+    --paper: #16130f; --surface: #221e19; --ink: #f2ede4; --soft: #a39b8f;
+    --rule: #3a342c; --gold: #b8995f; --gleam: .043; --dent: .46;
+    color-scheme: dark;
+  }
+  .bare main { display: block; padding: 0; }
+  .bare .phone { box-shadow: none; width: min(393px, 100vw); height: min(852px, 100dvh); }
+  .bare .tools { display: none; }
+  .status {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 32px 0 49px; flex: none; height: 54px;
+    font-size: 17px; font-weight: 600; letter-spacing: -.025em;
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 125px; height: 37px; background: black; border-radius: 22px; }
+  .home { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
+  .scroll { flex: 1; overflow: auto; min-height: 0; scrollbar-width: none; overscroll-behavior: contain; }
+  .scroll::-webkit-scrollbar, .terms-body::-webkit-scrollbar { display: none; }
+  .scroll.more + .dock { box-shadow: inset 0 1px var(--rule); }
+  .album {
+    position: relative; height: 524px; margin: 0 var(--margin);
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; touch-action: pan-y pinch-zoom;
+  }
+  .title {
+    position: absolute; width: 134px; top: 0; left: 0;
+    text-align: center; color: var(--gold); font-size: 13px; font-weight: 400;
+  }
+  .title span { display: block; }
+  .title svg { display: block; width: 100%; height: auto; }
+  .tag { margin-top: 10px; padding-left: .38em; letter-spacing: .38em; line-height: 20px; color: var(--soft); }
+  .sample { position: absolute; inset: 0; }
+  .leaf { position: absolute; top: 0; left: 0; width: var(--side); text-align: center; }
+  .print {
+    position: relative; aspect-ratio: 1; overflow: hidden;
+    background: var(--surface); display: grid; place-items: center;
+  }
+  .print img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .print span { position: absolute; font: 400 18px/1.5 var(--mincho); }
+  .leaf:not(.missing) .print span, .missing img, .missing .name { display: none; }
+  figcaption { padding-top: 8px; min-height: 51px; }
+  .name { display: block; font: 400 16px/23px var(--mincho); letter-spacing: .045em; }
+  .where { display: block; color: var(--soft); font-size: 13px; line-height: 20px; }
+  .where time { font-variant-numeric: tabular-nums; letter-spacing: .025em; }
+  .where i { display: inline-block; width: 1px; height: .75em; margin: 0 .68em; background: var(--rule); }
+  /* The reverse of each fold stays behind the first print. Only its face comes into view. */
+  #noon { transform-origin: left center; }
+  #tea { transform-origin: top center; }
+  .wing::after {
+    content: ""; pointer-events: none; position: absolute; inset: 0;
+    background: linear-gradient(var(--toward), rgb(22 19 15 / .39), rgb(22 19 15 / .12));
+    opacity: var(--shadow);
+  }
+  #noon { --toward: to right; }
+  #tea { --toward: to bottom; }
+  /* A shallow valley in the same stock, between the prints. */
+  .fold {
+    pointer-events: none; position: absolute;
+    background: linear-gradient(var(--across), transparent, rgb(22 19 15 / var(--dent)) 48%,
+      rgb(255 255 255 / var(--gleam)) 51%, transparent);
+    mask-image: linear-gradient(var(--along), transparent, black 9%, black 90%, transparent);
+  }
+  #spine { --across: to right; --along: to bottom; width: 18px; }
+  #crease { --across: to bottom; --along: to right; height: 18px; }
+  .question {
+    position: absolute; bottom: 6px; left: -14px; right: -14px; text-align: center;
+    font: 300 22px/34px var(--mincho); letter-spacing: .025em;
+    padding-left: .5em;
+  }
+
+  /* The reading order and the display order are the same, including at AX sizes. */
+  .dock { flex: none; padding: 0 var(--margin) 34px; }
+  .message { min-height: 40px; margin: 0 0 12px; display: flex; align-items: flex-end; justify-content: center; text-align: center; }
+  .message p, .address, .consent { font-size: 13px; line-height: 20px; color: var(--soft); }
+  .message .failure { text-align: left; color: var(--ink); }
+  .signing { display: grid; align-content: center; justify-items: center; gap: 8px; height: 232px; }
+  .signing p { font-size: 17px; line-height: 25px; }
+  .address { overflow-wrap: anywhere; }
+  .spinner {
+    display: inline-block; width: 1em; height: 1em; margin-right: 10px; vertical-align: -.12em;
+    border-radius: 50%; border: 2px solid var(--rule); border-top-color: var(--ink);
+    animation: turn .9s linear infinite;
+  }
+  @keyframes turn { to { transform: rotate(1turn); } }
+  .still .spinner { display: none; }
+  .message :focus, .signing:focus { outline: none; }
+  .actions { display: grid; gap: 12px; }
+  .actions button {
+    width: 100%; height: 48px; border-radius: 24px; border: 1px solid transparent;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-size: 17px; font-weight: 500; letter-spacing: .01em;
+    padding: 0 12px; -webkit-tap-highlight-color: transparent;
+  }
+  #google { color: #e3e3e3; background: #131314; border-color: #8e918f; }
+  #google:active { filter: brightness(.86); }
+  .g { display: grid; place-items: center; height: 20px; width: 20px; border-radius: 50%; background: white; }
+  .g svg { width: 16px; height: 16px; }
+  #apple { color: white; background: black; }
+  #apple svg { width: 20px; height: 20px; margin-top: -3px; }
+  .dark #google { color: #1f1f1f; background: white; border-color: #747775; }
+  .dark .g svg { width: 100%; height: 100%; }
+  .dark #apple { color: black; background: white; }
+  .consent { margin: 14px 0 0; }
+  a { color: var(--gold); text-underline-offset: 3px; }
+
+  .ax .album { height: auto; padding: 24px 0 28px; }
+  .ax .title { position: static; width: 170px; margin: 0 auto 32px; transform: none !important; }
+  .ax .tag { font-size: 23px; line-height: 34px; letter-spacing: .18em; padding-left: .18em; }
+  .ax .fold, .ax .wing::after { display: none; }
+  .ax .sample { position: static; display: grid; gap: 28px; }
+  .ax .leaf {
+    position: static; display: grid; grid-template-columns: 31% 1fr; gap: 16px; align-items: center;
+    width: auto !important; transform: none !important; text-align: left;
+  }
+  .ax figcaption { display: flex; flex-direction: column; padding: 0; min-width: 0; }
+  .ax .name { line-height: 1.48; font-size: 26px; letter-spacing: 0; }
+  .ax .where { display: contents; }
+  .ax .where time { order: -1; white-space: nowrap; font-size: 21px; line-height: 32px; }
+  .ax .where i { display: none; }
+  .ax .place { font-size: 21px; line-height: 32px; }
+  .ax .question { position: static; transform: none !important; font-size: 30px; line-height: 1.45; text-align: left; margin-top: 36px; padding: 0; letter-spacing: 0; }
+  .ax .dock { padding: 14px var(--margin) 34px; }
+  .ax .actions button { height: 64px; border-radius: 32px; font-size: 25px; gap: 12px; }
+  .ax .g, .ax #apple svg { width: 28px; height: 28px; }
+  .ax:not(.dark) .g svg { width: 22px; height: 22px; }
+  .ax .reading { margin: 0 var(--margin); padding: 0 0 24px; }
+  .ax .consent { margin: 0 0 28px; }
+  .ax .message { text-align: left; margin: 0; justify-content: start; }
+  .ax .consent, .ax .message p, .ax .address { font-size: 21px; line-height: 1.52; }
+  .ax .signing { justify-items: start; height: auto; padding-bottom: 20px; }
+  .ax .signing p { font-size: 25px; line-height: 1.5; }
+  .ax.busy .dock { display: none; }
+  .ax.busy .reading { padding-bottom: 34px; }
+  @media (max-height: 700px), (max-width: 375px) {
+    .bare .phone { --margin: 20px; }
+    .bare .question { font-size: min(20px, 5.8vw); }
+    .bare .ax .question { font-size: 28px; }
+  }
+  .phone.compact:not(.ax) .album { width: min(286px, calc(100% - 32px)); margin: 0 auto; height: 444px; }
+  .phone.compact:not(.ax) .title { width: 116px; }
+  .phone.compact:not(.ax) .question { font-size: 19px; line-height: 28px; bottom: 2px; }
+  .phone.compact:not(.ax) figcaption { padding-top: 5px; min-height: 48px; }
+  @media (max-height: 700px) {
+    .bare .phone { border-radius: 0; }
+    .bare .island, .bare .home { display: none; }
+    .bare .status { height: 24px; padding: 0 20px; font-size: 14px; }
+    .bare .dock { padding-bottom: 16px; }
+  }
+  @media (prefers-contrast: more) {
+    .phone { --soft: #4f4942; --gold: #7e6a2c; --rule: #8c8375; }
+    .dark { --soft: #c4bcb0; --gold: #cdb27a; --rule: #6b6255; }
+  }
+
+  /* Drafts from packages/copy. The card belongs to the phone, not the host page. */
+  .veil { position: absolute; z-index: 2; inset: 0; background: rgb(22 19 15 / .35); display: flex; align-items: end; }
+  .card { width: 100%; max-height: 86%; display: flex; flex-direction: column; background: var(--paper); border-radius: 28px 28px 0 0; }
+  .card header { padding: 14px 18px 14px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); }
+  .card h2 { font: 400 20px/1.4 var(--mincho); margin: 0; }
+  .card button { border: none; background: var(--surface); color: var(--ink); width: 44px; height: 44px; border-radius: 50%; font-size: 22px; flex: none; }
+  .terms-body { padding: 18px 24px 48px; overflow: auto; overscroll-behavior: contain; font-size: 16px; line-height: 1.7; scrollbar-width: none; }
+  .terms-body h3 { margin: 1.3em 0 .2em; font-size: 1.06em; }
+  .ax .terms-body, .ax .card h2 { font-size: 24px; }
+
+  .tools { max-width: 520px; font-size: 14px; }
+  .tools div { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tools button { border: 1px solid #b2a99a; border-radius: 8px; padding: 8px 12px; color: inherit; background: #f3eee6; }
+  .tools button:disabled { opacity: .55; cursor: default; }
+  .tools [aria-pressed="true"] { color: #f3eee6; background: #16130f; }
+  .tools input { flex: 1; accent-color: #16130f; }
+  output { font-variant-numeric: tabular-nums; min-width: 5em; }
+</style>
+</head>
+<body>
+<main>
+  <div class="device" id="device">
+    <div class="phone" id="phone">
+      <div class="status" aria-hidden="true">
+        <span>9:41</span><span class="island"></span>
+        <svg width="76" height="14" viewBox="0 0 76 14" fill="currentColor">
+          <rect x="0" y="8" width="3.3" height="5" rx="1"/><rect x="4.8" y="6" width="3.3" height="7" rx="1"/>
+          <rect x="9.6" y="3" width="3.3" height="10" rx="1"/><rect x="14.4" y="1" width="3.3" height="12" rx="1"/>
+          <path d="M24 5q8-7.7 16 0m-13.2 3q5.2-5.1 10.4 0m-7.5 3q2.3-2.2 4.6 0" stroke="currentColor" stroke-width="2.5" fill="none"/>
+          <rect x="47.5" y="1" width="25" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/>
+          <rect x="49" y="2.5" width="22" height="9" rx="2"/><path d="M74 5q3 2 0 4" opacity=".55"/>
+        </svg>
+      </div>
+      <div class="scroll" id="scroll">
+        <section class="album" id="album">
+          <h1 class="title" id="title" aria-label="ほのめ、味の記録帳">
+            <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 791.51 428.68" width="792" height="429" role="img" aria-label="HONOME"><title>HONOME</title><g transform="translate(225.75 -50.66) scale(3.4)"><defs><mask id="gap" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="white"/><path d="M14.89 69.46 L87.99 36.92 L86.31 33.29 L14.14 67.83 A0.90 0.90 0 0 1 14.89 69.46 Z" fill="black" stroke="black" stroke-width="4" stroke-linejoin="round"/><path d="M16.82 73.86 L90.79 43.33 L89.21 39.66 L16.11 72.20 A0.90 0.90 0 0 1 16.82 73.86 Z" fill="black" stroke="black" stroke-width="4" stroke-linejoin="round"/></mask></defs><g mask="url(#gap)"><circle cx="50" cy="50" r="33" fill="none" stroke="currentColor" stroke-width="4.2"/><circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" stroke-width="2.0"/></g><path d="M14.89 69.46 L87.99 36.92 L86.31 33.29 L14.14 67.83 A0.90 0.90 0 0 1 14.89 69.46 Z" fill="currentColor"/><path d="M16.82 73.86 L90.79 43.33 L89.21 39.66 L16.11 72.20 A0.90 0.90 0 0 1 16.82 73.86 Z" fill="currentColor"/></g><path transform="translate(-4.757 426.276) scale(0.15345)" d="M562 -542Q562 -571 556.5 -586.0Q551 -601 532.5 -607.0Q514 -613 476 -613Q473 -613 473.0 -619.0Q473 -625 476 -625Q500 -625 531.5 -623.5Q563 -622 602 -622Q636 -622 668.5 -623.5Q701 -625 725 -625Q728 -625 728.0 -619.0Q728 -613 725 -613Q690 -613 671.5 -607.5Q653 -602 647.0 -587.5Q641 -573 641 -544V-81Q641 -52 647.0 -37.0Q653 -22 671.5 -17.0Q690 -12 725 -12Q728 -12 728.0 -6.0Q728 0 725 0Q701 0 668.5 -1.0Q636 -2 602 -2Q563 -2 531.5 -1.0Q500 0 476 0Q473 0 473.0 -6.0Q473 -12 476 -12Q514 -12 532.5 -17.0Q551 -22 556.5 -37.0Q562 -52 562 -81ZM155 -314V-337H597V-314ZM118 -81V-544Q118 -573 112.0 -587.5Q106 -602 88.0 -607.5Q70 -613 35 -613Q32 -613 32.0 -619.0Q32 -625 35 -625Q60 -625 91.0 -623.5Q122 -622 156 -622Q196 -622 227.5 -623.5Q259 -625 284 -625Q286 -625 286.0 -619.0Q286 -613 284 -613Q247 -613 228.5 -607.0Q210 -601 203.5 -586.0Q197 -571 197 -542V-81Q197 -52 203.0 -37.0Q209 -22 228.0 -17.0Q247 -12 284 -12Q286 -12 286.0 -6.0Q286 0 284 0Q258 0 227.0 -1.0Q196 -2 156 -2Q122 -2 90.0 -1.0Q58 0 33 0Q31 0 31.0 -6.0Q31 -12 33 -12Q69 -12 87.5 -17.0Q106 -22 112.0 -37.0Q118 -52 118 -81Z M1287 12Q1215 12 1156.5 -13.5Q1098 -39 1056.5 -84.0Q1015 -129 992.5 -187.5Q970 -246 970 -312Q970 -393 1001.5 -454.0Q1033 -515 1085.0 -555.5Q1137 -596 1199.0 -616.0Q1261 -636 1322 -636Q1396 -636 1454.5 -609.5Q1513 -583 1554.0 -538.0Q1595 -493 1616.5 -436.0Q1638 -379 1638 -319Q1638 -249 1610.0 -189.0Q1582 -129 1533.5 -84.0Q1485 -39 1421.5 -13.5Q1358 12 1287 12ZM1322 -10Q1385 -10 1436.5 -42.5Q1488 -75 1517.5 -137.5Q1547 -200 1547 -291Q1547 -384 1514.5 -456.5Q1482 -529 1422.5 -570.5Q1363 -612 1281 -612Q1176 -612 1118.5 -541.0Q1061 -470 1061 -347Q1061 -276 1079.5 -214.5Q1098 -153 1133.0 -107.0Q1168 -61 1216.0 -35.5Q1264 -10 1322 -10Z M1969 -114V-602L1995 -600V-114Q1995 -62 2014.0 -37.0Q2033 -12 2074 -12Q2076 -12 2076.0 -6.0Q2076 0 2074 0Q2053 0 2031.5 -1.0Q2010 -2 1983 -2Q1957 -2 1932.0 -1.0Q1907 0 1885 0Q1883 0 1883.0 -6.0Q1883 -12 1885 -12Q1929 -12 1949.0 -37.0Q1969 -62 1969 -114ZM2475 13Q2475 15 2470.5 15.5Q2466 16 2464 15L1993 -543Q1958 -584 1932.5 -598.5Q1907 -613 1882 -613Q1880 -613 1880.0 -619.0Q1880 -625 1882 -625Q1901 -625 1920.0 -624.0Q1939 -623 1955 -623Q1979 -623 1999.0 -624.0Q2019 -625 2029 -625Q2042 -625 2048.0 -613.5Q2054 -602 2077 -573L2467 -103ZM2475 -510V13L2450 -18V-510Q2450 -562 2431.5 -587.5Q2413 -613 2372 -613Q2370 -613 2370.0 -619.0Q2370 -625 2372 -625Q2393 -625 2415.0 -623.5Q2437 -622 2463 -622Q2488 -622 2512.0 -623.5Q2536 -625 2557 -625Q2559 -625 2559.0 -619.0Q2559 -613 2557 -613Q2515 -613 2495.0 -587.5Q2475 -562 2475 -510Z M3111 12Q3039 12 2980.5 -13.5Q2922 -39 2880.5 -84.0Q2839 -129 2816.5 -187.5Q2794 -246 2794 -312Q2794 -393 2825.5 -454.0Q2857 -515 2909.0 -555.5Q2961 -596 3023.0 -616.0Q3085 -636 3146 -636Q3220 -636 3278.5 -609.5Q3337 -583 3378.0 -538.0Q3419 -493 3440.5 -436.0Q3462 -379 3462 -319Q3462 -249 3434.0 -189.0Q3406 -129 3357.5 -84.0Q3309 -39 3245.5 -13.5Q3182 12 3111 12ZM3146 -10Q3209 -10 3260.5 -42.5Q3312 -75 3341.5 -137.5Q3371 -200 3371 -291Q3371 -384 3338.5 -456.5Q3306 -529 3246.5 -570.5Q3187 -612 3105 -612Q3000 -612 2942.5 -541.0Q2885 -470 2885 -347Q2885 -276 2903.5 -214.5Q2922 -153 2957.0 -107.0Q2992 -61 3040.0 -35.5Q3088 -10 3146 -10Z M3790 -114 3800 -602 3825 -600 3815 -114Q3814 -62 3833.5 -37.0Q3853 -12 3899 -12Q3902 -12 3902.0 -6.0Q3902 0 3899 0Q3877 0 3854.0 -1.0Q3831 -2 3802 -2Q3775 -2 3751.0 -1.0Q3727 0 3706 0Q3704 0 3704.0 -6.0Q3704 -12 3706 -12Q3748 -12 3768.5 -37.0Q3789 -62 3790 -114ZM4490 -12Q4492 -12 4492.0 -6.0Q4492 0 4490 0Q4465 0 4434.0 -1.0Q4403 -2 4368 -2Q4335 -2 4306.0 -1.0Q4277 0 4254 0Q4251 0 4251.0 -6.0Q4251 -12 4254 -12Q4303 -12 4317.0 -25.0Q4331 -38 4328 -81L4308 -552L4347 -608L4088 -7Q4087 -3 4080.5 -3.0Q4074 -3 4072 -7L3811 -542Q3776 -613 3713 -613Q3711 -613 3711.0 -619.0Q3711 -625 3713 -625Q3731 -625 3750.5 -624.0Q3770 -623 3784 -623Q3803 -623 3818.5 -624.0Q3834 -625 3842 -625Q3856 -625 3864.0 -615.5Q3872 -606 3888 -573L4115 -112L4078 -48L4319 -600Q4324 -612 4331.5 -618.5Q4339 -625 4349 -625Q4356 -625 4366.5 -624.0Q4377 -623 4391 -623Q4419 -623 4438.0 -624.0Q4457 -625 4477 -625Q4479 -625 4479.0 -619.0Q4479 -613 4477 -613Q4429 -613 4407.0 -597.5Q4385 -582 4386 -541L4407 -81Q4409 -52 4415.0 -37.0Q4421 -22 4438.0 -17.0Q4455 -12 4490 -12Z M5164 0H4738Q4735 0 4735.0 -6.0Q4735 -12 4738 -12Q4772 -12 4789.5 -17.0Q4807 -22 4813.0 -37.0Q4819 -52 4819 -81V-544Q4819 -573 4813.0 -587.5Q4807 -602 4789.5 -607.5Q4772 -613 4738 -613Q4735 -613 4735.0 -619.0Q4735 -625 4738 -625H5146Q5156 -625 5156 -616L5158 -490Q5158 -487 5152.5 -486.5Q5147 -486 5146 -489Q5139 -544 5107.0 -572.5Q5075 -601 5023 -601H4972Q4942 -601 4926.0 -596.0Q4910 -591 4904.0 -577.5Q4898 -564 4898 -540V-85Q4898 -61 4903.5 -47.5Q4909 -34 4924.0 -28.5Q4939 -23 4966 -23H5032Q5089 -23 5126.0 -56.5Q5163 -90 5177 -152Q5177 -155 5183.0 -154.0Q5189 -153 5189 -150Q5185 -123 5182.0 -85.0Q5179 -47 5179 -15Q5179 0 5164 0ZM5108 -230Q5108 -273 5083.5 -293.5Q5059 -314 5005 -314H4860V-337H5008Q5059 -337 5083.0 -354.5Q5107 -372 5107 -409Q5107 -411 5112.5 -411.0Q5118 -411 5118 -409Q5118 -378 5117.5 -361.0Q5117 -344 5117 -325Q5117 -302 5118.5 -279.0Q5120 -256 5120 -230Q5120 -228 5114.0 -228.0Q5108 -228 5108 -230Z" fill="currentColor"/></svg></span>
+            <span class="tag" aria-hidden="true">味の記録帳</span>
+          </h1>
+          <div class="sample" role="img" aria-label="日曜日の記録の見本です。家のコーヒー、店の担々麺、家で焼いたオレンジケーキです。">
+            <div id="spine" class="fold"></div><div id="crease" class="fold"></div>
+            <figure id="morning" class="leaf">
+              <div class="print">
+                <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=1080&amp;h=1080&amp;fit=crop&amp;q=72&amp;auto=format" width="1080" height="1080" alt="" fetchpriority="high">
+                <span>深煎りコーヒー</span>
+              </div>
+              <figcaption>
+                <span class="name">深煎りコーヒー</span>
+                <span class="where"><time>8:10</time><i></i><span class="place">家</span></span>
+              </figcaption>
+            </figure>
+            <figure id="noon" class="leaf wing">
+              <div class="print">
+                <img src="https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=1080&amp;h=1080&amp;fit=crop&amp;q=72&amp;auto=format" width="1080" height="1080" alt="">
+                <span>担々麺</span>
+              </div>
+              <figcaption>
+                <span class="name">担々麺</span>
+                <span class="where"><time>12:35</time><i></i><span class="place">中華料理店</span></span>
+              </figcaption>
+            </figure>
+            <figure id="tea" class="leaf wing">
+              <div class="print">
+                <img src="https://images.unsplash.com/photo-1778394858271-4e5ab6dda381?w=1080&amp;h=1080&amp;fit=crop&amp;q=72&amp;auto=format" width="1080" height="1080" alt="">
+                <span>オレンジケーキ</span>
+              </div>
+              <figcaption>
+                <span class="name">オレンジケーキ</span>
+                <span class="where"><time>15:40</time><i></i><span class="place">家</span></span>
+              </figcaption>
+            </figure>
+          </div>
+          <p class="question" id="question">ふと恋しくなる味はありますか？</p>
+        </section>
+        <div id="reading" class="reading"></div>
+      </div>
+      <footer class="dock" id="dock">
+        <div class="message" id="message"><p tabindex="-1" id="notice">機種を変えても、同じアカウントなら記録が戻ります。</p></div>
+        <div class="signing" id="progress" tabindex="-1" role="group" aria-labelledby="signing address" hidden>
+          <p id="signing" aria-hidden="true"><span class="spinner" aria-hidden="true"></span>ログインしています…</p>
+          <span id="address" class="address" aria-hidden="true">aoi<wbr>@example.com</span>
+        </div>
+        <div class="actions" id="actions">
+          <button type="button" id="google"><span class="g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Google で続ける</button>
+          <button type="button" id="apple"><svg width="17" height="20" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:-3px"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Appleで続ける</button>
+        </div>
+        <p class="consent" id="consent">続けると、<a href="#terms" data-doc="terms">利用規約</a>と<a href="#privacy" data-doc="privacy">プライバシーポリシー</a>に同意したことになります。写真は AI に送って、種類を判定します。設定で止められます。</p>
+      </footer>
+      <div class="veil" id="veil" hidden>
+        <section class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+          <header><h2 id="cardTitle"></h2><button type="button" id="close">×</button></header>
+          <div class="terms-body" id="bodyText" tabindex="0"></div>
+        </section>
+      </div>
+      <div class="home" aria-hidden="true"></div>
+    </div>
+  </div>
+  <section class="tools" aria-label="スケッチの見方" id="tools">
+    <div>
+      <button type="button" id="replay">もう一度</button>
+      <button type="button" id="theme">暗い紙面</button>
+      <button type="button" id="motion">動きを減らす</button>
+      <button type="button" id="large">さらに大きな文字</button>
+      <button type="button" id="state">ログインの状態　ふだん</button>
+    </div>
+    <div>
+      <input id="scrub" type="range" min="0" max="5600" step="10" value="0" aria-label="時間">
+      <output id="clock" for="scrub" aria-live="off">0.00 秒</output>
+    </div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id)
+  const query = new URLSearchParams(location.search)
+  const bare = query.get('bare') === '1'
+  const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  const end = Number($('scrub').max)
+  const reason = $('notice').textContent
+  const failure = 'ログインできませんでした。少し時間をおいて、もう一度お試しください。'
+  const phone = $('phone')
+  const scrollBox = $('scroll')
+  const clamp = x => Math.max(0, Math.min(1, x))
+  const mix = (a, b, x) => a + (b - a) * x
+  const ease = x => x * x * (3 - 2 * x)
+  const at = (t, a, b) => ease(clamp((t - a) / (b - a)))
+  const move = (x, y) => 'translate(' + x + 'px,' + y + 'px)'
+  let dark = query.get('theme') === 'dark'
+  let reduce = query.get('motion') === 'reduce'
+  let ax = query.get('text') === 'ax'
+  let time = 0, width = 337, compact = false, frame = 0, timer = 0
+  let locked = false, playing = false, start = 0, state = 'idle'
+  const still = () => reduce || systemMotion.matches || ax || query.get('again') === '1' || query.get('vo') === '1'
+  document.body.classList.toggle('bare', bare)
+
+  // A single camera backs away as the first leaf opens out to the right.
+  // Project the free edge to keep the centre of the spread on the centre of the paper.
+  const lens = 920
+  function fold(leaf, x, y, axis, angle, p) {
+    leaf.hidden = p === 0
+    leaf.style.transform = move(x, y) + ' perspective(' + lens + 'px) rotate' + axis + '(' + angle + 'deg)'
+    leaf.style.setProperty('--shadow', 1 - p)
+    leaf.querySelector('figcaption').style.opacity = at(p, .62, .94)
+  }
+  function draw(ms) {
+    time = Math.min(end, Math.max(0, Number(ms) || 0))
+    $('scrub').value = time
+    $('clock').value = (time / 1000).toFixed(2) + ' 秒'
+    if (ax) {
+      for (const id of ['noon', 'tea']) {
+        $(id).hidden = false
+        $(id).querySelector('figcaption').style.opacity = 1
+      }
+      $('question').hidden = false
+      $('question').style.opacity = 1
+      return
+    }
+    const out = at(time, 230, 2040)
+    const right = at(time, 960, 2090)
+    const down = at(time, 3030, 4410)
+    const lower = at(time, 2650, 4090)
+    const angle = (1 - right) * Math.PI / 2
+    const side = (width - 20) / 2
+    const full = Math.min(compact ? 204 : 312, width)
+    const projection = Math.cos(angle) / (1 + side * Math.sin(angle) / lens)
+    const size = side + (full - side) * (1 - out)
+    const available = width - size
+    const shown = Math.min(available, (side + 20) * projection)
+    const left = (available - shown) / 2
+    const gap = 20 * projection
+    const top = compact ? mix(8, 40, out) - 32 * lower : mix(14, 69, out) - 51 * lower
+    const secondRow = top + side + (compact ? 68 : 75)
+    $('morning').style.width = size + 'px'
+    $('morning').style.transform = move(left, top)
+    fold($('noon'), left + size + gap, top + (size - side) / 2, 'Y', (1 - right) * 90, right)
+
+    // The title already occupies the fourth quarter when the bottom leaf comes into view.
+    const across = at(time, 2350, 3020)
+    const titleX = mix(width / 2, width - side / 2, across)
+    const titleY = compact ? mix(8 + full + 48 + 67, 301, out) - 4 * lower
+      : mix(14 + full + 51 + 73, 69 + side + 51 + 100, out) - lower * 21
+    $('title').style.transform = compact ? move(titleX - 58, titleY - 46) : move(titleX - 67, titleY - 51)
+    fold($('tea'), 0, secondRow, 'X', -90 * (1 - down), down)
+    $('spine').style.cssText = 'left:' + (left + size + gap / 2 - 9) + 'px;top:' + (top - 14)
+      + 'px;height:' + (size + 79 + down * (side + 75)) + 'px;opacity:' + at(gap, 17, 20)
+    $('crease').style.cssText = 'top:' + (secondRow - (compact ? 19 : 21)) + 'px;left:-18px;width:calc(100% + 36px);opacity:' + down
+    $('question').hidden = time <= 4880
+    $('question').style.opacity = at(time, 4880, end)
+    $('question').style.transform = move(0, -4 * (1 - at(time, 4880, end)))
+  }
+
+  function stop() {
+    playing = false
+    cancelAnimationFrame(frame)
+    frame = 0
+  }
+  function tick(now) {
+    if (!playing || locked) return
+    draw(now - start)
+    if (time < end) frame = requestAnimationFrame(tick)
+    else stop()
+  }
+  function play() {
+    stop()
+    if (still()) return draw(end)
+    if (locked) return
+    draw(0)
+    playing = true
+    const cup = $('morning').querySelector('img')
+    // Wait only for the first photograph. A stop invalidates a pending start.
+    const begin = () => {
+      if (!playing || locked || frame || still()) return
+      start = performance.now()
+      frame = requestAnimationFrame(tick)
+    }
+    if (cup.complete) begin()
+    else {
+      cup.addEventListener('load', begin, { once: true })
+      cup.addEventListener('error', begin, { once: true })
+    }
+  }
+  function lock() {
+    locked = true
+    stop()
+    // Keep the exact fold. Only finish an already visible line of type, never open another leaf.
+    for (const node of document.querySelectorAll('.wing figcaption, .question')) {
+      if (+node.style.opacity > 0) node.style.opacity = 1
+    }
+  }
+  function revealEnd() {
+    scrollBox.scrollTop = scrollBox.scrollHeight
+  }
+  function boundary() {
+    scrollBox.classList.toggle('more', scrollBox.scrollHeight > scrollBox.clientHeight + scrollBox.scrollTop + 1)
+  }
+  function sizePage() {
+    if (!bare) {
+      const scale = Math.min(1, (innerWidth - 46) / 393, Math.max(.48, (innerHeight - 158) / 852))
+      $('device').style.cssText = 'width:' + 393 * scale + 'px;height:' + 852 * scale + 'px'
+      phone.style.transform = 'scale(' + scale + ')'
+    }
+    compact = phone.clientHeight < 807 || phone.clientWidth < 360
+    phone.classList.toggle('compact', compact)
+    width = $('album').clientWidth
+    boundary()
+  }
+  function settings() {
+    phone.classList.toggle('dark', dark)
+    phone.classList.toggle('ax', ax)
+    phone.classList.toggle('still', still())
+    $('theme').setAttribute('aria-pressed', dark)
+    $('motion').setAttribute('aria-pressed', reduce || systemMotion.matches)
+    $('large').setAttribute('aria-pressed', ax)
+    $('scrub').disabled = still()
+    $('replay').disabled = still()
+    if (ax) $('reading').append($('consent'), $('message'), $('progress'))
+    else {
+      $('dock').prepend($('message'), $('progress'))
+      $('dock').append($('consent'))
+    }
+    sizePage()
+  }
+
+  // A focus change is the only announcement. There is no second copy in a live region.
+  function setState(next, announce = false) {
+    clearTimeout(timer)
+    state = next
+    const signing = state === 'signing'
+    const failed = state === 'failed'
+    $('message').hidden = signing
+    $('actions').hidden = signing
+    $('consent').hidden = signing
+    $('progress').hidden = !signing
+    phone.classList.toggle('busy', signing)
+    $('notice').textContent = failed ? failure : reason
+    $('notice').classList.toggle('failure', failed)
+    $('state').textContent = 'ログインの状態　' + (signing ? 'ログインしている間' : failed ? '止まったとき' : 'ふだん')
+    if (ax && state !== 'idle') revealEnd()
+    boundary()
+    if (announce) $(signing ? 'progress' : 'notice').focus({preventScroll:true})
+  }
+  $('google').onclick = () => {
+    lock()
+    setState('signing', true)
+    timer = setTimeout(() => setState('failed', true), 2200)
+  }
+  // Apple is intentionally inert through stage 21. The sample never handles taps.
+  scrollBox.addEventListener('scroll', boundary)
+  addEventListener('resize', () => {
+    sizePage()
+    draw(time)
+    if (locked) lock()
+  })
+  systemMotion.addEventListener('change', () => {
+    stop()
+    settings()
+    if (!locked) draw(end)
+  })
+  $('replay').onclick = () => {
+    locked = false
+    setState('idle')
+    scrollBox.scrollTop = 0
+    play()
+  }
+  $('theme').onclick = () => {
+    dark = !dark
+    phone.classList.toggle('dark', dark)
+    $('theme').setAttribute('aria-pressed', dark)
+  }
+  function switchFormat() {
+    stop()
+    settings()
+    draw(end)
+    if (ax && state !== 'idle') revealEnd()
+    else scrollBox.scrollTop = 0
+    boundary()
+  }
+  $('motion').onclick = () => { reduce = !reduce; switchFormat() }
+  $('large').onclick = () => { ax = !ax; switchFormat() }
+  $('state').onclick = () => {
+    lock()
+    setState(state === 'idle' ? 'signing' : state === 'signing' ? 'failed' : 'idle')
+  }
+  $('scrub').oninput = e => {
+    stop()
+    draw(e.target.value)
+    if (locked) lock()
+  }
+
+  // A return from either draft preserves the notice, scroll position and fold.
+  const drafts = {
+    "draft": "仮の版",
+    "terms": {
+      "title": "利用規約",
+      "close": "利用規約を閉じる",
+      "lead": "HONOME を使うときの約束を、短くまとめた仮の版です。初版ができたら、あらためて同意をお願いします。",
+      "sections": {
+        "app": {
+          "heading": "HONOME について",
+          "body": "HONOME は、口にしたものを一品ずつ記録するアプリです。いまは試しの版で、中身が変わったり、使えない時間があったりします。"
+        },
+        "account": {
+          "heading": "アカウント",
+          "body": "Apple か Google のアカウントでログインして使います。ログインしたアカウントごとに、HONOME のアカウントが1つできます。ほかの人のアカウントでは、ログインしないでください。"
+        },
+        "records": {
+          "heading": "記録",
+          "body": "記録したものは、あなたのものです。HONOME は、プライバシーポリシーに書いた使い道にだけ使います。記録はサーバーに保存し、バックアップを取って守ります。ただ、試しの版のため、不具合で一部が欠けることもあります。大事な写真は、カメラロールにも保存しておいてください。"
+        },
+        "manners": {
+          "heading": "してほしくないこと",
+          "body": "アプリやサーバーに無理な負担をかけることと、ほかの人の権利を傷つける写真や言葉を記録することは、しないでください。"
+        },
+        "changes": {
+          "heading": "約束を変えるとき",
+          "body": "この約束を変えるときは、アプリでお知らせし、あらためて同意をお願いします。"
+        }
+      }
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "close": "プライバシーポリシーを閉じる",
+      "lead": "HONOME が預かるものと、その使い道を、短くまとめた仮の版です。初版ができたら、あらためて同意をお願いします。",
+      "sections": {
+        "now": {
+          "part": "いま預かるもの"
+        },
+        "account": {
+          "heading": "アカウント",
+          "body": "ログインした Apple か Google のアカウントを見分けるための番号と、メールアドレスを預かります。ログインと、お問い合わせへのお返事に使います。名前とプロフィールの写真は、保存しません。"
+        },
+        "consent": {
+          "heading": "同意の記録",
+          "body": "どの版の文に、いつ同意したかを預かります。"
+        },
+        "crashes": {
+          "heading": "アプリが落ちたときの記録",
+          "body": "アプリが落ちたときに、端末の機種、iOS とアプリのバージョン、アプリのどこで不具合が起きたかを、アカウントと結び付けて預かります。不具合を直すのに使います。"
+        },
+        "server": {
+          "heading": "サーバーの記録",
+          "body": "HONOME のサーバーとやり取りした時刻と、IP アドレスを預かります。不具合や不正なアクセスを調べるのに使います。"
+        },
+        "later": {
+          "part": "記録を始めたら預かるもの"
+        },
+        "records": {
+          "heading": "記録したもの",
+          "body": "写真、撮った時刻と場所、品の名前、好み、メモなど、記録したものを預かります。記録を見返したり、好みを知らせたりする、HONOME の機能に使います。"
+        },
+        "usage": {
+          "heading": "使い方の記録",
+          "body": "どの画面を開いたか、どの機能を使ったかを預かります。アプリを良くするのに使います。"
+        },
+        "uses": {
+          "part": "預かったものの使い道"
+        },
+        "ai": {
+          "heading": "外部の AI に送るとき",
+          "body": "種類を判定するため、写真を外部の AI に送ります。送る前に、写真に含まれる位置情報を消します。AI の会社は、写真を自分の学習に使わない所を選びます。設定で止められます。"
+        },
+        "improve": {
+          "heading": "判定を良くするのに使うとき",
+          "body": "AI が判定した種類と、あなたが編集した種類を、写真と一緒に、HONOME の判定を良くするのに使います。そのときは、写真に含まれる位置情報を消し、人の顔が写った写真は使いません。メモも使いません。設定で止められます。"
+        },
+        "others": {
+          "heading": "ほかへ渡すとき",
+          "body": "預かったものを、広告に使ったり、売ったりしません。外部の AI には、種類の判定のためだけに写真を渡します。"
+        },
+        "deleting": {
+          "heading": "消すとき",
+          "body": "アカウントの削除は、これからできるようにします。削除すると、預かったものはすべて消えます。"
+        }
+      }
+    }
+  }
+  let triggerLink
+  function legalView(open) {
+    $('veil').hidden = !open
+    for (const id of ['scroll','dock','tools']) $(id).inert = open
+    if (open) {
+      $('bodyText').scrollTop = 0
+      $('close').focus({ preventScroll:true })
+    } else triggerLink.focus({ preventScroll:true })
+  }
+  for (const link of document.querySelectorAll('[data-doc]')) {
+    link.onclick = event => {
+      event.preventDefault()
+      lock()
+      triggerLink = link
+      const doc = drafts[link.dataset.doc]
+      $('cardTitle').textContent = doc.title + '（' + drafts.draft + '）'
+      $('close').setAttribute('aria-label', doc.close)
+      $('bodyText').replaceChildren()
+      function line(tag, value) {
+        const node = document.createElement(tag)
+        node.textContent = value
+        $('bodyText').append(node)
+      }
+      line('p', doc.lead)
+      for (const section of Object.values(doc.sections)) {
+        line('h3', section.part || section.heading)
+        if (section.body) line('p', section.body)
+      }
+      legalView(true)
+    }
+  }
+  $('close').onclick = () => legalView(false)
+  $('veil').onkeydown = event => {
+    if (event.key === 'Escape') legalView(false)
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      $(document.activeElement === $('close') ? 'bodyText' : 'close').focus({ preventScroll:true })
+    }
+  }
+
+  for (const img of document.querySelectorAll('.print img')) {
+    const missing = () => img.closest('figure').classList.add('missing')
+    img.addEventListener('error', missing)
+    if (img.complete && !img.naturalWidth) missing()
+  }
+  settings()
+  const press = query.has('press')
+  const initial = query.get('state')
+  if (initial === 'failed' || initial === 'signing' || press) {
+    draw(still() ? end : press ? query.get('press') : query.get('t') ?? end)
+    if (press) lock()
+    else locked = true
+    setState(initial === 'failed' ? 'failed' : 'signing')
+  } else if (still()) draw(end)
+  else if (query.has('t')) draw(query.get('t'))
+  else play()
+  if (query.get('scroll') === 'end') revealEnd()
+  boundary()
+</script>
+</body>
+</html>
+
