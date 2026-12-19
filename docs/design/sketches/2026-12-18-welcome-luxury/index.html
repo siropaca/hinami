@@ -37,19 +37,25 @@
   .past { font-size: 13.5px; line-height: 1.8; max-width: 980px; }
   .past li { margin-bottom: 4px; }
   .past .why { color: #5C554C; }
+  @media (max-width: 480px) {
+    .page { padding: 20px 16px 60px; }
+    .big { --sd: 0.76; }
+    .card h3 span { white-space: normal; }
+    .row { gap: 22px; }
+  }
 </style>
 </head>
 <body>
 <div class="page">
   <h1>ようこそ (使い捨てのスケッチ)</h1>
-  <p class="lead">作り手が選んだ b (末広がり) の清書版です。形は変えずに、写真と名前の間と、動きの速さを整えました。その下に、d と、清書の元にした b を直した版と、ほかの案を残しています。開くと自分で動きます。</p>
+  <p class="lead">作り手が選んだ b (末広がり) の清書版です。形は変えずに、写真と名前の間と、動きの速さを整えました。その下に、d と、清書の元にした b を直した版と、ほかの案を残しています。開くと自分で動きます。スマホでは、各案の「画面いっぱいで開く」から、実際の画面の大きさで見られます。</p>
 
   <div class="row">
     <div class="card big">
       <h3><span>b. 末広がり (清書版)</span><button type="button" data-replay="r3-play3">もう一度</button></h3>
       <div class="frame"><iframe id="r3-play3" src="concepts/r3-play3.html?bare=1" title="末広がりの清書版"></iframe></div>
       <div class="verdict"><span class="chip ok">デザイナー: 直せば使える (採用してよい所) → 直した</span><span class="chip ok">利用者役: 直せば使える (採用に近い) → 直した</span></div>
-      <p class="links"><a href="view.html?f=concepts/r3-play3.md">案の文</a> ・ <a href="view.html?f=round3-b-clean-brief.md">頼む文</a></p>
+      <p class="links"><a href="concepts/r3-play3.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-play3.md">案の文</a> ・ <a href="view.html?f=round3-b-clean-brief.md">頼む文</a></p>
     </div>
     <div class="side">
       <h4>流れ (8 秒ほどで止まる)</h4>
@@ -89,7 +95,7 @@
       <h3><span>d. 皿に一日がたまる</span><button type="button" data-replay="r3-combo">もう一度</button></h3>
       <div class="frame"><iframe id="r3-combo" src="concepts/r3-combo.html?bare=1" title="皿に一日がたまる案"></iframe></div>
       <div class="verdict"><span class="chip ok">デザイナー: 直せば使える → 直した</span><span class="chip ok">利用者役: 直せば使える → 直した</span><span class="chip ok">直したあとの確かめ: 採用に近い → 残りも直した</span></div>
-      <p class="links"><a href="view.html?f=concepts/r3-combo.md">案の文</a> ・ <a href="view.html?f=round3-d-brief.md">頼む文</a></p>
+      <p class="links"><a href="concepts/r3-combo.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-combo.md">案の文</a> ・ <a href="view.html?f=round3-d-brief.md">頼む文</a></p>
     </div>
     <div class="side">
       <h4>流れ (6 秒ほどで止まる)</h4>
@@ -132,7 +138,7 @@
         <dt>良い所</dt><dd>5 品の写真が 1 秒ほどごとに手前に置かれ、扇が上へ開く。最後は家の鮭の照り焼きで「最初の一品は、何にしますか？」。触れても写真は替わらず、選んだように見える問題はほぼ消えた</dd>
         <dt>直す所</dt><dd>写真の前後が途中で急に入れ替わる。運んでくる動きの前半が速い。押さえた品と違う品で止まることがある。止まった扇で朝食と一杯が隠れすぎ、一杯が主役の時間も短い</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/r3-play2.md">案の文</a> ・ <a href="view.html?f=round3-b-brief.md">頼む文</a> ・ レビュー <a href="view.html?f=reviews/round3-b2-review-designer.md">デザイナー</a> <a href="view.html?f=reviews/round3-b2-review-users.md">利用者</a></p>
+      <p class="links"><a href="concepts/r3-play2.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-play2.md">案の文</a> ・ <a href="view.html?f=round3-b-brief.md">頼む文</a> ・ レビュー <a href="view.html?f=reviews/round3-b2-review-designer.md">デザイナー</a> <a href="view.html?f=reviews/round3-b2-review-users.md">利用者</a></p>
     </div>
 
     <div class="card">
@@ -143,7 +149,7 @@
         <dt>良い所</dt><dd>写真が置かれて 25 品の 1 ページになり、その中の喫茶の一杯へ寄る。記録がたまる楽しみと、あの一杯にまた会える楽しみが続けて伝わる。ロゴは起動の画面の横組みのまま左上へ移る</dd>
         <dt>直す所</dt><dd>いちばん美しいのは途中の一杯で、止まった家のカレーが届かない。25 品がそろった姿を眺める間がない。動きを減らすと魅力がほとんど残らない。並びは写真アプリの格子に近い。ロゴを横組みにする (縦組みの決まりを越える)</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/r3-fable.md">案の文</a> ・ <a href="view.html?f=round3-extra-brief.md">頼む文</a> ・ レビュー <a href="view.html?f=reviews/round3-fable-review-designer.md">デザイナー</a> <a href="view.html?f=reviews/round3-fable-review-users.md">利用者</a></p>
+      <p class="links"><a href="concepts/r3-fable.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-fable.md">案の文</a> ・ <a href="view.html?f=round3-extra-brief.md">頼む文</a> ・ レビュー <a href="view.html?f=reviews/round3-fable-review-designer.md">デザイナー</a> <a href="view.html?f=reviews/round3-fable-review-users.md">利用者</a></p>
     </div>
 
     <div class="card">
@@ -154,7 +160,7 @@
         <dt>良い所</dt><dd>家で淹れた一杯が大きく迎え、紙が右へ、下へと開いて、昼の担々麺と家のケーキが並ぶ。前の品が消えず、一日が 1 枚の紙面になる。触れても何も起きない</dd>
         <dt>直す所</dt><dd>開く途中で写真が斜めにつぶれ、加工に見える瞬間がある。途中でログインすると、つぶれた姿のまま止まる。問い「ふと恋しくなる味はありますか？」は昔を懐かしむ向きで、これから記録する楽しみに一歩届かない。写真の光と余白がそろわない</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/r3-astra.md">案の文</a> ・ <a href="view.html?f=round3-extra-brief.md">頼む文</a> ・ レビュー <a href="view.html?f=reviews/round3-astra-review-designer.md">デザイナー</a> <a href="view.html?f=reviews/round3-astra-review-users.md">利用者</a></p>
+      <p class="links"><a href="concepts/r3-astra.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-astra.md">案の文</a> ・ <a href="view.html?f=round3-extra-brief.md">頼む文</a> ・ レビュー <a href="view.html?f=reviews/round3-astra-review-designer.md">デザイナー</a> <a href="view.html?f=reviews/round3-astra-review-users.md">利用者</a></p>
     </div>
   </div>
 
@@ -173,7 +179,7 @@
         <dt>良い所</dt><dd>ロゴの皿がひらき、箸が手前に置かれて、自分の席が整う。最初の 1.5 秒に魅力が集まる</dd>
         <dt>直す所</dt><dd>料理が入れ替わるだけで、記録が増える楽しみは弱い。お酒が 1 つもない。ボタンが少し遅れて押せるようになる</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/r3-brand.md">案の文</a></p>
+      <p class="links"><a href="concepts/r3-brand.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-brand.md">案の文</a></p>
     </div>
 
     <div class="card">
@@ -184,7 +190,7 @@
         <dt>良い所</dt><dd>「最初の一品は、何にしますか？」で、自分の一品が浮かぶ。家のトーストで始まり、家の味噌汁で終わる</dd>
         <dt>直す所</dt><dd>写真の替わりが速く、重なりと影でカードゲームに見える。止まったあとに触ると写真が替わり、問いと合わさって「選んだ」ように見える</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/r3-play.md">案の文</a></p>
+      <p class="links"><a href="concepts/r3-play.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-play.md">案の文</a></p>
     </div>
 
     <div class="card">
@@ -195,7 +201,7 @@
         <dt>良い所</dt><dd>1 枚の写真から、パンとラテが 1 品ずつ記録になる。日曜の 6 品から離れて、月曜の朝の 1 品が置かれる</dd>
         <dt>直す所</dt><dd>下へ降りる写真が品名を隠し、収まるとすぐ次へ替わる。家の一品が最後まで出ない。下半分は今の組みに近い。ロゴを最初から置くため、皿がロゴになるつなぎはやめた</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/r3-film.md">案の文</a></p>
+      <p class="links"><a href="concepts/r3-film.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/r3-film.md">案の文</a></p>
     </div>
   </div>
 
@@ -221,7 +227,7 @@
         <dt>良い所</dt><dd>最後の皿が、ロゴの皿になる。写真が 1 品ずつ下にたまる</dd>
         <dt>直す所</dt><dd>17 秒は長い。写真を白くかすませる切り替えが続く。夜にお酒が 2 つ続く。止まると写真の格子になり、品の名前が消える</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/film.md">案の文</a></p>
+      <p class="links"><a href="concepts/film.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/film.md">案の文</a></p>
     </div>
 
     <div class="card">
@@ -232,7 +238,7 @@
         <dt>良い所</dt><dd>自分が使う姿が浮かぶ。同じ店の 2 品目が隣に入る動き</dd>
         <dt>直す所</dt><dd>32 秒で、好み・順位・しるしまで見せ、機能の紹介に見える。見本の「保存しました」や朱の印が、自分への知らせに見える</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/demo.md">案の文</a></p>
+      <p class="links"><a href="concepts/demo.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/demo.md">案の文</a></p>
     </div>
 
     <div class="card">
@@ -243,7 +249,7 @@
         <dt>良い所</dt><dd>店を回る休日に、いちばんまっすぐ答えている。紙の地図に独自の品がある</dd>
         <dt>直す所</dt><dd>写真が小さく、地図に負ける。家から歩く点線が、移動を記録するアプリに見える。はじめのページのめくりがちらつく</dd>
       </dl>
-      <p class="links"><a href="view.html?f=concepts/journey.md">案の文</a></p>
+      <p class="links"><a href="concepts/journey.html?bare=1">画面いっぱいで開く</a> ・ <a href="view.html?f=concepts/journey.md">案の文</a></p>
     </div>
   </div>
 
